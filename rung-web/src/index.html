@@ -11,11 +11,11 @@
 <meta name="theme-color" content="#ECEDEA">
 <script>
 /* 0.26.0: a first open is light, whatever the phone says. Someone returning keeps what they had: their choice, or the phone's setting. */
-try{var p0=JSON.parse(localStorage.getItem("rung.progress.v1")||"null"),th0=p0?(p0.theme==="light"||p0.theme==="dark"?p0.theme:""):"light";if(th0){document.documentElement.setAttribute("data-theme",th0);}}catch(e){document.documentElement.setAttribute("data-theme","light");}
+try{var p0=JSON.parse(localStorage.getItem("smolo.progress.v1")||"null"),th0=p0?(p0.theme==="light"||p0.theme==="dark"?p0.theme:""):"light";if(th0){document.documentElement.setAttribute("data-theme",th0);}}catch(e){document.documentElement.setAttribute("data-theme","light");}
 </script>
 <script>
 /* Build settings. build.mjs fills these in from the environment (.env). Left unset, usage analytics stays off and the app works the same. */
-window.RUNG_ENV={POSTHOG_PROJECT_TOKEN:"%POSTHOG_PROJECT_TOKEN%",POSTHOG_HOST:"%POSTHOG_HOST%",RUNG_ANALYTICS:"%RUNG_ANALYTICS%"};
+window.SMOLO_ENV={POSTHOG_PROJECT_TOKEN:"%POSTHOG_PROJECT_TOKEN%",POSTHOG_HOST:"%POSTHOG_HOST%",SMOLO_ANALYTICS:"%SMOLO_ANALYTICS%"};
 </script>
 <script>
 /* PostHog loader, as given at posthog.com/docs/libraries/js. It only defines window.posthog. Nothing is fetched or sent until posthog.init() runs, and the app calls that only after the tester agrees on the welcome sheet. */
@@ -413,30 +413,7 @@ main{flex:1;min-height:0;position:relative}
   .tile{min-height:50px}
 }
 /* ---- ladder: the left bar is the Rung mark, repeated from the ground up. It is faint above you and bright as far as you have climbed. ---- */
-:root{--lmtile:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 96' fill='none' stroke-width='3'%3E%3Cpath stroke='%23B7B9B3' stroke-opacity='.55' d='M1.5 24H22.5M1.5 35.25H22.5M1.5 84H12'/%3E%3Cpath stroke='%23E83E8C' d='M1.5 24V1.5H16.5V12.75M1.5 12.75H22.5V24'/%3E%3Cpath stroke='%237C4DEE' transform='translate(0 24)' d='M1.5 0V22.5H22.5V0'/%3E%3Cpath stroke='%2317B34B' transform='translate(0 48)' d='M1.5 0V24M22.5 0V24M1.5 8H12V16H22.5'/%3E%3Cpath stroke='%23E5A600' transform='translate(0 72)' d='M22.5 7.5V1.5H1.5V22.5H22.5V12H12'/%3E%3C/svg%3E")}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--lmtile:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 96' fill='none' stroke-width='3'%3E%3Cpath stroke='%233D424B' stroke-opacity='.55' d='M1.5 24H22.5M1.5 35.25H22.5M1.5 84H12'/%3E%3Cpath stroke='%23FF4F9A' d='M1.5 24V1.5H16.5V12.75M1.5 12.75H22.5V24'/%3E%3Cpath stroke='%239B6DFF' transform='translate(0 24)' d='M1.5 0V22.5H22.5V0'/%3E%3Cpath stroke='%232BE36A' transform='translate(0 48)' d='M1.5 0V24M22.5 0V24M1.5 8H12V16H22.5'/%3E%3Cpath stroke='%23FFD60A' transform='translate(0 72)' d='M22.5 7.5V1.5H1.5V22.5H22.5V12H12'/%3E%3C/svg%3E")}}
-:root[data-theme="dark"]{--lmtile:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 96' fill='none' stroke-width='3'%3E%3Cpath stroke='%233D424B' stroke-opacity='.55' d='M1.5 24H22.5M1.5 35.25H22.5M1.5 84H12'/%3E%3Cpath stroke='%23FF4F9A' d='M1.5 24V1.5H16.5V12.75M1.5 12.75H22.5V24'/%3E%3Cpath stroke='%239B6DFF' transform='translate(0 24)' d='M1.5 0V22.5H22.5V0'/%3E%3Cpath stroke='%232BE36A' transform='translate(0 48)' d='M1.5 0V24M22.5 0V24M1.5 8H12V16H22.5'/%3E%3Cpath stroke='%23FFD60A' transform='translate(0 72)' d='M22.5 7.5V1.5H1.5V22.5H22.5V12H12'/%3E%3C/svg%3E")}
-.ladder{position:relative;display:flex;flex-direction:column-reverse;min-height:100%;padding:16px 20px 24px 84px}
-.ladder::before,.ladder::after{content:"";position:absolute;left:26px;bottom:24px;width:36px;background:var(--lmtile) left bottom/36px 144px repeat-y}
-.ladder::before{top:16px;opacity:.3}
-.ladder::after{top:16px;clip-path:inset(max(0px,calc(100% - var(--climbed,0px))) 0 0 0);transition:clip-path 1.2s var(--ease)}
-.ladder.norise::after{transition:none}
-.rung{position:relative;display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;min-height:62px;padding:8px 0;text-align:left;color:var(--mute)}
-.rung .rb{position:absolute;z-index:1;left:-58px;top:50%;width:36px;height:6px;margin-top:-3px;border-radius:3px}
-.rung.check .rb::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:2px;background:var(--mute);box-shadow:0 0 0 3px var(--bg);transform:rotate(45deg)}
-.rung .n{font:700 19px/1 var(--display)}
-.rung .t{display:block;font:600 16px/1.22 var(--body)}
-.rung .s{display:block;margin-top:2px;font:500 13.5px/1.3 var(--body);color:var(--mute)}
-.rung .st{display:flex;align-items:center}
-.rung.done{color:var(--ink)}
-.rung.done.check .rb::after{background:var(--ink)}
-.rung.done .st{color:var(--go)}
-.rung.now{margin:6px -12px;padding:12px;border-radius:20px;background:var(--surface);box-shadow:var(--shadow);color:var(--ink)}
-.rung.now .rb{left:-50px;width:44px;height:10px;margin-top:-5px;border-radius:5px;background:var(--accent);box-shadow:0 0 0 2px var(--ink)}
-.rung.now.check .rb::after{background:var(--accent);box-shadow:0 0 0 2px var(--ink)}
-.rung.now .t{font-size:18px;font-weight:700}
-.rung .climber{position:absolute;z-index:2;left:-70px;bottom:calc(50% + 1px);width:84px;height:66px;pointer-events:none}
-.rung .climber .gnd{display:none}
+.trail{position:relative;display:flex;flex-direction:column-reverse;min-height:100%;padding:16px 20px 24px 84px}
 .climber .lfig{position:absolute;inset:0}
 .climber .c-shadow{display:none}
 .climber .lhit{position:absolute;left:18px;right:18px;top:0;bottom:0;pointer-events:auto;cursor:pointer}
@@ -449,13 +426,8 @@ main{flex:1;min-height:0;position:relative}
 .landing .gflag{display:inline-block;width:14px;height:14px;margin:0 5px -2px 0}
 .gchip{display:inline-block;flex:none;width:16px;height:16px;border-radius:5px;vertical-align:-3px;margin-right:6px}
 .gchip.sv{border-radius:0;fill:var(--accent);stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round}
-.rung .st .gchip{width:20px;height:20px;border-radius:6px;margin-right:10px}
-.rung.locked .st .gchip{opacity:.75}
 .landing.below b{color:var(--mute);font-weight:600}
 .landing.below::before{display:none}
-.rung.bonus .rb::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:2px;background:var(--mute);box-shadow:0 0 0 3px var(--bg);transform:rotate(45deg)}
-.rung.bonus.done .rb::after{background:var(--ink)}
-.rung.bonus.now .rb::after{background:var(--accent);box-shadow:0 0 0 2px var(--ink)}
 .summit{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:4px 0 18px 2px}
 .summit i{width:5px;height:5px;border-radius:50%;background:var(--rail)}
 .summit i:nth-child(1){opacity:.35}.summit i:nth-child(2){opacity:.6}
@@ -641,10 +613,10 @@ div.pbrow{gap:8px;padding-left:6px}
 .meter i{display:block;width:0;height:100%;border-radius:4px;background:var(--lit)}
 .resttake{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .rt-word{width:100%}
-.rt-logo{display:block;width:100%;height:auto;overflow:visible}
-.rt-logo .rtc{transform:translateX(calc(var(--k)*24px));transition:transform .5s cubic-bezier(.2,.9,.25,1)}
-.rt-logo.box .rtc{transform:translateX(36px);transition:none}
-.rt-logo path{stroke-linecap:butt;stroke-linejoin:miter}
+.rt-wd{display:block;width:100%;height:auto;overflow:visible}
+.rt-wd .rtc{transform:translateX(calc(var(--k)*24px));transition:transform .5s cubic-bezier(.2,.9,.25,1)}
+.rt-wd.box .rtc{transform:translateX(36px);transition:none}
+.rt-wd path{stroke-linecap:butt;stroke-linejoin:miter}
 .resttake .dose{justify-content:center;margin-top:22px}
 .resttake .dose b{font-size:clamp(88px,27vw,128px)}
 .resttake .meter{align-self:stretch;height:10px;margin-top:22px;border-radius:5px}
@@ -685,7 +657,7 @@ div.pbrow{gap:8px;padding-left:6px}
 .hue.look i{box-shadow:inset 0 0 0 1.5px rgba(21,23,28,.18),inset 0 8px 10px -6px rgba(255,255,255,.7)}
 .rt-note{margin-top:10px;font:600 16px/1.3 var(--body);color:var(--mute)}
 .session.paused .resttake .rt-word{opacity:.4}   /* 0.25.0: a held rest dims the word and the figure, never the seconds or the next move's name */
-@media (prefers-reduced-motion:reduce){.rt-logo .rtc{transition:none}}
+@media (prefers-reduced-motion:reduce){.rt-wd .rtc{transition:none}}
 @media (max-height:600px){.rt-word{width:78%}.resttake .dose{margin-top:12px}.resttake .dose b{font-size:clamp(72px,22vw,100px)}}
 .cue{margin-top:12px;font:500 16px/1.45 var(--body);max-width:40ch}
 .s-actions{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 24px 16px}
@@ -889,9 +861,6 @@ button.chip:active{transform:scale(.96)}
 .scrim[data-kind="streak"] .sheet::before{display:none}
 .sw{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 22px}
 .sw>*{position:relative}
-.sw-rail{position:absolute;top:-16px;bottom:-14px;width:20px;background:var(--lmtile) repeat-y 0 0/20px 80px;opacity:.5;animation:swclimb 7s linear infinite}
-.sw-rail.l{left:-10px}.sw-rail.r{right:-10px;animation-duration:9s}
-@keyframes swclimb{to{background-position:0 80px}}
 .sw-x{position:absolute;right:16px;top:0;z-index:2;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--surface);color:var(--ink)}
 .sw-x svg{width:22px;height:22px}
 .sw-hero{display:flex;align-items:flex-end;justify-content:center;gap:0;height:min(26vh,190px)}
@@ -932,7 +901,7 @@ button.chip:active{transform:scale(.96)}
 @keyframes xwfill{0%{stroke-dasharray:0 100}55%,100%{stroke-dasharray:var(--f) 100}}
 @keyframes xwpop{0%,60%,100%{transform:rotate(0) scale(1)}75%{transform:rotate(0) scale(1.14)}}
 @keyframes xwbar{from{transform:scaleY(.05)}}
-@media (prefers-reduced-motion:reduce){.sw-rail,.sw-flame .fl,.sw-flame .sp,.sw-flame .ember,.sw-bar i{animation:none}}
+@media (prefers-reduced-motion:reduce){.sw-flame .fl,.sw-flame .sp,.sw-flame .ember,.sw-bar i{animation:none}}
 /* ---- favorites (0.20.0) ---- */
 .favs{display:grid;gap:10px}
 .fav{display:flex;align-items:center;gap:10px;width:100%;min-height:104px;padding:8px 16px 8px 4px;border-radius:22px;background:var(--surface);box-shadow:var(--shadow);text-align:left;overflow:hidden}
@@ -1092,8 +1061,8 @@ button.chip:active{transform:scale(.96)}
 .brand svg.wm{width:99px;height:18px}
 .intro-m.wm{left:calc(50% - 99px);top:calc(50% - 18px);width:198px;height:36px;transform:none;transition:opacity .3s ease-out}
 .intro.go .intro-m.wm{opacity:0}
-.rt-logo .rtc{transform:translateX(calc(var(--k)*27px))}
-.rt-logo.box .rtc{transform:translateX(40.5px)}
+.rt-wd .rtc{transform:translateX(calc(var(--k)*27px))}
+.rt-wd.box .rtc{transform:translateX(40.5px)}
 .ci-hello .lmark{width:56px;height:56px}
 .nav button.home .ico{width:56px;height:30px;margin:0;border-radius:999px;background:none;box-shadow:none;color:inherit;transform:none}
 .nav button.home .ico svg{transform:none}
@@ -1191,8 +1160,7 @@ button.chip:active{transform:scale(.96)}
 
 /* 0.26.0, after the first look at slice C */
                       /* the button says one thing; XP is counted on the reward */
-.ladder{display:block;padding:8px 20px 24px}
-.ladder::before,.ladder::after{display:none}
+.trail{display:block;padding:8px 20px 24px}
 #tab-today .cta{box-shadow:none;padding-top:0}
 #tab-today[data-adj="0"] .plan{padding:0 0 0}
 #tab-today .t-row{margin-top:8px}
@@ -1384,13 +1352,13 @@ button.chip:active{transform:scale(.96)}
     <button class="btn primary wide" id="todayBtn">Start workout</button>
   </div>
 </section>
-<section class="tab" id="tab-ladder" aria-label="Trail" hidden><div class="scroll" id="ladderScroll"><div class="ladder" id="ladder"></div></div></section>
+<section class="tab" id="tab-trail" aria-label="Trail" hidden><div class="scroll" id="trailScroll"><div class="trail" id="trail"></div></div></section>
 <section class="tab" id="tab-stats" aria-label="All-time stats" hidden><div class="scroll"><div class="pad" id="stats"></div></div></section>
 <section class="tab" id="tab-you" aria-label="You" hidden><div class="scroll"><div class="pad" id="you"></div></div></section>
 </main>
 
 <nav class="nav" id="nav" aria-label="Sections">
-  <button data-tab="ladder"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20.5h9v-6h-9zM12.5 20.5h9v-6h-9zM7.5 13.5h9v-6h-9z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></span>Trail</button>
+  <button data-tab="trail"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20.5h9v-6h-9zM12.5 20.5h9v-6h-9zM7.5 13.5h9v-6h-9z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></span>Trail</button>
   <button data-tab="today" class="home" aria-current="page"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 14.82A6.5 6.5 0 0 1 6.9 8.41L18.99 6.34A3 3 0 0 1 22.5 9.3V20A2.5 2.5 0 0 1 20 22.5H5A3.5 3.5 0 0 1 1.5 19Z" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span>Today</button>
   <button data-tab="stats"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16M7 16v-4.5M12 16V7M17 16v-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>Stats</button>
   <button data-tab="you"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.4" r="4" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M4.6 20.4c.5-4 3.6-6 7.4-6s6.9 2 7.4 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>You</button>
@@ -1420,7 +1388,7 @@ const BRAND='Smolo';
 'use strict';
 const $=id=>document.getElementById(id);
 const REDUCED=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-const LS='rung.progress.v1';
+const LS='smolo.progress.v1';
 const DAY=864e5;
 
 /* ---------- content ---------- */
@@ -1564,7 +1532,7 @@ const TEMPLATES={
   abs:['coredyn','plank','corestab','coredyn','plank','corestab']
 };
 const ZONES={full:['lower','spine','upper'],upper:['upper','spine'],legs:['lower'],core:['spine','lower'],back:['spine','upper'],chest:['upper','spine'],shoulders:['upper'],arms:['upper'],push:['upper','spine'],pull:['spine','upper'],quads:['lower'],glutes:['lower','spine'],abs:['spine','lower']};
-const RUNGS=[
+const WRITTEN=[
   {t:'First shapes',f:'Full body',m:[['march',30],['squat',8],['incline',6],['bridge',10],['plank',15]]},
   {t:'Hips and balance',f:'Hips and core',m:[['jacks',20],['bridge',12],['birddog',8],['squat',10],['wallsit',15]]},
   {t:'Push day one',f:'Push',m:[['march',30],['incline',8],['deadbug',8],['incline',6],['plank',20]]},
@@ -1589,12 +1557,12 @@ const RUNGS=[
 /* The ladder has no top (0.16.0). A rung is one workout, counted for life. The first twenty are written out above; after them every floor of ten
    takes the harder ones in turn. Every fifth rung is a bonus rung (double XP) and every tenth is the last of its floor. */
 const LAP=[18,8,13,17,14,7,12,16,6,19];
-function rungAt(n){n=Math.max(1,Math.floor(n)||1);return n<=RUNGS.length?RUNGS[n-1]:RUNGS[LAP[(n-RUNGS.length-1)%LAP.length]];}
-function floorOf(n){return Math.floor((Math.max(1,n)-1)/10);}
-function floorName(k){return 'Stack '+(k+1);}
+function workoutAt(n){n=Math.max(1,Math.floor(n)||1);return n<=WRITTEN.length?WRITTEN[n-1]:WRITTEN[LAP[(n-WRITTEN.length-1)%LAP.length]];}
+function stackOf(n){return Math.floor((Math.max(1,n)-1)/10);}
+function stackName(k){return 'Stack '+(k+1);}
 /* The four tests. They used to be rungs; now they are challenges in Stats, taken whenever the climber likes. */
 const CHECKS=[{move:'kneepush',kind:'reps',key:'kneepush',noun:'knee push-ups'},{move:'pushup',kind:'reps',key:'pushup',noun:'push-ups'},{move:'wallsit',kind:'hold',key:'wallsit',noun:'wall sit'},{move:'plank',kind:'hold',key:'plank',noun:'plank'}];
-function checkRung(key){for(let i=0;i<CHECKS.length;i++){if(CHECKS[i].key===key){return {t:PB_KEYS[i][1],f:'Check',m:[['march',30]],check:CHECKS[i]};}}return null;}
+function testWorkout(key){for(let i=0;i<CHECKS.length;i++){if(CHECKS[i].key===key){return {t:PB_KEYS[i][1],f:'Check',m:[['march',30]],check:CHECKS[i]};}}return null;}
 /* One-sided moves. each: every rep on one side, then the other. alt: sides switch rep by rep. sides: a hold on one side, then the other.
    side names the part that works alone, for the words on screen. */
 Object.assign(MOVES,{
@@ -1677,7 +1645,7 @@ function pebSvg(kind,cls){return '<svg class="peb'+(cls?' '+cls:'')+'" viewBox="
 /* The color of the app's buttons and progress: one of the logo's colors, or green. Dark text reads on all of them. */
 const HUES=[['yellow','Yellow','#FFD60A'],['red','Red','#FF5A4D'],['pink','Pink','#FF4F9A'],['violet','Violet','#9B6DFF'],['blue','Blue','#3B9DFF'],['green','Green','#3CCB8C'],
   ['chrome','Chrome','#C9CFD8','linear-gradient(135deg,#F6F8FA 0%,#AAB3C0 26%,#EEF1F5 45%,#8A95A5 66%,#DDE2E9 100%)'],
-  ['rung','Spectrum','#9B6DFF','linear-gradient(90deg,#FF4F9A,#9B6DFF 36%,#2BE36A 68%,#FFD60A)'],
+  ['spectrum','Spectrum','#9B6DFF','linear-gradient(90deg,#FF4F9A,#9B6DFF 36%,#2BE36A 68%,#FFD60A)'],
   ['platinum','Platinum','#E7E5E0','linear-gradient(135deg,#FFFFFF 0%,#D6D3CB 28%,#F7F5F0 48%,#B9B5AB 70%,#ECEAE4 100%)'],
   ['aurora','Aurora','#3FE0C5','linear-gradient(120deg,#3B9DFF,#3FE0C5 42%,#B6F36B 74%,#FFD60A)']];
 const BASE_HUES=6;   /* the first page of colors; the rest are the summit looks, opened at rungs 100, 150, 200 and 300 */
@@ -1688,9 +1656,9 @@ const FITS=[['own','Plain',null],['ember','Ember',{top:'#FF7A2F',bot:'#F4F5F2',s
 function fitOf(id){for(let i=0;i<FITS.length;i++){if(FITS[i][0]===id){return FITS[i];}}return null;}
 /* What climbing gives: a color at the first bonus rung, then something at the top of every floor, colors and outfits in turn while they last.
    After that each floor gives a streak save. The rung it opens at is the only record: nothing is stored, so it cannot be lost or bought. */
-const GIFTS={5:['hue','red'],10:['fit','ember'],20:['hue','pink'],30:['fit','team'],40:['hue','violet'],50:['fit','mint'],60:['hue','blue'],70:['fit','royal'],80:['hue','green'],90:['fit','gold'],100:['hue','chrome'],150:['hue','rung'],200:['hue','platinum'],300:['hue','aurora']};
+const GIFTS={5:['hue','red'],10:['fit','ember'],20:['hue','pink'],30:['fit','team'],40:['hue','violet'],50:['fit','mint'],60:['hue','blue'],70:['fit','royal'],80:['hue','green'],90:['fit','gold'],100:['hue','chrome'],150:['hue','spectrum'],200:['hue','platinum'],300:['hue','aurora']};
 function giftAt(n){return GIFTS[n]||(n>0&&n%10===0?['save','']:null);}
-function giftRung(kind,id){for(const k in GIFTS){if(GIFTS[k][0]===kind&&GIFTS[k][1]===id){return +k;}}return 0;}
+function giftPebble(kind,id){for(const k in GIFTS){if(GIFTS[k][0]===kind&&GIFTS[k][1]===id){return +k;}}return 0;}
 function giftName(g){return g[0]==='hue'?hueOf(g[1])[1]:(g[0]==='fit'?fitOf(g[1])[1]+' outfit':'Streak save');}
 function giftPhrase(g){return g[0]==='hue'?hueOf(g[1])[1]:(g[0]==='fit'?'the '+fitOf(g[1])[1]+' outfit':'a streak save');}
 function nextGift(n){for(let k=n;k<n+11;k++){const g=giftAt(k);if(g){return [k,g];}}return null;}
@@ -2269,13 +2237,13 @@ function pad2(n){return String(n).padStart(2,'0');}
 function ymd(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
 function dayNum(s){const a=s.split('-');return Math.round(Date.UTC(+a[0],+a[1]-1,+a[2])/DAY);}
 function fromDayNum(n){const d=new Date(n*DAY);return d.getUTCFullYear()+'-'+pad2(d.getUTCMonth()+1)+'-'+pad2(d.getUTCDate());}
-function fresh(){return {v:2,epoch:0,updatedAt:0,placed:false,intensity:1,rung:0,streak:0,best:0,saves:2,taps:0,tapHints:0,goals:[],lastDone:null,joined:null,did:{},minutes:0,sessions:0,pb:{},base:{},setup:0,allout:null,mode:'program',today:null,program:null,sound:true,haptics:true,theme:'light',lost:null,repairs:0,shares:0,seenDials:false,tune:{mins:0,focus:'auto',gear:'none',style:'strength',seed:0},lv:{push:0,legs:0,core:0,cardio:0},soft:false,based:false,follow:true,pace:1,kit:'marimba',hard:null,music:null,goal:null,cheer:true,prep:{warm:30,cool:0},pins:[],aim:0,dials:null,totals:{},since:null,hue:'yellow',fit:'own',favs:{},work:{},top:{},days:0,rest:[],pause:null,up:{}};}
+function fresh(){return {v:2,epoch:0,updatedAt:0,placed:false,intensity:1,pebbles:0,streak:0,best:0,saves:2,taps:0,tapHints:0,goals:[],lastDone:null,joined:null,did:{},minutes:0,sessions:0,pb:{},base:{},setup:0,allout:null,mode:'program',today:null,program:null,sound:true,haptics:true,theme:'light',lost:null,repairs:0,shares:0,seenDials:false,tune:{mins:0,focus:'auto',gear:'none',style:'strength',seed:0},lv:{push:0,legs:0,core:0,cardio:0},soft:false,based:false,follow:true,pace:1,kit:'marimba',hard:null,music:null,goal:null,cheer:true,prep:{warm:30,cool:0},pins:[],aim:0,dials:null,totals:{},since:null,hue:'yellow',fit:'own',favs:{},work:{},top:{},days:0,rest:[],pause:null,up:{}};}
 function num(v,d,min,max){v=Number(v);if(!isFinite(v)){return d;}if(min!=null&&v<min){v=min;}if(max!=null&&v>max){v=max;}return v;}
 function normalize(o){
   const b=fresh(),re=/^\d{4}-\d{2}-\d{2}$/;
   if(!o||typeof o!=='object'){return b;}
   b.epoch=Math.floor(num(o.epoch,0,0));b.updatedAt=num(o.updatedAt,0,0);b.placed=!!o.placed;b.intensity=Math.round(num(o.intensity,1,.6,1.6)*10)/10;
-  b.rung=Math.floor(num(o.rung,0,0,99999));
+  b.pebbles=Math.floor(num(o.pebbles!=null?o.pebbles:o.rung,0,0,99999));
   b.lastDone=(typeof o.lastDone==='string'&&re.test(o.lastDone))?o.lastDone:null;
   b.streak=b.lastDone?Math.floor(num(o.streak,0,0)):0;b.best=Math.max(b.streak,Math.floor(num(o.best,0,0)));
   b.joined=(o.joined!=null&&isFinite(Number(o.joined)))?Math.floor(Number(o.joined)):null;
@@ -2318,14 +2286,14 @@ function normalize(o){
   b.days=(+o.days>=2&&+o.days<=7)?Math.floor(+o.days):0;   /* workout days a week; 0 follows the goal */
   b.rest=Array.isArray(o.rest)?o.rest.filter(function(d){return typeof d==='number'&&isFinite(d);}).slice(-60):[];   /* days kept as rest */
   b.pause=(o.pause&&isFinite(+o.pause.from)&&isFinite(+o.pause.until))?{from:+o.pause.from,until:+o.pause.until}:null;
-  b.up={};if(o.up&&typeof o.up==='object'){Object.keys(o.up).forEach(function(k){if(LADDER[k]&&LADDER[k]===o.up[k]){b.up[k]=o.up[k];}});}   /* moves stepped up */
+  b.up={};if(o.up&&typeof o.up==='object'){Object.keys(o.up).forEach(function(k){if(STEP_UP[k]&&STEP_UP[k]===o.up[k]){b.up[k]=o.up[k];}});}   /* moves stepped up */
   b.dials=o.dials===true?true:(o.dials===false?false:null);
   if(o.work&&typeof o.work==='object'){for(const k in o.work){if(WORK0[k]){const v=Math.floor(num(o.work[k],0,0,600));if(v>0){b.work[k]=v;}}}}
   if(o.top&&typeof o.top==='object'){for(const k in o.top){if(MOVES[k]){const v=Math.floor(num(o.top[k],0,0,9999));if(v>0){b.top[k]=v;}}}}
   if(o.favs&&typeof o.favs==='object'){ROUTINES.forEach(function(r){const v=Math.floor(num(o.favs[r.id],0,0,99999));if(v>0){b.favs[r.id]=v;}});}
   if(o.totals&&typeof o.totals==='object'){for(const k in o.totals){const v=o.totals[k];if(MOVES[k]&&Array.isArray(v)){b.totals[k]=[Math.floor(num(v[0],0,0)),Math.floor(num(v[1],0,0)),Math.floor(num(v[2],0,0))];}}}
   b.since=(typeof o.since==='string'&&re.test(o.since))?o.since:null;
-  b.hue=hueOf(o.hue)?o.hue:'yellow';
+  b.hue=o.hue==='rung'?'spectrum':(hueOf(o.hue)?o.hue:'yellow');   /* the look at pebble 150 was saved as 'rung' before 0.26.0 */
   b.fit=fitOf(o.fit)?o.fit:'own';
   b.cheer=o.cheer!==false;
   if(o.prep&&typeof o.prep==='object'){['warm','cool'].forEach(function(k){if(ENDS.indexOf(Number(o.prep[k]))>-1){b.prep[k]=Number(o.prep[k]);}});}
@@ -2408,7 +2376,7 @@ function lvOf(st,area){const l=st&&st.lv?st.lv[area]:0;return l>0&&l<4?Math.floo
    Each move's next step. A person is moved up a step when their working amount on a move reaches the top of its range: by then the move is
    too light to count as hard work however many reps are added. The step holds only while that area is at Intermediate or above, and a
    session never climbs more than two steps past the written move. */
-const LADDER={incline:'kneepush',kneepush:'pushup',pushup:'closepush',closepush:'decline',decline:'declineslow',closeinc:'closeknee',closeknee:'closepush',pike:'pikeslow',
+const STEP_UP={incline:'kneepush',kneepush:'pushup',pushup:'closepush',closepush:'decline',decline:'declineslow',closeinc:'closeknee',closeknee:'closepush',pike:'pikeslow',
   squat:'lunge',lunge:'bulgarian',bulgarian:'bulgslow',bridge:'sgbridge',plank:'hollow'};
 function variantOf(id,st){
   const v=VARIANTS[id],l=v?lvOf(st,v[0]):0;let out=l?v[l]:[id,1];
@@ -2504,8 +2472,8 @@ function coolBlock(secs,focus,n){
    two to four sets suit most adults, and a muscle group wants about 48 hours between sessions. So the rung's moves go round once for Starter and
    Beginner, twice for Intermediate and three times for Advanced, and the day after a workout of two or more rounds on the same muscles is a
    light day: one round. The time dial still overrides all of it. */
-const COACH_ROUNDS=[1,1,2,3];
-const COACH_CAP=20*60;   /* seconds. Three rounds that would run past this are cut to two, which the standard also allows. */
+const PICK_ROUNDS=[1,1,2,3];
+const PICK_CAP=20*60;   /* seconds. Three rounds that would run past this are cut to two, which the standard also allows. */
 const FOCUS_AREA={full:'full',upper:'upper',legs:'legs',core:'core',back:'upper',chest:'upper',shoulders:'upper',arms:'upper',push:'upper',pull:'pull',quads:'legs',glutes:'legs',abs:'core'};
 /* st.hard holds the day and the focus of the last workout with two or more rounds done. today is a day number; left out, it is read from the clock. */
 function lightDay(st,focus,today){
@@ -2515,19 +2483,19 @@ function lightDay(st,focus,today){
   return gap>=0&&gap<2&&(a==='full'||b==='full'||a===b);
 }
 /* How many times the coach's pick goes round today: n. want is what the level asks for before a light day trims it. */
-function coachTimes(r,I,st,today){
-  let want=r.check?1:(COACH_ROUNDS[overallLv(st)]||1);
-  while(want>2&&passSecs(coachPass(r,I,st,want,true))>COACH_CAP){want--;}   /* the cap looks at the work, not at a long warm-up or cool-down */
+function pickTimes(r,I,st,today){
+  let want=r.check?1:(PICK_ROUNDS[overallLv(st)]||1);
+  while(want>2&&passSecs(pickPass(r,I,st,want,true))>PICK_CAP){want--;}   /* the cap looks at the work, not at a long warm-up or cool-down */
   const light=want>1&&lightDay(st,FOCUS_OF[r.f]||'full',today);
   return {n:light?1:want,want:want,light:light};
 }
 /* The rung as written, R times round. Once is the plain list of its moves. More than once, its warm-up is done once and the rest goes round. */
-function coachPass(r,I,st,R,bare){
+function pickPass(r,I,st,R,bare){
   const steps=r.m.map(m=>{const v=variantOf(m[0],st),e=r.check?0:effortAmt(v[0],st,I),x=stepOf(v[0],e||dose(m[1]*v[1],MOVES[v[0]].kind,I));if(e){x.eff=true;}return x;});
   const pr=prepOf(st),ends=!bare&&!r.check,custom=ends&&pr.warm!==30,circ=R>=2;   /* a check is never changed */
   let own=null;
   if(steps.length>2&&WARM_IDS.indexOf(steps[0].id)>-1&&steps[0].kind==='time'&&(circ||custom)){own=steps.shift();}
-  const warm=custom?warmBlock(own,pr.warm,st):(own?[own]:[]),cool=ends?coolBlock(pr.cool,FOCUS_OF[r.f]||'full',RUNGS.indexOf(r)+1):[];
+  const warm=custom?warmBlock(own,pr.warm,st):(own?[own]:[]),cool=ends?coolBlock(pr.cool,FOCUS_OF[r.f]||'full',WRITTEN.indexOf(r)+1):[];
   if(!circ){return {steps:warm.concat(steps,cool),rounds:1,per:steps.length,warm:warm.length,cool:cool.length};}
   const out=[];
   warm.forEach(w=>{w.round=0;out.push(w);});
@@ -2537,7 +2505,7 @@ function coachPass(r,I,st,R,bare){
 }
 function passSecs(c){let s=(c.steps.length-1)*10+(c.rounds-1)*(ROUND_REST-10);c.steps.forEach(x=>{s+=stepSeconds(x);});return s;}
 function estMinutes(r,I,st,today){
-  return Math.max(2,Math.round((passSecs(coachPass(r,I,st,coachTimes(r,I,st,today).n))+(r.check?55:0))/60));
+  return Math.max(2,Math.round((passSecs(pickPass(r,I,st,pickTimes(r,I,st,today).n))+(r.check?55:0))/60));
 }
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
 function levelIndex(I){let b=0;for(let i=1;i<LEVELS.length;i++){if(Math.abs(LEVELS[i]-I)<Math.abs(LEVELS[b]-I)-1e-9){b=i;}}return b;}
@@ -2546,7 +2514,7 @@ function strHash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt
    tune.mins is 0 until the climber sets a time; a setting that lands on the rest notch counts as the coach's too. */
 function restMins(r,I,st,today){const e=estMinutes(r,I,st,today);let b=TIMES[0];TIMES.forEach(t=>{if(Math.abs(t-e)<Math.abs(b-e)){b=t;}});return b;}
 function ownMins(t,r,I,st,today){return !!t.mins&&t.mins!==restMins(r,I,st,today);}
-function isCoachTune(t,r,I,st,today){return !ownMins(t,r,I,st,today)&&t.focus==='auto'&&t.gear==='none'&&t.style==='strength';}
+function isPickTune(t,r,I,st,today){return !ownMins(t,r,I,st,today)&&t.focus==='auto'&&t.gear==='none'&&t.style==='strength';}
 /* The Plus dials only apply while Plus is open to the climber. */
 /* The goal sets the rests: shorter to keep someone moving, longer for a gentler day. */
 function restFor(st){return st.goal==='lean'?8:(st.goal==='feel'?15:10);}
@@ -2653,13 +2621,13 @@ function roundsOf(warm,pool,mins,I,rest,cool){
   return {steps:steps,rounds:f.r,per:f.k,warm:warm.length,cool:cool.length};
 }
 /* The rung's own moves as a circuit: its warm-up once, then its moves in order for every round. A longer workout adds moves of the same kind to the round. */
-function coachRounds(r,mins,I,st,rnd,focus,n){
+function pickRounds(r,mins,I,st,rnd,focus,n){
   const pool=r.m.map(function(x){const v=variantOf(x[0],st),e=effortAmt(v[0],st,I);return {id:v[0],base:e?e/I:x[1]*v[1],eff:e};}),used={},pr=prepOf(st);
   let first=null;
   if(pool.length>2&&WARM_IDS.indexOf(pool[0].id)>-1&&MOVES[pool[0].id].kind==='time'){const w=pool.shift();first=stepOf(w.id,dose(w.base,'time',I));used[w.id]=1;}
   const warm=warmBlock(first,pr.warm,st),cool=coolBlock(pr.cool,focus,n);
   pool.forEach(function(p){used[p.id]=1;});
-  const own=pool.length,more=pickMoves(focus,{gear:'none'},st.rung,rnd,st,used,Math.max(0,(ROUND_K[mins]||5)+2-own));
+  const own=pool.length,more=pickMoves(focus,{gear:'none'},st.pebbles,rnd,st,used,Math.max(0,(ROUND_K[mins]||5)+2-own));
   const out=roundsOf(warm,pool.concat(more.map(function(id){const e=effortAmt(id,st,I);return {id:id,base:e?e/I:MIX[id].base,eff:e};})),mins,I,10,cool);
   out.extra=out.per>own;
   return out;
@@ -2695,11 +2663,11 @@ function stretchSteps(focus,t,rnd){
    (see "the exercise standard"). Turn only the time dial and the rung's own moves become a circuit: whole rounds that fill the minutes.
    Turn another dial and the moves are drawn to fit the dials, also as a circuit. Checks are never changed, and a stretch is one pass. */
 function buildPlan(st,n,today,r0){
-  const r=r0||rungAt(n),I=st.intensity,t=tuneOf(st);
-  if(r.check||isCoachTune(t,r,I,st,today)){
-    const ct=coachTimes(r,I,st,today),c=coachPass(r,I,st,ct.n),ck=checkOf(r,st);
+  const r=r0||workoutAt(n),I=st.intensity,t=tuneOf(st);
+  if(r.check||isPickTune(t,r,I,st,today)){
+    const ct=pickTimes(r,I,st,today),c=pickPass(r,I,st,ct.n),ck=checkOf(r,st);
     if(ck){c.steps.push({id:ck.move,mv:MOVES[ck.move],kind:'test',test:ck,done:false,val:0,g:''});c.per=c.steps.length;}
-    return markMax({steps:c.steps,mix:false,kind:'coach',rounds:c.rounds,per:c.per,warm:c.warm,cool:c.cool||0,prep:r.check?{warm:30,cool:0}:prepOf(st),light:ct.light,want:ct.want,roundRest:ROUND_REST,style:'strength',focus:FOCUS_OF[r.f]||'full',label:r.f,rest:restFor(st),gear:'none',mins:estMinutes(r,I,st,today),tune:t},st);
+    return markMax({steps:c.steps,mix:false,kind:'pick',rounds:c.rounds,per:c.per,warm:c.warm,cool:c.cool||0,prep:r.check?{warm:30,cool:0}:prepOf(st),light:ct.light,want:ct.want,roundRest:ROUND_REST,style:'strength',focus:FOCUS_OF[r.f]||'full',label:r.f,rest:restFor(st),gear:'none',mins:estMinutes(r,I,st,today),tune:t},st);
   }
   /* Built to the minutes on the dial: the climber's own, or the rest notch while only another dial is turned. */
   const m=Object.assign({},t,{mins:ownMins(t,r,I,st,today)?t.mins:restMins(r,I,st,today)});
@@ -2711,7 +2679,7 @@ function buildPlan(st,n,today,r0){
     return {steps:steps,mix:true,kind:'mix',rounds:1,per:steps.length,warm:0,cool:0,prep:{warm:0,cool:0},roundRest:ROUND_REST,style:'stretch',focus:focus,label:focus==='full'?'Full-body stretch':FOCUS_LABEL[focus]+' stretch',rest:5,gear:'none',mins:label(secs),tune:t};
   }
   const own=t.focus==='auto'&&t.gear==='none';   /* only the time dial is turned */
-  const c=own?coachRounds(r,m.mins,I,st,rnd,focus,n):mixRounds(focus,m,I,st.rung,rnd,st,n);
+  const c=own?pickRounds(r,m.mins,I,st,rnd,focus,n):mixRounds(focus,m,I,st.pebbles,rnd,st,n);
   let secs=(c.steps.length-1)*10+(c.rounds-1)*(ROUND_REST-10);c.steps.forEach(x=>{secs+=stepSeconds(x);});
   return markMax({steps:c.steps,mix:!own,kind:own?'rounds':'mix',extra:!!c.extra,rounds:c.rounds,per:c.per,warm:c.warm,cool:c.cool||0,prep:prepOf(st),roundRest:ROUND_REST,style:'strength',focus:focus,label:own?r.f:FOCUS_LABEL[focus],rest:restFor(st),gear:t.gear,mins:label(secs),secs:secs,tune:t},st);
 }
@@ -2748,18 +2716,18 @@ function seed3(a,b,c){let h=2166136261;[a,b,c].forEach(v=>{h^=v;h=Math.imul(h,16
 function fmtHold(s){return s<60?s+' sec':Math.floor(s/60)+':'+pad2(s%60);}
 /* the slow steps are their base move at a slower pace: one figure, drawn once */
 FIGS.declineslow=Object.assign({},FIGS.decline,{ms:4800});FIGS.pikeslow=Object.assign({},FIGS.pike,{ms:5000});FIGS.bulgslow=Object.assign({},FIGS.bulgarian,{ms:5200});
-window.RungCore={MOVES:MOVES,LADDER:LADDER,fresh:fresh,normalize:normalize,settle:settle,complete:complete,canRepair:canRepair,repair:repair,merge:merge,dose:dose,estMinutes:estMinutes,ymd:ymd,dayNum:dayNum,fromDayNum:fromDayNum,FIGS:FIGS,figMarkup:figMarkup,bodyParts:bodyParts,flipPose:flipPose,RUNGS:RUNGS,rungAt:rungAt,planDays:planDays,restLeft:restLeft,paused:paused,pauseStreak:pauseStreak,wkStart:wkStart,SAVES_MAX:SAVES_MAX,checkRung:checkRung,buildPlan:buildPlan,floorOf:floorOf,floorName:floorName,giftAt:giftAt,GIFTS:GIFTS,CHECKS:CHECKS,MOVES:MOVES,
-  MIX:MIX,STRETCH:STRETCH,LEVELS:LEVELS,TIMES:TIMES,FOCI:FOCI,GEARS:GEARS,STYLES:STYLES,buildPlan:buildPlan,restMins:restMins,variantOf:variantOf,raiseFromBests:raiseFromBests,lvOf:lvOf,VARIANTS:VARIANTS,AREAS:AREAS,LV_NAMES:LV_NAMES,BARS:BARS,SOFT:SOFT,levelIndex:levelIndex,gearShapes:gearShapes,fitRounds:fitRounds,stepSeconds:stepSeconds,ROUND_REST:ROUND_REST,COACH_ROUNDS:COACH_ROUNDS,FOCUS_AREA:FOCUS_AREA,lightDay:lightDay,coachTimes:coachTimes,overallLv:overallLv,GOALS:GOALS,goalOf:goalOf,ENDS:ENDS,END_BLOCKS:END_BLOCKS,prepOf:prepOf,endText:endText,CHEER:CHEER,sideNoun:sideNoun,ROUTINES:ROUTINES,routineOf:routineOf,routinePlan:routinePlan,WORK0:WORK0,workOf:workOf,effortOn:effortOn,effortAmt:effortAmt,markMax:markMax,backupCode:function(){return backupCode();},readBackup:function(c){return readBackup(c);}};
+window.SmoloCore={MOVES:MOVES,STEP_UP:STEP_UP,fresh:fresh,normalize:normalize,settle:settle,complete:complete,canRepair:canRepair,repair:repair,merge:merge,dose:dose,estMinutes:estMinutes,ymd:ymd,dayNum:dayNum,fromDayNum:fromDayNum,FIGS:FIGS,figMarkup:figMarkup,bodyParts:bodyParts,flipPose:flipPose,WRITTEN:WRITTEN,workoutAt:workoutAt,planDays:planDays,restLeft:restLeft,paused:paused,pauseStreak:pauseStreak,wkStart:wkStart,SAVES_MAX:SAVES_MAX,testWorkout:testWorkout,buildPlan:buildPlan,stackOf:stackOf,stackName:stackName,giftAt:giftAt,GIFTS:GIFTS,CHECKS:CHECKS,MOVES:MOVES,
+  MIX:MIX,STRETCH:STRETCH,LEVELS:LEVELS,TIMES:TIMES,FOCI:FOCI,GEARS:GEARS,STYLES:STYLES,buildPlan:buildPlan,restMins:restMins,variantOf:variantOf,raiseFromBests:raiseFromBests,lvOf:lvOf,VARIANTS:VARIANTS,AREAS:AREAS,LV_NAMES:LV_NAMES,BARS:BARS,SOFT:SOFT,levelIndex:levelIndex,gearShapes:gearShapes,fitRounds:fitRounds,stepSeconds:stepSeconds,ROUND_REST:ROUND_REST,PICK_ROUNDS:PICK_ROUNDS,FOCUS_AREA:FOCUS_AREA,lightDay:lightDay,pickTimes:pickTimes,overallLv:overallLv,GOALS:GOALS,goalOf:goalOf,ENDS:ENDS,END_BLOCKS:END_BLOCKS,prepOf:prepOf,endText:endText,CHEER:CHEER,sideNoun:sideNoun,ROUTINES:ROUTINES,routineOf:routineOf,routinePlan:routinePlan,WORK0:WORK0,workOf:workOf,effortOn:effortOn,effortAmt:effortAmt,markMax:markMax,backupCode:function(){return backupCode();},readBackup:function(c){return readBackup(c);}};
 
 /* ---------- usage analytics (PostHog) ----------
    Off unless this build was given a project token (see build.mjs and .env), and off for each tester until they agree on the welcome sheet.
    Every call is fire-and-forget inside try/catch, so analytics can never stop or slow the app. */
 const APP_VERSION='0.26.0';
-const ENV=window.RUNG_ENV||{};
+const ENV=window.SMOLO_ENV||{};
 function envVal(k){const v=String(ENV[k]==null?'':ENV[k]).trim();return /^%[A-Z_]+%$/.test(v)?'':v;}
-const PH_TOKEN=envVal('POSTHOG_PROJECT_TOKEN'),PH_HOST=envVal('POSTHOG_HOST'),ANALYTICS_OFF=envVal('RUNG_ANALYTICS')==='off';
+const PH_TOKEN=envVal('POSTHOG_PROJECT_TOKEN'),PH_HOST=envVal('POSTHOG_HOST'),ANALYTICS_OFF=envVal('SMOLO_ANALYTICS')==='off';
 const IS_DEV=/^(localhost|127\.0\.0\.1|\[::1\])?$/.test(location.hostname);
-const TK='rung.tester.v1',WK='rung.workout.v1';
+const TK='smolo.tester.v1',WK='smolo.workout.v1';
 const A={configured:!ANALYTICS_OFF&&!!(PH_TOKEN&&PH_HOST),started:false,on:false,tester:null,internal:false,saveErr:false};
 if(!ANALYTICS_OFF&&!A.configured&&IS_DEV){
   ['POSTHOG_PROJECT_TOKEN','POSTHOG_HOST'].forEach(function(k){
@@ -2825,12 +2793,12 @@ function displayMode(){
 }
 function stateProps(){
   const t=dayNum(ymd(new Date()));
-  return {rungs_climbed:S.rung,streak:S.streak,best_streak:S.best,workouts_total:S.sessions,streak_saves:S.saves,done_today:doneToday(),streak_at_risk:S.streak>0&&!doneToday(),
+  return {pebbles_dropped:S.pebbles,streak:S.streak,best_streak:S.best,workouts_total:S.sessions,streak_saves:S.saves,done_today:doneToday(),streak_at_risk:S.streak>0&&!doneToday(),
     days_since_last_workout:S.lastDone?t-dayNum(S.lastDone):null,days_since_joined:S.joined==null?null:t-S.joined};
 }
 function trackOpen(trigger){track('app_opened',Object.assign({trigger:trigger,display_mode:displayMode(),placed:S.placed},stateProps()));}
 function syncPerson(){
-  setPerson({rungs_climbed:S.rung,current_streak:S.streak,best_streak:S.best,workouts_total:S.sessions,last_workout_on:S.lastDone,
+  setPerson({pebbles_dropped:S.pebbles,current_streak:S.streak,best_streak:S.best,workouts_total:S.sessions,last_workout_on:S.lastDone,
     intensity_level:levelIndex(S.intensity)+1,minutes_setting:S.tune.mins,focus_setting:S.tune.focus,equipment:S.tune.gear,style_setting:S.tune.style,
     level:overallLv(S),level_push:lvOf(S,'push'),level_legs:lvOf(S,'legs'),level_core:lvOf(S,'core'),level_cardio:lvOf(S,'cardio'),low_impact:!!S.soft,checkin_done:!!S.based,counting:S.follow?'app':'self',pace:S.pace,sound_set:S.sound?S.kit:'off',music_service:S.music||'none',goal:S.goal||'none',encouragement:S.cheer!==false,warmup_seconds:prepOf(S).warm,cooldown_seconds:prepOf(S).cool});
 }
@@ -2844,8 +2812,8 @@ function trackStreak(ev){
 /* A workout in progress is noted on the device, so one that is cut off by closing the app can still be counted the next time it opens. */
 function workoutProps(){
   const p=SS.plan;
-  return {rung:SS.n,rung_title:SS.n?titleAt(SS.n):titleOf(SS.r),is_challenge:!!SS.challenge,floor:SS.n?floorOf(SS.n):null,level:overallLv(S),focus:p.label,is_practice:!!SS.practice,is_check:!!SS.r.check,moves_total:SS.steps.length,planned_minutes:p.mins,
-    goal:S.goal||'none',warmup_seconds:p.prep?p.prep.warm:30,cooldown_seconds:p.prep?p.prep.cool:0,counting:S.follow?'app':'self',mix:p.kind==='routine'?'favorite':(p.kind==='mix'?'custom':(p.kind==='rounds'?'coach_rounds':'coach')),favorite:SS.routine||null,rounds:p.rounds,moves_per_round:p.rounds>1?p.per:null,light_day:!!p.light,style:p.style,equipment:p.gear,intensity_level:levelIndex(SS.I)+1,minutes_setting:p.tune.mins,focus_setting:p.tune.focus};
+  return {pebble:SS.n,workout_title:SS.n?titleAt(SS.n):titleOf(SS.r),is_challenge:!!SS.challenge,stack:SS.n?stackOf(SS.n):null,level:overallLv(S),focus:p.label,is_practice:!!SS.practice,is_check:!!SS.r.check,moves_total:SS.steps.length,planned_minutes:p.mins,
+    goal:S.goal||'none',warmup_seconds:p.prep?p.prep.warm:30,cooldown_seconds:p.prep?p.prep.cool:0,counting:S.follow?'app':'self',mix:p.kind==='routine'?'favorite':(p.kind==='mix'?'custom':(p.kind==='rounds'?'pick_rounds':'pick')),favorite:SS.routine||null,rounds:p.rounds,moves_per_round:p.rounds>1?p.per:null,light_day:!!p.light,style:p.style,equipment:p.gear,intensity_level:levelIndex(SS.I)+1,minutes_setting:p.tune.mins,focus_setting:p.tune.focus};
 }
 function markWorkout(){
   if(!A.on||!SS||SS.result){return;}
@@ -3203,7 +3171,7 @@ function renderSfx(kit,name,x,secs,mode){
   playSfx(P,kit,name,x);
   return c.startRendering().then(function(buf){return buf.getChannelData(0);});
 }
-Object.assign(window.RungCore,{KITS:KITS,NOTE:NOTE,noteAt:noteAt,renderSfx:renderSfx,sfxLog:function(){return SFX_LOG;},blendPose:blendPose,lerpPose:lerpPose});
+Object.assign(window.SmoloCore,{KITS:KITS,NOTE:NOTE,noteAt:noteAt,renderSfx:renderSfx,sfxLog:function(){return SFX_LOG;},blendPose:blendPose,lerpPose:lerpPose});
 /* A set's sample: a count-in, two reps and a finish. A new sample cuts off the one before it. */
 let demoBus=null;
 function demoSfx(){
@@ -3240,7 +3208,7 @@ function wakeOn(){try{if(navigator.wakeLock&&navigator.wakeLock.request){navigat
 function wakeOff(){try{if(wake){wake.release();wake=null;}}catch(e){}}
 
 /* ---------- today and the ladder ---------- */
-function cur(){return S.rung+1;}
+function cur(){return S.pebbles+1;}
 /* A rung's name. The written rungs keep theirs; a bonus rung and the last rung of a floor say what they are; the rest are named for their work. */
 const DAY_NAME={'Legs':'Leg','All legs':'Leg','Front legs':'Front leg','Back legs':'Back leg','Arms':'Arm','Shoulders':'Shoulder','Abs':'Ab','Glutes':'Glute','Hips and core':'Hip and core','Check':'Test'};
 function dayName(label){return (DAY_NAME[label]||label)+' day';}
@@ -3249,8 +3217,8 @@ function titleAt(n){
   const p=planFor(n);return p.style==='stretch'?p.label:dayName(p.label);   /* the written names ("First shapes") said nothing about the workout, so they are gone (Everett, 10:20) */
 }
 /* What is open to this climber. A color or an outfit opens at its rung; the one in use always counts, so nobody loses what they already had. */
-function hueOpen(id){const n=giftRung('hue',id);return id==='yellow'||id===S.hue||!n||S.rung>=n;}
-function fitOpen(id){const n=giftRung('fit',id);return id==='own'||!n||S.rung>=n;}
+function hueOpen(id){const n=giftPebble('hue',id);return id==='yellow'||id===S.hue||!n||S.pebbles>=n;}
+function fitOpen(id){const n=giftPebble('fit',id);return id==='own'||!n||S.pebbles>=n;}
 function wear(ch){const f=fitOf(S.fit),k=f&&f[2]&&fitOpen(S.fit)?f[2]:null;if(!k){return ch;}const h=hueOf(S.hue)||HUES[0];return Object.assign({},ch,{top:k.top==='accent'?h[2]:k.top,bot:k.bot,shoe:k.shoe==='accent'?h[2]:k.shoe});}
 /* A rung's title and a section's name and goal, as they read at the climber's level. */
 function titleOf(r){const l=r.tt?lvOf(S,'push'):0;return l?r.tt[l-1]:r.t;}
@@ -3282,7 +3250,7 @@ function fitConsole(){
 }
 /* Today in three planes (0.26.0). Back: the number of the pebble to drop, huge and quiet. Middle: the pile, today's slot empty, and Smolo,
    yellow, over it; a tap on Smolo starts the workout. Front: the button. With the dials open the pile gives its room to them. */
-function paintTodayCard(c){
+function paintToday(c){
   const open=!c||dialsOpen(),wb=$('weekBtn'),done=doneToday();
   $('console').hidden=!open;$('tab-today').dataset.adj=open?'1':'0';$('tuneRow').setAttribute('aria-pressed',open?'true':'false');$('tuneHide').hidden=!open||!c;
   $('pileBox').classList.toggle('under',open);
@@ -3290,7 +3258,7 @@ function paintTodayCard(c){
   wb.setAttribute('aria-label',(done?'Today is done. ':'')+'This week. Open your streak');
   fitConsole();
   if(open||!c){return;}
-  const fl=floorOf(c),n=Math.max(0,Math.min(10,S.rung-fl*10)),slot=(c-1)%10,x=PILE_AT[slot][0]+1.5,y=PILE_AT[slot][1]-22;
+  const fl=stackOf(c),n=Math.max(0,Math.min(10,S.pebbles-fl*10)),slot=(c-1)%10,x=PILE_AT[slot][0]+1.5,y=PILE_AT[slot][1]-22;
   $('todayNumHost').innerHTML=bigNum(c,'todayNum');
   $('pileHost').innerHTML=pileMarkup(n,{today:slot,test:nextTestSlot(c),gifts:giftSlots(fl),smolo:!done})+
     (done?'':'<button class="smolo" id="smolo" aria-label="'+todayLabel()+'" style="left:'+((x+3)/108*100).toFixed(2)+'%;top:'+((y+27)/105*100).toFixed(2)+'%"></button>');
@@ -3322,7 +3290,7 @@ function openStreak(src){
   if(S.best>n){facts.push('Best: '+S.best+' days');}
   facts.push(S.saves+(S.saves===1?' streak save':' streak saves')+(S.saves>0?', each covers a missed day':''));
   if(lit&&!done&&!psd&&rl===0){facts.push(hrs+(hrs===1?' hour':' hours')+' left today');}
-  openSheet('<div class="sw"><span class="sw-rail l" aria-hidden="true"></span><span class="sw-rail r" aria-hidden="true"></span><button class="sw-x" data-a="x" aria-label="Close">'+XICON+'</button>'+
+  openSheet('<div class="sw"><button class="sw-x" data-a="x" aria-label="Close">'+XICON+'</button>'+
     '<div class="sw-hero"><span class="sw-fig" id="swFig" aria-hidden="true"></span>'+flame+'</div>'+
     '<p class="sw-n" role="img" aria-label="'+n+' day streak"><b id="swN">'+n+'</b><span>day streak</span></p>'+
     '<p class="sw-line">'+line+'</p>'+
@@ -3361,22 +3329,22 @@ function setDials(open,src){
 function btnLabel(){const b=$('todayBtn');b.setAttribute('aria-label',b.textContent);}
 /* The first pebble of the current stack that holds a test, at or after the one to drop now: it is flagged in the pile. */
 function nextTestSlot(c){
-  const fl=floorOf(c);
+  const fl=stackOf(c);
   for(let n=c;n<=fl*10+10;n++){try{if(planFor(n).steps.some(function(st){return st.kind==='test';})){return (n-1)%10;}}catch(e){return -1;}}
   return -1;
 }
 function todayLabel(){
   if(doneToday()){return 'Drop another pebble';}
-  if(!S.rung){let m=3;try{m=planFor(cur()).mins;}catch(e){}return 'Start '+m+' min';}
+  if(!S.pebbles){let m=3;try{m=planFor(cur()).mins;}catch(e){}return 'Start '+m+' min';}
   return 'Drop today’s pebble';
 }
 function renderToday(){
   const c=cur(),btn=$('todayBtn');
-  paintTodayCard(c);
+  paintToday(c);
   let gifts='';
-  for(let k=0;k<10;k++){const n=floorOf(c)*10+k+1,gf=giftAt(n);if(gf&&n>S.rung){gifts+=' '+giftName(gf)+' at pebble '+n+'.';}}
-  $('progBtn').setAttribute('aria-label','Pebble '+c+', '+floorName(floorOf(c)).toLowerCase()+'.'+gifts+' Open the trail');
-  $('todayEye').textContent='Pebble '+c;$('todaySec').textContent=floorName(floorOf(c));
+  for(let k=0;k<10;k++){const n=stackOf(c)*10+k+1,gf=giftAt(n);if(gf&&n>S.pebbles){gifts+=' '+giftName(gf)+' at pebble '+n+'.';}}
+  $('progBtn').setAttribute('aria-label','Pebble '+c+', '+stackName(stackOf(c)).toLowerCase()+'.'+gifts+' Open the trail');
+  $('todayEye').textContent='Pebble '+c;$('todaySec').textContent=stackName(stackOf(c));
   /* with today done the page is about tomorrow, and says so in the title */
   $('todayTitle').textContent=(doneToday()&&!dialsOpen()?'Tomorrow: ':'')+titleAt(c);
   $('todaySub').textContent='';
@@ -3385,12 +3353,12 @@ function renderToday(){
 }
 /* The Trail (0.26.0; it was the ladder). The current pile, large, at the top; under it the current stack's ten workouts as a list;
    under that, every finished stack as a small pile. No rail and no winding path. */
-function renderLadder(){
-  const c=cur(),fl=floorOf(c),lo=fl*10+1,hi=fl*10+10,n=Math.max(0,Math.min(10,S.rung-fl*10)),top=giftAt(hi);
+function renderTrail(){
+  const c=cur(),fl=stackOf(c),lo=fl*10+1,hi=fl*10+10,n=Math.max(0,Math.min(10,S.pebbles-fl*10)),top=giftAt(hi);
   let h='<div class="tr-top">'+bigNum(fl+1)+'<div class="pilehost">'+pileMarkup(n,{today:doneToday()?-1:(c-1)%10,test:nextTestSlot(c),gifts:giftSlots(fl),smolo:false})+'</div></div>'+
-    '<div class="tr-h"><b>'+floorName(fl)+'</b><span>'+n+' of 10 dropped</span>'+(top?'<span class="tr-gift">'+giftChip(top)+'At the top: '+giftPhrase(top)+'</span>':'')+'</div>';
+    '<div class="tr-h"><b>'+stackName(fl)+'</b><span>'+n+' of 10 dropped</span>'+(top?'<span class="tr-gift">'+giftChip(top)+'At the top: '+giftPhrase(top)+'</span>':'')+'</div>';
   for(let k=lo;k<=hi;k++){
-    const st=k<=S.rung?'done':(k===c?'now':'locked'),plan=planFor(k),g=giftAt(k);
+    const st=k<=S.pebbles?'done':(k===c?'now':'locked'),plan=planFor(k),g=giftAt(k);
     const sub=st==='done'?'':plan.label+', '+plan.mins+' min';
     const right=st==='done'?ICON.tick:(st==='now'?'<span class="here">Start</span>':ICON.lock);
     h+='<button class="trw '+st+'" data-n="'+k+'" aria-label="Pebble '+k+', '+titleAt(k)+', '+(st==='done'?'dropped':st==='now'?'next up':'locked')+(g?'. Unlocks '+giftName(g):'')+'">'+
@@ -3398,9 +3366,9 @@ function renderLadder(){
   }
   if(fl>0){
     h+='<p class="tr-sub">Finished stacks</p>';
-    for(let k=fl-1;k>=0;k--){h+='<div class="tr-row"><div class="pilehost">'+pileMarkup(10,{cls:'mini',smolo:false})+'</div><b>'+floorName(k)+'</b><span>Pebbles '+(k*10+1)+' to '+(k*10+10)+'</span></div>';}
+    for(let k=fl-1;k>=0;k--){h+='<div class="tr-row"><div class="pilehost">'+pileMarkup(10,{cls:'mini',smolo:false})+'</div><b>'+stackName(k)+'</b><span>Pebbles '+(k*10+1)+' to '+(k*10+10)+'</span></div>';}
   }
-  $('ladder').innerHTML=h;
+  $('trail').innerHTML=h;
 }
 /* A gift drawn small: the color itself, an outfit as a two-tone tile, a streak save as a shield. */
 function giftChip(g){
@@ -3415,14 +3383,14 @@ function openHue(src){
   if(!$('scrim').hidden){closeSheet();}
   track('color_opened',{source:src||'you',color:S.hue});
   let pg=HUES.findIndex(function(h){return h[0]===S.hue;})>=BASE_HUES?1:0;
-  const grid=function(){return HUES.slice(pg?BASE_HUES:0,pg?HUES.length:BASE_HUES).map(function(h){const open=hueOpen(h[0]),n=giftRung('hue',h[0]);return '<button class="hue'+(open?'':' locked')+(h[3]?' look':'')+'" data-hue="'+h[0]+'" aria-pressed="'+(S.hue===h[0])+'"'+(open?'':' aria-label="'+h[1]+', unlocks at pebble '+n+'"')+'><i style="background:'+(h[3]||h[2])+'">'+(open?'':ICON.lock)+'</i>'+(open?h[1]:(h[3]?h[1]+' · pebble '+n:'Pebble '+n))+'</button>';}).join('');};
+  const grid=function(){return HUES.slice(pg?BASE_HUES:0,pg?HUES.length:BASE_HUES).map(function(h){const open=hueOpen(h[0]),n=giftPebble('hue',h[0]);return '<button class="hue'+(open?'':' locked')+(h[3]?' look':'')+'" data-hue="'+h[0]+'" aria-pressed="'+(S.hue===h[0])+'"'+(open?'':' aria-label="'+h[1]+', unlocks at pebble '+n+'"')+'><i style="background:'+(h[3]||h[2])+'">'+(open?'':ICON.lock)+'</i>'+(open?h[1]:(h[3]?h[1]+' · pebble '+n:'Pebble '+n))+'</button>';}).join('');};
   const pager=function(){return pg?'First colors':'Summit looks, from pebble 100';};
   openSheet('<h2 class="h1" id="hueH">'+(pg?'Summit looks':'App color')+'</h2><div class="hues" id="hues">'+grid()+'</div><button class="link huepg" id="huePg" data-a="pg">'+pager()+'</button>'+
     '<button class="btn primary wide" data-a="x" style="margin-top:16px">Done</button>','hue',function(el){
     el.addEventListener('click',function(e){
       const h=e.target.closest('.hue');
-      if(e.target.closest('[data-a="pg"]')){pg=pg?0:1;sfx('tick');haptic(10);$('hues').innerHTML=grid();$('huePg').textContent=pager();$('hueH').textContent=pg?'Summit looks':'App color';track('color_page',{page:pg?'summit':'first'});return;}
-      if(h&&h.classList.contains('locked')){toast(hueOf(h.dataset.hue)[1]+' unlocks when you drop pebble '+giftRung('hue',h.dataset.hue)+'.');return;}
+      if(e.target.closest('[data-a="pg"]')){pg=pg?0:1;sfx('tick');haptic(10);$('hues').innerHTML=grid();$('huePg').textContent=pager();$('hueH').textContent=pg?'Summit looks':'App color';track('color_page',{page:pg?'looks':'first'});return;}
+      if(h&&h.classList.contains('locked')){toast(hueOf(h.dataset.hue)[1]+' unlocks when you drop pebble '+giftPebble('hue',h.dataset.hue)+'.');return;}
       if(h&&hueOf(h.dataset.hue)){
         const was=S.hue;S.hue=h.dataset.hue;save();applyHue();sfx('tick');haptic(12);
         if(was!==S.hue){track('color_set',{color:S.hue,was:was,source:src||'you'});setPerson({app_color:S.hue});syncPerson();}
@@ -3562,17 +3530,17 @@ function moodFor(plan,r,I){
   if(plan.focus==='core'||plan.focus==='abs'){return ['steady','slow, controlled core work','core'];}
   return ['upbeat','a'+(/^[aeiou]/.test(what)?'n ':' ')+what+' workout','default'];
 }
-Object.assign(window.RungCore,{MOODS:MOODS,MUSIC:MUSIC,moodFor:moodFor});
+Object.assign(window.SmoloCore,{MOODS:MOODS,MUSIC:MUSIC,moodFor:moodFor});
 function openMusic(src){
   if(!$('scrim').hidden||(SS&&!musicFirst())){return;}
   if(!S.placed){openPlacement();return;}
   /* before the first move of a workout it fits that workout (a favorite too); from Today, the next rung */
-  const c=SS?SS.n:cur(),n=c,r=SS?SS.r:rungAt(n),plan=SS?SS.plan:planFor(n),fit=moodFor(plan,r,SS?SS.I:S.intensity);let mood=fit[0];
+  const c=SS?SS.n:cur(),n=c,r=SS?SS.r:workoutAt(n),plan=SS?SS.plan:planFor(n),fit=moodFor(plan,r,SS?SS.I:S.intensity);let mood=fit[0];
   const nameOf=function(id){return MOODS.find(function(m){return m[0]===id;})[1];};
   const order=S.music==='apple'?['apple','spotify']:['spotify','apple'];
   /* Framed (as inside Claude) the link is left plain for the viewer to open. On its own page it opens a new tab, so Rung stays where it is. */
   let framed=true;try{framed=window.self!==window.top;}catch(e){}
-  track('music_opened',{source:src||'today',mood:mood,reason:fit[2],rung:c||null,style:plan.style,focus:plan.focus,rounds:plan.rounds,planned_minutes:plan.mins,light_day:!!plan.light,saved_service:S.music||'none'});
+  track('music_opened',{source:src||'today',mood:mood,reason:fit[2],pebble:c||null,style:plan.style,focus:plan.focus,rounds:plan.rounds,planned_minutes:plan.mins,light_day:!!plan.light,saved_service:S.music||'none'});
   openSheet('<h2 class="h1">Music for this workout</h2><p class="sub mu-why vh"><b>'+nameOf(mood)+'</b> fits '+fit[1]+'.</p>'+
     '<div class="moods" role="group" aria-label="Mood">'+MOODS.map(function(m){return '<button class="mood'+(m[0]===mood?' match':'')+'" data-mood="'+m[0]+'"'+(m[0]===mood?' aria-label="'+m[1]+', the match for this workout"':'')+'>'+m[1]+'</button>';}).join('')+'</div>'+
     '<div class="stage mu-stage" id="muFig" aria-hidden="true"></div>'+
@@ -3595,7 +3563,7 @@ function openMusic(src){
       if(mb){
         if(mb.dataset.mood!==mood){
           mood=mb.dataset.mood;primeAudio();sfx('tick',noteAt(MOODS.findIndex(function(m){return m[0]===mood;}),4));haptic(12);paint();fig();
-          track('music_mood_picked',{mood:mood,coach_mood:fit[0]});
+          track('music_mood_picked',{mood:mood,fitting_mood:fit[0]});
         }
         return;
       }
@@ -3603,7 +3571,7 @@ function openMusic(src){
         /* The link does the opening. Rung only remembers which app it was, and gets its sheet out of the way for the walk back. */
         const svc=a.dataset.svc,first=S.music!==svc;
         S.music=svc;save();
-        track('music_link_opened',{service:svc,mood:mood,coach_mood:fit[0],matched:mood===fit[0],playlist:MUSIC[svc].lists[mood][1],source:src||'today'});
+        track('music_link_opened',{service:svc,mood:mood,fitting_mood:fit[0],matched:mood===fit[0],playlist:MUSIC[svc].lists[mood][1],source:src||'today'});
         if(first){setPerson({music_service:svc});}
         setTimeout(function(){if($('scrim').dataset.kind==='music'&&!$('scrim').hidden){closeSheet();}},600);
         return;
@@ -3612,22 +3580,22 @@ function openMusic(src){
     });
   });
 }
-function openChars(src){
+function openOutfit(src){
   if(SS){return;}
   if(!$('scrim').hidden){closeSheet();}
-  track('characters_opened',{source:src||'you'});
-  const fits=function(){return FITS.map(function(f){const open=fitOpen(f[0]),n=giftRung('fit',f[0]);return '<button class="mood'+(open?'':' locked')+'" data-fit="'+f[0]+'" aria-pressed="'+(S.fit===f[0])+'"'+(open?'':' aria-label="'+f[1]+' outfit, unlocks at pebble '+n+'"')+'>'+(open?f[1]:ICON.lock+'Pebble '+n)+'</button>';}).join('');};
+  track('outfit_opened',{source:src||'you'});
+  const fits=function(){return FITS.map(function(f){const open=fitOpen(f[0]),n=giftPebble('fit',f[0]);return '<button class="mood'+(open?'':' locked')+'" data-fit="'+f[0]+'" aria-pressed="'+(S.fit===f[0])+'"'+(open?'':' aria-label="'+f[1]+' outfit, unlocks at pebble '+n+'"')+'>'+(open?f[1]:ICON.lock+'Pebble '+n)+'</button>';}).join('');};
   /* 0.26.0: one figure, so this sheet is only its outfit */
   openSheet('<h2 class="h1">Outfit</h2><div class="fit-fig" id="fitFig" aria-hidden="true"></div>'+
     '<div class="fitrow" id="fitRow" role="group" aria-label="Outfit">'+fits()+'</div>'+
-    '<button class="btn primary wide" data-a="x" style="margin-top:16px">Done</button>','chars',function(el){
+    '<button class="btn primary wide" data-a="x" style="margin-top:16px">Done</button>','outfit',function(el){
     let stop=runFig($('fitFig'),'jacks','',null,null);
     if(sheetStop){sheetStop();}
     sheetStop=function(){stop();};
     el.addEventListener('click',function(e){
       const f=e.target.closest('[data-fit]');
       if(f){
-        if(f.classList.contains('locked')){toast('The '+fitOf(f.dataset.fit)[1]+' outfit unlocks when you drop pebble '+giftRung('fit',f.dataset.fit)+'.');return;}
+        if(f.classList.contains('locked')){toast('The '+fitOf(f.dataset.fit)[1]+' outfit unlocks when you drop pebble '+giftPebble('fit',f.dataset.fit)+'.');return;}
         if(S.fit!==f.dataset.fit){S.fit=f.dataset.fit;save();sfx('tick',NOTE.E5);haptic(12);track('outfit_set',{outfit:S.fit,source:src||'you'});}
         $('fitRow').innerHTML=fits();stop();stop=runFig($('fitFig'),'jacks','',null,null);renderAll();return;
       }
@@ -3701,17 +3669,17 @@ function openCheckin(src,opt){
     }
     if(first&&i===W+1){
       /* the program: the strip above, the first week, the next workout, and the pile with what has dropped so far */
-      const c=cur(),m=S.tune.mins||timeRest(),d=planDays(S),names=[],fl=floorOf(c),nst=Math.max(0,Math.min(10,S.rung-fl*10)),done=doneToday(),slot=(c-1)%10,x=PILE_AT[slot][0]+1.5,y=PILE_AT[slot][1]-22;
-      for(let k=1;k<=d;k++){names.push(dayName(rungAt(k).f).replace(/ day$/,''));}
+      const c=cur(),m=S.tune.mins||timeRest(),d=planDays(S),names=[],fl=stackOf(c),nst=Math.max(0,Math.min(10,S.pebbles-fl*10)),done=doneToday(),slot=(c-1)%10,x=PILE_AT[slot][0]+1.5,y=PILE_AT[slot][1]-22;
+      for(let k=1;k<=d;k++){names.push(dayName(workoutAt(k).f).replace(/ day$/,''));}
       return '<div class="pg-pile">'+bigNum(c)+'<div class="pilehost">'+pileMarkup(nst,{today:slot,smolo:!done})+
           (done?'':'<button class="smolo" data-a="begin" aria-label="Start '+m+' min" style="left:'+((x+3)/108*100).toFixed(2)+'%;top:'+((y+27)/105*100).toFixed(2)+'%"></button>')+'</div></div>'+
-        '<p class="pg-k">Your first week</p><div class="week pg-week" role="img" aria-label="'+d+' workouts: '+names.join(', ')+'">'+names.map(function(nm,k){return '<span'+(k===S.rung?' class="td"':'')+'>'+weekPeb(k<S.rung?'stone':(k===S.rung&&!done?'due':'none'))+nm+'</span>';}).join('')+'</div>'+
+        '<p class="pg-k">Your first week</p><div class="week pg-week" role="img" aria-label="'+d+' workouts: '+names.join(', ')+'">'+names.map(function(nm,k){return '<span'+(k===S.pebbles?' class="td"':'')+'>'+weekPeb(k<S.pebbles?'stone':(k===S.pebbles&&!done?'due':'none'))+nm+'</span>';}).join('')+'</div>'+
         '<p class="pg-k">'+(done?'Next':'Today')+'</p><p class="pg-today">'+titleAt(c)+', '+m+' min</p>'+
         (done?'<button class="btn primary wide" data-a="fin" style="margin-top:14px">Done</button>':'<button class="btn primary wide" data-a="begin" style="margin-top:14px">Start '+m+' min</button>')+
         '<div class="ci-foot"><button class="link" data-a="back">Back</button><span></span></div>';
     }
     if(first&&i===W){
-      const f=[1,2,3,4].map(function(k){return rungAt(k).f;});
+      const f=[1,2,3,4].map(function(k){return workoutAt(k).f;});
       return '<div class="ci-top"><h2 class="h1">How long is a usual workout?</h2><p class="sub">Today: '+f[0].toLowerCase()+'. Next: '+f[1].toLowerCase()+', then '+f[2].toLowerCase()+', then '+f[3].toLowerCase()+'.</p></div>'+
         '<div class="ci-tiles two six">'+SETUP_MINS.map(function(m){
           /* a stopwatch with a 30-minute face: the sweep is the length, the number is inside it. No XP here: a new person has not met it yet. */
@@ -3908,13 +3876,13 @@ function openLevels(src){
     });
   });
 }
-function openRung(n,src){
+function openWorkout(n,src){
   const c=cur();
   if(!S.placed){openPlacement();return;}
-  if(n===c){startSession(n,false,src||'ladder');return;}
-  if(n>S.rung){toast(c?'Drop pebble '+c+' first.':'That pebble is locked.');return;}
+  if(n===c){startSession(n,false,src||'trail');return;}
+  if(n>S.pebbles){toast(c?'Drop pebble '+c+' first.':'That pebble is locked.');return;}
   openSheet('<p class="eyebrow">Pebble '+n+', dropped</p><h2 class="h1">'+titleAt(n)+'</h2>'+
-    '<button class="btn primary wide" data-a="go">Repeat this workout</button><button class="btn wide" data-a="x">Close</button>','rung',function(el){
+    '<button class="btn primary wide" data-a="go">Repeat this workout</button><button class="btn wide" data-a="x">Close</button>','workout',function(el){
     el.addEventListener('click',function(e){
       const b=e.target.closest('[data-a]');if(!b){return;}
       closeSheet();if(b.dataset.a==='go'){startSession(n,true,'repeat');}
@@ -3937,7 +3905,7 @@ function renderYou(){
     if(on){pinTiles+='<div class="stat pin"><b>'+(v==null?'–':(p[2]?fmtHold(v):v))+'</b><span>'+p[1]+(v==null?', no best yet':(p[2]?', longest hold':', best set'))+'</span></div>';}
   });
   $('you').innerHTML='<h1 class="h1">Your pile</h1><p class="sub" id="saveLine"></p>'+
-    '<div class="stats">'+pinTiles+'<div class="stat"><b>'+S.rung+'</b><span>Pebbles dropped</span></div><div class="stat"><b>'+S.best+'</b><span>Best streak, days</span></div>'+
+    '<div class="stats">'+pinTiles+'<div class="stat"><b>'+S.pebbles+'</b><span>Pebbles dropped</span></div><div class="stat"><b>'+S.best+'</b><span>Best streak, days</span></div>'+
     '<div class="stat"><b>'+S.sessions+'</b><span>Workouts</span></div><div class="stat"><b>'+Math.round(S.minutes)+'</b><span>Minutes moved</span></div></div>'+
     '<h2 class="h2">Favorites</h2><div class="favs">'+ROUTINES.map(function(rt){
       const p=routinePlan(rt,S),n=S.favs[rt.id]||0;
@@ -3949,7 +3917,7 @@ function renderYou(){
     (A.on?'<h2 class="h2">Test version</h2><p class="sub">Your activity in the app is shared with the maker of '+BRAND+' to improve it. You can turn that off in Settings below.</p>':
       '<h2 class="h2">Testing '+BRAND+' for someone?</h2><p class="sub">Send your numbers to whoever shared it.</p>'+
       '<button class="btn wide" data-a="numbers" style="margin-top:12px">Copy my numbers</button>')+
-    '<h2 class="h2">Settings</h2><div class="rows"><button class="rowbtn" data-a="levels"><span>Your level</span><b>'+(S.based?LV_NAMES[overallLv(S)]:'Set it')+'</b></button><button class="rowbtn" data-a="chars"><span>Outfit</span><b>'+((fitOf(S.fit)&&fitOpen(S.fit)?fitOf(S.fit):FITS[0])[1])+'</b></button><button class="rowbtn" data-a="hue"><span>App color</span><b>'+(hueOf(S.hue)||HUES[0])[1]+'</b></button><button class="rowbtn" data-a="theme"><span>Light or dark</span><b>'+({light:'Light',dark:'Dark'}[S.theme]||'Match phone')+'</b></button>'+
+    '<h2 class="h2">Settings</h2><div class="rows"><button class="rowbtn" data-a="levels"><span>Your level</span><b>'+(S.based?LV_NAMES[overallLv(S)]:'Set it')+'</b></button><button class="rowbtn" data-a="outfit"><span>Outfit</span><b>'+((fitOf(S.fit)&&fitOpen(S.fit)?fitOf(S.fit):FITS[0])[1])+'</b></button><button class="rowbtn" data-a="hue"><span>App color</span><b>'+(hueOf(S.hue)||HUES[0])[1]+'</b></button><button class="rowbtn" data-a="theme"><span>Light or dark</span><b>'+({light:'Light',dark:'Dark'}[S.theme]||'Match phone')+'</b></button>'+
     '<button class="rowbtn" data-a="goal"><span>Your goal'+(S.goals.length>1?'s':'')+'</span><b>'+(goalLead()?goalLead()[1]+(S.goals.length>1?' +'+(S.goals.length-1):''):'Set it')+'</b></button>'+
     '<button class="rowbtn" data-a="ends"><span>Warm-up and cool-down</span><b>'+endText(prepOf(S).warm)+', '+endText(prepOf(S).cool).toLowerCase()+'</b></button>'+
     '<button class="rowbtn" data-a="sound"><span>Sounds</span><b>'+(S.sound?KITS[S.kit].name:'Off')+'</b></button>'+
@@ -4047,7 +4015,7 @@ function openPause(){
 function testerLine(){
   const t=dayNum(ymd(new Date()));let active=0;
   for(let d=t-6;d<=t;d++){if((S.did[fromDayNum(d)]||0)>0){active++;}}
-  return BRAND+' numbers: active '+active+' of the last 7 days, '+S.rung+' pebbles dropped, streak '+S.streak+' (best '+S.best+'), streak repairs '+S.repairs+', posts copied '+S.shares+'.';
+  return BRAND+' numbers: active '+active+' of the last 7 days, '+S.pebbles+' pebbles dropped, streak '+S.streak+' (best '+S.best+'), streak repairs '+S.repairs+', posts copied '+S.shares+'.';
 }
 /* ---- backup code (0.21.0) ----
    Progress lives in this browser, and a browser can clear it. A backup code is all of that progress as text: kept somewhere safe it brings everything
@@ -4063,7 +4031,7 @@ function readBackup(code){
   }catch(e){return null;}
 }
 function openBackup(src){
-  track('backup_opened',{source:src||'you_tab',rungs_climbed:S.rung,workouts_total:S.sessions});
+  track('backup_opened',{source:src||'you_tab',pebbles_dropped:S.pebbles,workouts_total:S.sessions});
   openSheet('<h2 class="h1">Keep your progress safe</h2><p class="sub">Your progress lives in this browser. This code is all of it. Keep a copy, or paste it on another phone to carry on there.</p>'+
     '<button class="btn primary wide" data-a="copy">Copy my code</button>'+
     '<p class="mk" id="bkL">Have a code? Paste it here</p><textarea class="bk-in" id="bkIn" rows="3" aria-labelledby="bkL" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>'+
@@ -4076,17 +4044,17 @@ function openBackup(src){
       const b=e.target.closest('[data-a]');if(!b){return;}
       const a=b.dataset.a;
       if(a==='x'){closeSheet();return;}
-      if(a==='copy'){track('backup_copied',{rungs_climbed:S.rung});copyText(backupCode(),'Copied. Paste it somewhere you will find it.');return;}
+      if(a==='copy'){track('backup_copied',{pebbles_dropped:S.pebbles});copyText(backupCode(),'Copied. Paste it somewhere you will find it.');return;}
       if(a==='restore'){
         if(armed){
           const st=armed;st.epoch=Math.max(st.epoch||0,S.epoch||0)+1;   /* the restored progress is the newest there is, here and on the account */
-          track('backup_restored',{rungs_climbed:st.rung,streak:st.streak,workouts_total:st.sessions});
+          track('backup_restored',{pebbles_dropped:st.pebbles,streak:st.streak,workouts_total:st.sessions});
           closeSheet();adopt(st);save();syncPerson();showTab('today');toast('Progress restored.');return;
         }
         const st=readBackup(inp.value);
         if(!st){msg.textContent='That code didn’t work. Paste all of it, starting with SMOLO1.';return;}
         armed=st;btn.textContent='Replace my progress';
-        msg.textContent='This code holds '+st.rung+(st.rung===1?' pebble, ':' pebbles, ')+'and a '+st.streak+'-day streak. Restoring replaces what is on this phone.';
+        msg.textContent='This code holds '+st.pebbles+(st.pebbles===1?' pebble, ':' pebbles, ')+'and a '+st.streak+'-day streak. Restoring replaces what is on this phone.';
       }
     });
   });
@@ -4099,7 +4067,7 @@ function openReset(){
       const b=e.target.closest('[data-a]');if(!b){return;}
       closeSheet();
       if(b.dataset.a==='yes'){
-        track('progress_reset',{rungs_climbed:S.rung,streak:S.streak,workouts_total:S.sessions});
+        track('progress_reset',{pebbles_dropped:S.pebbles,streak:S.streak,workouts_total:S.sessions});
         const ep=S.epoch+1,keep={sound:S.sound,kit:S.kit,haptics:S.haptics,follow:S.follow,pace:S.pace,music:S.music,cheer:S.cheer,prep:S.prep,hue:S.hue,dials:S.dials};S=fresh();S.epoch=ep;Object.assign(S,keep);save();syncPerson();showTab('today');openPlacement();
       }
     });
@@ -4109,7 +4077,7 @@ function renderAll(){
   $('app').classList.toggle('nohx',S.haptics===false);
   paintLevelChip();
   renderTop();renderToday();paintConsole();renderPlan();
-  if(TAB==='ladder'){renderLadder();}
+  if(TAB==='trail'){renderTrail();}
   if(TAB==='you'){renderYou();}
   if(TAB==='stats'){renderStats();}
 }
@@ -4141,19 +4109,19 @@ function renderStats(){
     (d?'<p class="sub" id="stSince">Moves are counted from '+d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+'.</p>':'');
   const q=$('stQ');if(q){q.value=STQ;}
 }
-const TABS=['today','ladder','stats','you'];
+const TABS=['today','trail','stats','you'];
 function showTab(t){
   if(TABS.indexOf(t)<0){t='today';}
   if(panelOpen()){closeSheet();}
   hudHide(0);
-  const NAVO=['ladder','today','stats','you'],was=TAB,pane=$('tab-'+t);
+  const NAVO=['trail','today','stats','you'],was=TAB,pane=$('tab-'+t);
   pane.classList.remove('from-l','from-r');
   if(was&&was!==t){pane.classList.add(NAVO.indexOf(t)>NAVO.indexOf(was)?'from-r':'from-l');}
   TAB=t;
   TABS.forEach(k=>{$('tab-'+k).hidden=k!==t;});
   $('nav').querySelectorAll('button').forEach(b=>{if(b.dataset.tab===t){b.setAttribute('aria-current','page');}else{b.removeAttribute('aria-current');}});
   renderAll();
-  if(t==='ladder'){$('ladderScroll').scrollTop=0;}
+  if(t==='trail'){$('trailScroll').scrollTop=0;}
   if(t!=='you'){favCardStop();}
   if(t==='today'){hintDials();}
 }
@@ -4188,7 +4156,7 @@ function stepEye(i){
 function trailKey(s){return s.part||s.tk||(SS.plan.rounds>1?(s.round?'r'+s.round:'warm'):'main');}
 /* Between moves the screen says one thing: REST, in the line lettering, with the seconds left under it.
    What comes next is still there for a screen reader. */
-const RESTWORD='<svg class="rt-logo box" viewBox="0 0 105 24" fill="none" stroke-width="3" aria-hidden="true">'+
+const RESTWORD='<svg class="rt-wd box" viewBox="0 0 105 24" fill="none" stroke-width="3" aria-hidden="true">'+
   '<g class="rtc" style="--k:0"><path class="wm-l" d="M1.5 24V1.5H16.5V12.75M1.5 12.75H22.5V24"/></g>'+
   '<g class="rtc" style="--k:1"><path class="wm-l" d="M24 1.5H1.5V22.5H24M1.5 12H16.5"/></g>'+
   '<g class="rtc" style="--k:2"><path class="wm-l" d="M24 1.5H1.5V12H22.5V22.5H0"/></g>'+
@@ -4245,7 +4213,7 @@ function restWordMs(rs){return Math.max(0,Math.min(REST_WORD_MS,rs*1000-REST_NEX
 function restNext(){const el=document.querySelector('#sBody .resttake');if(el&&el.querySelector('.rt-next')){el.classList.add('nx');}}
 /* the word starts as one box, every letter in the same cell, and opens out into REST */
 function restOpen(){
-  const w=document.querySelector('#sBody .rt-logo');
+  const w=document.querySelector('#sBody .rt-wd');
   if(!w){return;}
   if(REDUCED){w.classList.remove('box');return;}
   setTimeout(function(){if(w.isConnected){w.classList.remove('box');}},230);
@@ -4387,7 +4355,7 @@ function leftText(){
   const m=Math.max(1,Math.round(t/60));
   return m+' min to go.';
 }
-Object.assign(window.RungCore,{amtText:amtText,CHEER:CHEER,said:function(){return SAID;}});
+Object.assign(window.SmoloCore,{amtText:amtText,CHEER:CHEER,said:function(){return SAID;}});
 function repsPerLoop(fg){return fg.kf.length===4?2:1;}   /* a four-frame figure shows one rep on each side */
 function repMs(mv){const fg=FIGS[mv.fig];return fg.ms/repsPerLoop(fg)*S.pace;}
 function paceText(mv){return (repMs(mv)/1000).toFixed(1)+' s a rep';}
@@ -4524,12 +4492,12 @@ function setFollow(on,src){
   if(SS&&SS.phase==='move'&&SS.steps[SS.i].kind==='reps'){clearTick();SS.sub='idle';renderSession();}
 }
 function startSession(n,practice,src,key,rt){
-  const r=rt?{t:rt.name,f:rt.f,m:[]}:(key?checkRung(key):rungAt(n)),plan=rt?routinePlan(rt,S):(key?buildPlan(S,1,undefined,r):planFor(n));
+  const r=rt?{t:rt.name,f:rt.f,m:[]}:(key?testWorkout(key):workoutAt(n)),plan=rt?routinePlan(rt,S):(key?buildPlan(S,1,undefined,r):planFor(n));
   if(key||rt){n=0;practice=true;}
   hudHide(0);
   SS={n:n,r:r,practice:practice,challenge:!!key,routine:rt?rt.id:null,rt:rt||null,from:src||'',plan:plan,steps:plan.steps,I:S.intensity,i:0,phase:'move',sub:'idle',t0:Date.now(),stepT0:Date.now(),tick:null,stop:null,count:0,result:null,paused:false,pc:null,early:false,cut:0};
   primeAudio();wakeOn();
-  track('workout_started',Object.assign(workoutProps(),{source:src||'ladder',streak_before:S.streak,workouts_before:S.sessions,done_today_already:doneToday()}));
+  track('workout_started',Object.assign(workoutProps(),{source:src||'trail',streak_before:S.streak,workouts_before:S.sessions,done_today_already:doneToday()}));
   $('sSegs').classList.toggle('many',plan.steps.length>16);$('sSegs').classList.toggle('lots',plan.steps.length>40);
   favCardStop();
   $('session').hidden=false;renderSession();
@@ -4615,7 +4583,7 @@ function openMore(){
 function addMore(focus,mins){
   if(!SS){return;}
   const tmp=normalize(Object.assign({},S,{tune:{mins:mins,focus:focus,gear:S.tune.gear,style:'strength',seed:Date.now()%9973}}));
-  const p=buildPlan(tmp,SS.n||1,undefined,rungAt(SS.n||1));
+  const p=buildPlan(tmp,SS.n||1,undefined,workoutAt(SS.n||1));
   const extra=p.steps.filter(function(x){return !x.part&&x.kind!=='test';}).map(function(x){const y=Object.assign({},x);y.round=0;y.done=false;y.more=true;return y;});
   if(!extra.length){if(SS.paused){resumeSession();}return;}
   const at=SS.phase==='feel'?SS.steps.length:SS.i;
@@ -4829,7 +4797,7 @@ function learnWork(){
     S.work[id]=workClamp(id,to);
     track('working_amount_changed',{move:id,from:was,to:S.work[id],by:st.max?'max_set':'stopped_early',got:st.got});
     /* the top of the range: the next step of the ladder takes this move's place from the next workout on */
-    if(st.max&&LADDER[id]&&!S.up[id]&&S.work[id]>=(reps?WORK_TOP:HOLD_TOP)){S.up[id]=LADDER[id];out[out.length-1].up=LADDER[id];track('move_stepped_up',{from:id,to:LADDER[id],working_amount:S.work[id]});}
+    if(st.max&&STEP_UP[id]&&!S.up[id]&&S.work[id]>=(reps?WORK_TOP:HOLD_TOP)){S.up[id]=STEP_UP[id];out[out.length-1].up=STEP_UP[id];track('move_stepped_up',{from:id,to:STEP_UP[id],working_amount:S.work[id]});}
   });
   return out;
 }
@@ -4866,8 +4834,8 @@ function finishSession(feel){
   }
   res.levels=ups.map(function(a){return [a,lvWas[a]||0,S.lv[a]];});
   res.maxes=maxes;
-  if(!SS.practice&&SS.n===S.rung+1){
-    S.rung=SS.n;res.gift=giftAt(SS.n);if(SS.n%10===0){res.floor='Stack '+(SS.n/10);}
+  if(!SS.practice&&SS.n===S.pebbles+1){
+    S.pebbles=SS.n;res.gift=giftAt(SS.n);if(SS.n%10===0){res.floor='Stack '+(SS.n/10);}
     if(res.gift&&res.gift[0]==='save'){if(S.saves<SAVES_MAX){S.saves++;}else{res.giftFull=true;}}
   }
   const out=complete(S,today,P.mins||0);
@@ -4878,7 +4846,7 @@ function finishSession(feel){
   trackStreak(sev);
   track('workout_completed',Object.assign(workoutProps(),{moves_done:did,moves_skipped:SS.steps.length-did,seconds:Math.round((Date.now()-SS.t0)/1000),
     feel:feel==null?null:FEELS[feel][0],intensity_level_after:levelIndex(S.intensity)+1,streak_after:S.streak,streak_extended:out.streakUp,earned_streak_save:out.earnedSave,
-    rounds_done:banked,ended_early:!!SS.early,ended_from:SS.early?SS.earlyFrom:null,is_new_best:res.best,check_value:res.test?res.test.val:null,workouts_total:S.sessions,rungs_climbed:S.rung,day_number:S.joined==null?1:dayNum(today)-S.joined+1}));
+    rounds_done:banked,ended_early:!!SS.early,ended_from:SS.early?SS.earlyFrom:null,is_new_best:res.best,check_value:res.test?res.test.val:null,workouts_total:S.sessions,pebbles_dropped:S.pebbles,day_number:S.joined==null?1:dayNum(today)-S.joined+1}));
   res.levels.forEach(function(x){track('level_changed',{area:x[0],from:x[1],to:x[2],source:upBy});});
   syncPerson();clearWorkoutMark();
   SS.result=res;SS.phase='reward';
@@ -4893,9 +4861,9 @@ function weekDots(){
   return h;
 }
 function renderReward(body,act){
-  const r=SS.result,next=SS.practice?0:S.rung+1;let note,share='';
+  const r=SS.result,next=SS.practice?0:S.pebbles+1;let note,share='';
   /* what tomorrow holds, and how far the next thing to unlock is */
-  const ng=next?nextGift(next):null,togo=ng?ng[0]-S.rung:0;
+  const ng=next?nextGift(next):null,togo=ng?ng[0]-S.pebbles:0;
   const tom=next?'Tomorrow: '+titleAt(next)+', about '+buildPlan(S,next,dayNum(ymd(new Date()))+1).mins+' min.'+(ng?(togo===1?' It unlocks '+giftPhrase(ng[1])+'.':' '+togo+' pebbles to '+giftPhrase(ng[1])+'.'):''):'';
   if(r.test){
     const v=r.test.hold?fmtHold(r.test.val):r.test.val+' '+r.test.noun,up=r.test.prev!=null?', up from '+(r.test.hold?fmtHold(r.test.prev):r.test.prev):'';
@@ -4911,8 +4879,8 @@ function renderReward(body,act){
   /* The day count leads (XP means little on day one), then the week, then the streak goal. The numbers come in last, as one quiet line. */
   const days=S.streak>0;
   /* 0.26.0: the pebble drops into its slot, with its number huge behind it. A full stack settles, then shrinks beside its name. */
-  const drop=!SS.practice&&!SS.routine&&!SS.challenge,slot=drop?(SS.n-1)%10:-1,fl=floorOf(drop?SS.n:Math.max(1,S.rung)),full=drop&&slot===9;
-  body.innerHTML='<div class="rw-pile'+(full?' full':'')+'" id="rwPile">'+bigNum(drop?SS.n:Math.max(1,S.rung))+'<div class="pilehost">'+pileMarkup(drop?slot+1:Math.max(0,Math.min(10,S.rung-fl*10)),{land:slot,smolo:false})+'</div></div>'+
+  const drop=!SS.practice&&!SS.routine&&!SS.challenge,slot=drop?(SS.n-1)%10:-1,fl=stackOf(drop?SS.n:Math.max(1,S.pebbles)),full=drop&&slot===9;
+  body.innerHTML='<div class="rw-pile'+(full?' full':'')+'" id="rwPile">'+bigNum(drop?SS.n:Math.max(1,S.pebbles))+'<div class="pilehost">'+pileMarkup(drop?slot+1:Math.max(0,Math.min(10,S.pebbles-fl*10)),{land:slot,smolo:false})+'</div></div>'+
     '<p class="rw-line" id="rHero"><b>'+(SS.challenge?titleOf(SS.r):(SS.routine?SS.rt.name+' done':(SS.practice?'Practice logged':'Pebble '+SS.n+' dropped'+(r.floor?'. '+r.floor+' done':''))))+'</b>'+
     '</p>'+
     (days?'<p class="rw-streak"><b>'+S.streak+'-day streak</b>'+aimOf()+'</p>':'')+
@@ -5050,7 +5018,7 @@ function sessionClick(e){
   else if(a==='ask'){track('questions_offer',{answer:'now'});closeSession();if($('scrim').hidden){openCheckin('first_pebble');}}
   else if(a==='asklater'){S.setup=0;save();track('questions_offer',{answer:'later'});track('setup_finished',{how:'later',minutes:0});closeSession();}
   else if(a==='share'){if(SS.share){S.shares++;save();track('share_copied',{kind:SS.result&&SS.result.best?'personal_best':'streak_milestone',streak:S.streak,shares_total:S.shares});copyText(SS.share,'Copied. Paste it anywhere.');}}
-  else if(a==='next'){const n=S.rung+1;closeSession(true);startSession(n,false);}
+  else if(a==='next'){const n=S.pebbles+1;closeSession(true);startSession(n,false);}
   else if(a==='usegift'){
     const g=SS.result&&SS.result.gift;if(!g){return;}
     if(g[0]==='hue'){S.hue=g[1];applyHue();track('color_set',{color:g[1],source:'gift'});}
@@ -5083,18 +5051,18 @@ const FEELS=[['too_easy','Too easy',2],['easy','A bit easy',1],['right','Just ri
 const TUNE_DIALS=['time','intensity','focus','gear','style'];
 /* The rung the dials on Today speak for, the notch its time dial rests on, and the minutes a notch reads:
    its own number, except the rest notch, which reads what the workout there really takes. */
-function dialRung(){return cur();}
-function timeRest(){return restMins(rungAt(dialRung()),S.intensity,S);}
+function dialPebble(){return cur();}
+function timeRest(){return restMins(workoutAt(dialPebble()),S.intensity,S);}
 function timeShown(i){
   if(TIMES[i]!==timeRest()){return TIMES[i];}
-  return buildPlan(Object.assign({},S,{tune:Object.assign({},S.tune,{mins:0})}),dialRung()).mins;
+  return buildPlan(Object.assign({},S,{tune:Object.assign({},S.tune,{mins:0})}),dialPebble()).mins;
 }
 const DIALS={
   time:{label:'Time',less:'Less time',more:'More time',n:TIMES.length,sweep:250,ord:true,tune:true,get:function(){return Math.max(0,TIMES.indexOf(S.tune.mins||timeRest()));},set:function(i){S.tune.mins=TIMES[i]===timeRest()?0:TIMES[i];},
     text:function(i){return timeShown(i)+' min';},read:function(i){return [timeShown(i),'min'];},val:function(i){return TIMES[i]===timeRest()?0:TIMES[i];},
     cap:function(i){
       if(TIMES[i]===timeRest()){return 'min, '+BRAND+'’s pick';}
-      const p=buildPlan(Object.assign({},S,{tune:Object.assign({},S.tune,{mins:TIMES[i]})}),dialRung());
+      const p=buildPlan(Object.assign({},S,{tune:Object.assign({},S.tune,{mins:TIMES[i]})}),dialPebble());
       return p.rounds>1?'min, '+p.rounds+' rounds':'min';
     }},
   intensity:{label:'Intensity',less:'Lower intensity',more:'Higher intensity',n:LEVELS.length,sweep:270,ord:true,tune:true,get:function(){return levelIndex(S.intensity);},set:function(i){S.intensity=LEVELS[i];},
@@ -5271,7 +5239,7 @@ function flushDial(name){
   if(dialFrom[name]==null){return;}
   const d=DIALS[name],i=d.get(),from=dialFrom[name];dialFrom[name]=null;
   if(i===from){return;}
-  track('dial_set',{dial:name,value:d.val(i),previous:d.val(from),rung:cur()||null});
+  track('dial_set',{dial:name,value:d.val(i),previous:d.val(from),pebble:cur()||null});
   syncPerson();
 }
 function setDial(name,i){
@@ -5376,14 +5344,14 @@ function planSum(plan,check,narrow){
 }
 /* What the dials add up to: the line under them on Today, and the list of moves when its sheet is open. */
 function renderPlan(){
-  const c=cur(),n=c,r=rungAt(n),plan=planFor(n);let note='';
+  const c=cur(),n=c,r=workoutAt(n),plan=planFor(n);let note='';
   if(!c){note='These dials apply when you repeat a workout.';}
   else if(r.check){note='The dials apply again from the next workout.';}
-  else if(plan.kind==='coach'&&plan.light){note='Light day: one round, to recover from '+(S.hard&&S.hard.d===dayNum(ymd(new Date()))?'earlier today':'yesterday')+'.';}
-  else if(plan.kind==='coach'&&levelIndex(S.intensity)===LEVELS.length-1&&overallLv(S)<3){note='Top of the dial. For harder moves, <button class="link" id="lvOpen">raise your level</button>.';}
-  else if(plan.kind==='coach'&&!dialsOpen()){note='';}
-  else if(plan.kind==='coach'&&plan.rounds>1){note=BRAND+'’s pick for '+LV_NAMES[overallLv(S)]+'. Turn Time to change it.';}
-  else if(plan.kind==='coach'){note=BRAND+'’s pick. Turn Time up to add rounds.';}
+  else if(plan.kind==='pick'&&plan.light){note='Light day: one round, to recover from '+(S.hard&&S.hard.d===dayNum(ymd(new Date()))?'earlier today':'yesterday')+'.';}
+  else if(plan.kind==='pick'&&levelIndex(S.intensity)===LEVELS.length-1&&overallLv(S)<3){note='Top of the dial. For harder moves, <button class="link" id="lvOpen">raise your level</button>.';}
+  else if(plan.kind==='pick'&&!dialsOpen()){note='';}
+  else if(plan.kind==='pick'&&plan.rounds>1){note=BRAND+'’s pick for '+LV_NAMES[overallLv(S)]+'. Turn Time to change it.';}
+  else if(plan.kind==='pick'){note=BRAND+'’s pick. Turn Time up to add rounds.';}
   else if(plan.kind==='rounds'){note=BRAND+'’s moves, '+(plan.rounds>1?'in rounds':'your minutes')+'. <button class="link" id="mixReset">Back to '+BRAND+'’s pick</button>';}
   else{note='Your own mix. <button class="link" id="mixReset">Use '+BRAND+'’s pick</button>';}
   const sum=planSum(plan,r.check&&c,$('app').offsetWidth<350),sumEl=$('tSum');
@@ -5398,7 +5366,7 @@ function renderPlan(){
   if($('tNote').innerHTML!==note){$('tNote').innerHTML=note;}
   if($('tList')){
     const cp=plan.rounds>1?' A '+ROUND_REST+'-second checkpoint follows each round.':'';
-    $('mSum').textContent=sum+'.'+(r.check?'':(plan.kind!=='coach'?cp:(plan.light?' A light day: one round instead of '+plan.want+'.':cp)));
+    $('mSum').textContent=sum+'.'+(r.check?'':(plan.kind!=='pick'?cp:(plan.light?' A light day: one round instead of '+plan.want+'.':cp)));
     $('tList').innerHTML=mixRows(plan).map(function(x){return x.head?'<li class="rhead">'+x.head+'</li>':'<li class="tapli"><button class="mvbtn" data-m="'+x.id+'" data-g="'+x.g+'" data-amt="'+x.amt+'" aria-label="'+x.name+', '+x.amt+'. See how it looks"><span>'+x.name+'</span><b>'+x.amt+(x.n>1?' ×'+x.n:'')+'</b><i aria-hidden="true">'+ICON.chev+'</i></button></li>';}).join('');
     $('tShuffle').hidden=!(plan.mix||plan.extra);$('tStart').hidden=!c;
     const pe=prepOf(S);
@@ -5411,7 +5379,7 @@ function openMoves(src){
   if(SS||!$('scrim').hidden){return;}
   if(!S.placed){openPlacement();return;}
   const c=cur();
-  track('moves_viewed',{source:src||'today',rung:c||null});
+  track('moves_viewed',{source:src||'today',pebble:c||null});
   openSheet('<div id="mList"><p class="eyebrow">'+'Pebble '+c+'</p><h2 class="h1">'+titleAt(c)+'</h2><p class="sub" id="mSum"></p>'+
     '<ol class="mix-list" id="tList"></ol><button class="link" id="tEnds"></button><button class="btn wide" id="tShuffle">Shuffle the moves</button><button class="btn primary wide" id="tStart">Start</button></div>'+
     '<div class="mvcard" id="mCard" hidden></div>','moves',function(el){
@@ -5426,7 +5394,7 @@ function openMoves(src){
           (counted?paceRow(mv):'')+'<button class="btn wide" data-a="list" style="margin-top:14px">Back to the list</button>';
         $('mList').hidden=true;$('mCard').hidden=false;el.scrollTop=0;
         if(sheetStop){sheetStop();}sheetStop=runFig($('mStage'),mv.fig,mv.name,mb.dataset.g,counted?{clock:paceClock(FIGS[mv.fig])}:null);
-        track('move_previewed',{move:mb.dataset.m,rung:cur()||null});
+        track('move_previewed',{move:mb.dataset.m,pebble:cur()||null});
         try{$('mCard').querySelector('[data-a="list"]').focus({preventScroll:true});}catch(err){}
         return;
       }
@@ -5434,8 +5402,8 @@ function openMoves(src){
       const pb=e.target.closest('[data-a="slower"],[data-a="faster"]');
       if(pb&&cardMv){primeAudio();setPace(pb.dataset.a==='slower'?.1:-.1,cardMv[0],cardMv[1]);return;}
       if(e.target.closest('#tEnds')){closeSheet();openEnds('moves');return;}
-      if(e.target.closest('#tShuffle')){S.tune.seed=(S.tune.seed+1)%10000;save();primeAudio();sfx('tick',NOTE.E5);track('mix_shuffled',{rung:cur()||null});renderPlan();}
-      else if(e.target.closest('#tStart')){const now=cur();closeSheet();if(now){openRung(now,'moves');}}
+      if(e.target.closest('#tShuffle')){S.tune.seed=(S.tune.seed+1)%10000;save();primeAudio();sfx('tick',NOTE.E5);track('mix_shuffled',{pebble:cur()||null});renderPlan();}
+      else if(e.target.closest('#tStart')){const now=cur();closeSheet();if(now){openWorkout(now,'moves');}}
     });
   });
 }
@@ -5444,7 +5412,7 @@ function resetMix(){
   TUNE_DIALS.forEach(flushDial);
   S.tune.mins=0;S.tune.focus='auto';S.tune.gear='none';S.tune.style='strength';save();
   primeAudio();sfx('tick',NOTE.E5);haptic(12);
-  track('mix_reset',{rung:cur()||null});syncPerson();
+  track('mix_reset',{pebble:cur()||null});syncPerson();
   paintConsole();renderPlan();
 }
 /* A Plus dial opens in a sheet: the knob, and every option as a chip. */
@@ -5455,7 +5423,7 @@ function openDial(name){
   const st=dialState(name);
   if(st==='off'){offNote(name);return;}
   primeAudio();
-  track('tune_opened',{source:'tile_'+name,rung:cur()||null,first_time:!S.seenDials});
+  track('tune_opened',{source:'tile_'+name,pebble:cur()||null,first_time:!S.seenDials});
   let chips='';
   for(let k=0;k<d.n;k++){chips+='<span class="tap" data-set="'+k+'" data-for="'+name+'"><button class="optchip" aria-pressed="false">'+d.text(k)+'</button>'+hx()+'</span>';}
   openSheet('<h2 class="h1">'+d.label+'</h2><p class="sub">'+d.help+'</p><div class="dials solo">'+knobHTML(name)+'</div>'+
@@ -5504,7 +5472,7 @@ function setSharing(on){
    to the right. The screen comes in behind it. A tap skips the rest. */
 function introRun(){
   const box=$('intro');if(!box){return;}
-  if(REDUCED||window.__rungNoIntro){box.remove();return;}
+  if(REDUCED||window.__smoloNoIntro){box.remove();return;}
   const app=$('app'),timers=[];let over=false;
   const done=function(){
     if(over){return;}over=true;timers.forEach(clearTimeout);
@@ -5542,12 +5510,12 @@ function start(hot){
   buildConsole();
   const goTab=function(t){const was=TAB;showTab(t);if(TAB!==was){track('tab_viewed',{tab:TAB});}};
   $('nav').addEventListener('click',function(e){const b=e.target.closest('[data-tab]');if(b){goTab(b.dataset.tab);}});
-  $('progBtn').addEventListener('click',function(){goTab('ladder');});
+  $('progBtn').addEventListener('click',function(){goTab('trail');});
   $('pileHost').addEventListener('click',function(e){if(e.target.closest('#smolo')){$('todayBtn').click();}});
-  $('ladder').addEventListener('click',function(e){
-    const b=e.target.closest('.trw');if(b){openRung(+b.dataset.n,'ladder');}
+  $('trail').addEventListener('click',function(e){
+    const b=e.target.closest('.trw');if(b){openWorkout(+b.dataset.n,'trail');}
   });
-  $('todayBtn').addEventListener('click',function(){const c=cur();if(panelOpen()){closeSheet();}startBuzz();if(c){openRung(c,'start_button');}else{goTab('ladder');}});
+  $('todayBtn').addEventListener('click',function(){const c=cur();if(panelOpen()){closeSheet();}startBuzz();if(c){openWorkout(c,'start_button');}else{goTab('trail');}});
   $('mixBtn').addEventListener('click',function(){tabPanel('moves',function(){openMoves('today');});});
   $('tuneRow').addEventListener('click',function(){if(panelOpen()){closeSheet();}setDials(!dialsOpen(),'today');});
   $('brand').addEventListener('click',function(){openHue('logo');});
@@ -5612,7 +5580,7 @@ function start(hot){
     else if(b.dataset.a==='backup'){openBackup('you_tab');}
     else if(b.dataset.a==='usage'){setSharing(!A.on);renderYou();}
     else if(b.dataset.a==='levels'){if(S.based){openLevels('you');}else{openCheckin('you');}}
-    else if(b.dataset.a==='chars'){openChars('you');}
+    else if(b.dataset.a==='outfit'){openOutfit('you');}
     else if(b.dataset.a==='hue'){openHue('you');}
     else if(b.dataset.a==='follow'){setFollow(!S.follow,'you');renderYou();}
     else if(b.dataset.a==='sound'){openSounds('you');}

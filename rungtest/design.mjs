@@ -96,19 +96,19 @@ try {
     const placed = (await ls(page)).placed;
     const r = await playThrough(page, { maxFor: 4000 }); if (r === 'feelsave') await tap('#session [data-a="feelsave"]', 2600);
     const reward = await page.evaluate(() => !!document.querySelector('#session [data-a="asklater"]')); await tap('#session [data-a="asklater"]', 900);   // the first reward offers the rest of the questions; Later closes it
-    for (const t of ['ladder', 'stats', 'you', 'today']) await tap('#nav [data-tab="' + t + '"]', 300);
+    for (const t of ['trail', 'stats', 'you', 'today']) await tap('#nav [data-tab="' + t + '"]', 300);
     await tap('#chipStreak'); const sheet = await page.evaluate(() => !document.getElementById('scrim').hidden); await tap('#scrim [data-a="x"]');
     const st = await ls(page);
-    check('with reduced motion on: setup, a whole workout, the reward, every tab and a sheet all work', placed === true && r === 'feelsave' && reward && sheet && st.rung === 1 && st.sessions === 1 && st.streak === 1, { placed, r, reward, sheet, rung: st.rung });
+    check('with reduced motion on: setup, a whole workout, the reward, every tab and a sheet all work', placed === true && r === 'feelsave' && reward && sheet && st.pebbles === 1 && st.sessions === 1 && st.streak === 1, { placed, r, reward, sheet, pebbles: st.pebbles });
     await ctx.close(); }
 
   // ---------- progress is sacred: a save written by an earlier version still loads ----------
   for (const ver of ['0.20.0', '0.21.0']) {
     const old = JSON.parse(fs.readFileSync('/home/claude/rungtest/fixtures/save-' + ver + '.json', 'utf8'));
-    const { ctx, page } = await open(URL, { follow: true, viewport: VP, setup: c => c.addInitScript(s => { try { if (!localStorage.getItem('rung.progress.v1')) localStorage.setItem('rung.progress.v1', s); } catch (e) {} }, JSON.stringify(old)) });
-    await run(page, 500); const now = await ls(page), ui = await page.evaluate(() => ({ setup: !document.getElementById('scrim').hidden, btn: (document.getElementById('todayBtn') || {}).textContent || '', streak: document.getElementById('streakN').textContent }));
-    const same = ['rung', 'streak', 'best', 'sessions', 'goal', 'lastDone', 'placed', 'based', 'mode', 'hue'].filter(k => JSON.stringify(now[k]) !== JSON.stringify(old[k]));
-    check('a save written by ' + ver + ' opens as it was left: pebbles, streak, goal and levels kept, no setup asked again', same.length === 0 && JSON.stringify(now.lv) === JSON.stringify(old.lv) && !ui.setup && ui.streak === String(old.streak) && ui.btn.length > 0, { same, ui });
+    const { ctx, page } = await open(URL, { follow: true, viewport: VP, setup: c => c.addInitScript(s => { try { if (!localStorage.getItem('smolo.progress.v1')) localStorage.setItem('smolo.progress.v1', s); } catch (e) {} }, JSON.stringify(old)) });
+    await run(page, 500); const now = await page.evaluate(() => window.SmoloCore.normalize(JSON.parse(localStorage.getItem('smolo.progress.v1')))), ui = await page.evaluate(() => ({ setup: !document.getElementById('scrim').hidden, btn: (document.getElementById('todayBtn') || {}).textContent || '', streak: document.getElementById('streakN').textContent }));
+    const same = ['streak', 'best', 'sessions', 'goal', 'lastDone', 'placed', 'based', 'mode', 'hue'].filter(k => JSON.stringify(now[k]) !== JSON.stringify(old[k]));
+    check('progress in the shape ' + ver + ' saved it is read as it was left: pebbles, streak, goal and levels kept, no setup asked again', same.length === 0 && now.pebbles === old.rung && JSON.stringify(now.lv) === JSON.stringify(old.lv) && !ui.setup && ui.streak === String(old.streak) && ui.btn.length > 0, { same, ui });
     await ctx.close();
   }
   check('no page errors', errors.length === 0, errors.slice(0, 5));

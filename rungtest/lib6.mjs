@@ -28,7 +28,7 @@ export async function open(url, opts = {}) {
     await ctx.route(/fonts\.gstatic\.com/, r => r.abort());
     // Since 0.15.0 the app opens with the logo over the screen for about a second. The suites were written to act at once, so a test gets the
     // screen without it unless it asks for the opening with { intro: true }.
-    if (!opts.intro) await ctx.addInitScript(() => { window.__rungNoIntro = true; });
+    if (!opts.intro) await ctx.addInitScript(() => { window.__smoloNoIntro = true; });
     if (opts.setup) await opts.setup(ctx);
     // Since 0.7.0 the app counts reps itself by default. The older suites were written for tap-when-done counting, which is still a supported
     // setting, so a test gets that mode unless it asks for the default with { follow: true }. A save holding only this setting is otherwise a fresh one.
@@ -45,7 +45,7 @@ export async function open(url, opts = {}) {
     // so a seeded save has the setting on unless the test's own state says otherwise (allout: null is the new default, false is off).
     const ends = Object.assign(opts.prep ? {} : { prep: { warm: 30, cool: 0 } }, opts.dials === false ? {} : { dials: true }, opts.program ? {} : { mode: 'custom' }, opts.kept ? {} : { days: 7 }, { allout: true });
     const seed = opts.follow ? (opts.state ? Object.assign({}, ends, opts.state) : opts.state) : Object.assign({ follow: false }, ends, opts.state || {});
-    if (seed) await ctx.addInitScript(s => { try { if (!localStorage.getItem('rung.progress.v1')) localStorage.setItem('rung.progress.v1', JSON.stringify(s)); } catch (e) {} }, seed);
+    if (seed) await ctx.addInitScript(s => { try { if (!localStorage.getItem('smolo.progress.v1')) localStorage.setItem('smolo.progress.v1', JSON.stringify(s)); } catch (e) {} }, seed);
   }
   const page = await ctx.newPage();
   page.on('console', m => { if (m.type() === 'error' && !/variable required by PostHog is missing/.test(m.text())) errors.push('console: ' + m.text()); });
@@ -59,7 +59,7 @@ export async function open(url, opts = {}) {
 }
 export const shot = (page, name) => page.screenshot({ path: path.join(OUT, name + '.png') });
 export const run = (page, ms) => page.clock.runFor(ms);
-export const ls = page => page.evaluate(() => JSON.parse(localStorage.getItem('rung.progress.v1')));
+export const ls = page => page.evaluate(() => JSON.parse(localStorage.getItem('smolo.progress.v1')));
 export const knobBox = async (page, dial) => page.locator('.dial[data-dial="' + dial + '"] .knob').boundingBox();
 // Tap the right or left half of a knob: one notch up or down.
 export async function nudge(page, dial, dir, times = 1) {

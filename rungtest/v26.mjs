@@ -2,8 +2,8 @@
 import { browser, open, run, still, check, finish, errors, playThrough } from './lib6.mjs';
 const URL = process.env.RUNG_URL || 'file:///home/claude/rung-web/dist-artifact/index.html';
 const L = n => ({ push: n, legs: n, core: n, cardio: n });
-const mk = (rung, extra) => Object.assign({ v: 2, placed: true, based: true, rung, sessions: rung, seenPlans: true, goal: 'strong', goals: ['strong'], streak: 4, best: 4, lastDone: '2026-12-06', did: { '2026-12-06': 1 }, tapHints: 5, mode: 'program', lv: L(1) }, extra || {});
-const ls = page => page.evaluate(() => JSON.parse(localStorage.getItem('rung.progress.v1')));
+const mk = (n, extra) => Object.assign({ v: 2, placed: true, based: true, pebbles: n, sessions: n, goal: 'strong', goals: ['strong'], streak: 4, best: 4, lastDone: '2026-12-06', did: { '2026-12-06': 1 }, tapHints: 5, mode: 'program', lv: L(1) }, extra || {});
+const ls = page => page.evaluate(() => JSON.parse(localStorage.getItem('smolo.progress.v1')));
 const YELLOW = 'rgb(255, 214, 10)';
 // every visible element that paints with the accent, except a main button, the pause sheet's go button and today's pebble
 const accentOff = page => page.evaluate(Y => {
@@ -58,7 +58,7 @@ for (const pick of ['fresh', 'again']) {
     await page.locator('#rwPile').click(); check('A tap on the pile skips the drop', await page.evaluate(() => document.getElementById('rwPile').classList.contains('skip')));
     await page.locator('#session [data-a="asklater"]').click(); await run(page, 600);
     const s2 = await ls(page);
-    check('Later: setup is closed, the pebble is kept, the level is the first answer', s2.setup === 0 && s2.rung === 1 && s2.lv.push === 0 && s2.based === false, { setup: s2.setup, rung: s2.rung });
+    check('Later: setup is closed, the pebble is kept, the level is the first answer', s2.setup === 0 && s2.pebbles === 1 && s2.lv.push === 0 && s2.based === false, { setup: s2.setup, pebbles: s2.pebbles });
     const today = await page.locator('#tab-today').innerText(), top = await page.locator('header').innerText();
     check('Today and the top bar show no XP', !/XP/.test(today + top), (today + top).match(/.{0,30}XP.{0,10}/));
     check('Today offers the next pebble after Later', /Drop another pebble/.test(today) && /Pebble 2/.test(today));
@@ -120,15 +120,15 @@ for (const [name, extra, want] of [['12 workouts, setting untouched', { sessions
   check('All-out sets, ' + name + ': ' + (want ? 'one appears' : 'none appears'), seen === want);
   await ctx.close();
 }
-// ---- 6. a save from 0.25.3 loads with nothing lost; the other stops ----
+// ---- 6. progress in the shape 0.25.3 saved it is read with nothing lost (the shape an old RUNG1 code carries); the other stops ----
 {
   const old = { v: 2, placed: true, based: true, rung: 23, sessions: 25, streak: 9, best: 12, lastDone: '2026-12-06', xpByDate: { '2026-12-06': 80 }, char: 'rio', hue: 'red', fit: 'ember', pb: { pushup: 18, plank: 75 }, goal: 'strong', goals: ['strong'], lv: { push: 2, legs: 1, core: 2, cardio: 1 }, mode: 'program', seenPlans: true, tapHints: 5 };
   const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, viewport: { width: 390, height: 844 }, state: old });
   await run(page, 600);
-  const s = await ls(page), today = await page.locator('#tab-today').innerText();
-  check('A 0.25.3 save loads: streak, pebbles, bests, unlocks (its partner is ignored: one figure)', s.rung === 23 && s.streak === 9 && s.best === 12 && s.pb.pushup === 18 && s.pb.plank === 75 && s.hue === 'red' && s.fit === 'ember' && /Pebble 24/.test(today) && /Stack 3/.test(today), { rung: s.rung, streak: s.streak, pb: s.pb, hue: s.hue, fit: s.fit });
+  const s = await page.evaluate(() => window.SmoloCore.normalize(JSON.parse(localStorage.getItem('smolo.progress.v1')))), today = await page.locator('#tab-today').innerText();
+  check('Progress in the 0.25.3 shape is read: streak, pebbles, bests, unlocks (its partner and XP are dropped)', s.char === undefined && s.xp === undefined && s.pebbles === 23 && s.streak === 9 && s.best === 12 && s.pb.pushup === 18 && s.pb.plank === 75 && s.hue === 'red' && s.fit === 'ember' && /Pebble 24/.test(today) && /Stack 3/.test(today), { pebbles: s.pebbles, streak: s.streak, pb: s.pb, hue: s.hue, fit: s.fit });
   check('A returning person keeps the phone’s light or dark setting', (await page.evaluate(() => document.documentElement.dataset.theme || '')) === '' && (s.theme === undefined || s.theme === 'auto'));
-  for (const [tab, name] of [['ladder', 'Trail'], ['stats', 'Stats'], ['you', 'You']]) { await page.locator('#nav [data-tab="' + tab + '"]').click(); await run(page, 500); await audit(page, name); }
+  for (const [tab, name] of [['trail', 'Trail'], ['stats', 'Stats'], ['you', 'You']]) { await page.locator('#nav [data-tab="' + tab + '"]').click(); await run(page, 500); await audit(page, name); }
   check('There is no League tab and no league screen', await page.evaluate(() => !document.querySelector('#nav [data-tab="league"]') && !document.getElementById('tab-league')));
   check('No XP in Stats either (build order version 4: no XP anywhere)', !/XP/.test(await page.locator('#tab-stats').innerText()));
   await page.locator('#nav [data-tab="today"]').click(); await run(page, 400);
@@ -151,7 +151,7 @@ for (const [name, extra, want] of [['12 workouts, setting untouched', { sessions
   const said = await page.locator('#scrim .sheet').innerText();
   await page.locator('#scrim [data-a="restore"]').click(); await run(page, 600);
   const s = await ls(page);
-  check('An old RUNG1 code loads: pebbles, streak, bests, unlocks (its partner and XP are dropped)', s.rung === 31 && s.streak === 6 && s.best === 14 && s.pb.pushup === 21 && s.hue === 'pink' && s.fit === 'team' && s.char === undefined && s.xp === undefined && /31 pebbles/.test(said), { rung: s.rung, streak: s.streak, said: said.slice(0, 120) });
+  check('An old RUNG1 code loads: pebbles, streak, bests, unlocks (its partner and XP are dropped)', s.pebbles === 31 && s.streak === 6 && s.best === 14 && s.pb.pushup === 21 && s.hue === 'pink' && s.fit === 'team' && s.char === undefined && s.xp === undefined && /31 pebbles/.test(said), { pebbles: s.pebbles, streak: s.streak, said: said.slice(0, 120) });
   await page.locator('#nav [data-tab="you"]').click(); await run(page, 400); await page.locator('#tab-you [data-a="backup"]').click(); await run(page, 500);
   await field.fill('RUNG1.notacode'); await page.locator('#scrim [data-a="restore"]').click(); await run(page, 200);
   check('A bad code says to start with SMOLO1', /starting with SMOLO1\./.test(await page.locator('#scrim .sheet').innerText()));

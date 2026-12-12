@@ -24,10 +24,10 @@ try {
   await tour(URL, acc, {});
   // ---------- two workouts, read as they run ----------
   const L = n => ({ push: n, legs: n, core: n, cardio: n });
-  const base = { v: 2, placed: true, based: true, rung: 8, xp: 400, sessions: 8, seenPlans: true, seenDials: true, goal: 'strong', char: 'rio', streak: 2, best: 2, lastDone: '2026-12-06', xpByDate: { '2026-12-06': 50 }, tapHints: 5 };
+  const base = { v: 2, placed: true, based: true, pebbles: 8, xp: 400, sessions: 8, seenPlans: true, seenDials: true, goal: 'strong', char: 'rio', streak: 2, best: 2, lastDone: '2026-12-06', xpByDate: { '2026-12-06': 50 }, tapHints: 5 };
   const going = [];   // what was on a move screen while the move was going: [label words, cue shown, text]
   const said = new Set(), toasts = new Set(); let moves = 0;
-  for (const [tag, st, opt] of [['beginner', Object.assign({}, base, { lv: L(1), rung: 3 }), {}], ['intermediate', Object.assign({}, base, { lv: L(2) }), {}], ['own count', Object.assign({}, base, { lv: L(2), rung: 18, mode: 'custom', tune: { mins: 10, focus: 'auto', gear: 'none', style: 'strength', seed: 0 } }), { follow: false }]]) {
+  for (const [tag, st, opt] of [['beginner', Object.assign({}, base, { lv: L(1), pebbles: 3 }), {}], ['intermediate', Object.assign({}, base, { lv: L(2) }), {}], ['own count', Object.assign({}, base, { lv: L(2), pebbles: 18, mode: 'custom', tune: { mins: 10, focus: 'auto', gear: 'none', style: 'strength', seed: 0 } }), { follow: false }]]) {
     const { ctx, page } = await open(URL, Object.assign({ kept: true, follow: true, program: tag !== 'own count', dials: false, viewport: { width: 390, height: 844 }, state: st }, opt));
     await run(page, 400); await page.locator('#todayBtn').click(); await run(page, 700);
     const tapA = a => page.locator('#session [data-a="' + a + '"]').click();
@@ -50,7 +50,7 @@ try {
   for (const t of said) add([{ k: 'seen', t, d: 'partner bubble' }], 'workout'); for (const t of toasts) add([{ k: 'seen', t, d: 'toast' }], 'workout');
   // ---------- the page's own lists: the moves and the partner's lines ----------
   const { ctx, page } = await open(URL, { kept: true, state: base }); await run(page, 300);
-  const lib = await page.evaluate(() => { const C = window.RungCore; return { moves: Object.entries(C.MOVES).map(([id, m]) => ({ id, name: m.name, tip: m.tip || '', how: m.cue || '' })), cheer: C.CHEER }; });
+  const lib = await page.evaluate(() => { const C = window.SmoloCore; return { moves: Object.entries(C.MOVES).map(([id, m]) => ({ id, name: m.name, tip: m.tip || '', how: m.cue || '' })), cheer: C.CHEER }; });
   await ctx.close();
   for (const m of lib.moves) add([{ k: 'seen', t: m.name, d: 'move name' }, { k: 'seen', t: m.tip, d: 'cue of ' + m.id }, { k: 'seen', t: m.how, d: 'how of ' + m.id }].filter(x => x.t), 'moves');
   const lines = v => (Array.isArray(v) ? v : [v]).filter(x => typeof x === 'string');
@@ -79,7 +79,7 @@ try {
   // "Mountain climbers" is a move, so the floor rule looks for the old ladder's floors (a named or numbered floor, or floors) and climb leaves climbers alone.
   const OLDN = [/\brungs?\b/i, /\bladders?\b/i, /\bXP\b/, /\bleagues?\b/i, /\bclimb(?!ers?\b)\w*/i, /\b(?:ground|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|next) floor\b|\bfloors\b|\bfloor \d/i];
   const oldN = seen.filter(x => OLDN.some(r => r.test(x.t)));
-  check('0.26.0: no "Rung", "rung", "ladder", "climb" or floor of the old ladder in any text a person can see', oldN.length === 0, show(oldN).slice(0, 12));
+  check('no "Rung", "rung", "ladder", "climb", "XP", "league" or floor of the old ladder in any text a person can see', oldN.length === 0, show(oldN).slice(0, 12));
   const lvl = seen.filter(x => /\blevel \d/i.test(x.t));
   check('"level" is the person’s level; the intensity dial is a bare number, never "level 6"', lvl.length === 0, show(lvl));
 

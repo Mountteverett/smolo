@@ -37,7 +37,7 @@ const off = target === 'artifact';
 const values = {
   POSTHOG_PROJECT_TOKEN: off ? '' : setting('POSTHOG_PROJECT_TOKEN'),
   POSTHOG_HOST: off ? '' : setting('POSTHOG_HOST'),
-  RUNG_ANALYTICS: off ? 'off' : 'on'
+  SMOLO_ANALYTICS: off ? 'off' : 'on'
 };
 if (!off) {
   for (const key of ['POSTHOG_PROJECT_TOKEN', 'POSTHOG_HOST']) {
@@ -58,7 +58,7 @@ const fontCss = FACES.map(([family, weight, file]) => '@font-face{font-family:"'
   readFileSync(join(root, 'fonts', file)).toString('base64') + ') format("woff2")}').join('\n');
 let fonts = 0;
 const html = readFileSync(join(root, 'src/index.html'), 'utf8')
-  .replace(/%(POSTHOG_PROJECT_TOKEN|POSTHOG_HOST|RUNG_ANALYTICS)%/g, (match, key) => { filled++; return escapeForScript(values[key]); })
+  .replace(/%(POSTHOG_PROJECT_TOKEN|POSTHOG_HOST|SMOLO_ANALYTICS)%/g, (match, key) => { filled++; return escapeForScript(values[key]); })
   .replace('/*%FONTS%*/', () => { fonts++; return fontCss; });
 if (filled !== 3) { console.warn('build: expected 3 settings placeholders in src/index.html, found ' + filled + '.'); }
 if (fonts !== 1) { console.error('build: the fonts placeholder is missing from src/index.html, so the page would have no fonts.'); process.exit(1); }
