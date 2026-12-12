@@ -796,12 +796,10 @@ button.chip:active{scale:.96}
 .resttake.nx .rt-word,.resttake.nx .rt-praise{display:none}
 .resttake.nx .rt-next{order:-1;flex:1;min-height:0;display:flex;flex-direction:column}
 .resttake.nx .rt-next .stage{flex:1 1 0;min-height:120px;margin:0 0 12px}
-.rt-eye{font:500 var(--fs-small)/1 var(--body);color:var(--mute)}
 .rt-name{margin-top:6px;font:700 var(--fs-head)/1.08 var(--body)}
 .rt-amt{margin-top:6px;font:700 var(--fs-body)/1.25 var(--body);color:var(--mute)}
 .resttake.nx .dose{justify-content:flex-start;align-items:baseline;gap:10px;margin-top:14px}
 .resttake.nx .dose b{font-size:var(--fs-hero)}
-.resttake.nx .dose .vh{position:static;width:auto;height:auto;margin:0;clip:auto;clip-path:none;overflow:visible;white-space:normal;font:500 var(--fs-body)/1.25 var(--body);color:var(--mute)}
 .resttake.nx .meter{margin-top:10px}
 .resttake.nx .pips{justify-content:flex-start}
 /* ---- music is its own screen (0.25.0) ---- */
@@ -1106,6 +1104,33 @@ button.chip:active{scale:.96}
 .pilebox.under .prog{visibility:visible}
 
 #todayBtn.primary::after{content:"";position:absolute;right:18px;top:50%;width:22px;height:22px;transform:translateY(-50%);background:var(--on-accent);-webkit-mask:var(--peb-mask-s) center/contain no-repeat;mask:var(--peb-mask-s) center/contain no-repeat}
+/* 0.28.0: a workout works like a story. Below the progress bar the screen is three tap zones: back, pause, skip. Only skip is drawn,
+   a shaded strip down the right edge with its arrow, so it can be found without words. The zones end above the buttons. */
+.zones{position:absolute;left:0;right:0;z-index:4;display:grid;grid-template-columns:20% 1fr 20%}
+.zones[hidden]{display:none}
+.zn{position:relative;display:block;border:0;margin:0;padding:0;background:transparent;color:var(--ink);-webkit-tap-highlight-color:transparent;transition:background var(--t-quick) var(--ease)}
+.zn:active{scale:1}
+.zn:disabled{cursor:default}
+.zn.zs::before{content:"";position:absolute;top:0;right:0;bottom:0;width:36px;background:var(--ink);opacity:.06;border-radius:12px 0 0 12px}
+.zn .za{position:absolute;top:50%;right:6px;width:24px;height:24px;margin-top:-12px;opacity:.55}
+.zn .zl{position:absolute;left:0;right:0;top:50%;margin-top:-12px;font:700 var(--fs-body)/1.25 var(--body);font-style:normal;text-align:center;opacity:0;transition:opacity var(--t-quick) var(--ease)}
+.zones.hint .zn{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.zones.hint .zn + .zn{box-shadow:inset 1px 0 0 color-mix(in srgb,var(--ink) 18%,transparent)}
+.zones.hint .zl{opacity:1}
+.zones.hint .zs .za{display:none}
+/* the count shows the goal as big as the rep: "1 / 12", the slash and the goal in mute so the rep still leads */
+.dose b.gl{color:var(--mute)}
+.dose b.gl[hidden]{display:none}
+.dose.two{gap:4px 10px}
+/* rest comes in from the move; the next move later grows into the move screen (script, on the same tokens) */
+.resttake{animation:rsin var(--t-move) var(--ease) both}
+@keyframes rsin{from{opacity:.3;translate:24px 0}}
+/* the Start button at the start of a workout: it drops in once, then breathes until tapped */
+/* the breath is a layer of the button's own color behind its label, so the button's box holds still while it seems to grow */
+.btn.go{position:relative;animation:stdrop var(--t-moment) linear backwards;isolation:isolate}
+.btn.go::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:inherit;box-shadow:inherit;animation:stbreathe var(--t-breathe) var(--ease-loop) var(--t-moment) infinite alternate}
+@keyframes stdrop{0%{translate:0 -28px;opacity:0;animation-timing-function:var(--ease-fall)}6%{opacity:1}60%{translate:0 0;animation-timing-function:var(--ease)}73%{scale:1.04 .9;animation-timing-function:var(--ease)}100%{scale:1}}
+@keyframes stbreathe{to{scale:1.03}}
 @media (prefers-reduced-motion:reduce){
   :root{--t-quick:120ms;--t-move:150ms;--t-moment:150ms;--spring:var(--ease);--ease-fall:var(--ease)}
   @keyframes rise{from{opacity:0}} @keyframes riseN{from{opacity:0}}
@@ -1124,6 +1149,8 @@ button.chip:active{scale:.96}
   /* the opening's last frame, faded in */
   .intro.still .wm-l,.intro.still .wm-box,.intro.still .pb{animation:none}
   .intro.still .intro-m,.intro.still .intro-tag{opacity:1;animation:fade var(--t-move) var(--ease) both}
+  @keyframes rsin{from{opacity:0}} @keyframes stdrop{from{opacity:0}}
+  .btn.go{animation:stdrop var(--t-moment) var(--ease) backwards}.btn.go::before{animation:none}
 }
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="kgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="kg0"/><stop offset="1" class="kg1"/></linearGradient></defs></svg>
@@ -1185,6 +1212,7 @@ button.chip:active{scale:.96}
   </div>
   <div class="s-body" id="sBody"></div>
   <div class="s-actions" id="sActions"></div>
+  <div class="zones" id="sZones" hidden><button class="zn" id="zBack" data-a="backstep" aria-label="Back"><i class="zl" aria-hidden="true">Back</i></button><button class="zn" id="zMid" data-a="zpause" aria-label="Pause"><i class="zl" aria-hidden="true">Pause</i></button><button class="zn zs" id="zSkip" data-a="skip" aria-label="Skip move"><svg class="za" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6l7 6-7 6M13 6l7 6-7 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><i class="zl" aria-hidden="true">Skip</i></button></div>
   <div class="s-pz" id="sPz" aria-hidden="true"><b class="pz-go"><svg viewBox="0 0 48 48"><path d="M17 10.5v27l22-13.500z" fill="currentColor" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/></svg>Tap anywhere to resume</b><b class="pz-hint"><svg viewBox="0 0 48 48"><path d="M16 10v28M32 10v28" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></svg>Tap the screen to pause</b></div>
   <div class="s-card" id="sCard" hidden aria-hidden="true"></div>
 </div>
@@ -2589,7 +2617,7 @@ window.SmoloCore={runSecs:runSecs,MOVES:MOVES,STEP_UP:STEP_UP,fresh:fresh,normal
 /* ---------- usage analytics (PostHog) ----------
    Off unless this build was given a project token (see build.mjs and .env), and off for each tester until they agree on the welcome sheet.
    Every call is fire-and-forget inside try/catch, so analytics can never stop or slow the app. */
-const APP_VERSION='0.27.1';
+const APP_VERSION='0.28.0';
 const ENV=window.SMOLO_ENV||{};
 function envVal(k){const v=String(ENV[k]==null?'':ENV[k]).trim();return /^%[A-Z_]+%$/.test(v)?'':v;}
 const PH_TOKEN=envVal('POSTHOG_PROJECT_TOKEN'),PH_HOST=envVal('POSTHOG_HOST'),ANALYTICS_OFF=envVal('SMOLO_ANALYTICS')==='off';
@@ -4039,13 +4067,13 @@ function restTake(rs,sr,extra,unit,praise,nx){
   return '<div class="resttake">'+sr+(praise?'<p class="rt-praise">'+praise+'</p>':'')+'<div class="rt-word">'+RESTWORD+'</div>'+
     '<div class="dose rest"><b id="doseN">'+rs+'</b><span class="vh">'+unit+'</span></div><div class="meter" id="bar"><i></i></div>'+(extra||'')+
     /* a couple of seconds in, what comes next eases into view, so there is time to get into position */
-    (nx?'<div class="rt-next" aria-hidden="true"><div class="stage" id="stage"></div><p class="rt-eye">Next</p><p class="rt-name">'+nx[0]+'</p><p class="rt-amt">'+nx[1]+'</p>'+(nx[2]?'<p class="rt-tip">'+nx[2]+'</p>':'')+'</div>':'')+'</div>';
+    (nx?'<div class="rt-next" aria-hidden="true"><div class="stage" id="stage"></div><p class="rt-name">Next: '+nx[0]+'</p><p class="rt-amt">'+nx[1]+'</p>'+(nx[2]?'<p class="rt-tip">'+nx[2]+'</p>':'')+'</div>':'')+'</div>';
 }
 /* Rest opens on the word, large. A moment later the next move takes the whole screen: its figure as big as it will be, its name and its amount,
    with the seconds still counting under it. A rest of five seconds or less goes straight there. */
-const REST_WORD_MS=5000,REST_NEXT_MIN_MS=3000;
-/* how long the word holds the screen: five seconds, less on a short rest so the next move always gets its last three */
-function restWordMs(rs){return Math.max(0,Math.min(REST_WORD_MS,rs*1000-REST_NEXT_MIN_MS));}
+const REST_WORD_MS=3000;
+/* how long the rest holds the screen before the next move comes in (0.28.0): three seconds; a rest under six shows the next move from the start */
+function restWordMs(rs){return rs<6?0:REST_WORD_MS;}
 function restNext(){const el=document.querySelector('#sBody .resttake');if(el&&el.querySelector('.rt-next')){el.classList.add('nx');}}
 /* the word starts as one box, every letter in the same cell, and opens out into REST */
 function restOpen(){
@@ -4202,7 +4230,7 @@ function pcPaint(){
   const p=SS.pc,N=$('doseN'),U=$('doseU'),B=$('bar'),k=Math.min(p.n-1,Math.floor(p.pos));
   if(!N){return;}
   const sn=sideNoun(SS.steps[SS.i].mv),num=String(p.per?(k%p.per)+1:k+1);
-  let unit=p.open?maxUnit(SS.steps[SS.i]):(p.wait?'right '+sn+' now':(p.per?'of '+p.per+(k<p.per?', left ':', right ')+sn:'of '+p.n));
+  let unit=p.open?maxUnit(SS.steps[SS.i]):(p.wait?'right '+sn+' now':(p.per?(k<p.per?'left ':'right ')+sn:''));
   /* the push (0.25.0). The last stretch of a set counts down in words and the bar turns hi-vis. In a max set the label names the mark to
      beat once the working amount is behind: the person's own best, then "new best" the moment it falls. */
   const c=k+1,best=p.open?(S.top[SS.steps[SS.i].id]||0):0,togo=p.open||p.wait?99:(p.per?p.per-(k%p.per):p.n-k);
@@ -4212,11 +4240,14 @@ function pcPaint(){
     if(c===T+1&&!p.saidPast){p.saidPast=true;say('You outlasted me.',2600);}
     if(c===T+3&&!p.saidTap){p.saidTap=true;say('Stopped? Stop the count.',3200);}   /* for someone who has stopped and is watching the count run on */
     if(best&&c===best+1&&!p.saidBest){p.saidBest=true;say('New best.',2600);sfx('go');haptic(20);}
-  }else if(togo<=3&&(p.per||p.n)>=6){unit=togo===1?'last one':togo+' to go';}
+  }else if(togo===1&&(p.per||p.n)>=6){unit='Last one';}   /* 0.28.0: the goal is as big as the rep, so only the last one gets a word */
   $('sBody').classList.toggle('last',togo<=3&&(p.per||p.n)>=6);
   sidesAt(p.per?((p.wait||k>=p.per)?2:1):0);
   if(N.textContent!==num){N.textContent=num;}
   if(U.textContent!==unit){U.textContent=unit;}
+  const G=$('doseG'),goal=p.open||p.wait?0:(p.per||p.n),gt=goal?'/ '+goal:'';
+  if(G&&G.textContent!==gt){G.textContent=gt;G.hidden=!gt;N.parentNode.classList.toggle('two',!!gt);}
+  if(goal){N.parentNode.setAttribute('aria-label','Rep '+num+' of '+goal);}
   const full=p.open?p.goal:p.n;
   if(B){B.firstChild.style.width=(Math.min(1,p.pos/(p.open?p.full:full))*100).toFixed(1)+'%';}
   if(p.open){marksAt(k);}
@@ -4272,19 +4303,19 @@ function paintActions(){
   const act=$('sActions'),st=SS.steps[Math.min(SS.i,SS.steps.length-1)];
   /* since 0.25.1 nothing here holds or resumes a session: a tap on the screen does both, so held and running show the same controls */
   if(SS.phase==='rest'){
-    const fin=(canBack()?'<button class="link" data-a="backstep">Back</button>':'')+howLink()+(isCheckpoint()?'<button class="link" data-a="finish">Finish here</button>':'');
-    act.innerHTML=(SS.plan.style==='stretch'?'<button class="btn wide" data-a="skiprest">Skip rest</button>':
-      (moreDue()?'<button class="btn primary wide" data-a="more">Want more?</button>':'')+'<button class="btn wide" data-a="skiprest" aria-label="Skip rest">Skip</button>')+(fin?'<div class="linkrow">'+fin+'</div>':'');
-    return;
+    const fin=howLink()+(isCheckpoint()?'<button class="link" data-a="finish">Finish here</button>':'');
+    act.innerHTML=(moreDue()?'<button class="btn primary wide" data-a="more">Want more?</button>':'')+(fin?'<div class="linkrow">'+fin+'</div>':'');
+    placeZones();return;
   }
   const reps=st.kind==='reps',skip=''+skipRow('Skip')+'';
   if(SS.paused){
     act.innerHTML=reps?'<div class="linkrow"><button class="link" data-a="self">Count it myself</button>'+skip.replace('<div class="linkrow">',''):skip;
-    return;
+    placeZones();return;
   }
-  if(reps&&SS.pc&&SS.pc.open){act.innerHTML=paceRow(st.mv)+maxBtn('maxdone')+skip;return;}
+  if(reps&&SS.pc&&SS.pc.open){act.innerHTML=paceRow(st.mv)+maxBtn('maxdone')+skip;placeZones();return;}
   /* in a count, "Stop here" keeps the reps done so far: the set counts, and the next one asks for a little less */
   act.innerHTML=(reps?paceRow(st.mv):'')+(reps&&SS.pc?'<div class="linkrow"><button class="link" data-a="stop">Stop here</button>'+skip.replace('<div class="linkrow">',''):skip);
+  placeZones();
 }
 /* Holding a session stops its clocks: a rest, the three beeps, a timed move or a count. A max hold or a max set is never held. */
 function pauseSession(why){
@@ -4340,6 +4371,28 @@ function startSession(n,practice,src,key,rt){
   showCards(plan.steps[0]&&plan.steps[0].part==='warm'?[["LET'S",'BEGIN'],['WARM','UP']]:[["LET'S",'BEGIN']]);
   say(goalNow()?'Here to '+goalNow()[3]+'.':startLine(),3400);
 }
+/* Rest into move (0.28.0): the next move's card on the rest grows into the move screen. Its figure and name start where the card had them and
+   move to their places on --t-move; the rest of the screen fades in under them. With reduced motion it is a fade. */
+function growFrom(){
+  const r=document.querySelector('#sBody .resttake');
+  if(!r){return null;}
+  const at=function(q){const e=r.querySelector(q);return e&&r.classList.contains('nx')?e.getBoundingClientRect():null;};
+  return {stage:at('.rt-next .stage'),name:at('.rt-name')};
+}
+function growInto(from){
+  const body=$('sBody'),cs=getComputedStyle(document.documentElement),ms=parseFloat(cs.getPropertyValue('--t-move'))||280,ease=cs.getPropertyValue('--ease').trim()||'linear';
+  if(!from||!body.animate){return;}
+  if(REDUCED||!from.stage){body.animate([{opacity:.4},{opacity:1}],{duration:ms,easing:ease});return;}
+  const fly=function(el,r0){
+    if(!el||!r0){return;}
+    const r1=el.getBoundingClientRect();if(!r1.width||!r1.height){return;}
+    const k=Math.min(r0.width/r1.width,r0.height/r1.height);
+    el.animate([{transformOrigin:'0 0',transform:'translate('+(r0.left-r1.left)+'px,'+(r0.top-r1.top)+'px) scale('+k+')'},{transformOrigin:'0 0',transform:'none'}],{duration:ms,easing:ease});
+  };
+  const stage=$('stage'),name=body.querySelector('.s-name');
+  fly(stage,from.stage);fly(name,from.name);
+  Array.prototype.forEach.call(body.children,function(el){if(el!==stage&&el!==name&&!el.contains(stage)){el.animate([{opacity:0},{opacity:1}],{duration:ms,easing:ease});}});
+}
 function startLine(){const m=SS.steps.filter(function(x){return !x.part;}).length;return Math.round(SS.plan.mins)+' min, '+m+(m===1?' move.':' moves.');}
 /* Back (0.25.0): for when a move was missed or the pace got away. In a move that has been going five seconds or more it starts that move
    again; otherwise it returns to the move before. Whatever those moves had recorded is taken off, so nothing is counted twice. */
@@ -4371,7 +4424,38 @@ function openHow(){
     });
   });
 }
-function skipRow(label){return '<div class="linkrow">'+(musicFirst()?'<button class="link" data-a="music">Music</button>':'')+(canBack()?'<button class="link" data-a="backstep">Back</button>':'')+howLink()+'<button class="link" data-a="skip">'+label+'</button></div>';}
+function skipRow(label){const z=zonesOn();return '<div class="linkrow">'+(musicFirst()?'<button class="link" data-a="music">Music</button>':'')+(!z&&canBack()?'<button class="link" data-a="backstep">Back</button>':'')+howLink()+(z?'':'<button class="link" data-a="skip">'+label+'</button>')+'</div>';}
+/* The tap zones (0.28.0): during a move or a rest the screen below the progress bar is back, pause and skip, left to right. A test and a
+   count being entered keep their own buttons. */
+function zonesOn(){
+  if(!SS){return false;}
+  if(SS.phase==='rest'){return true;}
+  const st=SS.steps[Math.min(SS.i,SS.steps.length-1)];
+  return SS.phase==='move'&&SS.sub!=='enter'&&st.kind!=='test';
+}
+function placeZones(){
+  const z=$('sZones'),on=zonesOn();
+  z.hidden=!on;if(!on){z.classList.remove('hint');return;}
+  const top=document.querySelector('#session .s-top'),a=$('sActions'),rest=SS.phase==='rest',zs=$('zSkip');
+  z.style.top=(top.offsetTop+top.offsetHeight)+'px';z.style.bottom=Math.max(0,$('session').clientHeight-a.offsetTop)+'px';
+  $('zBack').disabled=!canBack();
+  zs.dataset.a=rest?'skiprest':'skip';zs.setAttribute('aria-label',rest?'Skip rest':'Skip move');
+  $('zMid').setAttribute('aria-label',SS.paused?'Resume':'Pause');
+}
+/* The first workout shows the three zones once, named, before its first count-in. A tap goes straight on. */
+const ZONE_HINT_MS=1500;
+function zoneHintDue(){return !!SS&&S.sessions===0&&SS.i===0&&!SS.zoned&&zonesOn();}
+function zoneHint(go){
+  const z=$('sZones');SS.zoned=true;SS.sub='hint';z.classList.add('hint');
+  SS.hintEnd=function(){clearTimeout(SS.hintT);SS.hintT=0;SS.hintEnd=null;z.classList.remove('hint');if(SS.sub==='hint'){SS.sub='idle';go();}};
+  SS.hintT=setTimeout(SS.hintEnd,ZONE_HINT_MS);
+}
+function zoneTap(){
+  const now=Date.now();
+  if(now-tapT<TAP_GUARD_MS){return;}
+  if(SS.paused){tapT=now;resumeSession();}
+  else if(pauseSession('tap')){tapT=now;buzz();if(!S.taps){S.taps=1;save();}}
+}
 function goBack(){
   if(!canBack()){return;}
   const going=SS.phase==='move'&&SS.sub!=='idle',again=going&&(SS.i===0||Date.now()-SS.stepT0>=BACK_RESTART_MS),to=again?SS.i:SS.i-1;
@@ -4383,7 +4467,8 @@ function goBack(){
   beginMove();
 }
 function beginMove(){
-  SS.phase='move';SS.sub='idle';SS.stepT0=Date.now();renderSession();
+  const from=SS.phase==='rest'?growFrom():null;
+  SS.phase='move';SS.sub='idle';SS.stepT0=Date.now();renderSession();growInto(from);
   { const s0=SS.steps[SS.i];if(s0&&s0.part==='cool'&&SS.i>0&&SS.steps[SS.i-1].part!=='cool'){showCards([['COOL','DOWN']]);}else if(s0&&s0.max){showCards([['ALL','OUT']]);sfx('allout',0,0,.1);} }
   /* Following along, the next move starts itself: three beeps, then the count or the timer. Checks always wait for a tap. */
   if(S.follow||SS.routine){const k=SS.steps[SS.i].kind;if(k==='reps'){startPaced();}else if(k==='time'){startTimed();}}
@@ -4438,7 +4523,7 @@ function closeSession(quiet){
   hudHide(0);
   clearTick();stopFig();wakeOff();SS=null;clearWorkoutMark();hideCard(true);
   $('session').classList.remove('paused');
-  $('session').hidden=true;$('sBody').innerHTML='';$('sActions').innerHTML='';
+  $('session').hidden=true;$('sBody').innerHTML='';$('sActions').innerHTML='';$('sZones').hidden=true;$('sZones').classList.remove('hint');
   if(Remote.pending){const r=Remote.pending;Remote.pending=null;if(merge(S,r)==='remote'){adopt(r);return;}}
   if(toSetup&&!quiet){renderAll();openCheckin('resume',{at:'where',tests:true});return;}
   if(finished&&!quiet){showTab('today');}else{renderAll();}
@@ -4451,6 +4536,7 @@ function thenMarkup(i){
 function renderSession(){
   if(!SS){return;}
   clearTick();stopFig();
+  if(SS.hintEnd){clearTimeout(SS.hintT);SS.hintT=0;SS.hintEnd=null;$('sZones').classList.remove('hint');}
   SS.paused=false;SS.pc=null;SS.side2=false;clearTimeout(sayTimer);$('session').classList.remove('paused');$('sBody').classList.remove('counting','running','last');
   const body=$('sBody'),act=$('sActions'),n=SS.steps.length,after=SS.phase==='feel'||SS.phase==='reward';
   const circ=SS.plan.rounds>1,upto=SS.early?SS.cut:(after?n:SS.i);
@@ -4466,7 +4552,7 @@ function renderSession(){
       act.innerHTML='<button class="btn primary wide" data-a="savecount">Save</button><button class="link" data-a="plus5">Add 5</button>';
     }else if(st.kind==='reps'){
       body.innerHTML=bub+backPlane(st)+'<div class="stage" id="stage"></div>'+eye+'<h2 class="s-name">'+mv.name+'</h2>'+sidesMarkup(st)+effortMarkup(st)+
-        '<div class="dose'+(st.max?' mx':'')+'"><b id="doseN">'+(st.max?'Max':st.amt)+'</b><span id="doseU">'+(st.max?maxUnit(st):repsUnit(mv))+'</span></div>'+barMarkup(st)+'<p class="cue">'+(st.max?(S.follow?'As many clean reps as you can. Then stop the count.':'As many clean reps as you can. Count them.'):(mv.tip||''))+'</p>';
+        '<div class="dose'+(st.max?' mx':'')+'" role="group"><b id="doseN">'+(st.max?'Max':st.amt)+'</b><b class="gl" id="doseG" aria-hidden="true" hidden></b><span id="doseU">'+(st.max?maxUnit(st):repsUnit(mv))+'</span></div>'+barMarkup(st)+'<p class="cue">'+(st.max?(S.follow?'As many clean reps as you can. Then stop the count.':'As many clean reps as you can. Count them.'):(mv.tip||''))+'</p>';
       act.innerHTML=(S.follow?paceRow(mv)+'<button class="btn primary wide" data-a="start">Start</button><div class="linkrow"><button class="link" data-a="self">Count it myself</button>':
         (st.max?'<button class="btn primary wide" data-a="counted">Enter reps</button>':'<button class="btn primary wide" data-a="done">Done</button>')+'<div class="linkrow"><button class="link" data-a="follow">Count for me</button>')+''+skipRow('Skip')+'</div>';
     }else if(st.kind==='time'){
@@ -4529,6 +4615,8 @@ function renderSession(){
   }else{
     renderReward(body,act);
   }
+  if(SS.phase==='move'&&SS.i===0&&SS.sub==='idle'&&!SS.went){const go=act.querySelector('.btn.primary[data-a="start"]');if(go){go.classList.add('go');SS.went=true;}}
+  placeZones();
   markWorkout();
 }
 function startTimed(){
@@ -4826,12 +4914,15 @@ function sessionClick(e){
   const b=e.target.closest('[data-a]');
   if(!b||!SS){return;}
   const a=b.dataset.a;
+  if(SS.sub==='hint'&&(a==='start'||b.closest('#sZones'))){if(SS.hintEnd){SS.hintEnd();}return;}   /* a tap during the zones' first showing goes straight on */
+  if(b.closest('#sZones')&&a!=='zpause'){haptic(10);}   /* a tick for back and skip; they make no sound */
   if(a==='done'){finishStep(true);}
+  else if(a==='zpause'){zoneTap();}
   else if(a==='skip'){finishStep(false);}
   else if(a==='backstep'){goBack();}
   else if(a==='music'){openMusic('workout');}
   else if(a==='how'){openHow();}
-  else if(a==='start'){if(SS.steps[SS.i].kind==='reps'){startPaced();}else{startTimed();}}
+  else if(a==='start'){const go=function(){if(SS.steps[SS.i].kind==='reps'){startPaced();}else{startTimed();}};if(zoneHintDue()){zoneHint(go);}else{go();}}
   else if(a==='pause'){pauseSession('button');}
   else if(a==='finish'){finishEarly('checkpoint');}
   else if(a==='resume'){resumeSession();}
@@ -5394,6 +5485,8 @@ function start(hot){
   }
   document.addEventListener('click',tapClick);
   $('sActions').addEventListener('click',sessionClick);
+  $('sZones').addEventListener('click',sessionClick);
+  if(window.ResizeObserver){const ro=new ResizeObserver(function(){if(SS){placeZones();}});ro.observe($('sActions'));ro.observe($('session'));}
   $('sBody').addEventListener('click',sessionClick);
   $('sQuit').addEventListener('click',quitSession);
   $('session').addEventListener('click',sessionTap);

@@ -1,6 +1,6 @@
 {
   "name": "smolo",
-  "version": "0.27.1",
+  "version": "0.28.0",
   "private": true,
   "description": "Smolo: a three-minute daily workout app, as one HTML file",
   "type": "module",

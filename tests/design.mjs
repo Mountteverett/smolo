@@ -57,7 +57,7 @@ try {
   const kf = [...css.matchAll(/@keyframes\s+([\w-]+)\s*\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g)].filter(m => /(?:^|[;{\s])(width|height|margin(?:-\w+)?|padding(?:-\w+)?|left|right|top|bottom)\s*:/.test(m[2])).map(m => m[1]);
   check('motion: nothing animates width, height, margin, padding or position offsets', tprops.length === 0 && kf.length === 0, { tprops, kf });
   // the pebble drop and the opening's drop set their curves per keyframe (the brand system: a fall, then ease), so their own timing is linear
-  check('motion: linear only on loops, on bars that track time, and on the two drops whose keyframes carry their curves', (css.match(/[^{};]*\blinear\b[^;}]*/g) || []).every(m => /infinite|gradient|\b(pldrop|introdrop)\b/.test(m)), (css.match(/[^{};]*\blinear\b[^;}]*/g) || []).filter(m => !/infinite|gradient|\b(pldrop|introdrop)\b/.test(m)).slice(0, 4));
+  check('motion: linear only on loops, on bars that track time, and on the drops whose keyframes carry their curves (the pebble, the opening, the Start button)', (css.match(/[^{};]*\blinear\b[^;}]*/g) || []).every(m => /infinite|gradient|\b(pldrop|introdrop|stdrop)\b/.test(m)), (css.match(/[^{};]*\blinear\b[^;}]*/g) || []).filter(m => !/infinite|gradient|\b(pldrop|introdrop|stdrop)\b/.test(m)).slice(0, 4));
 
   // ---------- every screen, light and dark ----------
   const acc = newAcc(); await tour(URL, acc, {}); await tour(URL, acc, { dark: true });
