@@ -1462,7 +1462,7 @@ const HUES=[['yellow','Yellow','#FFD60A'],['red','Red','#FF5A4D'],['pink','Pink'
 const BASE_HUES=6;   /* the first page of colors; the rest are the later looks, opened at pebbles 100, 150, 200 and 300 */
 function hueOf(id){for(let i=0;i<HUES.length;i++){if(HUES[i][0]===id){return HUES[i];}}return null;}
 /* Outfits: a kit the figure can wear. 'team' takes the app's own color. */
-const FITS=[['own','Plain',null],['ember','Ember',{top:'#FF7A2F',bot:'#F4F5F2',shoe:'#FF7A2F'}],['team','Team',{top:'accent',bot:'#3A404B',shoe:'accent'}],['mint','Mint',{top:'#6FDDB2',bot:'#F4F5F2',shoe:'#2D4A44'}],
+const FITS=[['own','Plain',null],['ember','Rust',{top:'#FF7A2F',bot:'#F4F5F2',shoe:'#FF7A2F'}],['team','Team',{top:'accent',bot:'#3A404B',shoe:'accent'}],['mint','Mint',{top:'#6FDDB2',bot:'#F4F5F2',shoe:'#2D4A44'}],
   ['royal','Royal',{top:'#6A6AF0',bot:'#FFD60A',shoe:'#F4F5F2'}],['gold','Gold',{top:'#E5B000',bot:'#FFF3C4',shoe:'#E5B000'}]];   /* light shorts or matching shoes, so an outfit never looks like the figure's own kit */
 function fitOf(id){for(let i=0;i<FITS.length;i++){if(FITS[i][0]===id){return FITS[i];}}return null;}
 /* What the trail gives: a color at pebble 5, then something at the top of every stack, colors and outfits in turn while they last.
@@ -2320,7 +2320,8 @@ function pickPass(r,I,st,R,bare){
 }
 function passSecs(c){let s=(c.steps.length-1)*10+(c.rounds-1)*(ROUND_REST-10);c.steps.forEach(x=>{s+=stepSeconds(x);});return s;}
 /* The program's pick (0.27.0). It names the minutes it really takes on the clock (runSecs), rounded up, so it never runs past what it says.
-   The program's first workout is the one the promise names ("Three minutes. That's the whole workout."), so it is held to three minutes. */
+   The program's first workout is the one the promise names ("Three minutes. That's the whole workout."), so it is held to three minutes,
+   and so is every program day that fits without changing its moves (0.27.1). */
 const PROMISE_SECS=172;   /* three minutes, less the few seconds a count can run past the model */
 function pickPlan(r,I,st,today){
   const ct=pickTimes(r,I,st,today),c=pickPass(r,I,st,ct.n),ck=checkOf(r,st);
@@ -2328,10 +2329,14 @@ function pickPlan(r,I,st,today){
   const p={steps:c.steps,mix:false,kind:'pick',rounds:c.rounds,per:c.per,warm:c.warm,cool:c.cool||0,prep:r.check?{warm:30,cool:0}:prepOf(st),light:ct.light,want:ct.want,
     roundRest:ROUND_REST,style:'strength',focus:FOCUS_OF[r.f]||'full',label:r.f,rest:restFor(st),gear:'none'};
   const pr=p.prep;
-  if(r===WRITTEN[0]&&pr.warm===30&&pr.cool<=30){   /* as a new person gets it: the cool-down goes, then the rests shorten by 2 s at most; the moves stay as written */
-    fitTo(p,st,PROMISE_SECS,true);
-    const over=runSecs(p,st)-PROMISE_SECS,gaps=p.steps.length-1;
-    if(over>0&&gaps>0){p.rest=Math.max(p.rest-2,p.rest-Math.ceil(over/gaps));}
+  if(!r.check&&pr.warm===30&&pr.cool<=30){   /* as a new person gets it: the cool-down goes, then the rests shorten by 2 s at most, the moves as written.
+    Every program day is held to three minutes when it fits (0.27.1): if that is not enough, each move gets up to a quarter shorter instead, but no move
+    or round is dropped. A day that cannot fit either way keeps its cool-down and names its real length. */
+    const copy=()=>Object.assign({},p,{steps:p.steps.slice()}),work=x=>x.steps.filter(y=>!y.part).length;
+    let q=fitTo(copy(),st,PROMISE_SECS,true);const gaps=q.steps.length-1,over=runSecs(q,st)-PROMISE_SECS;
+    if(over>0&&over<=2*gaps){q.rest=Math.max(q.rest-2,q.rest-Math.ceil(over/gaps));}
+    else if(over>0){q=fitTo(copy(),st,PROMISE_SECS);}
+    if(runSecs(q,st)<=PROMISE_SECS&&q.rounds===p.rounds&&work(q)===work(p)){Object.assign(p,q);}
   }
   p.mins=namedMins(runSecs(p,st));
   return p;
@@ -2588,7 +2593,7 @@ window.SmoloCore={runSecs:runSecs,MOVES:MOVES,STEP_UP:STEP_UP,fresh:fresh,normal
 /* ---------- usage analytics (PostHog) ----------
    Off unless this build was given a project token (see build.mjs and .env), and off for each tester until they agree on the welcome sheet.
    Every call is fire-and-forget inside try/catch, so analytics can never stop or slow the app. */
-const APP_VERSION='0.27.0';
+const APP_VERSION='0.27.1';
 const ENV=window.SMOLO_ENV||{};
 function envVal(k){const v=String(ENV[k]==null?'':ENV[k]).trim();return /^%[A-Z_]+%$/.test(v)?'':v;}
 const PH_TOKEN=envVal('POSTHOG_PROJECT_TOKEN'),PH_HOST=envVal('POSTHOG_HOST'),ANALYTICS_OFF=envVal('SMOLO_ANALYTICS')==='off';
@@ -2798,7 +2803,7 @@ function announce(ev){
   if(ev.type==='saved'){toast('Streak save used. Your '+ev.streak+'-day streak is safe.');}
   else if(ev.type==='rested'){toast((ev.rested===1?'Rest day kept.':ev.rested+' rest days kept.')+' Your streak is '+ev.streak+'.');}
   else if(canRepair(S,ymd(new Date()))&&$('scrim').hidden&&!SS){openRepair('auto');}
-  else{toast('Your '+ev.was+'-day streak ended. A new one starts with your next pebble.');}
+  else{toast('Your '+ev.was+'-day streak ended. One workout starts a new one.');}
 }
 function copyText(text,okMsg){
   const byHand=function(){
@@ -3154,7 +3159,7 @@ function openStreak(src){
   const n=S.streak,done=doneToday(),goal=streakGoal(n),prev=STREAK_GOALS.filter(function(g){return g<=n;}).pop()||0,left=goal-n,hrs=24-new Date().getHours(),lit=n>0;
   track('streak_opened',{source:src||'top_bar',streak:n,best:S.best,done_today:done,saves:S.saves});
   const tn=dayNum(ymd(new Date())),rl=restLeft(S,tn),psd=paused(S,tn);
-  const line=psd?'Paused until '+dayShort(S.pause.until)+'. It won’t grow or break.':(!lit?(S.best>0?'You reached '+S.best+' days before. Start again today.':'One workout starts it.'):(done?'Safe for today. Tomorrow makes it '+(n+1)+'.':'Work out today to make it '+(n+1)+'.'+(rl>0?' Or rest: '+rl+(rl===1?' rest day':' rest days')+' left this week.':' No rest days left this week.')));
+  const line=psd?'Paused until '+dayShort(S.pause.until)+'. It won’t grow or break.':(!lit?(S.lost?'Last streak: '+S.lost.was+' days. One workout starts a new one.':(S.best>0?'One workout starts a new one.':'One workout starts it.')):(done?'Safe for today. Tomorrow makes it '+(n+1)+'.':'Work out today to make it '+(n+1)+'.'+(rl>0?' Or rest: '+rl+(rl===1?' rest day':' rest days')+' left this week.':' No rest days left this week.')));
   const facts=[];
   if(S.best>n){facts.push('Best: '+S.best+' days');}
   facts.push(S.saves+(S.saves===1?' streak save':' streak saves')+(S.saves>0?', each covers a missed day':''));
@@ -5304,7 +5309,7 @@ function setSharing(on){
 }
 /* Opening. The wordmark is already on screen (it is in the page, so it shows before this script runs). The screen comes in behind it.
    A tap skips the rest. */
-function introRun(){
+function introRun(ready){   /* ready: settles once the first card is up, so a first open never shows Today before it (0.27.1) */
   const box=$('intro');if(!box){return;}
   const first=!(S&&S.placed);
   if(window.__smoloNoIntro||(REDUCED&&!first)){box.remove();return;}
@@ -5313,19 +5318,20 @@ function introRun(){
     if(over){return;}over=true;timers.forEach(clearTimeout);
     box.remove();setTimeout(function(){app.classList.remove('build');},900);
   };
-  box.addEventListener('click',done);   /* on the click, not the press: the mark is still under the finger when it lifts, so the tap cannot fall through to the screen behind */
+  box.addEventListener('click',function(){ready.then(done);});   /* on the click, not the press: the mark is still under the finger when it lifts, so the tap cannot fall through to the screen behind */
   /* Someone returning gets the still wordmark, then the app builds in under it. A first open gets the opening: the letters come in,
      the pebble drops into place as the last of them, and "Small counts." fades in. */
   /* silent: the opening runs only on a first open, before any tap, and a browser gives a page no sound until it is tapped (0.27.0) */
   if(first&&REDUCED){box.classList.add('first','still');}
   else if(first){box.classList.add('first');}
-  timers.push(setTimeout(function(){app.classList.add('build');box.classList.add('go');timers.push(setTimeout(done,first?140:460));},first?1500:420));
+  timers.push(setTimeout(function(){ready.then(function(){if(over){return;}app.classList.add('build');box.classList.add('go');timers.push(setTimeout(done,first?140:460));});},first?1500:420));
 }
 function firstRun(){
-  if(A.configured&&!A.tester){if(!SS&&$('scrim').hidden){openWelcome();}return;}
-  if(S.placed){if(S.setup===1&&!SS&&$('scrim').hidden){openCheckin('resume',{at:'where'});}return;}
+  if(A.configured&&!A.tester){if(!SS&&$('scrim').hidden){openWelcome();}return Promise.resolve();}
+  if(S.placed){if(S.setup===1&&!SS&&$('scrim').hidden){openCheckin('resume',{at:'where'});}return Promise.resolve();}
   const host=!!(window.claude&&typeof window.claude.use==='function');
-  (host?Promise.race([remoteReady,new Promise(r=>setTimeout(r,2500))]):Promise.resolve()).then(function(){if(!S.placed&&!SS&&$('scrim').hidden){openPlacement();}});
+  /* in Claude, the first card waits for the saved progress; the opening then stays until the card has come in (a sheet's --t-move) */
+  return (host?Promise.race([remoteReady,new Promise(r=>setTimeout(r,2500))]):Promise.resolve()).then(function(){if(!S.placed&&!SS&&$('scrim').hidden){openPlacement();if(host){return new Promise(r=>setTimeout(r,300));}}});
 }
 
 /* ---------- start ---------- */
@@ -5448,8 +5454,7 @@ function start(hot){
   showTab(hot&&hot.tab?hot.tab:'today');
   announce(ev);
   initRemote();
-  firstRun();
-  introRun();
+  introRun(firstRun());
 }
 const hotApi=window.claude&&window.claude.hot;
 if(hotApi&&typeof hotApi.snapshot==='function'){try{hotApi.snapshot(function(){return {tab:TAB};});}catch(e){}}

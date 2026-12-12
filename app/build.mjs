@@ -68,13 +68,13 @@ const VERSION = (html.match(/const APP_VERSION='([^']+)'/) || [])[1] || 'dev';
 const SITE_URL = 'https://mountteverett.github.io/smolo/';
 const siteHead = ['<link rel="manifest" href="manifest.webmanifest">', '<link rel="apple-touch-icon" href="icons/icon-180.png">',
   '<meta property="og:type" content="website">', '<meta property="og:url" content="' + SITE_URL + '">',
-  '<meta property="og:title" content="Smolo. Three minutes. That\'s the whole workout.">',
+  '<meta property="og:title" content="Smolo. Workouts start at 3 minutes.">',
   '<meta property="og:description" content="For people starting again. Rest days keep your streak. Nothing to download.">',
   '<meta property="og:image" content="' + SITE_URL + 'icons/icon-1024.png">', '<meta name="twitter:card" content="summary">',
   '<meta name="apple-mobile-web-app-title" content="Smolo">'].join('\n');   // the Home Screen keeps the short name; the tab and the preview carry the line
 let heads = 0, titles = 0;
 const page = html.replace('<!--%SITE_HEAD%-->', () => { heads++; return off ? '' : siteHead; })
-  .replace('<title>Smolo</title>', m => { titles++; return off ? m : '<title>Smolo. Three minutes. That\'s the whole workout.</title>'; });
+  .replace('<title>Smolo</title>', m => { titles++; return off ? m : '<title>Smolo. Workouts start at 3 minutes.</title>'; });
 if (heads !== 1 || titles !== 1) { console.error('build: the site head placeholder or the <title> is missing from src/index.html.'); process.exit(1); }
 const outDir = join(root, off ? 'dist-artifact' : 'dist');
 mkdirSync(outDir, {recursive: true});

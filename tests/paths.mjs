@@ -112,7 +112,7 @@ try {
     const skipped = await page.evaluate(() => document.getElementById('rwPile').classList.contains('skip'));
     await run(page, 2000); await still(page, 600);
     check('a tap on the pile skips its settling', skipped);
-    check('the tenth pebble completes the stack: the reward says so, the pile is full, and the Ember outfit is unlocked', full.hero === 'Pebble 10 dropped. Stack 1 done' && full.full && /Ember outfit unlocked/.test(full.gift), full);
+    check('the tenth pebble completes the stack: the reward says so, the pile is full, and the Ember outfit is unlocked', full.hero === 'Pebble 10 dropped. Stack 1 done' && full.full && /Rust outfit unlocked/.test(full.gift), full);
     const fitBefore = JSON.parse(await page.evaluate(() => localStorage.getItem('smolo.progress.v1'))).fit;
     await page.locator('#session [data-a="usegift"]').click(); await run(page, 300);
     const worn = await page.evaluate(() => ({ fit: JSON.parse(localStorage.getItem('smolo.progress.v1')).fit, btn: document.querySelector('#session [data-a="usegift"]').textContent }));
@@ -141,11 +141,11 @@ try {
     check('past the last color and outfit, the top of a stack gives a streak save, drawn as a shield', sv.chips >= 1 && /Pebble 110 unlocks a streak save/.test(sv.top), sv);
     await ctx.close(); }
   // ---------- the streak sheet with no streak, on a short phone; the comeback row on You ----------
-  { const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, viewport: { width: 320, height: 568 }, state: Object.assign({}, base, { streak: 0, best: 6, lastDone: '2026-12-01', did: {} }) });
+  { const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, viewport: { width: 320, height: 568 }, state: Object.assign({}, base, { streak: 0, best: 9, lost: { was: 6, day: Math.round(Date.UTC(2026, 11, 2) / 864e5) }, lastDone: '2026-12-01', did: {} }) });
     await run(page, 400);
     await page.locator('#chipStreak').click(); await run(page, 700); await still(page, 300);
     const sw = await page.evaluate(() => { const s = document.querySelector('#scrim .sw'), last = s.lastElementChild; last.scrollIntoView(false); return { flame: !!document.querySelector('[class*="flame"]'), chip: document.getElementById('chipStreak').className, stones: getComputedStyle(document.querySelector('#chipStreak svg')).fill, line: s.querySelector('.sw-line').textContent, lastIn: last.getBoundingClientRect().bottom <= innerHeight + 1 }; });
-    check('with no streak the chip\'s three stones are rail, nothing is named flame, and the sheet says how to start again; on a short phone its last line can be reached', !sw.flame && sw.chip === 'chip streak' && sw.stones === 'rgb(183, 185, 179)' && /You reached 6 days before\. Start again today\./.test(sw.line) && sw.lastIn, sw);
+    check('with no streak the chip\'s three stones are rail, nothing is named flame, and the sheet says how to start again; on a short phone its last line can be reached', !sw.flame && sw.chip === 'chip streak' && sw.stones === 'rgb(183, 185, 179)' && sw.line === 'Last streak: 6 days. One workout starts a new one.' && sw.lastIn, sw);
     await ctx.close(); }
   { const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, time: '2026-12-09T19:05:00', state: Object.assign({}, base, { days: 7, saves: 0, streak: 9, best: 9, lastDone: '2026-12-07', did: { '2026-12-07': 1 } }) });
     await run(page, 600);

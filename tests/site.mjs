@@ -40,7 +40,7 @@ const quiet = ctx => ctx.addInitScript(() => { try { if (!localStorage.getItem('
   const man = JSON.parse(fs.readFileSync(path.join(DIST, 'manifest.webmanifest'), 'utf8')), sw = fs.readFileSync(path.join(DIST, 'sw.js'), 'utf8');
   const ver = /APP_VERSION='([^']+)'/.exec(web)[1];
   check('both builds let the page reach the screen edges, so safe-area padding can keep it clear of the notch and the home bar', /viewport-fit=cover/.test(art) && /viewport-fit=cover/.test(web) && /env\(safe-area-inset-top\)/.test(web));
-  check('the web build names its manifest, Home Screen icon and link preview; the Claude build names none of them', /rel="manifest"/.test(web) && /apple-touch-icon/.test(web) && /<title>Smolo\. Three minutes\. That's the whole workout\.<\/title>/.test(web) && /apple-mobile-web-app-title" content="Smolo"/.test(web) && /og:title" content="Smolo\. Three minutes\. That's the whole workout\."/.test(web) && !/rel="manifest"|og:title|apple-touch-icon|SITE_HEAD/.test(art));
+  check('the web build names its manifest, Home Screen icon and link preview; the Claude build names none of them', /rel="manifest"/.test(web) && /apple-touch-icon/.test(web) && /<title>Smolo\. Workouts start at 3 minutes\.<\/title>/.test(web) && /apple-mobile-web-app-title" content="Smolo"/.test(web) && /og:title" content="Smolo\. Workouts start at 3 minutes\."/.test(web) && !/rel="manifest"|og:title|apple-touch-icon|SITE_HEAD/.test(art));
   check('the manifest opens Smolo standalone from its own folder, with its icons beside it', man.name === 'Smolo' && man.display === 'standalone' && man.start_url === './' && man.icons.every(i => fs.existsSync(path.join(DIST, i.src))), man);
   check('the service worker carries the release in its cache name, so a new release replaces the old copy', sw.includes("'smolo-" + ver + "'") && !sw.includes('%VERSION%'), ver);
 }
@@ -77,7 +77,7 @@ const quiet = ctx => ctx.addInitScript(() => { try { if (!localStorage.getItem('
   await ctx.setOffline(true);
   await page.reload(); await still(page, 300);
   const off = await page.evaluate(() => ({ title: document.title, app: !!document.getElementById('app'), pebbles: JSON.parse(localStorage.getItem('smolo.progress.v1')).pebbles }));
-  check('after one visit the page opens with the network off, progress intact', ready && controlled && off.title === 'Smolo. Three minutes. That\'s the whole workout.' && off.app && off.pebbles === 1, [ready, controlled, off]);
+  check('after one visit the page opens with the network off, progress intact', ready && controlled && off.title === 'Smolo. Workouts start at 3 minutes.' && off.app && off.pebbles === 1, [ready, controlled, off]);
   await ctx.setOffline(false); await ctx.close();
 }
 {

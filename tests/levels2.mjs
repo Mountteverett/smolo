@@ -76,7 +76,7 @@ const moves = async page => { await page.locator('#mixBtn').click(); await run(p
   check('pebble 6 is named for its work, in stack 1', (await page.locator('#todayTitle').textContent()) === 'Push day' && (await page.locator('#todaySec').textContent()) === 'Stack 1', [await page.locator('#todayTitle').textContent(), await page.locator('#todaySec').textContent()]);
   await page.locator('#nav [data-tab="trail"]').click(); await run(page, 200);
   const goals = await page.locator('#trailList .tr-gift').allTextContents();
-  check('the stack says what waits at its top, not a fitness target', goals.join('|') === 'Pebble 10 unlocks the Ember outfit', goals);
+  check('the stack says what waits at its top, not a fitness target', goals.join('|') === 'Pebble 10 unlocks the Rust outfit', goals);
   await shot(page, 'L08-ladder-leveled');
   await ctx.close();
 }
