@@ -119,19 +119,17 @@ export async function tour(url, acc, opts = {}) {
   // 2. on the program: Today, the top bar, every tab, every sheet
   await safe('program', async () => { const { ctx, page } = await open(url, Object.assign({ follow: true, dials: false, prep: true, program: true, state: SEED }, base));
     await run(page, 600); await collect(page, 'today: program', acc, theme);
-    for (const id of ['chipStreak', 'chipXp', 'lvChip', 'progBtn', 'weekBtn', 'todayCard', 'tEnds', 'musicBtn', 'mixBtn', 'brand']) { if (await tap(page, '#' + id)) { if (await sheetUp(page)) { await collect(page, 'today: sheet from #' + id, acc, theme); await page.evaluate(() => { const s = document.querySelector('#scrim .sheet'); if (s) s.scrollTop = s.scrollHeight; }); await collect(page, 'today: sheet from #' + id + ' (lower)', acc, theme); await shut(page); } else await collect(page, 'today: after #' + id, acc, theme); } }
+    for (const id of ['chipStreak', 'lvChip', 'progBtn', 'weekBtn', 'tEnds', 'musicBtn', 'mixBtn', 'brand']) { if (await tap(page, '#' + id)) { if (await sheetUp(page)) { await collect(page, 'today: sheet from #' + id, acc, theme); await page.evaluate(() => { const s = document.querySelector('#scrim .sheet'); if (s) s.scrollTop = s.scrollHeight; }); await collect(page, 'today: sheet from #' + id + ' (lower)', acc, theme); await shut(page); } else await collect(page, 'today: after #' + id, acc, theme); } }
     await tap(page, '#nav [data-tab="today"]');
     await page.evaluate(() => { const s = document.getElementById('todayScroll'); if (s) s.scrollTop = s.scrollHeight; }); await collect(page, 'today: program (lower)', acc, theme);
     await tap(page, '#nav [data-tab="ladder"]', 500); await collect(page, 'ladder', acc, theme);
     if (await tap(page, '#ladder .trw.done')) { if (await sheetUp(page)) { await collect(page, 'ladder: rung sheet', acc, theme); await shut(page); } }
     await page.evaluate(() => { const s = document.getElementById('ladderScroll'); if (s) s.scrollTop = 0; }); await collect(page, 'ladder (top)', acc, theme);
-    await tap(page, '#nav [data-tab="league"]', 500); await collect(page, 'league', acc, theme); await sheetsFrom(page, acc, theme, 'league', '#tab-league', ['share']);
-    await page.evaluate(() => { const s = document.querySelector('#tab-league .scroll'); if (s) s.scrollTop = s.scrollHeight; }); await collect(page, 'league (lower)', acc, theme);
     await tap(page, '#nav [data-tab="stats"]', 500); await collect(page, 'stats', acc, theme);
     if (await tap(page, '#stQ')) { if (await sheetUp(page)) { await collect(page, 'stats: sheet #stQ', acc, theme); await shut(page); } }
     if (await tap(page, '#stats [data-test="plank"]')) { if (await sheetUp(page)) { await collect(page, 'stats: test sheet', acc, theme); await shut(page); } else { await collect(page, 'stats: test running', acc, theme); await tap(page, '#sQuit'); if (await sheetUp(page)) { await collect(page, 'leave sheet (test)', acc, theme); await tap(page, '#scrim [data-a="leave"]', 600); } } }
     await tap(page, '#nav [data-tab="stats"]', 300); await page.evaluate(() => { const s = document.querySelector('#tab-stats .scroll'); if (s) s.scrollTop = s.scrollHeight; }); await collect(page, 'stats (lower)', acc, theme);
-    await tap(page, '#nav [data-tab="you"]', 500) || await tap(page, '#buddy', 500); await collect(page, 'you', acc, theme);
+    await tap(page, '#nav [data-tab="you"]', 500); await collect(page, 'you', acc, theme);
     await page.evaluate(() => { const s = document.querySelector('#tab-you .scroll'); if (s) s.scrollTop = s.scrollHeight / 2; }); await collect(page, 'you (middle)', acc, theme);
     await page.evaluate(() => { const s = document.querySelector('#tab-you .scroll'); if (s) s.scrollTop = s.scrollHeight; }); await collect(page, 'you (lower)', acc, theme);
     await sheetsFrom(page, acc, theme, 'you', '#tab-you', ['reset', 'restore', 'share', 'copy', 'usage']);
@@ -182,7 +180,7 @@ export async function tour(url, acc, opts = {}) {
   await safe('away', async () => { const { ctx, page } = await open(url, Object.assign({ follow: true, dials: false, prep: true, program: true, state: Object.assign({}, SEED, { lastDone: '2026-12-03', streak: 5, saves: 1 }) }, base));
     await run(page, 600); await collect(page, 'today: back after four days', acc, theme);
     if (await tap(page, '#chipStreak')) { if (await sheetUp(page)) { await collect(page, 'away: streak sheet', acc, theme); if (await tap(page, '#scrim [data-a="repair"]')) await collect(page, 'away: repair', acc, theme); await shut(page); } }
-    await tap(page, '#nav [data-tab="you"]', 500) || await tap(page, '#buddy', 500);
+    await tap(page, '#nav [data-tab="you"]', 500);
     if (await tap(page, '#you [data-a="reset"]')) { if (await sheetUp(page)) { await collect(page, 'you: sheet reset', acc, theme); await shut(page); } }
     await ctx.close(); });
 }

@@ -126,7 +126,7 @@ for (const [name, extra, want] of [['12 workouts, setting untouched', { sessions
   const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, viewport: { width: 390, height: 844 }, state: old });
   await run(page, 600);
   const s = await ls(page), today = await page.locator('#tab-today').innerText();
-  check('A 0.25.3 save loads: streak, pebbles, bests, unlocks, partner', s.rung === 23 && s.streak === 9 && s.best === 12 && s.pb.pushup === 18 && s.pb.plank === 75 && s.hue === 'red' && s.fit === 'ember' && s.char === 'rio' && /Pebble 24/.test(today) && /Stack 3/.test(today), { rung: s.rung, streak: s.streak, pb: s.pb, hue: s.hue, fit: s.fit, char: s.char });
+  check('A 0.25.3 save loads: streak, pebbles, bests, unlocks (its partner is ignored: one figure)', s.rung === 23 && s.streak === 9 && s.best === 12 && s.pb.pushup === 18 && s.pb.plank === 75 && s.hue === 'red' && s.fit === 'ember' && /Pebble 24/.test(today) && /Stack 3/.test(today), { rung: s.rung, streak: s.streak, pb: s.pb, hue: s.hue, fit: s.fit });
   check('A returning person keeps the phone’s light or dark setting', (await page.evaluate(() => document.documentElement.dataset.theme || '')) === '' && (s.theme === undefined || s.theme === 'auto'));
   for (const [tab, name] of [['ladder', 'Trail'], ['stats', 'Stats'], ['you', 'You']]) { await page.locator('#nav [data-tab="' + tab + '"]').click(); await run(page, 500); await audit(page, name); }
   check('There is no League tab and no league screen', await page.evaluate(() => !document.querySelector('#nav [data-tab="league"]') && !document.getElementById('tab-league')));
@@ -151,7 +151,7 @@ for (const [name, extra, want] of [['12 workouts, setting untouched', { sessions
   const said = await page.locator('#scrim .sheet').innerText();
   await page.locator('#scrim [data-a="restore"]').click(); await run(page, 600);
   const s = await ls(page);
-  check('An old RUNG1 code loads: pebbles, streak, bests, unlocks, partner', s.rung === 31 && s.streak === 6 && s.best === 14 && s.pb.pushup === 21 && s.hue === 'pink' && s.fit === 'team' && s.char === 'kit' && /31 pebbles/.test(said), { rung: s.rung, streak: s.streak, said: said.slice(0, 120) });
+  check('An old RUNG1 code loads: pebbles, streak, bests, unlocks (its partner and XP are dropped)', s.rung === 31 && s.streak === 6 && s.best === 14 && s.pb.pushup === 21 && s.hue === 'pink' && s.fit === 'team' && s.char === undefined && s.xp === undefined && /31 pebbles/.test(said), { rung: s.rung, streak: s.streak, said: said.slice(0, 120) });
   await page.locator('#nav [data-tab="you"]').click(); await run(page, 400); await page.locator('#tab-you [data-a="backup"]').click(); await run(page, 500);
   await field.fill('RUNG1.notacode'); await page.locator('#scrim [data-a="restore"]').click(); await run(page, 200);
   check('A bad code says to start with SMOLO1', /starting with SMOLO1\./.test(await page.locator('#scrim .sheet').innerText()));

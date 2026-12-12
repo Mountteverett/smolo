@@ -29,15 +29,15 @@ window.RUNG_ENV={POSTHOG_PROJECT_TOKEN:"%POSTHOG_PROJECT_TOKEN%",POSTHOG_HOST:"%
    the characters the app shows; the numerals carry fixed-width figures (tnum) so a count never shifts. No third family. Fills and space do the grouping, not outlines.
    Motion only answers an action: a knob turns, a value pops, a sheet rises. */
 :root{--bg:#ECEDEA;--sheet:#F4F5F2;--surface:#FFFFFF;--sunk:#E1E2DE;--ink:#15171C;--mute:#5C6068;--line:rgba(21,23,28,.11);--rail:#B7B9B3;
---accent:#FFD60A;--on-accent:#15171C;--lg1:#F0483A;--lg2:#E83E8C;--lg3:#7C4DEE;--lg4:#17B34B;--lg5:#E5A600;--knob:#15171C;--knob-hi:#30343D;--on-knob:#FFFFFF;--knob-mute:rgba(255,255,255,.62);--lit:#15171C;--go:#1B7F54;--warn:#C93A25;
+--accent:#FFD60A;--on-accent:#15171C;--knob:#15171C;--knob-hi:#30343D;--on-knob:#FFFFFF;--knob-mute:rgba(255,255,255,.62);--lit:#15171C;--go:#1B7F54;
 --scrim:rgba(14,16,19,.5);--desk:#D9DAD5;--shadow:0 1px 1px rgba(21,23,28,.04),0 14px 30px -18px rgba(21,23,28,.32);--knob-shadow:drop-shadow(0 5px 6px rgba(21,23,28,.26));
 --display:"Big Shoulders Display","DIN Condensed","Avenir Next Condensed",sans-serif;
 --body:"Barlow","Avenir Next","Segoe UI","Helvetica Neue",sans-serif;
 --ease:cubic-bezier(.2,.8,.2,1);--t-press:120ms;--hit:44px;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1013;--sheet:#15181C;--surface:#1A1D22;--sunk:#272B32;--ink:#F2F2EE;--mute:#A1A6AF;--line:rgba(255,255,255,.11);--rail:#3D424B;
---knob:#262A31;--knob-hi:#3B414B;--lit:var(--accent);--lg1:#FF5A4D;--lg2:#FF4F9A;--lg3:#9B6DFF;--lg4:#2BE36A;--lg5:#FFD60A;--go:#3CCB8C;--warn:#FF6B55;--scrim:rgba(0,0,0,.62);--desk:#050607;--shadow:none;--knob-shadow:none;color-scheme:dark}}
+--knob:#262A31;--knob-hi:#3B414B;--lit:var(--accent);--go:#3CCB8C;--scrim:rgba(0,0,0,.62);--desk:#050607;--shadow:none;--knob-shadow:none;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0E1013;--sheet:#15181C;--surface:#1A1D22;--sunk:#272B32;--ink:#F2F2EE;--mute:#A1A6AF;--line:rgba(255,255,255,.11);--rail:#3D424B;
---knob:#262A31;--knob-hi:#3B414B;--lit:var(--accent);--lg1:#FF5A4D;--lg2:#FF4F9A;--lg3:#9B6DFF;--lg4:#2BE36A;--lg5:#FFD60A;--go:#3CCB8C;--warn:#FF6B55;--scrim:rgba(0,0,0,.62);--desk:#050607;--shadow:none;--knob-shadow:none;color-scheme:dark}
+--knob:#262A31;--knob-hi:#3B414B;--lit:var(--accent);--go:#3CCB8C;--scrim:rgba(0,0,0,.62);--desk:#050607;--shadow:none;--knob-shadow:none;color-scheme:dark}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
 body{background:var(--bg);color:var(--ink);font:500 16px/1.45 var(--body);font-synthesis:none;-webkit-font-smoothing:antialiased;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
@@ -46,7 +46,7 @@ b,strong{font-weight:700}
 /* Feedback: everything tappable presses in, within one press (120ms). scale is a property of its own, so it never fights a transform already on
    the element. Components with a pressed look of their own are left to it. */
 :where(button,a[href],[role="button"]){transition:scale var(--t-press) var(--ease)}
-:where(button,a[href],[role="button"]):not(.btn,.chip,.buddy,.lvchip,.charcard,.tile,.opt,.mood,.nwo,.k-step,.rowbtn,.mvbtn,.link):active{scale:.97}
+:where(button,a[href],[role="button"]):not(.btn,.chip,.lvchip,.tile,.opt,.mood,.nwo,.k-step,.rowbtn,.mvbtn,.link):active{scale:.97}
 .tap:active>button:not(.k-step){scale:.97}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 [hidden]{display:none!important}
@@ -68,30 +68,15 @@ b,strong{font-weight:700}
 .brand{display:flex;align-items:center;flex:none;padding:4px 0}
 .brand svg{display:block;width:96px;height:24px;overflow:visible}
 /* The logo is the ladder mark: R, U, N, G drawn in square cells that touch. Standing (.up) the cells stack into a ladder; lying down they read as the word. Each cell swings on an arc about the top-left corner and stays upright. */
-.lgc.c1{transform:translate(24px,0)}
-.lgc.c2{transform:translate(48px,0)}
-.lgc.c3{transform:translate(72px,0)}
-.up .lgc.c1{transform:translate(0,24px)}
-.up .lgc.c2{transform:translate(0,48px)}
-.up .lgc.c3{transform:translate(0,72px)}
-.box .lgc.c1,.box .lgc.c2,.box .lgc.c3{transform:translate(0,0)}
+
 /* Opening. The logo is the first thing on screen: R, U, N and G in one box, their colors running through each other. The box slowly lengthens into the
    standing ladder. Going from standing to lying always passes back through the box: it closes up, then opens to the right. A tap skips it. */
 .intro{position:absolute;inset:0;z-index:60;animation:introsafe .4s 7s both}
 .intro-bg{position:absolute;inset:0;background:var(--bg);transition:opacity .5s ease-out}
 .intro-m{position:absolute;left:calc(50% - 28px);top:calc(50% - 112px);width:224px;height:56px;overflow:visible;transform-origin:0 0;animation:introcell .3s ease-out backwards;transition:transform .8s cubic-bezier(.6,0,.2,1)}
 .intro-m.box{transform:translateY(84px)}
-.intro-m .lgc{transition:transform .8s cubic-bezier(.6,0,.2,1)}
-.intro-m .lgc path{stroke-dasharray:80 0;transition:stroke-dasharray .6s ease-in-out,stroke-dashoffset .6s ease-in-out}
-.intro-m.box .lgc path{stroke-dasharray:21 19;animation:introweave 1.5s linear infinite}
-.intro-m.box .lgc.c1 path{animation-delay:-.375s}
-.intro-m.box .lgc.c2 path{animation-delay:-.75s}
-.intro-m.box .lgc.c3 path{animation-delay:-1.125s}
-.intro-m .lm0{opacity:0;transition:opacity .25s ease-out}
-.intro-m.rungs .lm0{opacity:.55}
 .intro.go .intro-bg{opacity:0}
-.intro.go .intro-m,.intro.go .intro-m .lgc{transition-duration:.46s}
-.intro.go .intro-m .lgc path{transition-duration:.3s}
+.intro.go .intro-m{transition-duration:.46s}
 @keyframes introcell{from{opacity:0}to{opacity:1}}
 @keyframes introweave{to{stroke-dashoffset:-40}}
 @keyframes introsafe{to{opacity:0;visibility:hidden}}
@@ -107,10 +92,7 @@ b,strong{font-weight:700}
 .app.build .cta{animation-delay:.4s}
 .app.build .nav{animation-delay:.45s}
 @media (prefers-reduced-motion:reduce){.intro{display:none}}
-.lg1{stroke:var(--lg1)}.lg2{stroke:var(--lg2)}.lg3{stroke:var(--lg3)}.lg4{stroke:var(--lg4)}.lg5{stroke:var(--lg5)}
 .chips{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;height:32px;min-width:0;clip-path:inset(-6px)}
-.buddy{flex:none;width:32px;height:32px;border-radius:50%;background:var(--surface)}
-.buddy .fig{width:100%;height:100%;border-radius:50%;clip-path:circle(50%)}
 .chip{display:flex;align-items:baseline;gap:5px;padding:7px 12px 6px;border-radius:999px;background:var(--surface);font:600 13px/1 var(--body);color:var(--mute);transition:background .2s var(--ease)}
 .chip b{font:900 19px/1 var(--display);color:var(--ink)}
 .chip.flame{align-items:center;gap:4px;padding-left:9px}
@@ -344,10 +326,6 @@ main{flex:1;min-height:0;position:relative}
 .tile-v{font:700 14.5px/1.18 var(--body);text-wrap:balance}
 .tile.off{opacity:.42}
 .tile.locked .tile-v{color:var(--mute)}
-.tcard{display:flex;align-items:flex-end;gap:10px;margin-top:16px;padding:16px 16px 16px 6px;border-radius:28px;background:var(--surface);box-shadow:var(--shadow)}
-.tc-fig{position:relative;flex:0 0 96px;height:164px;overflow:hidden}
-.tc-fig svg{position:absolute;left:50%;bottom:0;width:250px;height:196px;margin-left:-125px}
-.tc-fig .gnd,.tc-fig .c-shadow{display:none}
 .tc-txt{flex:1 1 0;min-width:0}
 .tc-line{margin-top:6px;font:500 15px/1.35 var(--body);color:var(--mute)}
 .tc-line b{font-weight:700;color:var(--ink)}
@@ -368,11 +346,11 @@ main{flex:1;min-height:0;position:relative}
 .tune-row svg{flex:none;width:22px;height:22px;color:var(--mute)}
 .tune-row{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:52px;margin-top:10px;padding:0 18px;border-radius:18px;background:var(--surface);box-shadow:var(--shadow);font:500 15px/1.2 var(--body);color:var(--mute);text-align:left}
 .tune-row b{font-weight:700;color:var(--ink)}
-.plus-cap .tune-hide{display:inline-block;min-height:0;margin:-14px 0 -14px 4px;padding:14px 4px;font:inherit;color:inherit;text-decoration:underline}
-.plus-cap .tune-hide::after{display:none}
-.tcard[hidden],.tune-row[hidden],.tune-hide[hidden]{display:none}
-@media (max-height:600px){.tcard{margin-top:10px;padding-top:10px;padding-bottom:12px}.tc-txt .eyebrow{display:none}.tc-txt .tc-line:first-of-type{margin-top:0}.tc-fig{flex-basis:78px;height:112px}.tc-fig svg{width:170px;height:134px;margin-left:-85px}.tc-txt .week{margin-top:8px}.tc-txt .aimbar{margin-top:6px}.tune-row{min-height:44px;margin-top:6px}}
-.plus-cap{margin-top:10px;padding-bottom:6px;font:500 13px/1.3 var(--body);color:var(--mute);text-align:center}
+.dials-cap .tune-hide{display:inline-block;min-height:0;margin:-14px 0 -14px 4px;padding:14px 4px;font:inherit;color:inherit;text-decoration:underline}
+.dials-cap .tune-hide::after{display:none}
+.tune-row[hidden],.tune-hide[hidden]{display:none}
+@media (max-height:600px){.tc-txt .eyebrow{display:none}.tc-txt .tc-line:first-of-type{margin-top:0}.tc-txt .week{margin-top:8px}.tc-txt .aimbar{margin-top:6px}.tune-row{min-height:44px;margin-top:6px}}
+.dials-cap{margin-top:10px;padding-bottom:6px;font:500 13px/1.3 var(--body);color:var(--mute);text-align:center}
 .plan{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 4px}
 .plan .link{flex:none;white-space:nowrap}
 .plan-sum{font:600 16px/1.3 var(--body)}
@@ -405,7 +383,7 @@ main{flex:1;min-height:0;position:relative}
   .k-num{font-size:34px}
   .tiles{margin-top:12px}
   .tile{min-height:58px}
-  .plus-cap{margin-top:8px}
+  .dials-cap{margin-top:8px}
   .cta .btn{min-height:54px}
   .cta .btn.icon{width:54px}
 }
@@ -419,7 +397,7 @@ main{flex:1;min-height:0;position:relative}
   .k-num{font-size:31px}
   .tiles{margin-top:10px}
   .tile{min-height:54px;padding-top:8px;padding-bottom:9px}
-  .plus-cap{margin-top:6px}
+  .dials-cap{margin-top:6px}
   .cta{padding-bottom:8px}
   .plan-note{margin-bottom:6px}
   .cta .btn{min-height:52px}
@@ -427,7 +405,7 @@ main{flex:1;min-height:0;position:relative}
   .nav{padding-top:4px;padding-bottom:6px}
 }
 @media (max-height:590px){
-  .plus-cap,.plan-note{display:none}
+  .dials-cap,.plan-note{display:none}
   .plan{padding-bottom:6px}
   .knob{width:min(96px,27vw)}
   .k-num{font-size:28px}
@@ -543,11 +521,6 @@ div.pbrow{gap:8px;padding-left:6px}
 .rowbtn:active{background:var(--sunk)}
 .rows b,.rowbtn b{font:700 15px/1.2 var(--body);white-space:nowrap}
 .rows b.none{font-weight:500;color:var(--mute)}
-.plus{margin-top:30px;padding:18px;border-radius:22px;background:var(--knob);color:var(--on-knob)}
-.plus .eyebrow{color:var(--accent)}
-.plus h3{margin:4px 0 6px;font:700 20px/1.2 var(--body)}
-.plus .sub{margin:0;color:var(--knob-mute)}
-.plus .btn{margin-top:14px;background:var(--accent);color:var(--on-accent)}
 .fine{margin-top:20px;font:500 13px/1.5 var(--body);color:var(--mute);max-width:52ch}
 .nav{display:flex;padding:6px 8px 8px;box-shadow:inset 0 1px 0 var(--line);background:var(--bg)}
 .nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;font:600 13px/1 var(--body);color:var(--mute)}
@@ -708,7 +681,6 @@ div.pbrow{gap:8px;padding-left:6px}
 @keyframes rtnext{from{opacity:0;transform:translateY(10px)}}
 @media (prefers-reduced-motion:reduce){.rt-next{animation:none}}
 @media (max-height:640px){.rt-praise{margin-bottom:8px}}
-.box .lm0{opacity:0}
 .huepg{display:block;margin:12px auto 0}
 .hue.look i{box-shadow:inset 0 0 0 1.5px rgba(21,23,28,.18),inset 0 8px 10px -6px rgba(255,255,255,.7)}
 .rt-note{margin-top:10px;font:600 16px/1.3 var(--body);color:var(--mute)}
@@ -792,7 +764,6 @@ div.pbrow{gap:8px;padding-left:6px}
 .ci-strip + .ci-lede{margin-top:8px}
 .ci-hello{display:flex;align-items:center;gap:12px}
 .ci-hello .lmark{flex:none;width:14px;height:56px}
-.lm0{stroke:var(--rail);opacity:.55}
 @media (max-height:600px){.ci-hello .lmark{display:none}}
 @media (max-height:600px){.ci-lede{font-size:14px}.ci-strip{display:none}.ci-pick{margin-top:2px;font-size:14px}.ci-pick + .chargrid{margin-top:8px;gap:6px}.ci-pick + .chargrid .charcard{padding:2px 4px 6px}}
 .streakline b{margin-right:4px;font:900 34px/1 var(--display)}
@@ -867,21 +838,10 @@ a.opt{color:inherit;text-decoration:none}
 .mvbtn span{flex:1;min-width:0}
 .mvstage{height:176px;max-width:280px;margin:2px auto 10px}
 .mvcard .dose{margin-top:10px}
-.tier{margin-top:12px;padding:16px;border-radius:20px;background:var(--surface)}
-.tier.pick{background:var(--knob);color:var(--on-knob)}
-.tier-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-.tier h3{font:700 20px/1.2 var(--body)}
-.tier strong{font:700 16px/1.2 var(--body);white-space:nowrap}
-.tier .or{margin-top:3px;font:500 14px/1.35 var(--body);opacity:.78}
-.tier ul{margin:10px 0 0;padding-left:18px;font:500 15px/1.5 var(--body)}
-.tier em{margin-left:4px;padding:1px 8px 2px;border-radius:999px;background:var(--sunk);color:var(--ink);font:600 13px/1.4 var(--body);font-style:normal;white-space:nowrap}
-.tier.pick em{background:rgba(255,255,255,.16);color:var(--on-knob)}
 .ask{margin-top:16px;font:700 15px/1.3 var(--body)}
 .choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .choice{flex:1 1 auto;min-height:46px;padding:6px 14px;border-radius:999px;background:var(--sunk);color:var(--ink);font:600 15px/1.1 var(--body)}
-.tier.pick .choice{background:rgba(255,255,255,.14);color:var(--on-knob)}
 .choice[aria-pressed="true"],.sheet .btn[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-.tier.pick .choice[aria-pressed="true"]{background:#FFFFFF;color:#15171C}
 .copybox,.field{display:block;width:100%;margin-top:12px;padding:12px 14px;border:0;border-radius:14px;background:var(--surface);color:var(--ink);font:500 16px/1.4 var(--body);box-shadow:inset 0 0 0 1.5px var(--line)}
 .copybox{resize:none}
 .field{min-height:52px}
@@ -890,23 +850,11 @@ a.opt{color:inherit;text-decoration:none}
 @keyframes toastin{from{opacity:0;transform:translateY(-10px)}}
 /* 0.17.0: the top bar's chips are buttons */
 button.chip{cursor:pointer}
-button.chip:active,.buddy:active{transform:scale(.96)}
+button.chip:active{transform:scale(.96)}
 /* Today: the gym tile, the week under it, and the next-workout block */
 #todayScroll{display:flex;flex-direction:column}
 #todayScroll>.home{flex:1 0 auto;display:flex;flex-direction:column}
-.tcard{position:relative;display:block;flex:1 1 150px;min-height:150px;max-height:min(286px,74vw);width:100%;margin-top:14px;padding:0;border:3px solid var(--rail);border-radius:26px;background:var(--surface);box-shadow:var(--shadow);overflow:hidden}
-.tcard.under{visibility:hidden}
 .t-sub:empty{display:none}
-.tc-fig{position:absolute;inset:0;display:block;flex:none;height:auto;overflow:visible}
-.tc-fig svg{position:absolute;left:50%;bottom:0;width:250px;height:196px;margin-left:-125px}
-.tc-cap{position:absolute;left:16px;top:13px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;pointer-events:none}
-.tc-cap b{font:700 17px/1.15 var(--body);color:var(--ink)}
-.tc-cap i{font:500 13.5px/1.2 var(--body);font-style:normal;color:var(--mute)}
-.tc-pips{position:absolute;right:16px;top:19px;display:flex;gap:5px;pointer-events:none}
-.tc-pips i{width:6px;height:6px;border-radius:50%;background:var(--rail)}
-.tc-pips i.on{background:var(--ink)}
-.tcard.hang .tc-cap{top:auto;bottom:13px}
-.tcard.hang .tc-pips{top:auto;bottom:19px}
 .scrim.panel{display:block;background:none;pointer-events:none;animation:none}
 .scrim.panel .sheet{position:absolute;max-height:none;padding:16px 16px 14px;border:3px solid var(--rail);border-radius:26px;background:var(--surface);--hole:var(--surface);box-shadow:var(--shadow);overflow-y:auto;overscroll-behavior:contain;pointer-events:auto;animation:panelin .12s ease-out}
 .scrim.panel .sheet::before{display:none}
@@ -914,8 +862,6 @@ button.chip:active,.buddy:active{transform:scale(.96)}
 .scrim.panel .sheet .eyebrow{display:none}
 @keyframes panelin{from{opacity:0}}
 .nwo[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--ink)}
-.tcard.hang .prop{display:none}
-.tcard.hang{overflow:visible}
 .weekbtn{display:block;width:100%;margin-top:10px;padding:4px 2px 2px;border-radius:12px}
 .weekbtn .week{margin-top:0;align-items:flex-end}
 .plan{display:block;padding:8px 4px 0}
@@ -937,7 +883,7 @@ button.chip:active,.buddy:active{transform:scale(.96)}
 .prog-bar i.gf{height:10px;border-radius:5px;opacity:1;background:transparent;box-shadow:inset 0 0 0 2px var(--gc)}
 .prog-bar i.gf.on{background:var(--gc)}
 .prog-bar i.gf.now{background:var(--accent);box-shadow:0 0 0 2px var(--gc)}
-@media (max-height:640px){.tcard{flex-basis:92px;min-height:92px;margin-top:8px}.weekbtn{margin-top:6px}.nw-opts{margin:8px 0}.nwo{min-height:50px;padding:7px 10px}.plan{padding-top:6px}}
+@media (max-height:640px){.weekbtn{margin-top:6px}.nw-opts{margin:8px 0}.nwo{min-height:50px;padding:7px 10px}.plan{padding-top:6px}}
 /* the streak world */
 .scrim[data-kind="streak"] .sheet{display:flex;flex-direction:column;height:100%;max-height:100%;padding:16px 20px 14px;border-radius:0;overflow:hidden}
 .scrim[data-kind="streak"] .sheet::before{display:none}
@@ -955,12 +901,12 @@ button.chip:active,.buddy:active{transform:scale(.96)}
 .sw-flame{height:100%;width:auto;aspect-ratio:1;overflow:visible}
 .sw-flame .fl{fill:var(--rail);opacity:.5;transform-origin:12px 18.4px}
 .sw-flame.lit .fl{opacity:1;animation:swflick 1.7s ease-in-out infinite}
-.sw-flame.lit .fl0{fill:var(--lg2)}.sw-flame.lit .fl1{fill:var(--lg3);animation-duration:1.3s;animation-delay:-.4s}.sw-flame.lit .fl2{fill:var(--lg4);animation-duration:1.1s;animation-delay:-.7s}.sw-flame.lit .fl3{fill:var(--lg5);animation-duration:.9s;animation-delay:-.2s}
+.sw-flame.lit .fl0{fill:var(--ink)}.sw-flame.lit .fl1{fill:var(--mute);animation-duration:1.3s;animation-delay:-.4s}.sw-flame.lit .fl2{fill:var(--rail);animation-duration:1.1s;animation-delay:-.7s}.sw-flame.lit .fl3{fill:var(--bg);animation-duration:.9s;animation-delay:-.2s}
 @keyframes swflick{0%,100%{transform:scale(1,1) skewX(0)}30%{transform:scale(.96,1.05) skewX(-2.5deg)}65%{transform:scale(1.03,.96) skewX(2deg)}}
-.sw-flame .sp{fill:var(--lg5);opacity:0;animation:swspark 2.6s ease-out infinite}
-.sw-flame .sp1{fill:var(--lg2);animation-delay:.5s}.sw-flame .sp2{fill:var(--lg4);animation-delay:1.1s}.sw-flame .sp3{fill:var(--lg3);animation-delay:1.6s}.sw-flame .sp4{animation-delay:2.1s}
+.sw-flame .sp{fill:var(--ink);opacity:0;animation:swspark 2.6s ease-out infinite}
+.sw-flame .sp1{animation-delay:.5s}.sw-flame .sp2{animation-delay:1.1s}.sw-flame .sp3{animation-delay:1.6s}.sw-flame .sp4{animation-delay:2.1s}
 @keyframes swspark{0%{opacity:0;transform:translateY(3px)}15%{opacity:1}100%{opacity:0;transform:translateY(-7px)}}
-.sw-flame .ember{fill:var(--lg5);animation:swember 1.8s ease-in-out infinite;transform-origin:12px 16.6px}
+.sw-flame .ember{fill:var(--mute);animation:swember 1.8s ease-in-out infinite;transform-origin:12px 16.6px}
 @keyframes swember{0%,100%{opacity:.45;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
 .sw-n{display:flex;align-items:baseline;justify-content:center;gap:10px;margin-top:10px}
 .sw-n b{font:900 clamp(84px,26vw,120px)/.86 var(--display)}
@@ -977,8 +923,7 @@ button.chip:active,.buddy:active{transform:scale(.96)}
 .sw-mss{display:flex;justify-content:space-between;gap:6px;margin-top:12px}
 .sw-mss span{flex:1;padding:7px 0 6px;border-radius:10px;background:var(--sunk);font:900 16px/1 var(--display);color:var(--mute)}
 .sw-mss span.next{box-shadow:inset 0 0 0 2px var(--ink);color:var(--ink)}
-.sw-mss span.on{color:#15171C}
-.sw-mss span.c0{background:var(--lg2)}.sw-mss span.c1{background:var(--lg3);color:#fff}.sw-mss span.c2{background:var(--lg4)}.sw-mss span.c3{background:var(--lg5)}
+.sw-mss span.on{background:var(--ink);color:var(--bg)}
 .sw-facts{margin-top:16px;font:500 13.5px/1.4 var(--body);color:var(--mute);text-wrap:balance}
 .sw .btn{width:100%;max-width:340px;margin-top:18px}
 @media (max-height:640px){.sw-hero{height:120px}.sw-week{margin-top:12px}.sw-goal{margin-top:12px}.sw-facts{margin-top:10px}.sw .btn{margin-top:12px}}
@@ -1041,8 +986,8 @@ button.chip:active,.buddy:active{transform:scale(.96)}
 .bk-msg{min-height:22px}
 .bk-msg + .btn{margin-top:10px}
 /* ---- tap targets (0.22.0): 44 by 44 for everything, by growing the hit area, not the shape ---- */
-.brand,.chip,.buddy,.link,.tchip,.lvchip,.weekbtn,.btn.mini,.k-step,.pbpin{position:relative}
-.brand::after,.chip::after,.buddy::after,.link::after,.tchip::after,.lvchip::after,.weekbtn::after,.btn.mini::after,.k-step::after,.pbpin::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,var(--hit));height:max(100%,var(--hit));transform:translate(-50%,-50%)}
+.brand,.chip,.link,.tchip,.lvchip,.weekbtn,.btn.mini,.k-step,.pbpin{position:relative}
+.brand::after,.chip::after,.link::after,.tchip::after,.lvchip::after,.weekbtn::after,.btn.mini::after,.k-step::after,.pbpin::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,var(--hit));height:max(100%,var(--hit));transform:translate(-50%,-50%)}
 /* ---- the kept-plan streak (0.23.0) ---- */
 .week i.rest{background:var(--rail)}
 .sw-plan{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:340px;margin-top:14px;padding:4px 4px 4px 16px;border-radius:18px;background:var(--surface);font:600 15px/1.2 var(--body);text-align:left}
@@ -1113,8 +1058,8 @@ button.chip:active,.buddy:active{transform:scale(.96)}
 .btn.wait{background:none;box-shadow:none;color:var(--mute);font-weight:600;pointer-events:none}
 /* setup and the first-open question are not pulled away, so they show no grab bar */
 .scrim[data-kind="placement"] .sheet::before,.scrim[data-kind="welcome"] .sheet::before{display:none}
-/* ---- 0.25.3: the all-out set. It is rare and it works differently (it ends when the person says so), so it does not look like any other set:
-   a hi-vis pill, a bar that is a ladder of marks to beat, and a button that says what it is for and beats with the count. ---- */
+/* ---- the all-out set. It is rare and it ends when the person says so. The back plane says ALL OUT; under the count a ground line carries
+   stone pebbles (the usual set, the best, Smolo's mark), each solid once passed; the only yellow is the button that ends it. ---- */
 .sides b.mx{background:var(--accent-bg,var(--accent));color:var(--on-accent)}
 .dose.mx span{color:var(--ink);font-weight:700}
 .marks{position:relative;flex:none;margin-top:14px;padding-bottom:24px}
@@ -1126,14 +1071,8 @@ button.chip:active,.buddy:active{transform:scale(.96)}
 .mrk.on::before{background:var(--ink)}
 .mrk.on b{color:var(--ink);animation:stamp .3s var(--ease)}
 .mrk.hid b{visibility:hidden}
-.btn.beat{position:relative}
-.ring{position:absolute;inset:0;border-radius:18px;box-shadow:0 0 0 4px var(--ink);opacity:0;pointer-events:none}
-.ring.go{animation:ping .9s var(--ease)}
-.btn.beat.go{animation:swell .3s var(--ease)}
-@keyframes ping{from{opacity:.85;transform:scale(1)}to{opacity:0;transform:scale(1.05,1.36)}}
-@keyframes swell{40%{transform:scale(1.025)}}
 .sides + .dose.mx{margin-top:16px}   /* clear of the block the number stands on once a best falls */
-@media (prefers-reduced-motion:reduce){.mrk.on b,.ring.go,.btn.beat.go{animation:none}}
+@media (prefers-reduced-motion:reduce){.mrk.on b{animation:none}}
 /* a short phone keeps the rungs and gives up their numbers: the words beside the count still name the one to beat */
 @media (max-height:600px){.marks{margin-top:8px;padding-bottom:8px}.mrk b{display:none}.sides + .dose.mx{margin-top:12px}.dose.mx b{font-size:72px}}
 /* 0.25.4: once a move is going its words leave the screen, at any height: a glance takes in the figure, the name and the number */
@@ -1343,7 +1282,6 @@ button.chip:active,.buddy:active{transform:scale(.96)}
 .tp i.cur u{background:var(--bg)}
 .tp i.next{box-shadow:inset 0 0 0 1.5px var(--bg)}
 .stat.pin{box-shadow:inset 0 -4px 0 var(--ink)}
-.plus .eyebrow{color:var(--mute)}
 .sides b.mx{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
 .dose b.best{background:var(--ink);color:var(--bg);box-shadow:0 0 0 8px var(--ink)}
 
@@ -1402,7 +1340,6 @@ button.chip:active,.buddy:active{transform:scale(.96)}
 /* 0.26.0, evening: the dials take the pile's room; the flame can be read on an at-risk chip; the plans card's small line follows its text */
 .pilebox.under{visibility:hidden}
 .chip.flame.risk svg,.chip.risk.lit svg{fill:var(--bg)}
-.plus .eyebrow{color:inherit}
 
 .pilebox.under .prog{visibility:visible}
 
@@ -1415,7 +1352,6 @@ button.chip:active,.buddy:active{transform:scale(.96)}
   <button class="brand" id="brand" aria-label="Smolo. Change the app color"><svg class="wm" viewBox="0 0 165 24" aria-hidden="true" fill="none" stroke-width="3"><g class="pb pb-ink"><path class="pb-s" fill-rule="evenodd" d="M0 14.82A8 8 0 0 1 6.65 6.94L18.74 4.86A4.5 4.5 0 0 1 24 9.3V20A4 4 0 0 1 20 24H5A5 5 0 0 1 0 19ZM9.2 13.3A2.1 2.1 0 1 0 13.4 13.3A2.1 2.1 0 1 0 9.2 13.3ZM15.2 13.3A2.1 2.1 0 1 0 19.4 13.3A2.1 2.1 0 1 0 15.2 13.3Z"/></g><path class="wm-l" pathLength="100" transform="translate(33 0)" d="M24 1.5H1.5V12H22.5V22.5H0"/><path class="wm-l" pathLength="100" transform="translate(60 0)" d="M1.5 24V1.5H22.5V24M12 1.5V13.5"/><path class="wm-l" pathLength="100" transform="translate(87 0)" d="M1.5 1.5H22.5V22.5H1.5Z"/><path class="wm-l" pathLength="100" transform="translate(114 0)" d="M1.5 0V22.5H24"/><path class="wm-l" pathLength="100" transform="translate(141 0)" d="M1.5 1.5H22.5V22.5H1.5Z"/></svg></button>
   <div class="chips">
     <button class="chip flame" id="chipStreak" aria-label="0 day streak. Open your streak"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8c.7 3.6 5.2 5.6 5.2 10.4a5.2 5.2 0 0 1-10.4 0c0-2.2 1-3.7 2.4-5.2.3 1.5 1.1 2.5 2 3 .6-2.6 1-5.1.8-8.2z"/></svg><b id="streakN">0</b></button>
-    <button class="buddy" id="buddy" hidden></button>
   </div>
 </header>
 
@@ -1427,14 +1363,13 @@ button.chip:active,.buddy:active{transform:scale(.96)}
       <button class="prog" id="progBtn" aria-label="Open the trail"><span class="prog-txt"><b id="todayEye">Pebble 1</b><span id="todaySec">Stack 1</span></span></button>
       <div class="pilehost" id="pileHost"></div>
     </div>
-    <button class="tcard" id="todayCard" hidden><span class="tc-fig" id="tcFig"></span><span class="tc-cap" id="tcCap"></span><span class="tc-pips" id="tcPips" aria-hidden="true"></span></button>
     <button class="weekbtn" id="weekBtn"></button>
     <div class="t-row"><h1 class="t-title" id="todayTitle">First shapes</h1><button class="lvchip" id="lvChip"></button></div>
     <p class="t-sub" id="todaySub"></p>
     <div class="console" id="console" role="group" aria-label="Workout dials">
       <div class="dials" id="dialsMain"></div>
       <div class="tiles" id="tiles"></div>
-      <p class="plus-cap"><span id="plusCap"></span> <button class="link tune-hide" id="tuneHide" hidden>Hide the dials</button></p>
+      <p class="dials-cap"><button class="link tune-hide" id="tuneHide" hidden>Hide the dials</button></p>
     </div>
   </div></div>
   <div class="cta">
@@ -1653,7 +1588,7 @@ const RUNGS=[
 ];
 /* The ladder has no top (0.16.0). A rung is one workout, counted for life. The first twenty are written out above; after them every floor of ten
    takes the harder ones in turn. Every fifth rung is a bonus rung (double XP) and every tenth is the last of its floor. */
-const LAP=[18,8,13,17,14,7,12,16,6,19],FLOOR_NAMES=[];   /* since 0.26.0 a floor is a stack and has a number, not a name */
+const LAP=[18,8,13,17,14,7,12,16,6,19];
 function rungAt(n){n=Math.max(1,Math.floor(n)||1);return n<=RUNGS.length?RUNGS[n-1]:RUNGS[LAP[(n-RUNGS.length-1)%LAP.length]];}
 function floorOf(n){return Math.floor((Math.max(1,n)-1)/10);}
 function floorName(k){return 'Stack '+(k+1);}
@@ -1739,8 +1674,6 @@ function fitBack(){
   if(nm){nm.classList.toggle('vh',!el.classList.contains('num'));nm.classList.toggle('sm',el.classList.contains('num'));}
 }
 function pebSvg(kind,cls){return '<svg class="peb'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+pebIn(kind)+'</svg>';}
-const LMARK=pebSvg('ink','lmark');
-const LMARK_OLD='<svg class="lmark" viewBox="0 0 24 96" fill="none" stroke-width="3" aria-hidden="true"><path class="lm0" d="M1.5 24H22.5M1.5 35.25H22.5M1.5 84H12"/><path class="lg2" d="M1.5 24V1.5H16.5V12.75M1.5 12.75H22.5V24"/><path class="lg3" transform="translate(0 24)" d="M1.5 0V22.5H22.5V0"/><path class="lg4" transform="translate(0 48)" d="M1.5 0V24M22.5 0V24M1.5 8H12V16H22.5"/><path class="lg5" transform="translate(0 72)" d="M22.5 7.5V1.5H1.5V22.5H22.5V12H12"/></svg>';
 /* The color of the app's buttons and progress: one of the logo's colors, or green. Dark text reads on all of them. */
 const HUES=[['yellow','Yellow','#FFD60A'],['red','Red','#FF5A4D'],['pink','Pink','#FF4F9A'],['violet','Violet','#9B6DFF'],['blue','Blue','#3B9DFF'],['green','Green','#3CCB8C'],
   ['chrome','Chrome','#C9CFD8','linear-gradient(135deg,#F6F8FA 0%,#AAB3C0 26%,#EEF1F5 45%,#8A95A5 66%,#DDE2E9 100%)'],
@@ -1802,16 +1735,7 @@ const AREA_OF={squat:'legs',lunge:'legs',hinge:'legs',glute:'legs',legiso:'legs'
 /* What the answers to the check-in and the results of the checks mean. Each list is the least it takes to reach levels 1, 2 and 3. */
 const BARS={pushup:[5,10,25],kneepush:[15,999,999],wallsit:[45,75,120],plank:[30,60,120]};
 const BAR_AREA={pushup:'push',kneepush:'push',wallsit:'legs',plank:'core'};
-const SECTIONS=[
-  {from:1,name:'First shapes',goal:'Learn the five basic shapes'},
-  {from:6,name:'Off the bench',goal:'Your first full push-up',area:'push',names:['Push harder','Push harder','Push harder'],goals:['Full push-ups for reps','Close-grip and feet-up push-ups','Your first pike push-ups']},
-  {from:11,name:'Strong legs',goal:'A 45-second wall sit',area:'legs',goals:['A one-minute wall sit','A 90-second wall sit','A two-minute wall sit']},
-  {from:16,name:'Solid middle',goal:'A one-minute plank',area:'core',goals:['A 90-second plank','A two-minute plank','A one-minute hollow hold']}
-];
 const PB_KEYS=[['kneepush','Knee push-ups',false],['pushup','Push-ups',false],['wallsit','Wall sit',true],['plank','Plank',true]];
-/* The business model, as the app states it: Basic is free for good, Plus is the cheap upgrade, Coach is the expensive one with a person. */
-const SEASON_END='2027-03-07',SEASON_LABEL='March 7';
-const LADDER_VOTES=[['pullup','First pull-up'],['toes','Touch your toes'],['tenpush','Ten push-ups'],['handstand','Handstand hold']];
 const SHARE_DAYS=[3,7,14,21,30,50,100];
 const ICON={
   tick:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4.5 12.5l4.7 4.7L19.5 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -1844,8 +1768,6 @@ function P(o){
 }
 const UP={at:['f1',51,72],t:180,n:176,l1:[4,0],l2:[1,-2]};
 function up(o){return P(Object.assign({},UP,o));}
-const FACING=F({hd:[50,22.5],s:[50,29],h:[50,46],e1:[45.6,36.3],w1:[43.4,44.5],e2:[54.4,36.3],w2:[56.6,44.5],k1:[47.6,58.8],f1:[46.4,71.8],k2:[52.4,58.8],f2:[53.6,71.8]});
-const CLIMB_A=F({hd:[49.4,22.5],s:[49.5,29],h:[50,46],e1:[40.4,26.2],w1:[34.4,19.8],e2:[59.6,35],w2:[65.6,28.6],k2:[58.5,53.5],f2:[54,63.5],k1:[47,58.8],f1:[46.2,71.6]});
 const FIGS={
   squat:{ms:2600,kf:[
     F({hd:[50.5,22.5],s:[50,29],h:[50,46],e:[51.5,37.3],w:[54,45.4],k:[50,59],f:[50,72]}),
@@ -1886,26 +1808,8 @@ const FIGS={
   superman:{ms:2800,kf:[
     F({hd:[68.5,68.6],s:[62,70],h:[45,70.5],e:[70.4,70.6],w:[78.8,71],k:[32,71],f:[19,71]}),
     F({hd:[67.6,64],s:[61.4,65.9],h:[45,70.5],e:[69.6,63.6],w:[77.8,61.4],k:[32.3,67.9],f:[19.8,64.5]})]},
-  /* the climber on the Ladder page: standing easy, climbing, looking up the ladder, a wave */
+  /* standing easy: the streak sheet and the calm music mood */
   idle:{ms:3200,kf:[STAND,F({hd:[50.4,23.1],s:[50,29.6],h:[50,46.2],e:[49.6,38],w:[50.3,46.3],k1:[51.3,59.2],f1:[51,72],k2:[49.5,59.2],f2:[49,72]})]},
-  /* from behind, hands on the rails (16 either side of the middle), one hand and the other knee up */
-  climb:{ms:600,front:true,back:true,kf:[CLIMB_A,
-    F({hd:[50.6,22.5],s:[50.5,29],h:[50,46],e2:[59.6,26.2],w2:[65.6,19.8],e1:[40.4,35],w1:[34.4,28.6],k1:[41.5,53.5],f1:[46,63.5],k2:[53,58.8],f2:[53.8,71.6]})]},
-  /* onto the rung: up on straight arms, feet tucked under, stand. Played once, as the climber rises the last stretch. */
-  vault:{ms:800,front:true,back:true,kf:[CLIMB_A,
-    F({hd:[50,22.5],s:[50,29],h:[50,46],e1:[42.6,37],w1:[42.8,44.6],e2:[57.4,37],w2:[57.2,44.6],k1:[46.6,57.8],f1:[47.4,69.5],k2:[53.4,57.8],f2:[52.6,69.5]}),
-    F({hd:[50,36],s:[50,42.5],h:[50,58.5],e1:[43,49.5],w1:[41.5,57.5],e2:[57,49.5],w2:[58.5,57.5],k1:[40.5,61],f1:[45.6,72],k2:[59.5,61],f2:[54.4,72]}),
-    FACING]},
-  dust:{ms:300,front:true,kf:[
-    F({hd:[50,22.9],s:[50,29],h:[50,46],e1:[44.4,37],w1:[48.8,40.2],e2:[55.6,37],w2:[51.6,42.8],k1:[47.6,58.8],f1:[46.4,71.8],k2:[52.4,58.8],f2:[53.6,71.8]}),
-    F({hd:[50,22.9],s:[50,29],h:[50,46],e1:[44.4,37],w1:[48.4,42.8],e2:[55.6,37],w2:[51.2,40.2],k1:[47.6,58.8],f1:[46.4,71.8],k2:[52.4,58.8],f2:[53.6,71.8]})]},
-  lookup:{ms:3000,kf:[STAND,
-    F({hd:[48.9,22.7],s:[50,29],h:[50,46],e1:[57.5,26],w1:[52.6,19.4],e2:[50,37.5],w2:[51,45.8],k1:[51,59],f1:[51,72],k2:[49.3,59],f2:[49,72]}),
-    F({hd:[48.7,22.8],s:[50,29],h:[50,46],e1:[57.5,25.6],w1:[52.4,19.2],e2:[50,37.5],w2:[51,45.8],k1:[51,59],f1:[51,72],k2:[49.3,59],f2:[49,72]}),
-    STAND]},
-  wave:{ms:700,front:true,kf:[
-    F({hd:[50,22.5],s:[50,29],h:[50,46],e1:[45.6,36.3],w1:[43.4,44.5],e2:[60.5,25.5],w2:[64.5,18.3],k1:[47.6,58.8],f1:[46.4,71.8],k2:[52.4,58.8],f2:[53.6,71.8]}),
-    F({hd:[50.3,22.5],s:[50,29],h:[50,46],e1:[45.6,36.3],w1:[43.4,44.5],e2:[60.5,25.5],w2:[59,17.5],k1:[47.6,58.8],f1:[46.4,71.8],k2:[52.4,58.8],f2:[53.6,71.8]})]},
   march:{ms:2000,kf:[
     F({hd:[50.5,22.5],s:[50,29],h:[50,46],e1:[45,35.9],w1:[41.5,43.6],e2:[55.5,35.5],w2:[62.5,30.7],k1:[62.5,43.5],f1:[61.5,56.5],k2:[50,59],f2:[50,72]}),
     STAND,
@@ -2116,20 +2020,7 @@ Object.assign(FIGS,{
     F({hd:[46,34.1],s:[45.2,40.5],h:[44.2,57.5],e:[45.6,49],w:[47.2,57.2],k1:[57,59.2],f1:[55,72],k2:[38,69],f2:[31,58]}),
     F({hd:[46.5,31.8],s:[45.8,38.2],h:[44.9,55.2],e:[45.9,46.7],w:[46.5,55.1],k1:[57.3,59.2],f1:[55,72],k2:[40.1,67.3],f2:[31,58]})]}
 });
-/* ---------- characters ----------
-   A figure is drawn as a character: the far arm and leg, the body, the head, then the near leg and arm. Every part hangs on the same
-   joints as before, so each keyframe serves every character. The head is drawn in its own frame (up is along the neck, the face looks
-   toward +x), so hair, eye and cap turn with it. */
-const CHARS=[
-  {id:'ace',name:'Ace',skin:'#C99673',hair:'#33241C',top:'#FFD60A',bot:'#2F3A4D',shoe:'#E9573F',style:'crop',b:1},
-  {id:'juno',name:'Juno',skin:'#EBC09E',hair:'#8E4524',top:'#19A7A0',bot:'#2E3A5C',shoe:'#F28C28',style:'bun',b:.9},
-  {id:'rio',name:'Rio',skin:'#7B4E34',hair:'#1E1B1F',top:'#F2685B',bot:'#333B49',shoe:'#F4F5F2',style:'puff',b:1.06},
-  {id:'kit',name:'Kit',skin:'#E3B48B',hair:'#D9A93F',top:'#8E6BE8',bot:'#3A4358',shoe:'#19A7A0',style:'pony',b:.88},
-  {id:'sol',name:'Sol',skin:'#A66F4A',hair:'#2A211C',top:'#4FA3F7',bot:'#3C4636',shoe:'#F2685B',style:'cap',cap:'#E9573F',b:1},
-  {id:'bolt',name:'Bolt',skin:'#C3CAD4',hair:'#7C8798',top:'#4F7FD9',bot:'#39424F',shoe:'#FFD60A',style:'robot',b:1.04}
-];
-function charOf(id){for(let i=0;i<CHARS.length;i++){if(CHARS[i].id===id){return CHARS[i];}}return CHARS[0];}
-/* ---------- drawing a climber ----------
+/* ---------- drawing the figure ----------
    A body, not a stick figure. Every limb is a shape that tapers from joint to joint, the trunk has a chest, a waist and hips, feet are shoes that lie
    flat or stand on their toes, hands rest flat on the floor, and the head is a head: skull, jaw, nose, ear, hair. All of it hangs on the same joints
    as before (head, shoulder, hip, elbows, wrists, knees, ankles), so every keyframe of every move still works. One unit is about 3 cm. */
@@ -2137,21 +2028,20 @@ function cap(ax,ay,ra,bx,by,rb){
   const dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy)||1e-6,nx=-dy/L,ny=dx/L,f=function(v){return v.toFixed(2);};
   return 'M'+f(ax+nx*ra)+' '+f(ay+ny*ra)+'L'+f(bx+nx*rb)+' '+f(by+ny*rb)+'A'+f(rb)+' '+f(rb)+' 0 0 0 '+f(bx-nx*rb)+' '+f(by-ny*rb)+'L'+f(ax-nx*ra)+' '+f(ay-ny*ra)+'A'+f(ra)+' '+f(ra)+' 0 0 0 '+f(ax+nx*ra)+' '+f(ay+ny*ra)+'Z';
 }
-/* The shapes of a body in a pose, by part. B is the build: how broad this character is. From the side, limb 1 is the near one; from the front it is
-   the one on the left of the screen. */
-function bodyParts(p,front,B){
+/* The shapes of a body in a pose, by part. From the side, limb 1 is the near one; from the front it is the one on the left of the screen. */
+function bodyParts(p,front){
   const G=74,o={};
   const dir=function(a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1e-6;return [dx/L,dy/L,L];};
   const at=function(a,u,t,n,m){return [a[0]+u[0]*t+(n?n[0]*m:0),a[1]+u[1]*t+(n?n[1]*m:0)];};
-  const C=function(a,ra,b,rb){return cap(a[0],a[1],ra*B,b[0],b[1],rb*B);};
+  const C=function(a,ra,b,rb){return cap(a[0],a[1],ra,b[0],b[1],rb);};
   const tu=dir(p.s,p.h),fr=[tu[1],-tu[0]],L=tu[2];   /* down the trunk, and the way the chest faces (or screen right, from the front) */
   let sh,hp;
   if(front){
-    sh=[at(p.s,tu,.9,fr,-4.6*B),at(p.s,tu,.9,fr,4.6*B)];hp=[at(p.h,tu,0,fr,-2.6*B),at(p.h,tu,0,fr,2.6*B)];
+    sh=[at(p.s,tu,.9,fr,-4.6),at(p.s,tu,.9,fr,4.6)];hp=[at(p.h,tu,0,fr,-2.6),at(p.h,tu,0,fr,2.6)];
     o.to=C(sh[0],2.35,sh[1],2.35)+C(at(p.s,tu,2.7),4.85,at(p.s,tu,L*.62),4.1)+C(at(p.s,tu,L*.62),4.1,at(p.s,tu,L*.86),4.25);
     o.pe=C(at(p.s,tu,L*.8),4.25,at(p.h,tu,-.3),4.3)+C(hp[0],3,hp[1],3);
   }else{
-    const ch=at(p.s,tu,L*.27,fr,.55*B),wa=at(p.s,tu,L*.68,fr,.1);
+    const ch=at(p.s,tu,L*.27,fr,.55),wa=at(p.s,tu,L*.68,fr,.1);
     sh=[p.s,p.s];hp=[p.h,p.h];
     o.to=C(at(p.s,tu,.6,fr,-.15),3,ch,3.85)+C(ch,3.85,wa,3.1)+C(wa,3.1,at(p.s,tu,L*.86),3.3);
     o.pe=C(at(p.s,tu,L*.8),3.25,at(p.h,tu,0,fr,-.35),3.65);
@@ -2227,80 +2117,26 @@ function sweatMarkup(p,front){
   return '<g class="cj c-sweat" transform="'+headTurn(p)+'">'+SWEAT_AT[front?'front':'side'].map(function(q,i){return '<g transform="'+dropAt(q,deg)+'"><path class="d'+(i+1)+'" d="M0 0q.62 1.08 0 1.48q-.62 -.4 0 -1.48z"/></g>';}).join('')+'</g>';
 }
 const PART_CLASS={ar:'c-skin',sl:'c-top',lg:'c-skin',st:'c-bot',so:'c-sole',fo:'c-shoe',nk:'c-skin c-neck',to:'c-top',pe:'c-bot'};
-const FAR_N=6;   /* from the side, the first six parts are the far arm and leg */
 function headTurn(p){return 'translate('+p.hd[0].toFixed(1)+' '+p.hd[1].toFixed(1)+') rotate('+(Math.atan2(p.hd[0]-p.s[0],p.s[1]-p.hd[1])*180/Math.PI).toFixed(1)+')';}
-/* The head, in its own frame: up is along the neck and, from the side, the face looks toward +x. About 8 units tall, as a head is on a body this size. */
-function headMarkup(ch,front,rear,own){
-  /* 0.26.0: the one figure has a head and hair, and no face */
-  if(ch.id==='one'){
-    const round='<path class="c-hd" d="M-3 -.8C-3 -3.2 -1.7 -4.2 0 -4.2C1.7 -4.2 3 -3.2 3 -.8C3 1.6 1.9 3.9 0 3.9C-1.9 3.9 -3 1.6 -3 -.8Z"/>';
-    if(rear){return round+'<path class="c-hair" d="M-3.2 .6C-3.5 -3.3 -1.9 -4.55 0 -4.55C1.9 -4.55 3.5 -3.3 3.2 .6C2.8 2.3 1.5 3.05 0 3.05C-1.5 3.05 -2.8 2.3 -3.2 .6Z"/>';}
-    if(front){return round+'<path class="c-hair" d="M-3.15 -.7C-3.4 -3.4 -1.9 -4.55 0 -4.55C1.9 -4.55 3.4 -3.4 3.15 -.7C2.75 -2.25 1.6 -2.95 0 -2.95C-1.6 -2.95 -2.75 -2.25 -3.15 -.7Z"/>';}
-    return '<path class="c-hd" d="M.2 -4.1C2 -4.1 3 -3.2 2.95 -2.1L3.15 -.95 3.05 -.45 4 .9 3.25 1.3 3.4 1.8 3.05 2.15 3.25 2.55 2.95 3.3C2.7 3.8 2.2 3.9 1.6 3.75L-.5 3C-1.3 2.7 -1.5 2.2 -1.7 1.5C-2.9 1.2 -3.4 .2 -3.4 -.9C-3.4 -2.9 -1.8 -4.1 .2 -4.1Z"/>'+
-      '<path class="c-hair" d="M2.98 -2.05C3.05 -3.35 2 -4.35 .2 -4.35C-2.05 -4.35 -3.65 -3.05 -3.65 -.95C-3.65 .1 -3.3 .95 -2.55 1.45L-2.3 .1C-2.1 -.75 -1.5 -1.2 -.75 -1.15L-.3 -2.3C.9 -2.85 2.1 -2.6 2.98 -2.05Z"/>';
-  }
-  const st=ch.style;let back='',hair='',extra='';
-  if(st==='robot'){
-    /* Bolt is a robot: a square metal head, an antenna with a lit tip, bolts for ears, and a dark visor whose lights are its eyes and mouth */
-    const box='<path class="c-hd" d="M-2 -4H2A1.2 1.2 0 0 1 3.2 -2.8V2.4A1.2 1.2 0 0 1 2 3.6H-2A1.2 1.2 0 0 1 -3.2 2.4V-2.8A1.2 1.2 0 0 1 -2 -4Z"/>',ant='<path class="c-ant" d="M0 -4V-5.5"/><circle class="c-antb" cx="0" cy="-6.05" r=".8"/>';
-    const sw=own?'<g class="c-sweat"><path class="d1" d="M-2.35 -1.5q.6 1.05 0 1.45q-.6 -.4 0 -1.45z"/><path class="d2" d="M2.4 -1.1q.6 1.05 0 1.45q-.6 -.4 0 -1.45z"/><path class="d3" d="M-2.5 .5q.55 .95 0 1.3q-.55 -.35 0 -1.3z"/></g>':'';
-    if(rear){return '<g class="c-bot">'+ant+'<rect class="c-ear" x="-3.95" y="-.9" width=".9" height="2" rx=".3"/><rect class="c-ear" x="3.05" y="-.9" width=".9" height="2" rx=".3"/>'+box+'<path class="c-vent" d="M-1.5 .9H1.5M-1.5 1.8H1.5M-1.5 2.7H1.5"/></g>';}
-    if(front){return '<g class="c-bot">'+ant+'<rect class="c-ear" x="-3.95" y="-.9" width=".9" height="2" rx=".3"/><rect class="c-ear" x="3.05" y="-.9" width=".9" height="2" rx=".3"/>'+box+
-      '<rect class="c-visor" x="-2.55" y="-2.1" width="5.1" height="2.7" rx=".95"/><ellipse class="c-eye" cx="-1.2" cy="-.75" rx=".46" ry=".56"/><ellipse class="c-eye" cx="1.2" cy="-.75" rx=".46" ry=".56"/>'+
-      '<path class="c-squint" d="M-1.75 -.75H-.65M.65 -.75H1.75"/><path class="c-glad" d="M-1.75 -.5Q-1.2 -1.2 -.65 -.5M.65 -.5Q1.2 -1.2 1.75 -.5"/>'+
-      '<path class="c-mouth" d="M-1.2 2.1H1.2"/><path class="c-mouth-g" d="M-1.3 1.8Q0 3 1.3 1.8"/><ellipse class="c-mouth-t" cx="0" cy="2.2" rx=".55" ry=".4"/>'+sw+'</g>';}
-    return '<g class="c-bot">'+ant+box+'<circle class="c-ear" cx="-.5" cy=".3" r=".85"/><circle class="c-vent" cx="-.5" cy=".3" r=".35"/>'+
-      '<path class="c-visor" d="M1 -2.1H3.2V.6H1A.8 .8 0 0 1 .2 -.2V-1.3A.8 .8 0 0 1 1 -2.1Z"/><ellipse class="c-eye" cx="2.2" cy="-.75" rx=".44" ry=".54"/>'+
-      '<path class="c-squint" d="M1.7 -.75H2.7"/><path class="c-glad" d="M1.65 -.5Q2.2 -1.2 2.75 -.5"/>'+
-      '<path class="c-mouth" d="M2.1 2.1H3.2"/><path class="c-mouth-g" d="M2 1.9Q2.6 2.8 3.2 2"/><ellipse class="c-mouth-t" cx="2.8" cy="2.2" rx=".36" ry=".42"/>'+sw+'</g>';
-  }
-  if(rear){
-    /* from behind: ears, the back of the hair down to the nape, and whatever the style adds */
-    hair='<path class="c-hair" d="M-3.2 .6C-3.5 -3.3 -1.9 -4.55 0 -4.55C1.9 -4.55 3.5 -3.3 3.2 .6C2.8 2.3 1.5 3.05 0 3.05C-1.5 3.05 -2.8 2.3 -3.2 .6Z"/>';
-    if(st==='puff'){back='<circle class="c-hair" cx="0" cy="-1.5" r="4.85"/>';}
-    if(st==='bun'){extra='<circle class="c-hair" cx="0" cy="-5.1" r="1.7"/>';}
-    if(st==='pony'){hair+='<path class="c-hair" d="M-1.15 -1.2C-1.6 2.2 -1.1 4.9 .1 6.2C1.2 4.8 1.6 2.2 1.15 -1.2Z"/>';}
-    if(st==='cap'){hair='<path class="c-hair" d="M-3.15 -.6C-2.9 1.9 -1.5 2.9 0 2.9C1.5 2.9 2.9 1.9 3.15 -.6Z"/><path class="c-cap" d="M-3.3 -.5C-3.6 -3.5 -1.9 -4.65 0 -4.65C1.9 -4.65 3.6 -3.5 3.3 -.5Q0 .5 -3.3 -.5Z"/>';}
-    return back+extra+'<ellipse class="c-ear" cx="-3.05" cy=".15" rx=".55" ry=".95"/><ellipse class="c-ear" cx="3.05" cy=".15" rx=".55" ry=".95"/>'+
-      '<path class="c-hd" d="M-3 -.8C-3 -3.2 -1.7 -4.2 0 -4.2C1.7 -4.2 3 -3.2 3 -.8C3 1.6 1.9 3.9 0 3.9C-1.9 3.9 -3 1.6 -3 -.8Z"/>'+hair;
-  }
-  /* a face on its own (the small one in the top bar) carries its sweat with it, on the skin at the temples; a whole figure's sweat is a part of its own */
-  const sweat=own?'<g class="c-sweat"><path class="d1" d="M-2.35 -1.5q.6 1.05 0 1.45q-.6 -.4 0 -1.45z"/><path class="d2" d="M2.4 -1.1q.6 1.05 0 1.45q-.6 -.4 0 -1.45z"/><path class="d3" d="M-2.5 .5q.55 .95 0 1.3q-.55 -.35 0 -1.3z"/></g>':'';
-  if(front){
-    hair='<path class="c-hair" d="M-3.15 -.7C-3.4 -3.4 -1.9 -4.55 0 -4.55C1.9 -4.55 3.4 -3.4 3.15 -.7C2.75 -2.25 1.6 -2.95 0 -2.95C-1.6 -2.95 -2.75 -2.25 -3.15 -.7Z"/>';
-    if(st==='puff'){back='<circle class="c-hair" cx="0" cy="-1.8" r="4.75"/>';}
-    if(st==='bun'){extra='<circle class="c-hair" cx="0" cy="-5.2" r="1.6"/>';}
-    if(st==='pony'){extra='<path class="c-hair" d="M2.9 -2.3C4.8 -1.7 4.8 1.7 3.8 3.4C3.7 1.7 3.4 .2 2.95 -.7Z"/>';}
-    if(st==='cap'){hair='<path class="c-cap" d="M-3.25 -1.3C-3.4 -3.6 -1.85 -4.65 0 -4.65C1.85 -4.65 3.4 -3.6 3.25 -1.3Z"/><path class="c-cap c-brim" d="M-3.6 -1.45Q0 -2.7 3.6 -1.45Q0 -.55 -3.6 -1.45Z"/>';}
-    const beard=st==='silver'?'<path class="c-hair" d="M-2.95 .5C-2.7 2.9 -1.45 4.15 0 4.15C1.45 4.15 2.7 2.9 2.95 .5C2.1 1.75 1.1 2.2 0 2.2C-1.1 2.2 -2.1 1.75 -2.95 .5Z"/>':'';
-    return back+extra+'<ellipse class="c-ear" cx="-3.05" cy=".15" rx=".55" ry=".95"/><ellipse class="c-ear" cx="3.05" cy=".15" rx=".55" ry=".95"/>'+
-      '<path class="c-hd" d="M-3 -.8C-3 -3.2 -1.7 -4.2 0 -4.2C1.7 -4.2 3 -3.2 3 -.8C3 1.6 1.9 3.9 0 3.9C-1.9 3.9 -3 1.6 -3 -.8Z"/>'+beard+hair+
-      '<path class="c-brow" d="M-1.95 -1.3L-.65 -1.42M.65 -1.42L1.95 -1.3"/><ellipse class="c-eye" cx="-1.25" cy="-.4" rx=".34" ry=".44"/><ellipse class="c-eye" cx="1.25" cy="-.4" rx=".34" ry=".44"/>'+
-      '<path class="c-squint" d="M-1.75 -.5Q-1.25 -.12 -.75 -.5M.75 -.5Q1.25 -.12 1.75 -.5"/><path class="c-glad" d="M-1.8 -.2Q-1.25 -.9 -.7 -.2M.7 -.2Q1.25 -.9 1.8 -.2"/><path class="c-nose" d="M-.3 .95Q0 1.2 .3 .95"/>'+
-      '<path class="c-mouth" d="M-.75 2.1Q0 2.35 .75 2.1"/><path class="c-mouth-g" d="M-1.1 1.85Q0 3.05 1.1 1.85"/><ellipse class="c-mouth-t" cx="0" cy="2.25" rx=".5" ry=".4"/>'+sweat;
-  }
-  hair='<path class="c-hair" d="M2.98 -2.05C3.05 -3.35 2 -4.35 .2 -4.35C-2.05 -4.35 -3.65 -3.05 -3.65 -.95C-3.65 .1 -3.3 .95 -2.55 1.45L-2.3 .1C-2.1 -.75 -1.5 -1.2 -.75 -1.15L-.3 -2.3C.9 -2.85 2.1 -2.6 2.98 -2.05Z"/>';
-  if(st==='puff'){back='<circle class="c-hair" cx="-.7" cy="-1.7" r="4.6"/>';}
-  if(st==='bun'){extra='<circle class="c-hair" cx="-3.45" cy="-3.35" r="1.75"/>';}
-  if(st==='pony'){extra='<path class="c-hair" d="M-3.2 -1.9C-5.3 -1.6 -5.9 1.6 -4.7 4.4C-4.2 2.7 -3.7 1.4 -2.7 .5Z"/>';}
-  if(st==='cap'){hair='<path class="c-hair" d="M-3.6 -.9C-3.6 .1 -3.3 .9 -2.55 1.4L-2.3 .1C-2.2 -.3 -2 -.6 -1.8 -.8Z"/><path class="c-cap" d="M3.05 -1.75C3.1 -3.3 2 -4.45 .2 -4.45C-2.05 -4.45 -3.7 -3.1 -3.7 -1.15Z"/><path class="c-cap c-brim" d="M2.7 -2.05L5.9 -1.45C6.15 -1.15 5.95 -.85 5.6 -.9L2.85 -1.35Z"/>';}
-  const beard=st==='silver'?'<path class="c-hair" d="M-.95 1.15C-.7 2.6 .5 3.65 1.65 3.85C2.4 3.95 2.9 3.7 3 3.25L3.15 2.55 2.2 2.75C1.2 2.7 .15 2.1 -.2 1.05Z"/>':'';
-  return back+extra+'<path class="c-hd" d="M.2 -4.1C2 -4.1 3 -3.2 2.95 -2.1L3.15 -.95 3.05 -.45 4 .9 3.25 1.3 3.4 1.8 3.05 2.15 3.25 2.55 2.95 3.3C2.7 3.8 2.2 3.9 1.6 3.75L-.5 3C-1.3 2.7 -1.5 2.2 -1.7 1.5C-2.9 1.2 -3.4 .2 -3.4 -.9C-3.4 -2.9 -1.8 -4.1 .2 -4.1Z"/>'+
-    '<ellipse class="c-ear" cx="-.55" cy=".35" rx=".72" ry="1.05"/>'+hair+beard+
-    '<path class="c-brow" d="M1.5 -1.42L2.85 -1.3"/><ellipse class="c-eye" cx="2.15" cy="-.5" rx=".33" ry=".43"/><path class="c-squint" d="M1.68 -.6Q2.2 -.22 2.66 -.6"/><path class="c-glad" d="M1.65 -.3Q2.15 -.95 2.7 -.3"/>'+
-    '<path class="c-mouth" d="M2.5 2.2L3.1 2.15"/><path class="c-mouth-g" d="M2.25 2Q2.75 2.75 3.2 2.05"/><ellipse class="c-mouth-t" cx="2.8" cy="2.3" rx=".36" ry=".48"/>'+sweat;
+/* The head, in its own frame: up is along the neck and, from the side, it looks toward +x. About 8 units tall, as a head is on a body this size.
+   It has hair and no face. */
+function headMarkup(front){
+  const round='<path class="c-hd" d="M-3 -.8C-3 -3.2 -1.7 -4.2 0 -4.2C1.7 -4.2 3 -3.2 3 -.8C3 1.6 1.9 3.9 0 3.9C-1.9 3.9 -3 1.6 -3 -.8Z"/>';
+  if(front){return round+'<path class="c-hair" d="M-3.15 -.7C-3.4 -3.4 -1.9 -4.55 0 -4.55C1.9 -4.55 3.4 -3.4 3.15 -.7C2.75 -2.25 1.6 -2.95 0 -2.95C-1.6 -2.95 -2.75 -2.25 -3.15 -.7Z"/>';}
+  return '<path class="c-hd" d="M.2 -4.1C2 -4.1 3 -3.2 2.95 -2.1L3.15 -.95 3.05 -.45 4 .9 3.25 1.3 3.4 1.8 3.05 2.15 3.25 2.55 2.95 3.3C2.7 3.8 2.2 3.9 1.6 3.75L-.5 3C-1.3 2.7 -1.5 2.2 -1.7 1.5C-2.9 1.2 -3.4 .2 -3.4 -.9C-3.4 -2.9 -1.8 -4.1 .2 -4.1Z"/>'+
+    '<path class="c-hair" d="M2.98 -2.05C3.05 -3.35 2 -4.35 .2 -4.35C-2.05 -4.35 -3.65 -3.05 -3.65 -.95C-3.65 .1 -3.3 .95 -2.55 1.45L-2.3 .1C-2.1 -.75 -1.5 -1.2 -.75 -1.15L-.3 -2.3C.9 -2.85 2.1 -2.6 2.98 -2.05Z"/>';
 }
 /* 0.26.0: the figure is a line drawing. Its parts come in depth layers, far to near, and each layer is painted twice: once as line (the same
    shapes with a round stroke, class co) and once as fill on top, so only the layer's outline shows and a near limb covers a far one. */
 const SIDE_LAYERS=[6,10,14,16],FRONT_LAYERS=[4,8,11,13,15,16];
-function poseMarkup(p,ch,front,rear){
-  const o=bodyParts(p,front,ch.b||1),order=front?FRONT_ORDER:SIDE_ORDER,ends=front?FRONT_LAYERS:SIDE_LAYERS;
+function poseMarkup(p,front){
+  const o=bodyParts(p,front),order=front?FRONT_ORDER:SIDE_ORDER,ends=front?FRONT_LAYERS:SIDE_LAYERS;
   let h='<ellipse class="cj c-shadow" cx="'+o.sd[0].toFixed(1)+'" cy="74.2" rx="'+o.sd[1].toFixed(1)+'" ry="1.05"/>',from=0;
   ends.forEach(function(to,li){
     let line='',fill='';
     for(let i=from;i<to;i++){
       const k=order[i];
-      if(k==='H'){const hm=headMarkup(ch,front,rear),tr=headTurn(p);line+='<g class="co" transform="'+tr+'">'+hm+'</g>';fill+='<g class="cj c-head" transform="'+tr+'">'+hm+'</g>';}
+      if(k==='H'){const hm=headMarkup(front),tr=headTurn(p);line+='<g class="co" transform="'+tr+'">'+hm+'</g>';fill+='<g class="cj c-head" transform="'+tr+'">'+hm+'</g>';}
       else{line+='<path class="co" d="'+o[k]+'"/>';fill+='<path class="cj '+PART_CLASS[k.slice(0,2)]+'" d="'+o[k]+'"/>';}
     }
     const far=!front&&li===0;
@@ -2310,8 +2146,8 @@ function poseMarkup(p,ch,front,rear){
   return h+sweatMarkup(p,front);
 }
 /* Moves a drawn character to a pose. els are its .cj parts: the shadow, then the parts in drawing order. */
-function poseApply(els,p,front,B){
-  const o=bodyParts(p,front,B||1),order=front?FRONT_ORDER:SIDE_ORDER,cos=els._co||(els._co=els[0].parentNode.querySelectorAll('.co'));let c=0;
+function poseApply(els,p,front){
+  const o=bodyParts(p,front),order=front?FRONT_ORDER:SIDE_ORDER,cos=els._co||(els._co=els[0].parentNode.querySelectorAll('.co'));let c=0;
   els[0].setAttribute('cx',o.sd[0].toFixed(1));els[0].setAttribute('rx',o.sd[1].toFixed(1));
   for(let i=0;i<order.length;i++){
     const k=order[i],el=els[i+1];
@@ -2342,10 +2178,10 @@ function gearMarkup(g,p,front){
     return h+'/>';
   }).join('');
 }
-/* opt.ch names a character (the climber's own by default). opt.mood is 0 fresh, 1 working, 2 tired, or 'glad'. */
-/* 0.26.0: one figure. Its fill and line are tokens (white with an ink line in light, the reverse in dark), and an outfit colors its kit. */
-const FIG_ONE={id:'one',name:'',skin:'var(--fig-fill)',hair:'var(--ink)',top:'var(--fig-fill)',bot:'var(--fig-fill)',shoe:'var(--fig-fill)',style:'crop',b:1};
-function figChar(opt){const ok=typeof S==='object'&&S;return ok?wear(FIG_ONE):FIG_ONE;}
+/* The one figure. Its fill and line are tokens (white with an ink line in light, the reverse in dark), and an outfit colors its kit.
+   opt.mood is 0 fresh, 1 working, 2 tired: the sweat. */
+const FIG_KIT={skin:'var(--fig-fill)',hair:'var(--ink)',top:'var(--fig-fill)',bot:'var(--fig-fill)',shoe:'var(--fig-fill)'};
+function figKit(){return typeof S==='object'&&S?wear(FIG_KIT):FIG_KIT;}
 /* The box a figure's keyframes fill, props included, measured once. With it a standing figure is drawn as tall as its stage (0.26.0).
    sym makes the box even about the figure's middle, for a move that turns over to its other side. */
 const FIGBOX={};
@@ -2368,18 +2204,11 @@ function figBox(id,sym){
   return FIGBOX[key]=[x0,y0,x1-x0,75.5-y0].map(function(v){return +v.toFixed(1);});
 }
 function figMarkup(id,pose,ghost,label,gear,opt){
-  const fg=FIGS[id],ch=figChar(opt),mood=opt&&opt.mood!=null?opt.mood:0;
-  return '<svg class="fig'+(fg.front?' front':'')+(fg.back?' back':'')+'" data-mood="'+mood+'" data-char="'+ch.id+'" viewBox="'+(opt&&opt.fit?figBox(id,opt.sym).join(' '):'8 11 84 66')+'" preserveAspectRatio="xMidYMax meet" role="img" aria-label="'+(label||'Move demonstration')+'"'+
-    ' style="--c-skin:'+ch.skin+';--c-hair:'+ch.hair+';--c-top:'+ch.top+';--c-bot:'+ch.bot+';--c-shoe:'+ch.shoe+(ch.cap?';--c-cap:'+ch.cap:'')+'">'+
+  const fg=FIGS[id],ch=figKit(),mood=opt&&opt.mood!=null?opt.mood:0;
+  return '<svg class="fig'+(fg.front?' front':'')+'" data-mood="'+mood+'" viewBox="'+(opt&&opt.fit?figBox(id,opt.sym).join(' '):'8 11 84 66')+'" preserveAspectRatio="xMidYMax meet" role="img" aria-label="'+(label||'Move demonstration')+'"'+
+    ' style="--c-skin:'+ch.skin+';--c-hair:'+ch.hair+';--c-top:'+ch.top+';--c-bot:'+ch.bot+';--c-shoe:'+ch.shoe+'">'+
     '<line class="gnd" x1="10" y1="74" x2="90" y2="74"/>'+(fg.props||'')+
-    (ghost?'<g class="ghost">'+poseMarkup(ghost,ch,fg.front,fg.back)+'</g>':'')+'<g class="live">'+poseMarkup(pose,ch,fg.front,fg.back)+gearMarkup(gear,pose,fg.front)+'</g></svg>';
-}
-/* A climber's face for small places: head and shoulders, looking out of the screen. */
-function faceMarkup(id,mood){
-  const ch=(typeof S==='object'&&S&&id===S.char)?wear(charOf(id)):charOf(id);
-  return '<svg class="fig front" data-mood="'+(mood||0)+'" viewBox="-10 -11.5 20 20" aria-hidden="true"'+
-    ' style="--c-skin:'+ch.skin+';--c-hair:'+ch.hair+';--c-top:'+ch.top+(ch.cap?';--c-cap:'+ch.cap:'')+'"><path class="c-topf" d="M-9.5 10Q-9.5 5.6 -3.4 5.1H3.4Q9.5 5.6 9.5 10Z"/>'+
-    '<rect class="c-skin c-neck" x="-2.1" y="1.6" width="4.2" height="4.6" rx="1.6"/><g class="c-head" transform="translate(0 -2.3) scale(1.55)">'+headMarkup(ch,true,false,true)+'</g></svg>';
+    (ghost?'<g class="ghost">'+poseMarkup(ghost,fg.front)+'</g>':'')+'<g class="live">'+poseMarkup(pose,fg.front)+gearMarkup(gear,pose,fg.front)+'</g></svg>';
 }
 function flipPose(p,front,mid){
   const o={hd:p.hd,s:p.s,h:p.h,e1:p.e2,w1:p.w2,e2:p.e1,w2:p.w1,k1:p.k2,f1:p.f2,k2:p.k1,f2:p.f1};
@@ -2393,12 +2222,12 @@ function lerpPose(a,b,t){const o={};for(const k in a){o[k]=[a[k][0]+(b[k][0]-a[k
    arm is turned about its shoulder instead: upper arm, then forearm, each keeping its length and sweeping through the outside (screen left for
    arm 1, screen right for arm 2). The two poses themselves are drawn exactly as written. Front views only. */
 function armOut(v,i){let a=Math.atan2(v[0],v[1])*180/Math.PI;if(i===1){if(a>90){a-=360;}}else if(a<-90){a+=360;}return a;}
-function frontShoulders(p,B){
+function frontShoulders(p){
   const dx=p.h[0]-p.s[0],dy=p.h[1]-p.s[1],L=Math.hypot(dx,dy)||1e-6,u=[dx/L,dy/L],f=[u[1],-u[0]],c=[p.s[0]+u[0]*.9,p.s[1]+u[1]*.9];
-  return [[c[0]-f[0]*4.6*B,c[1]-f[1]*4.6*B],[c[0]+f[0]*4.6*B,c[1]+f[1]*4.6*B]];
+  return [[c[0]-f[0]*4.6,c[1]-f[1]*4.6],[c[0]+f[0]*4.6,c[1]+f[1]*4.6]];
 }
-function arcPose(a,b,t,B){
-  const o=lerpPose(a,b,t),sa=frontShoulders(a,B||1),sb=frontShoulders(b,B||1),so=frontShoulders(o,B||1),r=Math.PI/180;
+function arcPose(a,b,t){
+  const o=lerpPose(a,b,t),sa=frontShoulders(a),sb=frontShoulders(b),so=frontShoulders(o),r=Math.PI/180;
   [1,2].forEach(function(i){
     let from=so[i-1];
     [['e'+i,''],['w'+i,'e'+i]].forEach(function(seg){
@@ -2409,7 +2238,7 @@ function arcPose(a,b,t,B){
   });
   return o;
 }
-function blendPose(fg,a,b,t,B){return fg.arc?arcPose(a,b,t,B):lerpPose(a,b,t);}
+function blendPose(fg,a,b,t){return fg.arc?arcPose(a,b,t):lerpPose(a,b,t);}
 function runFig(host,id,label,gear,opt){
   const fg=FIGS[id];
   if(!host||!fg){return function(){};}
@@ -2417,14 +2246,14 @@ function runFig(host,id,label,gear,opt){
   if(REDUCED){host.innerHTML=figMarkup(id,fg.kf[1],fg.kf[0],label,gear,opt);return function(){};}
   host.innerHTML=figMarkup(id,fg.kf[0],null,label,gear,opt);
   const live=host.querySelector('.live'),els=live.querySelectorAll('.cj'),gears=live.querySelectorAll('.gear,.plate,.bar');
-  const n=fg.kf.length,t0=performance.now(),clock=opt&&opt.clock,flip=opt&&opt.flip,build=figChar(opt).b||1;let raf=0,dead=false;
+  const n=fg.kf.length,t0=performance.now(),clock=opt&&opt.clock,flip=opt&&opt.flip;let raf=0,dead=false;
   function frame(now){
     if(dead){return;}
     /* A frame's time stamp can be a few milliseconds earlier than the moment the figure started, so the elapsed time is never allowed below zero. */
     const lp=clock?Math.max(0,clock()):Math.max(0,now-t0)/fg.ms,ph=(lp-Math.floor(lp))*n,i=Math.floor(ph)%n,t=(1-Math.cos(Math.PI*(ph-Math.floor(ph))))/2;
-    let p=blendPose(fg,fg.kf[i],fg.kf[(i+1)%n],t,build);
+    let p=blendPose(fg,fg.kf[i],fg.kf[(i+1)%n],t);
     if(flip&&flip()){p=flipPose(p,fg.front,fg.mid);}
-    poseApply(els,p,fg.front,build);
+    poseApply(els,p,fg.front);
     if(gears.length){
       const gs=gearShapes(gear,p,fg.front);
       for(let j=0;j<gs.length;j++){for(const k in gs[j].a){gears[j].setAttribute(k,gs[j].a[k].toFixed(1));}}
@@ -2440,7 +2269,7 @@ function pad2(n){return String(n).padStart(2,'0');}
 function ymd(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
 function dayNum(s){const a=s.split('-');return Math.round(Date.UTC(+a[0],+a[1]-1,+a[2])/DAY);}
 function fromDayNum(n){const d=new Date(n*DAY);return d.getUTCFullYear()+'-'+pad2(d.getUTCMonth()+1)+'-'+pad2(d.getUTCDate());}
-function fresh(){return {v:2,epoch:0,updatedAt:0,placed:false,intensity:1,rung:0,streak:0,best:0,saves:2,taps:0,tapHints:0,goals:[],lastDone:null,joined:null,did:{},minutes:0,sessions:0,pb:{},base:{},setup:0,tested:0,testedOn:'',allout:null,mode:'program',today:null,program:null,sound:true,haptics:true,theme:'light',lost:null,repairs:0,shares:0,seenPlans:false,seenDials:false,intent:{plus:null,coach:false,ladder:null},tune:{mins:0,focus:'auto',gear:'none',style:'strength',seed:0},lv:{push:0,legs:0,core:0,cardio:0},soft:false,based:false,char:'ace',follow:true,pace:1,kit:'marimba',hard:null,music:null,goal:null,cheer:true,prep:{warm:30,cool:0},pins:[],aim:0,dials:null,totals:{},since:null,hue:'yellow',fit:'own',favs:{},work:{},top:{},days:0,rest:[],pause:null,up:{}};}
+function fresh(){return {v:2,epoch:0,updatedAt:0,placed:false,intensity:1,rung:0,streak:0,best:0,saves:2,taps:0,tapHints:0,goals:[],lastDone:null,joined:null,did:{},minutes:0,sessions:0,pb:{},base:{},setup:0,allout:null,mode:'program',today:null,program:null,sound:true,haptics:true,theme:'light',lost:null,repairs:0,shares:0,seenDials:false,tune:{mins:0,focus:'auto',gear:'none',style:'strength',seed:0},lv:{push:0,legs:0,core:0,cardio:0},soft:false,based:false,follow:true,pace:1,kit:'marimba',hard:null,music:null,goal:null,cheer:true,prep:{warm:30,cool:0},pins:[],aim:0,dials:null,totals:{},since:null,hue:'yellow',fit:'own',favs:{},work:{},top:{},days:0,rest:[],pause:null,up:{}};}
 function num(v,d,min,max){v=Number(v);if(!isFinite(v)){return d;}if(min!=null&&v<min){v=min;}if(max!=null&&v>max){v=max;}return v;}
 function normalize(o){
   const b=fresh(),re=/^\d{4}-\d{2}-\d{2}$/;
@@ -2459,18 +2288,12 @@ function normalize(o){
   b.base={};if(o.base&&typeof o.base==='object'){PB_KEYS.forEach(p=>{if(o.base[p[0]]!=null){b.base[p[0]]=Math.floor(num(o.base[p[0]],0,0,9999));}});}
   b.setup=(o.setup===1||o.setup===2)?o.setup:0;   /* 1: the level questions are answered, the length is not; 2 (0.26.0): the first workout came first and the questions are still owed */
   b.allout=o.allout===true?true:(o.allout===false?false:null);
-  b.tested=Math.floor(num(o.tested,0,0,9));b.testedOn=typeof o.testedOn==='string'?o.testedOn.slice(0,10):'';
   /* program or custom: a save from before 0.19.0 that has used the dials is custom, any other is on the program */
   b.mode=(o.mode==='custom'||o.mode==='program')?o.mode:((o.dials===true||o.seenDials===true||(o.tune&&typeof o.tune==='object'&&(Number(o.tune.mins)>0||(o.tune.focus&&o.tune.focus!=='auto')||(o.tune.gear&&o.tune.gear!=='none')||o.tune.style==='stretch')))?'custom':'program');
   b.today=(o.today&&typeof o.today==='object'&&typeof o.today.d==='string'&&(Number(o.today.mins)===0||TIMES.indexOf(Number(o.today.mins))>-1))?{d:o.today.d,mins:Number(o.today.mins)}:null;
   b.program=(o.program&&typeof o.program==='object')?{mins:TIMES.indexOf(Number(o.program.mins))>-1?Number(o.program.mins):0}:null;
   if(o.lost&&typeof o.lost==='object'&&num(o.lost.was,0,0)>0&&isFinite(Number(o.lost.day))){b.lost={was:Math.floor(num(o.lost.was,0,0)),day:Math.floor(Number(o.lost.day))};}
-  b.repairs=Math.floor(num(o.repairs,0,0));b.shares=Math.floor(num(o.shares,0,0));b.seenPlans=!!o.seenPlans;b.taps=Math.floor(num(o.taps,0,0));b.tapHints=Math.floor(num(o.tapHints,0,0));
-  if(o.intent&&typeof o.intent==='object'){
-    b.intent.plus=['yes','cheaper','no'].indexOf(o.intent.plus)>-1?o.intent.plus:null;
-    b.intent.coach=!!o.intent.coach;
-    b.intent.ladder=LADDER_VOTES.some(l=>l[0]===o.intent.ladder)?o.intent.ladder:null;
-  }
+  b.repairs=Math.floor(num(o.repairs,0,0));b.shares=Math.floor(num(o.shares,0,0));b.taps=Math.floor(num(o.taps,0,0));b.tapHints=Math.floor(num(o.tapHints,0,0));
   b.seenDials=!!o.seenDials;
   if(o.tune&&typeof o.tune==='object'){
     const tn=o.tune;
@@ -2482,7 +2305,7 @@ function normalize(o){
     b.tune.seed=Math.floor(num(tn.seed,0,0,9999));
   }
   if(o.lv&&typeof o.lv==='object'){AREAS.forEach(a=>{b.lv[a[0]]=Math.floor(num(o.lv[a[0]],0,0,3));});}
-  b.soft=!!o.soft;b.based=!!o.based;if(CHARS.some(c=>c.id===o.char)){b.char=o.char;}
+  b.soft=!!o.soft;b.based=!!o.based;
   b.follow=o.follow!==false;b.pace=Math.round(num(o.pace,1,.6,1.6)*10)/10;
   if(KIT_IDS.indexOf(o.kit)>-1){b.kit=o.kit;}
   if(o.music==='spotify'||o.music==='apple'){b.music=o.music;}
@@ -2728,7 +2551,7 @@ function isCoachTune(t,r,I,st,today){return !ownMins(t,r,I,st,today)&&t.focus===
 /* The goal sets the rests: shorter to keep someone moving, longer for a gentler day. */
 function restFor(st){return st.goal==='lean'?8:(st.goal==='feel'?15:10);}
 let forceMins=0;   /* set only while a comeback workout is being built: its length, whatever the dials or the program say */
-function tuneOf(st,plus){const t=st.tune,td=(st.mode!=='custom'&&st.today&&st.today.d===ymd(new Date()))?st.today.mins:null;return {mins:forceMins||(td!=null?td:t.mins),focus:plus?t.focus:'auto',gear:plus?t.gear:'none',style:plus?t.style:'strength',seed:t.seed};}
+function tuneOf(st){const t=st.tune,td=(st.mode!=='custom'&&st.today&&st.today.d===ymd(new Date()))?st.today.mins:null;return {mins:forceMins||(td!=null?td:t.mins),focus:t.focus,gear:t.gear,style:t.style,seed:t.seed};}
 function stepOf(id,amt){const mv=MOVES[id];return {id:id,mv:mv,kind:mv.kind,amt:amt,done:false,g:(MIX[id]||{}).g||mv.g||''};}
 function stepSeconds(s){return (s.kind==='reps'?s.amt*2.6*(s.mv.each?2:1):(s.kind==='time'?s.amt:49))+6;}
 function gearRank(need,have){
@@ -2871,8 +2694,8 @@ function stretchSteps(focus,t,rnd){
 /* The workout for a rung. With every dial at rest it is the coach's pick: the rung as written, as many times round as the climber's level asks
    (see "the exercise standard"). Turn only the time dial and the rung's own moves become a circuit: whole rounds that fill the minutes.
    Turn another dial and the moves are drawn to fit the dials, also as a circuit. Checks are never changed, and a stretch is one pass. */
-function buildPlan(st,n,plus,today,r0){
-  const r=r0||rungAt(n),I=st.intensity,t=tuneOf(st,plus);
+function buildPlan(st,n,today,r0){
+  const r=r0||rungAt(n),I=st.intensity,t=tuneOf(st);
   if(r.check||isCoachTune(t,r,I,st,today)){
     const ct=coachTimes(r,I,st,today),c=coachPass(r,I,st,ct.n),ck=checkOf(r,st);
     if(ck){c.steps.push({id:ck.move,mv:MOVES[ck.move],kind:'test',test:ck,done:false,val:0,g:''});c.per=c.steps.length;}
@@ -2925,8 +2748,8 @@ function seed3(a,b,c){let h=2166136261;[a,b,c].forEach(v=>{h^=v;h=Math.imul(h,16
 function fmtHold(s){return s<60?s+' sec':Math.floor(s/60)+':'+pad2(s%60);}
 /* the slow steps are their base move at a slower pace: one figure, drawn once */
 FIGS.declineslow=Object.assign({},FIGS.decline,{ms:4800});FIGS.pikeslow=Object.assign({},FIGS.pike,{ms:5000});FIGS.bulgslow=Object.assign({},FIGS.bulgarian,{ms:5200});
-window.RungCore={MOVES:MOVES,LADDER:LADDER,fresh:fresh,normalize:normalize,settle:settle,complete:complete,canRepair:canRepair,repair:repair,merge:merge,dose:dose,estMinutes:estMinutes,ymd:ymd,dayNum:dayNum,fromDayNum:fromDayNum,FIGS:FIGS,figMarkup:figMarkup,faceMarkup:faceMarkup,bodyParts:bodyParts,flipPose:flipPose,RUNGS:RUNGS,rungAt:rungAt,planDays:planDays,restLeft:restLeft,paused:paused,pauseStreak:pauseStreak,wkStart:wkStart,SAVES_MAX:SAVES_MAX,checkRung:checkRung,buildPlan:buildPlan,floorOf:floorOf,floorName:floorName,giftAt:giftAt,GIFTS:GIFTS,CHECKS:CHECKS,MOVES:MOVES,
-  MIX:MIX,STRETCH:STRETCH,LEVELS:LEVELS,TIMES:TIMES,FOCI:FOCI,GEARS:GEARS,STYLES:STYLES,CHARS:CHARS,buildPlan:buildPlan,restMins:restMins,variantOf:variantOf,raiseFromBests:raiseFromBests,lvOf:lvOf,VARIANTS:VARIANTS,AREAS:AREAS,LV_NAMES:LV_NAMES,BARS:BARS,SOFT:SOFT,levelIndex:levelIndex,gearShapes:gearShapes,fitRounds:fitRounds,stepSeconds:stepSeconds,ROUND_REST:ROUND_REST,COACH_ROUNDS:COACH_ROUNDS,FOCUS_AREA:FOCUS_AREA,lightDay:lightDay,coachTimes:coachTimes,overallLv:overallLv,GOALS:GOALS,goalOf:goalOf,ENDS:ENDS,END_BLOCKS:END_BLOCKS,prepOf:prepOf,endText:endText,CHEER:CHEER,sideNoun:sideNoun,ROUTINES:ROUTINES,routineOf:routineOf,routinePlan:routinePlan,WORK0:WORK0,workOf:workOf,effortOn:effortOn,effortAmt:effortAmt,markMax:markMax,backupCode:function(){return backupCode();},readBackup:function(c){return readBackup(c);}};
+window.RungCore={MOVES:MOVES,LADDER:LADDER,fresh:fresh,normalize:normalize,settle:settle,complete:complete,canRepair:canRepair,repair:repair,merge:merge,dose:dose,estMinutes:estMinutes,ymd:ymd,dayNum:dayNum,fromDayNum:fromDayNum,FIGS:FIGS,figMarkup:figMarkup,bodyParts:bodyParts,flipPose:flipPose,RUNGS:RUNGS,rungAt:rungAt,planDays:planDays,restLeft:restLeft,paused:paused,pauseStreak:pauseStreak,wkStart:wkStart,SAVES_MAX:SAVES_MAX,checkRung:checkRung,buildPlan:buildPlan,floorOf:floorOf,floorName:floorName,giftAt:giftAt,GIFTS:GIFTS,CHECKS:CHECKS,MOVES:MOVES,
+  MIX:MIX,STRETCH:STRETCH,LEVELS:LEVELS,TIMES:TIMES,FOCI:FOCI,GEARS:GEARS,STYLES:STYLES,buildPlan:buildPlan,restMins:restMins,variantOf:variantOf,raiseFromBests:raiseFromBests,lvOf:lvOf,VARIANTS:VARIANTS,AREAS:AREAS,LV_NAMES:LV_NAMES,BARS:BARS,SOFT:SOFT,levelIndex:levelIndex,gearShapes:gearShapes,fitRounds:fitRounds,stepSeconds:stepSeconds,ROUND_REST:ROUND_REST,COACH_ROUNDS:COACH_ROUNDS,FOCUS_AREA:FOCUS_AREA,lightDay:lightDay,coachTimes:coachTimes,overallLv:overallLv,GOALS:GOALS,goalOf:goalOf,ENDS:ENDS,END_BLOCKS:END_BLOCKS,prepOf:prepOf,endText:endText,CHEER:CHEER,sideNoun:sideNoun,ROUTINES:ROUTINES,routineOf:routineOf,routinePlan:routinePlan,WORK0:WORK0,workOf:workOf,effortOn:effortOn,effortAmt:effortAmt,markMax:markMax,backupCode:function(){return backupCode();},readBackup:function(c){return readBackup(c);}};
 
 /* ---------- usage analytics (PostHog) ----------
    Off unless this build was given a project token (see build.mjs and .env), and off for each tester until they agree on the welcome sheet.
@@ -3009,8 +2832,7 @@ function trackOpen(trigger){track('app_opened',Object.assign({trigger:trigger,di
 function syncPerson(){
   setPerson({rungs_climbed:S.rung,current_streak:S.streak,best_streak:S.best,workouts_total:S.sessions,last_workout_on:S.lastDone,
     intensity_level:levelIndex(S.intensity)+1,minutes_setting:S.tune.mins,focus_setting:S.tune.focus,equipment:S.tune.gear,style_setting:S.tune.style,
-    level:overallLv(S),level_push:lvOf(S,'push'),level_legs:lvOf(S,'legs'),level_core:lvOf(S,'core'),level_cardio:lvOf(S,'cardio'),low_impact:!!S.soft,checkin_done:!!S.based,character:S.char,counting:S.follow?'app':'self',pace:S.pace,sound_set:S.sound?S.kit:'off',music_service:S.music||'none',goal:S.goal||'none',encouragement:S.cheer!==false,warmup_seconds:prepOf(S).warm,cooldown_seconds:prepOf(S).cool,
-    plus_interest:S.intent.plus||'not_answered',wants_coach:S.intent.coach,ladder_vote:S.intent.ladder||'none'});
+    level:overallLv(S),level_push:lvOf(S,'push'),level_legs:lvOf(S,'legs'),level_core:lvOf(S,'core'),level_cardio:lvOf(S,'cardio'),low_impact:!!S.soft,checkin_done:!!S.based,counting:S.follow?'app':'self',pace:S.pace,sound_set:S.sound?S.kit:'off',music_service:S.music||'none',goal:S.goal||'none',encouragement:S.cheer!==false,warmup_seconds:prepOf(S).warm,cooldown_seconds:prepOf(S).cool});
 }
 function trackStreak(ev){
   if(!ev){return;}
@@ -3090,7 +2912,6 @@ function adopt(r){
   if(ev){save();announce(ev);}else{saveLocal();}
   if(S.placed&&$('scrim').dataset.kind==='placement'){closeSheet();}
   renderAll();
-  if(TAB==='ladder'){scrollToCur();}
 }
 function considerRemote(data){
   if(!data){return;}
@@ -3139,7 +2960,6 @@ function announce(ev){
   else if(canRepair(S,ymd(new Date()))&&$('scrim').hidden&&!SS){openRepair('auto');}
   else{toast('Your '+ev.was+'-day streak ended. A new one starts with your next pebble.');}
 }
-function seasonOpen(){return dayNum(ymd(new Date()))<dayNum(SEASON_END);}
 function copyText(text,okMsg){
   const byHand=function(){
     openSheet('<h2 class="h1">Copy this</h2><textarea class="copybox" id="copybox" rows="6" readonly></textarea><button class="btn primary wide" data-a="x">Done</button>','copy',function(el){
@@ -3418,7 +3238,6 @@ function startBuzz(){
 let wake=null;
 function wakeOn(){try{if(navigator.wakeLock&&navigator.wakeLock.request){navigator.wakeLock.request('screen').then(function(l){wake=l;}).catch(function(){});}}catch(e){}}
 function wakeOff(){try{if(wake){wake.release();wake=null;}}catch(e){}}
-function cssVar(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
 
 /* ---------- today and the ladder ---------- */
 function cur(){return S.rung+1;}
@@ -3435,44 +3254,23 @@ function fitOpen(id){const n=giftRung('fit',id);return id==='own'||!n||S.rung>=n
 function wear(ch){const f=fitOf(S.fit),k=f&&f[2]&&fitOpen(S.fit)?f[2]:null;if(!k){return ch;}const h=hueOf(S.hue)||HUES[0];return Object.assign({},ch,{top:k.top==='accent'?h[2]:k.top,bot:k.bot,shoe:k.shoe==='accent'?h[2]:k.shoe});}
 /* A rung's title and a section's name and goal, as they read at the climber's level. */
 function titleOf(r){const l=r.tt?lvOf(S,'push'):0;return l?r.tt[l-1]:r.t;}
-function secText(sec){const l=sec.area?lvOf(S,sec.area):0;return {name:l&&sec.names?sec.names[l-1]:sec.name,goal:l&&sec.goals?sec.goals[l-1]:sec.goal};}
 function areaName(a){const x=AREAS.find(q=>q[0]===a);return x?x[1]:a;}
 function doneToday(){return S.lastDone===ymd(new Date());}
-function planFor(n){return buildPlan(S,n,seasonOpen());}
-function tuneNow(){return tuneOf(S,seasonOpen());}
-function sectionOf(n){let at=SECTIONS[0];SECTIONS.forEach(function(x){if(x.from<=n){at=x;}});return at;}
+function planFor(n){return buildPlan(S,n);}
+function tuneNow(){return tuneOf(S);}
 function renderTop(){
   $('streakN').textContent=S.streak;
   $('chipStreak').setAttribute('aria-label',S.streak+' day streak. Open your streak');$('chipStreak').classList.toggle('lit',S.streak>0);
   /* at risk only when a day without a workout would cost something: no rest day left this week, no pause */
   const tn=dayNum(ymd(new Date()));$('chipStreak').classList.toggle('risk',S.streak>0&&!doneToday()&&!paused(S,tn)&&restLeft(S,tn)===0);
-  /* The climber's face: glad once today is done, a bead of sweat while a streak is still waiting on today. */
 }
 /* The dials fold away until a climber has used them: a newcomer sees today's workout and where it leads, not five controls. */
 function dialsOpen(){const t=S.tune;if(S.mode!=='custom'){return false;}return S.dials===true||(S.dials==null&&(S.seenDials||t.mins>0||t.focus!=='auto'||t.gear!=='none'||t.style!=='strength'));}
-let TC=null,TCM=null,TCI=0;
-const GP={pos:0,last:0,rate:1,to:null};
-function todayCardStop(){if(TC){TC();TC=null;}}
 function weekPeb(kind){return kind==='rest'?'<i class="wk-rest"></i>':'<svg class="wk-p" viewBox="0 0 24 24"><g class="pb pb-'+kind+'"><path class="pb-b" d="'+PEB_D+'"/></g></svg>';}
 function weekPips(){
   const done=doneToday(),now=new Date(),t=dayNum(ymd(now)),ws=weekStartNum(now);let wk='';
   ['M','T','W','T','F','S','S'].forEach(function(d,i){const on=(S.did[fromDayNum(ws+i)]||0)>0,td=ws+i===t,rs=!on&&S.rest.indexOf(ws+i)>-1;wk+='<span'+(td?' class="td"':'')+'>'+weekPeb(td?(done?'solid':'due'):(on?'stone':(rs?'rest':'none')))+d+'</span>';});
   return wk;
-}
-/* The tile on Today is the next workout, shown: the partner does its moves one after another, each named with its amount. The tile's bottom
-   border is the floor and its top border is the bar for anything done hanging. A tap does not change anything; it makes the partner hurry. */
-function gymMoves(){
-  const seen={},out=[];
-  planFor(cur()).steps.forEach(function(st){if(!st.part&&!seen[st.id]&&st.mv&&FIGS[st.mv.fig||st.id]){seen[st.id]=1;out.push(st);}});
-  return out;
-}
-function rollGym(){TCI=0;}
-window.__rungGym=function(id){TCM=id&&MOVES[id]?id:null;paintTodayCard(cur());return $('todayCard').dataset.move;};   /* lets a test ask for one move */
-function fitGym(){
-  const card=$('todayCard'),sv=$('tcFig').firstElementChild;
-  if(card.classList.contains('under')||!sv){return;}
-  const W=card.clientWidth,H=card.clientHeight,hang=card.classList.contains('hang'),hs=Math.min(H,W*.94/1.2727),ws=hs*1.2727;
-  sv.style.cssText+=';width:'+ws.toFixed(1)+'px;height:'+hs.toFixed(1)+'px;margin-left:'+(-ws/2).toFixed(1)+'px;'+(hang?'top:'+(-hs*9/66).toFixed(1)+'px;bottom:auto':'bottom:'+(-hs*3/66).toFixed(1)+'px;top:auto');
 }
 function fitConsole(){
   const con=$('console'),card=$('pileBox'),wb=$('weekBtn');
@@ -3482,17 +3280,12 @@ function fitConsole(){
   const top=card.offsetTop+$('progBtn').offsetHeight+2;   /* the line that names the pebble and opens the Trail stays in view above the dials */
   con.style.top=top+'px';con.style.height=Math.max(200,bot-top)+'px';
 }
-function gymHurry(){
-  GP.rate=2.8;clearTimeout(GP.to);GP.to=setTimeout(function(){GP.rate=1;},2600);
-  sfx('tick');haptic(10);track('gym_tapped',{move:$('todayCard').dataset.move,action:'speed_up'});
-}
 /* Today in three planes (0.26.0). Back: the number of the pebble to drop, huge and quiet. Middle: the pile, today's slot empty, and Smolo,
    yellow, over it; a tap on Smolo starts the workout. Front: the button. With the dials open the pile gives its room to them. */
 function paintTodayCard(c){
-  const open=!c||dialsOpen(),card=$('todayCard'),wb=$('weekBtn'),done=doneToday();
-  $('console').hidden=!open;$('tab-today').dataset.adj=open?'1':'0';$('tuneRow').setAttribute('aria-pressed',open?'true':'false');$('tuneHide').hidden=!open||!c;card.hidden=true;
-  const box=$('pileBox');box.hidden=false;box.classList.toggle('under',open);
-  todayCardStop();
+  const open=!c||dialsOpen(),wb=$('weekBtn'),done=doneToday();
+  $('console').hidden=!open;$('tab-today').dataset.adj=open?'1':'0';$('tuneRow').setAttribute('aria-pressed',open?'true':'false');$('tuneHide').hidden=!open||!c;
+  $('pileBox').classList.toggle('under',open);
   wb.innerHTML='<span class="week" aria-hidden="true">'+weekPips()+'</span>';
   wb.setAttribute('aria-label',(done?'Today is done. ':'')+'This week. Open your streak');
   fitConsole();
@@ -3502,8 +3295,6 @@ function paintTodayCard(c){
   $('pileHost').innerHTML=pileMarkup(n,{today:slot,test:nextTestSlot(c),gifts:giftSlots(fl),smolo:!done})+
     (done?'':'<button class="smolo" id="smolo" aria-label="'+todayLabel()+'" style="left:'+((x+3)/108*100).toFixed(2)+'%;top:'+((y+27)/105*100).toFixed(2)+'%"></button>');
 }
-/* every few seconds the tile moves on to the workout's next move */
-/* 0.26.0: the tile is gone (Today shows the pile), so nothing is repainted on a timer */
 /* Moves and Playlist are tabs: their sheet opens in the tile's own place, and the same tab closes it again. */
 let PANEL=false;
 function panelOpen(){const sc=$('scrim');return !sc.hidden&&sc.classList.contains('panel');}
@@ -3513,7 +3304,7 @@ function tabPanel(kind,opener){
   if(!sc.hidden){const same=panelOpen()&&sc.dataset.kind===kind;closeSheet();if(same){return;}}
   PANEL=true;try{opener();}finally{PANEL=false;}
 }
-/* ---- the streak, as a place: the flame in the logo's four colors, the week, how far the next mark is, and what is at stake today ---- */
+/* ---- the streak, as a place: the flame, the week, how far the next mark is, and what is at stake today ---- */
 const STREAK_GOALS=[3,7,14,30,50,100,200,365];
 function streakGoal(n){for(let k=0;k<STREAK_GOALS.length;k++){if(STREAK_GOALS[k]>n){return STREAK_GOALS[k];}}return (Math.floor(n/100)+1)*100;}
 const FLAME='M12 2.8c.7 3.6 5.2 5.6 5.2 10.4a5.2 5.2 0 0 1-10.4 0c0-2.2 1-3.7 2.4-5.2.3 1.5 1.1 2.5 2 3 .6-2.6 1-5.1.8-8.2z';
@@ -3537,14 +3328,14 @@ function openStreak(src){
     '<p class="sw-line">'+line+'</p>'+
     '<div class="week sw-week"'+(done?' role="img" aria-label="Today is done"':' aria-hidden="true"')+'>'+weekPips()+'</div>'+
     '<div class="sw-goal"><p><b>'+left+(left===1?' day':' days')+'</b> to a '+goal+'-day streak</p><div class="sw-bar" aria-hidden="true"><i style="width:'+Math.round((n-prev)/(goal-prev)*100)+'%"></i></div>'+
-      '<div class="sw-mss" aria-hidden="true">'+STREAK_GOALS.slice(0,6).map(function(g,i){return '<span class="'+(n>=g?'on c'+(i%4):(g===goal?'next':''))+'">'+g+'</span>';}).join('')+'</div></div>'+
+      '<div class="sw-mss" aria-hidden="true">'+STREAK_GOALS.slice(0,6).map(function(g){return '<span class="'+(n>=g?'on':(g===goal?'next':''))+'">'+g+'</span>';}).join('')+'</div></div>'+
     '<p class="sw-facts">'+facts.join(' · ')+'</p>'+
     '<div class="sw-plan"><span>Workout days a week</span><span class="lvstep"><button class="k-step" data-d="-1" aria-label="One day fewer">'+ICON.minus+'</button><b id="swDays">'+planDays(S)+'</b><button class="k-step" data-d="1" aria-label="One day more">'+ICON.plus+'</button></span></div>'+
     (done?'<button class="btn wide" data-a="x">Done for today</button>':'<button class="btn primary wide" data-a="go">Start workout</button>')+
     (psd?'<button class="link sw-pause" data-a="resume">Resume my streak now</button>':'<button class="link sw-pause" data-a="pause">Pause for sickness, injury or travel</button>')+'</div>','streak',function(el){
     const N=el.querySelector('#swN');
     if(!REDUCED&&n>0){N.style.minWidth=N.offsetWidth+'px';let k=0;const steps=Math.min(n,24),iv=setInterval(function(){k++;N.textContent=Math.round(n*k/steps);if(k>=steps){clearInterval(iv);}},34);}
-    const stop=runFig(el.querySelector('#swFig'),lit?(done?'jacks':'march'):'idle','',null,{mood:lit?'glad':0});
+    const stop=runFig(el.querySelector('#swFig'),lit?(done?'jacks':'march'):'idle','',null,null);
     sheetStop=function(){stop();};
     el.addEventListener('click',function(e){
       const dd=e.target.closest('[data-d]');
@@ -3611,92 +3402,12 @@ function renderLadder(){
   }
   $('ladder').innerHTML=h;
 }
-/* How far up the logo ladder is bright: from the ground to the rung you stand on. Opening the tab lets it rise with the climber. */
 /* A gift drawn small: the color itself, an outfit as a two-tone tile, a streak save as a shield. */
 function giftChip(g){
   if(!g){return '';}
   if(g[0]==='hue'){return '<i class="gchip" style="background:'+hueOf(g[1])[2]+'"></i>';}
   if(g[0]==='fit'){const k=fitOf(g[1])[2];return '<i class="gchip" style="background:'+(k.top==='accent'?'var(--accent)':k.top)+';box-shadow:inset 0 -5px 0 '+k.bot+'"></i>';}
   return '<svg class="gchip sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 2.6v5.6c0 4.4-3 8.1-7.5 9.8-4.5-1.7-7.5-5.4-7.5-9.8V5.6z"/></svg>';
-}
-function ladderFill(rise){
-  const L=$('ladder');if(!L.offsetHeight){return;}
-  const now=L.querySelector('.rung.now .rb'),lr=L.getBoundingClientRect();
-  let h=0;
-  if(now){const r=now.getBoundingClientRect();h=lr.bottom-24-(r.top+r.height/2);}
-  h=Math.max(0,Math.round(h));
-  if(rise&&!REDUCED){L.classList.add('norise');L.style.setProperty('--climbed','0px');void L.offsetHeight;L.classList.remove('norise');}
-  L.style.setProperty('--climbed',h+'px');
-}
-/* ---- the climber on the ladder ----
-   On the rung in hand the climber is alive: it stands easy and, every few seconds, looks up the ladder, marches a step, stretches or waves.
-   When the Ladder page opens it climbs up to that rung, from the foot of the ladder or from the bottom of the page when that is nearer.
-   A tap on it gets a wave and a line about what is next. With reduced motion it stands still, as before. */
-let LB=null;
-const BUDDY_ACTS=['lookup','march','wave','chestopen'];
-function buddyStop(){if(LB){if(LB.stop){LB.stop();}clearTimeout(LB.timer);clearTimeout(LB.sayT);cancelAnimationFrame(LB.raf);LB=null;}}
-function buddyFig(id,opt){
-  if(!LB){return;}
-  if(LB.stop){LB.stop();}
-  LB.now=id;LB.stop=runFig(LB.fig,id,'',null,Object.assign({mood:doneToday()?'glad':0},opt||{}));
-}
-function buddyIdle(first){
-  if(!LB){return;}
-  LB.climbing=false;buddyFig('idle');clearTimeout(LB.timer);
-  LB.timer=setTimeout(function(){
-    if(!LB){return;}
-    const id=BUDDY_ACTS[LB.turn++%BUDDY_ACTS.length];
-    buddyFig(id);
-    LB.timer=setTimeout(buddyIdle,FIGS[id].ms*(id==='wave'?2:1));
-  },first?1500:4200+Math.random()*2600);
-}
-function buddyStart(climb){
-  buddyStop();
-  const host=document.querySelector('#ladder .rung.now .climber');
-  if(!host||SS){return;}
-  host.innerHTML='<span class="lfig"></span><span class="lhit"></span><span class="lsay" hidden></span>';
-  LB={host:host,fig:host.firstChild,turn:climb?0:1+Math.floor(Math.random()*3),stop:null,timer:0,sayT:0,raf:0,lines:0,climbing:false,now:''};
-  if(REDUCED){LB.fig.innerHTML=figMarkup('march',FIGS.march.kf[0],null,'',null,{mood:doneToday()?'glad':0});return;}
-  if(!climb){buddyIdle(false);return;}
-  /* Seen from behind, hands on the rails: up from the foot of the ladder (or the bottom of the page), then a vault onto the rung, then a turn to dust off. */
-  const sc=$('ladderScroll'),rung=host.closest('.rung'),foot=$('ladder').querySelector('.rung[data-n="1"]'),hr=rung.getBoundingClientRect(),sr=sc.getBoundingClientRect();
-  const toFoot=(foot&&foot!==rung)?foot.getBoundingClientRect().top-hr.top+34:46,dist=Math.max(46,Math.min(toFoot,sr.bottom-hr.top+8));
-  const V=30,steps=2*Math.max(1,Math.round((dist-V)/100)),ms=steps*300,t0=performance.now(),fig=LB.fig,VT=[170,330,260];
-  LB.climbing=true;
-  buddyFig('climb',{clock:function(){return Math.max(0,performance.now()-t0)/ms*steps/2;}});
-  fig.style.transform='translateY('+dist.toFixed(1)+'px)';
-  (function go(){
-    if(!LB||LB.fig!==fig){return;}
-    const el=Math.max(0,performance.now()-t0);let y=0;
-    if(el<ms){
-      const p=el/ms*steps,whole=Math.floor(p),e=(whole+(1-Math.cos(Math.PI*(p-whole)))/2)/steps;
-      y=V+(dist-V)*(1-e);
-    }else{
-      const v=el-ms;
-      if(LB.now!=='vault'){buddyFig('vault',{clock:function(){let t=Math.max(0,performance.now()-t0-ms),j=0;while(j<VT.length&&t>=VT[j]){t-=VT[j];j++;}return j>=VT.length?2.999/4:(j+t/VT[j])/4;}});}
-      if(v>=VT[0]+VT[1]+VT[2]){fig.style.transform='';buddyFig('dust');LB.timer=setTimeout(function(){buddyIdle(true);},FIGS.dust.ms*4);return;}
-      y=v<VT[0]?V:(v<VT[0]+VT[1]?V*(1+Math.cos(Math.PI*(v-VT[0])/VT[1]))/2:0);
-    }
-    fig.style.transform='translateY('+y.toFixed(1)+'px)';
-    LB.raf=requestAnimationFrame(go);
-  })();
-}
-function buddyTap(){
-  if(!LB){return;}
-  const c=cur(),g=goalNow(),lines=[];
-  if(doneToday()){lines.push('Done for today. Back tomorrow.');}
-  if(c){lines.push('Pebble '+c+' is next. About '+planFor(c).mins+' min.');}
-  if(g){lines.push('Here to '+g[3]+'.');}
-  if(S.streak>=2){lines.push(S.streak+'-day streak.');}
-  const el=LB.host.querySelector('.lsay'),line=lines[LB.lines++%lines.length]||'';
-  el.textContent=line;el.hidden=!line;
-  clearTimeout(LB.sayT);LB.sayT=setTimeout(function(){el.hidden=true;},2800);
-  if(!REDUCED&&!LB.climbing){clearTimeout(LB.timer);buddyFig('wave');LB.timer=setTimeout(buddyIdle,FIGS.wave.ms*2);}
-  buzz();track('climber_tapped',{rung:c,line:line});
-}
-function scrollToCur(){
-  const sc=$('ladderScroll'),el=sc.querySelector('.rung.now')||sc.querySelector('.summit');
-  if(el){sc.scrollTop=Math.max(0,el.offsetTop-(sc.clientHeight-el.offsetHeight)/2);}
 }
 /* ---- the app's color ---- */
 function openHue(src){
@@ -3869,7 +3580,7 @@ function openMusic(src){
     '<button class="btn wide mu-done" data-a="x">Done</button>','music',function(el){
     $('scrim').classList.remove('panel');el.style.cssText='';
     let stopFig=null;const MOOD_FIG={calm:'idle',steady:'march',upbeat:'jacks',allout:'highknees'};
-    const fig=function(){if(stopFig){stopFig();}const h=el.querySelector('#muFig');if(h){stopFig=runFig(h,MOOD_FIG[mood]||'march','',null,{mood:'glad'});}};
+    const fig=function(){if(stopFig){stopFig();}const h=el.querySelector('#muFig');if(h){stopFig=runFig(h,MOOD_FIG[mood]||'march','',null,null);}};
     sheetStop=function(){if(stopFig){stopFig();stopFig=null;}};
     const paint=function(){
       el.querySelectorAll('.mood').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.mood===mood));});
@@ -3900,31 +3611,6 @@ function openMusic(src){
       if(e.target.closest('[data-a="x"]')){closeSheet();}
     });
   });
-}
-/* ---- pick your climber ----
-   Six characters. The one you pick does every move in the app. */
-function charGrid(sel){
-  return '<div class="chargrid">'+CHARS.map(function(c){return '<button class="charcard" data-c="'+c.id+'" aria-pressed="'+(c.id===sel)+'"><span class="cc-fig" aria-hidden="true"></span><b>'+c.name+'</b></button>';}).join('')+'</div>';
-}
-const CHAR_SHOW=['jacks','squat','highknees','lunge','jumpsquat','sidebend'];
-function runChars(el,dress){
-  const stops=[];
-  /* each partner shows a move of their own, so the six cards are six different exercises */
-  el.querySelectorAll('.charcard').forEach(function(b,i){const id=CHAR_SHOW[i%CHAR_SHOW.length];b.firstChild.dataset.fig=id;stops.push(runFig(b.firstChild,id,b.dataset.c,null,{ch:b.dataset.c,mood:'glad',fit:!!dress}));});
-  /* the strip on the welcome: one rung lights at a time, as one workout a day would */
-  const strip=el.querySelector('#ciStrip');let at=0,iv=0;
-  if(strip){
-    const pips=strip.children,tick=function(){if(at>pips.length+4){at=0;for(let k=0;k<pips.length;k++){pips[k].className='';}}if(at<pips.length){pips[at].className='on';}at++;};
-    if(REDUCED){for(let k=0;k<3;k++){pips[k].className='on';}}else{tick();iv=setInterval(tick,240);}
-  }
-  if(sheetStop){sheetStop();}
-  sheetStop=function(){stops.forEach(function(f){f();});clearInterval(iv);};
-}
-function pickChar(id,src){
-  const was=S.char;
-  S.char=charOf(id).id;save();
-  track('character_chosen',{character:S.char,was:was,source:src,first_time:!S.placed});
-  setPerson({character:S.char});
 }
 function openChars(src){
   if(SS){return;}
@@ -3994,7 +3680,7 @@ function openCheckin(src,opt){
     committed=true;save();renderAll();
     const name=LV_NAMES[overallLv(S)].toLowerCase();
     track('placement_chosen',{level:name,intensity_level:levelIndex(S.intensity)+1,after_reset:S.epoch>0,first_time:true,push_ups:ans[0],squats:ans[1],plank:ans[2],activity:ans[3],low_impact:S.soft,
-      level_push:lv.push,level_legs:lv.legs,level_core:lv.core,level_cardio:lv.cardio,character:S.char});
+      level_push:lv.push,level_legs:lv.legs,level_core:lv.core,level_cardio:lv.cardio});
     setPerson({starting_level:name});syncPerson();
   };
   const end=function(how,mins){S.setup=0;save();track('setup_finished',{how:how,minutes:mins||0});};
@@ -4055,7 +3741,6 @@ function openCheckin(src,opt){
   };
   const strip=first?'<div class="pg-strip" id="pgStrip" hidden><h2 class="pg-t">Your program</h2><div class="pg-chips">'+['goal','days','level','soft','mins'].map(function(k){return '<span class="pg-chip" data-k="'+k+'"></span>';}).join('')+'</div></div>':'';
   openSheet(strip+'<div class="ci-stage"><div class="ci-pane">'+html()+'</div></div>','placement',function(el){
-    const runner=function(){};
     /* The strip: what the program is built from, as chips. A chip exists only for something the program uses today: the lead reason, the
        days a week, the level, low impact if chosen, the length. A new chip travels from the answer that made it, on a short arc. */
     const chipText=function(k){
@@ -4102,10 +3787,9 @@ function openCheckin(src,opt){
       if(sheetStop){sheetStop();sheetStop=null;}
       if(LIVE){LIVE();LIVE=null;}
       const stops=[];
-      if(el.querySelector('.chargrid')){runChars(el);}
       const f=el.querySelector('#ciFig');
       if(f&&f.offsetHeight){stops.push(runFig(f,f.dataset.fig,MOVES[f.dataset.fig].name));}
-      el.querySelectorAll('.qfig[data-fig]').forEach(function(x){if(x.offsetHeight){stops.push(runFig(x,x.dataset.fig,'',null,{mood:'glad'}));}});
+      el.querySelectorAll('.qfig[data-fig]').forEach(function(x){if(x.offsetHeight){stops.push(runFig(x,x.dataset.fig,'',null,null));}});
       LIVE=live();
       const prev=sheetStop;sheetStop=function(){if(prev){prev();}stops.forEach(function(f2){f2();});if(RS){RS();RS=null;}if(LIVE){LIVE();LIVE=null;}};
     };
@@ -4126,9 +3810,9 @@ function openCheckin(src,opt){
       mark(dir||0);figs();try{el.focus({preventScroll:true});}catch(e){}
     };
     const leave=function(){ghosts();closeSheet();};
-    runner(false);mark(0);figs();
+    mark(0);figs();
     el.addEventListener('click',function(e){
-      const cc=e.target.closest('.charcard'),o=e.target.closest('[data-v]'),b=e.target.closest('[data-a]'),gl=e.target.closest('[data-goal]'),ts=e.target.closest('[data-test]'),mn=e.target.closest('[data-mins]');
+      const o=e.target.closest('[data-v]'),b=e.target.closest('[data-a]'),gl=e.target.closest('[data-goal]'),ts=e.target.closest('[data-test]'),mn=e.target.closest('[data-mins]');
       const bg=e.target.closest('[data-begin]');
       if(bg){
         /* fresh is Starter, again is Beginner. The first workout is low impact, because jumping has not been asked about yet. */
@@ -4138,7 +3822,6 @@ function openCheckin(src,opt){
         primeAudio();sfx('tick',NOTE.E5);startBuzz();leave();renderAll();startSession(cur(),false,'first_workout');return;
       }
       if(gl){toggleGoal(gl.dataset.goal,'checkin');primeAudio();sfx('tick',NOTE.Cs5);haptic(12);goalMarks(el);paintStrip(gl);return;}
-      if(cc){pickChar(cc.dataset.c,'checkin');i++;primeAudio();sfx('tick',NOTE.A4);haptic(12);renderTop();runner(false);paint(1);return;}
       if(o){ans[i-off]=+o.dataset.v;i++;primeAudio();sfx('tick',noteAt(i,6));haptic(12);if(first&&i===W){committed=false;commit();}paintStrip(o);paint(1);return;}
       if(ts){
         /* a test, here and now: it runs like any other, sets the baseline, and comes back to this page */
@@ -4164,7 +3847,7 @@ function openCheckin(src,opt){
       else if(a==='skip'){
         leave();
         if(first){
-          if(!committed){S.placed=true;if(!prepKnown){S.prep.cool=30;prepKnown=true;}track('placement_chosen',{level:'skipped',intensity_level:levelIndex(S.intensity)+1,after_reset:S.epoch>0,character:S.char});setPerson({starting_level:'skipped'});syncPerson();}
+          if(!committed){S.placed=true;if(!prepKnown){S.prep.cool=30;prepKnown=true;}track('placement_chosen',{level:'skipped',intensity_level:levelIndex(S.intensity)+1,after_reset:S.epoch>0});setPerson({starting_level:'skipped'});syncPerson();}
           end('skipped',0);renderAll();hintDials();
         }
       }
@@ -4174,7 +3857,7 @@ function openCheckin(src,opt){
         save();leave();renderAll();hintDials();
         const name=LV_NAMES[overallLv(S)].toLowerCase();
         track('placement_chosen',{level:name,intensity_level:levelIndex(S.intensity)+1,after_reset:S.epoch>0,first_time:false,push_ups:ans[0],squats:ans[1],plank:ans[2],activity:ans[3],low_impact:S.soft,
-          level_push:lv.push,level_legs:lv.legs,level_core:lv.core,level_cardio:lv.cardio,character:S.char});
+          level_push:lv.push,level_legs:lv.legs,level_core:lv.core,level_cardio:lv.cardio});
         AREAS.forEach(function(x){if(was[x[0]]!==lv[x[0]]){track('level_changed',{area:x[0],from:was[x[0]]||0,to:lv[x[0]],source:'checkin'});}});
         syncPerson();
       }
@@ -4263,8 +3946,6 @@ function renderYou(){
     '<h2 class="h2">Last four weeks</h2><div class="cal" role="img" aria-label="Days you trained in the last four weeks">'+cells+'</div>'+
     '<h2 class="h2">Streak saves</h2><div class="saves" role="img" aria-label="You hold '+S.saves+' of '+SAVES_MAX+'">'+[0,1,2].map(function(k){return '<svg viewBox="0 0 24 24"'+(k<S.saves?' class="on"':'')+'><path d="M12 3l7.5 2.6v5.6c0 4.4-3 8.1-7.5 9.8-4.5-1.7-7.5-5.4-7.5-9.8V5.6z"/></svg>';}).join('')+'</div><p class="sub" style="margin-top:8px">One covers a missed day. A perfect week earns one.</p>'+
     (canRepair(S,ymd(now))?'<div class="rows" style="margin-top:12px"><button class="rowbtn" data-a="repair"><span>Your '+S.lost.was+'-day streak ended</span><b>Come back</b></button></div>':'')+
-    '<div class="plus"><p class="eyebrow">'+(seasonOpen()?'Founding season':'Plans')+'</p><h3>'+(seasonOpen()?'Plus is free until '+SEASON_LABEL:'Three plans')+'</h3>'+
-    '<button class="btn wide" data-a="plans" style="margin-top:12px">See the plans</button></div>'+
     (A.on?'<h2 class="h2">Test version</h2><p class="sub">Your activity in the app is shared with the maker of '+BRAND+' to improve it. You can turn that off in Settings below.</p>':
       '<h2 class="h2">Testing '+BRAND+' for someone?</h2><p class="sub">Send your numbers to whoever shared it.</p>'+
       '<button class="btn wide" data-a="numbers" style="margin-top:12px">Copy my numbers</button>')+
@@ -4330,42 +4011,6 @@ function openFav(id,src){
     });
   });
 }
-function plansHTML(){
-  const it=S.intent,open=seasonOpen();
-  const pick=function(act,v,label,on){return '<button class="choice" data-a="'+act+'" data-v="'+v+'" aria-pressed="'+(on?'true':'false')+'">'+label+'</button>';};
-  let votes='';
-  LADDER_VOTES.forEach(l=>{votes+=pick('vote',l[0],l[1],it.ladder===l[0]);});
-  return '<h2 class="h1">Three plans</h2>'+
-    '<p class="flag">'+(open?'Founding season: Plus is free for everyone until '+SEASON_LABEL+'. ':'')+'Prices are planned. Nothing is charged in this prototype.</p>'+
-    '<div class="tier"><div class="tier-top"><h3>Basic</h3><strong>Free, always</strong></div>'+
-    '<ul><li>Every pebble and every stack</li><li>The intensity and time dials</li><li>The streak, with streak saves and a comeback after a missed day</li><li>Weekly league</li></ul></div>'+
-    '<div class="tier pick"><div class="tier-top"><h3>Plus</h3><strong>$39.99 a year</strong></div><p class="or">Or $7.99 a month.'+(open?' Free this season.':'')+'</p>'+
-    '<ul><li>Three more dials: body part, equipment and stretch workouts <em>Live now</em></li><li>Goal programs, such as a first pull-up <em>Planned</em></li><li>Rep counting with your camera <em>Planned</em></li></ul>'+
-    '<p class="ask">Would you pay for Plus when the free season ends?</p><div class="choices">'+pick('plus','yes','Yes',it.plus==='yes')+pick('plus','cheaper','If cheaper',it.plus==='cheaper')+pick('plus','no','No',it.plus==='no')+'</div></div>'+
-    '<div class="tier"><div class="tier-top"><h3>Coach</h3><strong>$99 a month</strong></div><p class="or">Everything in Plus, and a person.</p>'+
-    '<ul><li>A certified coach builds and adjusts your program <em>Planned</em></li><li>Form checks on video <em>Planned</em></li><li>A message when you miss a day <em>Planned</em></li></ul>'+
-    '<button class="btn wide" data-a="coach" aria-pressed="'+(it.coach?'true':'false')+'">'+(it.coach?'Noted: you want Coach':'I want Coach')+'</button></div>'+
-    '<p class="ask">Which goal program should we build first?</p><div class="choices">'+votes+'</div>'+
-    '<p class="fine">'+(A.on?'Your answers are shared with the maker of '+BRAND+' as part of this test. You can turn sharing off in the You tab.':'Your answers are only shared when you copy your numbers from the You tab.')+'</p>'+
-    '<button class="btn primary wide" data-a="x">Done</button>';
-}
-function openPlans(src){
-  track('plans_viewed',{source:src||'you_tab',first_view:!S.seenPlans,workouts_total:S.sessions,plus_free_now:seasonOpen()});
-  if(!S.seenPlans){S.seenPlans=true;save();}
-  openSheet(plansHTML(),'plans',function(el){
-    el.addEventListener('click',function(e){
-      const b=e.target.closest('[data-a]');if(!b){return;}
-      const a=b.dataset.a,v=b.dataset.v;
-      if(a==='x'){closeSheet();return;}
-      if(a==='plus'){S.intent.plus=S.intent.plus===v?null:v;track('plus_interest_answered',{answer:S.intent.plus||'cleared',workouts_total:S.sessions});}
-      else if(a==='vote'){S.intent.ladder=S.intent.ladder===v?null:v;track('ladder_voted',{ladder:S.intent.ladder||'cleared'});}
-      else if(a==='coach'){S.intent.coach=!S.intent.coach;track('coach_interest_changed',{wants_coach:S.intent.coach,workouts_total:S.sessions});}
-      else{return;}
-      save();syncPerson();
-      const top=el.scrollTop;el.innerHTML=plansHTML();el.scrollTop=top;
-    });
-  });
-}
 function openRepair(src){
   if(!S.lost){return;}
   const was=S.lost.was,t=dayNum(ymd(new Date())),lastDay=t-S.lost.day>=1;
@@ -4378,7 +4023,7 @@ function openRepair(src){
       closeSheet();
       if(b.dataset.a==='fix'){
         /* the comeback is a workout of 5 minutes or more: today's length is raised to that if it was shorter */
-        const short=buildPlan(S,cur(),seasonOpen(),dayNum(ymd(new Date()))).mins<COMEBACK_MIN;
+        const short=buildPlan(S,cur(),dayNum(ymd(new Date()))).mins<COMEBACK_MIN;
         track('streak_comeback_started',{streak_was:was});primeAudio();startBuzz();
         if(short){forceMins=COMEBACK_MIN;}
         try{startSession(cur(),false,'comeback');}finally{forceMins=0;}
@@ -4402,10 +4047,7 @@ function openPause(){
 function testerLine(){
   const t=dayNum(ymd(new Date()));let active=0;
   for(let d=t-6;d<=t;d++){if((S.did[fromDayNum(d)]||0)>0){active++;}}
-  const plus={yes:'yes',cheaper:'only if cheaper',no:'no'}[S.intent.plus]||'not answered';
-  const vote=(LADDER_VOTES.find(l=>l[0]===S.intent.ladder)||[])[1]||'none';
-  return BRAND+' numbers: active '+active+' of the last 7 days, '+S.rung+' pebbles dropped, streak '+S.streak+' (best '+S.best+'), streak repairs '+S.repairs+', posts copied '+S.shares+
-    '. Would pay for Plus: '+plus+'. Wants Coach: '+(S.intent.coach?'yes':'no')+'. Plan vote: '+vote+'.';
+  return BRAND+' numbers: active '+active+' of the last 7 days, '+S.rung+' pebbles dropped, streak '+S.streak+' (best '+S.best+'), streak repairs '+S.repairs+', posts copied '+S.shares+'.';
 }
 /* ---- backup code (0.21.0) ----
    Progress lives in this browser, and a browser can clear it. A backup code is all of that progress as text: kept somewhere safe it brings everything
@@ -4458,7 +4100,7 @@ function openReset(){
       closeSheet();
       if(b.dataset.a==='yes'){
         track('progress_reset',{rungs_climbed:S.rung,streak:S.streak,workouts_total:S.sessions});
-        const ep=S.epoch+1,keep={sound:S.sound,kit:S.kit,haptics:S.haptics,char:S.char,follow:S.follow,pace:S.pace,music:S.music,cheer:S.cheer,prep:S.prep,hue:S.hue,dials:S.dials};S=fresh();S.epoch=ep;Object.assign(S,keep);save();syncPerson();showTab('today');openPlacement();
+        const ep=S.epoch+1,keep={sound:S.sound,kit:S.kit,haptics:S.haptics,follow:S.follow,pace:S.pace,music:S.music,cheer:S.cheer,prep:S.prep,hue:S.hue,dials:S.dials};S=fresh();S.epoch=ep;Object.assign(S,keep);save();syncPerson();showTab('today');openPlacement();
       }
     });
   });
@@ -4506,12 +4148,12 @@ function showTab(t){
   hudHide(0);
   const NAVO=['ladder','today','stats','you'],was=TAB,pane=$('tab-'+t);
   pane.classList.remove('from-l','from-r');
-  if(was&&was!==t){pane.classList.add(NAVO.indexOf(t)>NAVO.indexOf(was)?'from-r':'from-l');if(t==='today'){rollGym();}}
+  if(was&&was!==t){pane.classList.add(NAVO.indexOf(t)>NAVO.indexOf(was)?'from-r':'from-l');}
   TAB=t;
   TABS.forEach(k=>{$('tab-'+k).hidden=k!==t;});
   $('nav').querySelectorAll('button').forEach(b=>{if(b.dataset.tab===t){b.setAttribute('aria-current','page');}else{b.removeAttribute('aria-current');}});
   renderAll();
-  if(t==='ladder'){$('ladderScroll').scrollTop=0;}buddyStop();
+  if(t==='ladder'){$('ladderScroll').scrollTop=0;}
   if(t!=='you'){favCardStop();}
   if(t==='today'){hintDials();}
 }
@@ -4544,20 +4186,20 @@ function stepEye(i){
    is one pass), cool-down. A part that is done is a tick, one still to come is its round number or a dot, and the part in hand opens
    into its name and a pip a step. The pip in hand fills as the reps or the seconds go by (trailFill). The words stay for screen readers. */
 function trailKey(s){return s.part||s.tk||(SS.plan.rounds>1?(s.round?'r'+s.round:'warm'):'main');}
-/* Between moves the screen says one thing: REST, in the logo's four colors, with the seconds left under it, while the wordmark drifts across the top.
+/* Between moves the screen says one thing: REST, in the line lettering, with the seconds left under it.
    What comes next is still there for a screen reader. */
 const RESTWORD='<svg class="rt-logo box" viewBox="0 0 105 24" fill="none" stroke-width="3" aria-hidden="true">'+
   '<g class="rtc" style="--k:0"><path class="wm-l" d="M1.5 24V1.5H16.5V12.75M1.5 12.75H22.5V24"/></g>'+
   '<g class="rtc" style="--k:1"><path class="wm-l" d="M24 1.5H1.5V22.5H24M1.5 12H16.5"/></g>'+
   '<g class="rtc" style="--k:2"><path class="wm-l" d="M24 1.5H1.5V12H22.5V22.5H0"/></g>'+
   '<g class="rtc" style="--k:3"><path class="wm-l" d="M0 1.5H24M12 1.5V24"/></g></svg>';
-/* Branded cards. A word drawn by the logo's rules (boxy line letters in touching cells, one logo color each, opening out of a box) takes the
+/* Cards. A word in the line lettering (boxy line letters, one color, one stroke apart, opening out of a box) takes the
    screen for a moment where something starts: the workout, the warm-up, the cool-down, and the end. A card never blocks: taps go through it. */
 const GLYPH={R:'M1.5 24V1.5H16.5V12.75M1.5 12.75H22.5V24',U:'M1.5 0V22.5H22.5V0',N:'M1.5 0V24M22.5 0V24M1.5 8H12V16H22.5',G:'M22.5 7.5V1.5H1.5V22.5H22.5V12H12',
   E:'M24 1.5H1.5V22.5H24M1.5 12H16.5',S:'M24 1.5H1.5V12H22.5V22.5H0',T:'M0 1.5H24M12 1.5V24',A:'M1.5 24V1.5H22.5V24M1.5 12.75H22.5',B:'M1.5 12H22.5V22.5H1.5V1.5H16.5V12',
   C:'M24 1.5H1.5V22.5H24',D:'M1.5 1.5H16.5V7.5H22.5V22.5H1.5Z',I:'M1.5 1.5H22.5M12 1.5V22.5M1.5 22.5H22.5',L:'M1.5 0V22.5H24',M:'M1.5 24V1.5H22.5V24M12 1.5V13.5',
   O:'M1.5 1.5H22.5V22.5H1.5Z',P:'M1.5 24V1.5H22.5V12.75H1.5',W:'M1.5 0V22.5H22.5V0M12 22.5V10.5',"'":'M4.5 0V8'};
-/* since 0.26.0 the cells stand one stroke (3) apart: in one color, touching cells fuse */
+/* the cells stand one stroke (3) apart */
 function wordUnits(w){let n=0;for(let i=0;i<w.length;i++){n+=(w.charAt(i)==="'"?9:24)+(i?3:0);}return n;}
 function brandWord(w,mx){
   const W=wordUnits(w);let x=0,k=0,h='';
@@ -4678,8 +4320,8 @@ function maxMarks(st){
   const m=[['set',st.amt]];if(best>st.amt){m.push(['best',best]);}m.push(['top',T]);
   return {m:m,T:T,full:T/.9};
 }
-/* The bar under the count. On an all-out set it is a ladder on its side: the bar fills with every rep and each mark is a rung with its number
-   under it (your set, your best, the partner's mark), lit as it is passed. */
+/* The bar under the count. On an all-out set it is a ground line: it fills with every rep and each mark is a stone pebble with its number
+   under it (your set, your best, Smolo's mark), solid once passed. */
 function barMarkup(st){
   if(!st.max){return '<div class="meter" id="bar" hidden><i></i></div>';}
   const mk=maxMarks(st),who=BRAND,names={set:'your set',best:'your best',top:who},u=st.kind==='reps'?'':' seconds';
@@ -4694,13 +4336,9 @@ function marksFit(){
   const ms=Array.prototype.slice.call(document.querySelectorAll('#marks .mrk'));
   for(let i=0;i<ms.length-1;i++){const a=ms[i].lastChild.getBoundingClientRect(),b=ms[i+1].lastChild.getBoundingClientRect();ms[i].classList.toggle('hid',a.width>0&&a.right>b.left-4);}
 }
-/* The one button that ends an all-out set. A counted set ends by itself, so here nothing on a plain "Done" said the person had to press it:
-   it says what it is for, and a ring leaves it with each beep of the count-in and each rep after. */
-function maxBtn(a){return '<button class="btn primary wide beat" data-a="'+a+'"><i class="ring" aria-hidden="true"></i>'+(a==='stophold'?'Stop the clock':'Stop the count')+'</button>';}
-function beat(){
-  const b=document.querySelector('#sActions .beat');if(!b||REDUCED){return;}
-  [b,b.firstChild].forEach(function(e){e.classList.remove('go');});void b.offsetWidth;[b,b.firstChild].forEach(function(e){e.classList.add('go');});
-}
+/* The one button that ends an all-out set. A counted set ends by itself, so a plain "Done" would not say the person has to press it:
+   it says what it is for. It is the only yellow on the screen. */
+function maxBtn(a){return '<button class="btn primary wide" data-a="'+a+'">'+(a==='stophold'?'Stop the clock':'Stop the count')+'</button>';}
 function sideText(st){return st.side?(st.side==='L'?'Left':'Right')+' leg in front':'';}
 function sidesMarkup(st){
   if(st.kind==='time'&&!st.sides&&(st.mv.load||st.side)){
@@ -4797,7 +4435,7 @@ function pcTick(){
     haptic(15);
     if(p.per&&Math.floor(p.pos)===p.per){p.pos=p.per;p.wait=4000;sfx('switch');buzz();toast('Right '+sideNoun(SS.steps[SS.i].mv)+' now.');}   /* the other side gets its own count */
     else{
-      sfx('rep');if(p.open){beat();}
+      sfx('rep');
       const done=Math.floor(p.pos),left=p.n-done;
       if(p.open){if(done===p.goal){say(p.goal+' done. Extra from here.',2600);}}
       else if(left===1&&p.n>=4&&(p.per||p.n)<6){say(cheer('last'),1800);}else if(done===Math.ceil(p.n/2)&&p.n>=6){say(cheer('half'),1800);}
@@ -4817,7 +4455,7 @@ function startPaced(){
   paintActions();
   sidesAt(SS.pc.per?1:0);
   U.textContent='get set';
-  countdown(3,function(c){N.textContent=c;sfx('count');if(st.max){beat();}},null,function(){
+  countdown(3,function(c){N.textContent=c;sfx('count');},null,function(){
     SS.sub='run';sfx('go');tapHint();
     SS.pc.on=true;SS.pc.last=Date.now();
     pcPaint();
@@ -4886,14 +4524,14 @@ function setFollow(on,src){
   if(SS&&SS.phase==='move'&&SS.steps[SS.i].kind==='reps'){clearTick();SS.sub='idle';renderSession();}
 }
 function startSession(n,practice,src,key,rt){
-  const r=rt?{t:rt.name,f:rt.f,m:[]}:(key?checkRung(key):rungAt(n)),plan=rt?routinePlan(rt,S):(key?buildPlan(S,1,seasonOpen(),undefined,r):planFor(n));
+  const r=rt?{t:rt.name,f:rt.f,m:[]}:(key?checkRung(key):rungAt(n)),plan=rt?routinePlan(rt,S):(key?buildPlan(S,1,undefined,r):planFor(n));
   if(key||rt){n=0;practice=true;}
   hudHide(0);
   SS={n:n,r:r,practice:practice,challenge:!!key,routine:rt?rt.id:null,rt:rt||null,from:src||'',plan:plan,steps:plan.steps,I:S.intensity,i:0,phase:'move',sub:'idle',t0:Date.now(),stepT0:Date.now(),tick:null,stop:null,count:0,result:null,paused:false,pc:null,early:false,cut:0};
   primeAudio();wakeOn();
   track('workout_started',Object.assign(workoutProps(),{source:src||'ladder',streak_before:S.streak,workouts_before:S.sessions,done_today_already:doneToday()}));
   $('sSegs').classList.toggle('many',plan.steps.length>16);$('sSegs').classList.toggle('lots',plan.steps.length>40);
-  buddyStop();todayCardStop();favCardStop();
+  favCardStop();
   $('session').hidden=false;renderSession();
   showCards(plan.steps[0]&&plan.steps[0].part==='warm'?[["LET'S",'BEGIN'],['WARM','UP']]:[["LET'S",'BEGIN']]);
   say(goalNow()?'Here to '+goalNow()[3]+'.':startLine(),3400);
@@ -4977,7 +4615,7 @@ function openMore(){
 function addMore(focus,mins){
   if(!SS){return;}
   const tmp=normalize(Object.assign({},S,{tune:{mins:mins,focus:focus,gear:S.tune.gear,style:'strength',seed:Date.now()%9973}}));
-  const p=buildPlan(tmp,SS.n||1,true,undefined,rungAt(SS.n||1));
+  const p=buildPlan(tmp,SS.n||1,undefined,rungAt(SS.n||1));
   const extra=p.steps.filter(function(x){return !x.part&&x.kind!=='test';}).map(function(x){const y=Object.assign({},x);y.round=0;y.done=false;y.more=true;return y;});
   if(!extra.length){if(SS.paused){resumeSession();}return;}
   const at=SS.phase==='feel'?SS.steps.length:SS.i;
@@ -5001,7 +4639,6 @@ function closeSession(quiet){
   if(toSetup&&!quiet){renderAll();openCheckin('resume',{at:'where',tests:true});return;}
   if(finished&&!quiet){showTab('today');}else{renderAll();}
   /* Show the plans once, after the third finished session, when the habit has started. */
-  if(finished&&!quiet&&S.sessions>=3&&!S.seenPlans&&$('scrim').hidden){openPlans('after_third_workout');}
 }
 function thenMarkup(i){
   const st=SS.steps[i],nx=SS.steps[i+1];
@@ -5100,14 +4737,13 @@ function startTimed(){
     if(hold){
       const t1=Date.now(),mkFull=st.max?maxMarks(st).full:0;N.textContent='0';U.textContent=st.max?maxUnit(st):'seconds held';
       $('sActions').innerHTML=st.max?maxBtn('stophold'):'<button class="btn primary wide" data-a="stophold">Stop</button>';
-      if(st.max){beat();}
       SS.tick=setInterval(function(){
         if(!SS){return;}
         const was=SS.count;
         SS.count=Math.floor((Date.now()-t1)/1000);N.textContent=SS.count;
         if(st.max){
           const B=$('bar');if(B){B.firstChild.style.width=(Math.min(1,(Date.now()-t1)/1000/mkFull)*100).toFixed(1)+'%';}
-          marksAt(SS.count);if(SS.count!==was&&SS.count%2===0){beat();}
+          marksAt(SS.count);
         }
         if(st.max){   /* a max hold: the same marks as a max set, in seconds */
           const best=S.top[st.id]||0,top=Math.max(st.amt,best),T=top+Math.max(5,Math.round(top*.2/5)*5),who=BRAND,
@@ -5260,7 +4896,7 @@ function renderReward(body,act){
   const r=SS.result,next=SS.practice?0:S.rung+1;let note,share='';
   /* what tomorrow holds, and how far the next thing to unlock is */
   const ng=next?nextGift(next):null,togo=ng?ng[0]-S.rung:0;
-  const tom=next?'Tomorrow: '+titleAt(next)+', about '+buildPlan(S,next,seasonOpen(),dayNum(ymd(new Date()))+1).mins+' min.'+(ng?(togo===1?' It unlocks '+giftPhrase(ng[1])+'.':' '+togo+' pebbles to '+giftPhrase(ng[1])+'.'):''):'';
+  const tom=next?'Tomorrow: '+titleAt(next)+', about '+buildPlan(S,next,dayNum(ymd(new Date()))+1).mins+' min.'+(ng?(togo===1?' It unlocks '+giftPhrase(ng[1])+'.':' '+togo+' pebbles to '+giftPhrase(ng[1])+'.'):''):'';
   if(r.test){
     const v=r.test.hold?fmtHold(r.test.val):r.test.val+' '+r.test.noun,up=r.test.prev!=null?', up from '+(r.test.hold?fmtHold(r.test.prev):r.test.prev):'';
     if(r.best){note='A new best: '+v+up+'.';share='New best on '+BRAND+': '+v+up+'.';}
@@ -5294,17 +4930,6 @@ function renderReward(body,act){
   pile.addEventListener('click',skip);   /* a tap skips the drop */
 }
 /* The max sets of this workout: the number, the move, and how far past the old best it went. */
-/* 0.26.0: "Here's where you are right now" left setup. It is offered on the reward after the first workout, and once more on a later
-   day if no test has been taken. */
-function whereBlock(){
-  if(!SS||SS.practice||SS.routine||SS.challenge){return '';}
-  if(!SS.whereShown){
-    const any=PB_KEYS.some(function(p){return S.pb[p[0]]!=null;}),today=ymd(new Date());
-    if(any||!(S.tested===0||(S.tested===1&&S.testedOn!==today))){return '';}
-    S.tested++;S.testedOn=today;saveLocal();SS.whereShown=true;track('tests_offered',{times:S.tested});
-  }
-  return '<div class="gift" id="rWhere"><div><b>Here’s where you are right now</b><span>Test a move to log your real number.</span></div><button class="btn mini" data-a="where">Test</button></div>';
-}
 /* 0.26.0 (build order version 3): the on-the-spot tests are offered once the questions are done, never before a workout. */
 function offerTests(){
   if(PB_KEYS.some(function(p){return S.pb[p[0]]!=null;})||!$('scrim').hidden){return;}
@@ -5372,23 +4997,6 @@ function setAim(n){
   if(el){el.outerHTML=aimBlock();}
   if(sl){sl.innerHTML='day streak'+aimOf();}
 }
-function burst(cv){
-  const dpr=Math.min(2,window.devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;
-  if(!W||!H){return;}
-  cv.width=W*dpr;cv.height=H*dpr;
-  const ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
-  const cols=[cssVar('--accent'),cssVar('--ink'),cssVar('--accent'),cssVar('--rail')],ps=[];
-  for(let i=0;i<64;i++){ps.push({x:W/2+(Math.random()-.5)*60,y:H*.3,vx:(Math.random()-.5)*9,vy:-4-Math.random()*8,s:5+Math.random()*7,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[i%cols.length]});}
-  const t0=performance.now();
-  (function draw(now){
-    if(!cv.isConnected){return;}
-    const age=Math.max(0,now-t0);ctx.clearRect(0,0,W,H);
-    if(age>1900){return;}
-    ctx.globalAlpha=Math.max(0,1-Math.max(0,age-1300)/600);
-    ps.forEach(p=>{p.vy+=.34;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.c;ctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);ctx.restore();});
-    requestAnimationFrame(draw);
-  })(t0);
-}
 /* A tap on the workout screen that lands on no control holds the session, and the next one lets it go.
    A max set and a check are never held, so a tap there does nothing. */
 const TAP_GUARD_MS=350,TAP_HINT_MS=3200,TAP_HINTS=5;
@@ -5446,7 +5054,7 @@ function sessionClick(e){
   else if(a==='usegift'){
     const g=SS.result&&SS.result.gift;if(!g){return;}
     if(g[0]==='hue'){S.hue=g[1];applyHue();track('color_set',{color:g[1],source:'gift'});}
-    else if(g[0]==='fit'){S.fit=g[1];track('outfit_set',{outfit:g[1],source:'gift'});if(SS.stop){SS.stop();}SS.stop=runFig($('stage'),'jacks','Celebration',null,{mood:'glad'});}
+    else if(g[0]==='fit'){S.fit=g[1];track('outfit_set',{outfit:g[1],source:'gift'});if(SS.stop){SS.stop();}SS.stop=runFig($('stage'),'jacks','Celebration',null,null);}
     save();sfx('tick');haptic(12);b.disabled=true;b.textContent='In use';renderTop();
   }
 }
@@ -5472,7 +5080,6 @@ function quitSession(){
    Every dial can be twisted, tapped on either side, stepped with its buttons or chips, or moved with the arrow keys.
    Each notch clicks, the pitch climbs as the dial goes up, and the phone gives a short tick where it can. */
 const FEELS=[['too_easy','Too easy',2],['easy','A bit easy',1],['right','Just right',0],['hard','A bit hard',-1],['too_hard','Too hard',-2]];
-const FEEL_MOODS=['glad',0,1,2,2];   /* the climber's face for each answer */
 const TUNE_DIALS=['time','intensity','focus','gear','style'];
 /* The rung the dials on Today speak for, the notch its time dial rests on, and the minutes a notch reads:
    its own number, except the rest notch, which reads what the workout there really takes. */
@@ -5480,32 +5087,31 @@ function dialRung(){return cur();}
 function timeRest(){return restMins(rungAt(dialRung()),S.intensity,S);}
 function timeShown(i){
   if(TIMES[i]!==timeRest()){return TIMES[i];}
-  return buildPlan(Object.assign({},S,{tune:Object.assign({},S.tune,{mins:0})}),dialRung(),seasonOpen()).mins;
+  return buildPlan(Object.assign({},S,{tune:Object.assign({},S.tune,{mins:0})}),dialRung()).mins;
 }
 const DIALS={
   time:{label:'Time',less:'Less time',more:'More time',n:TIMES.length,sweep:250,ord:true,tune:true,get:function(){return Math.max(0,TIMES.indexOf(S.tune.mins||timeRest()));},set:function(i){S.tune.mins=TIMES[i]===timeRest()?0:TIMES[i];},
     text:function(i){return timeShown(i)+' min';},read:function(i){return [timeShown(i),'min'];},val:function(i){return TIMES[i]===timeRest()?0:TIMES[i];},
     cap:function(i){
       if(TIMES[i]===timeRest()){return 'min, '+BRAND+'’s pick';}
-      const p=buildPlan(Object.assign({},S,{tune:Object.assign({},S.tune,{mins:TIMES[i]})}),dialRung(),seasonOpen());
+      const p=buildPlan(Object.assign({},S,{tune:Object.assign({},S.tune,{mins:TIMES[i]})}),dialRung());
       return p.rounds>1?'min, '+p.rounds+' rounds':'min';
     }},
   intensity:{label:'Intensity',less:'Lower intensity',more:'Higher intensity',n:LEVELS.length,sweep:270,ord:true,tune:true,get:function(){return levelIndex(S.intensity);},set:function(i){S.intensity=LEVELS[i];},
     text:function(i){return (i+1)+' of '+LEVELS.length;},read:function(i){return [i+1,'of '+LEVELS.length];},val:function(i){return i+1;}},
-  focus:{label:'Body part',help:'Choose what this workout trains. '+BRAND+'’s pick follows your program. With no equipment, arms and back have fewer moves to draw from.',n:FOCI.length,sweep:250,plus:true,tune:true,word:true,get:function(){return Math.max(0,FOCI.findIndex(f=>f[0]===S.tune.focus));},set:function(i){S.tune.focus=FOCI[i][0];},
+  focus:{label:'Body part',help:'Choose what this workout trains. '+BRAND+'’s pick follows your program. With no equipment, arms and back have fewer moves to draw from.',n:FOCI.length,sweep:250,tune:true,word:true,get:function(){return Math.max(0,FOCI.findIndex(f=>f[0]===S.tune.focus));},set:function(i){S.tune.focus=FOCI[i][0];},
     text:function(i){return FOCI[i][1];},read:function(i){return [FOCI[i][1],''];},val:function(i){return FOCI[i][0];}},
-  gear:{label:'Equipment',help:'Say what you have. The moves are picked to match.',n:GEARS.length,sweep:180,plus:true,tune:true,word:true,get:function(){return Math.max(0,GEARS.findIndex(g=>g[0]===S.tune.gear));},set:function(i){S.tune.gear=GEARS[i][0];},
+  gear:{label:'Equipment',help:'Say what you have. The moves are picked to match.',n:GEARS.length,sweep:180,tune:true,word:true,get:function(){return Math.max(0,GEARS.findIndex(g=>g[0]===S.tune.gear));},set:function(i){S.tune.gear=GEARS[i][0];},
     text:function(i){return GEARS[i][1];},read:function(i){return [GEARS[i][1],''];},val:function(i){return GEARS[i][0];}},
-  style:{label:'Style',help:'Strength builds you up. Stretch loosens you up, and skips the intensity and equipment dials.',n:STYLES.length,sweep:90,plus:true,tune:true,word:true,get:function(){return Math.max(0,STYLES.findIndex(x=>x[0]===S.tune.style));},set:function(i){S.tune.style=STYLES[i][0];},
+  style:{label:'Style',help:'Strength builds you up. Stretch loosens you up, and skips the intensity and equipment dials.',n:STYLES.length,sweep:90,tune:true,word:true,get:function(){return Math.max(0,STYLES.findIndex(x=>x[0]===S.tune.style));},set:function(i){S.tune.style=STYLES[i][0];},
     text:function(i){return STYLES[i][1];},read:function(i){return [STYLES[i][1],''];},val:function(i){return STYLES[i][0];}},
   feel:{label:'How it felt, from easy to hard',n:FEELS.length,sweep:200,word:true,get:function(){return SS?SS.feel:2;},set:function(i){if(SS){SS.feel=i;}},
     text:function(i){return FEELS[i][1];},read:function(i){return [FEELS[i][1],''];},val:function(i){return FEELS[i][0];}}
 };
 function dialAngle(d,i){return -d.sweep/2+d.sweep*i/(d.n-1);}
-/* 'on', 'off' (this style does not use the dial) or 'locked' (a Plus dial outside the free season). */
+/* 'on', or 'off' when this style does not use the dial. */
 function dialState(name){
   const d=DIALS[name];
-  if(d.plus&&!seasonOpen()){return 'locked';}
   if(d.tune&&tuneNow().style==='stretch'&&(name==='intensity'||name==='gear')){return 'off';}
   return 'on';
 }
@@ -5574,11 +5180,11 @@ function knobHTML(name,steps){
 }
 /* Paints everything that shows a dial's value: its knob, its tile on Today and its chips in an open sheet. */
 function paintDial(name,pop){
-  const d=DIALS[name],st=dialState(name),i=st==='locked'?0:d.get(),txt=st==='locked'?'Plus':d.text(i);
+  const d=DIALS[name],st=dialState(name),i=d.get(),txt=d.text(i);
   const el=document.querySelector('.dial[data-dial="'+name+'"]'),tile=document.querySelector('.tile[data-open="'+name+'"]');
   if(el){
-    const knob=el.querySelector('.knob'),read=el.querySelector('.k-read'),r=st==='locked'?['Plus','']:d.read(i);
-    el.classList.toggle('off',st==='off');el.classList.toggle('locked',st==='locked');
+    const knob=el.querySelector('.knob'),read=el.querySelector('.k-read'),r=d.read(i);
+    el.classList.toggle('off',st==='off');
     el.querySelector('.k-cap').style.setProperty('--a',dialAngle(d,i)+'deg');
     el.querySelectorAll('.k-tick').forEach(function(t,k){t.classList.toggle('on',k===i);});
     el.querySelector('.k-fill').style.strokeDasharray=(d.ord?Math.round(1000*i/(d.n-1)):0)+' 2000';
@@ -5587,7 +5193,7 @@ function paintDial(name,pop){
     knob.setAttribute('aria-valuenow',i+1);knob.setAttribute('aria-valuetext',txt);knob.setAttribute('aria-disabled',st==='on'?'false':'true');
     if(pop){read.classList.remove('pop');void read.offsetWidth;read.classList.add('pop');}
   }
-  if(tile){tile.classList.toggle('off',st==='off');tile.classList.toggle('locked',st==='locked');tile.querySelector('.tile-v').textContent=txt;}
+  if(tile){tile.classList.toggle('off',st==='off');tile.querySelector('.tile-v').textContent=txt;}
   document.querySelectorAll('.tap[data-set][data-for="'+name+'"] .optchip').forEach(function(b,k){b.setAttribute('aria-pressed',k===i?'true':'false');});
   if(name==='feel'&&$('feelNote')){$('feelNote').textContent=feelNote();$('feelFace').innerHTML=pebSvg('ink');}
 }
@@ -5599,7 +5205,6 @@ function buildConsole(){
 }
 function paintConsole(){
   TUNE_DIALS.forEach(function(n){paintDial(n,false);});
-  $('plusCap').textContent=seasonOpen()?'Plus dials, free until '+SEASON_LABEL+'.':'Plus dials. Tap one to see the plans.';
 }
 /* Once per visit, for someone who has not turned a dial yet, the time knob rocks to show that it turns. */
 let hinted=false;
@@ -5666,7 +5271,7 @@ function flushDial(name){
   if(dialFrom[name]==null){return;}
   const d=DIALS[name],i=d.get(),from=dialFrom[name];dialFrom[name]=null;
   if(i===from){return;}
-  track('dial_set',{dial:name,value:d.val(i),previous:d.val(from),is_plus_dial:!!d.plus,rung:cur()||null});
+  track('dial_set',{dial:name,value:d.val(i),previous:d.val(from),rung:cur()||null});
   syncPerson();
 }
 function setDial(name,i){
@@ -5692,7 +5297,6 @@ let grab=null;
 function knobDown(e){
   const knob=e.target.closest&&e.target.closest('.knob');if(!knob){return;}
   const name=knob.parentNode.dataset.dial,st=dialState(name);
-  if(st==='locked'){openPlans('locked_dial');return;}
   if(st==='off'){offNote(name);return;}
   if(e.button!=null&&e.button>0){return;}
   const r=knob.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
@@ -5738,7 +5342,6 @@ function tapClick(e){
   const t=e.target.closest&&e.target.closest('.tap');
   if(!t||!DIALS[t.dataset.for]){return;}
   const name=t.dataset.for,st=dialState(name);
-  if(st==='locked'){openPlans('locked_dial');return;}
   if(st==='off'){offNote(name);return;}
   primeAudio();
   setDial(name,t.dataset.set!=null?+t.dataset.set:DIALS[name].get()+(+t.dataset.step));
@@ -5850,7 +5453,6 @@ function openDial(name){
   if(!d||SS||!$('scrim').hidden){return;}
   if(!S.placed){openPlacement();return;}
   const st=dialState(name);
-  if(st==='locked'){openPlans('locked_dial');return;}
   if(st==='off'){offNote(name);return;}
   primeAudio();
   track('tune_opened',{source:'tile_'+name,rung:cur()||null,first_time:!S.seenDials});
@@ -5943,8 +5545,6 @@ function start(hot){
   $('progBtn').addEventListener('click',function(){goTab('ladder');});
   $('pileHost').addEventListener('click',function(e){if(e.target.closest('#smolo')){$('todayBtn').click();}});
   $('ladder').addEventListener('click',function(e){
-    if(e.target.closest('[data-a="plans"]')){openPlans('ladder_top');return;}
-    if(e.target.closest('.lhit')){buddyTap();return;}
     const b=e.target.closest('.trw');if(b){openRung(+b.dataset.n,'ladder');}
   });
   $('todayBtn').addEventListener('click',function(){const c=cur();if(panelOpen()){closeSheet();}startBuzz();if(c){openRung(c,'start_button');}else{goTab('ladder');}});
@@ -5973,7 +5573,7 @@ function start(hot){
   document.addEventListener('pointermove',knobMove);
   document.addEventListener('pointerup',knobUp);
   document.addEventListener('pointercancel',knobUp);
-  window.addEventListener('resize',function(){hudHide(0);if(TAB==='ladder'){ladderFill(false);}});window.addEventListener('blur',function(){hudHide(0);});
+  window.addEventListener('resize',function(){hudHide(0);});window.addEventListener('blur',function(){hudHide(0);});
   document.addEventListener('keydown',knobKey);
   /* A tap on a dial's label also clicks the unseen switch under it. That second click is swallowed here; the first one does the work. */
   document.addEventListener('click',function(e){const t=e.target,p=t&&t.tagName==='INPUT'&&t.parentNode;if(p&&p.classList&&(p.classList.contains('hx')||p.classList.contains('hd'))){e.stopPropagation();}},true);
@@ -5987,7 +5587,6 @@ function start(hot){
   $('sBody').addEventListener('click',sessionClick);
   $('sQuit').addEventListener('click',quitSession);
   $('session').addEventListener('click',sessionTap);
-  $('buddy').addEventListener('click',function(){track('top_bar_tapped',{item:'partner',tab:TAB});sfx('tick');haptic(12);showTab('you');});
   $('chipStreak').addEventListener('click',function(){openStreak('top_bar');});
   $('weekBtn').addEventListener('click',function(){openStreak('week');});
   $('tChips').addEventListener('click',function(e){
@@ -6002,14 +5601,12 @@ function start(hot){
     S.mode='program';S.dials=false;S.tune=Object.assign({},S.tune,{mins:S.program?S.program.mins:0,focus:'auto',gear:'none',style:'strength'});S.mix=null;
     save();sfx('tick');haptic(12);track('mode_set',{mode:'program'});setPerson({mode:'program'});renderAll();toast('Back on your program.');
   });
-  $('todayCard').addEventListener('click',gymHurry);
-  window.addEventListener('resize',function(){fitGym();fitConsole();});
+  window.addEventListener('resize',fitConsole);
   $('scrim').addEventListener('click',function(e){if(e.target===$('scrim')&&$('scrim').dataset.kind!=='welcome'){closeSheet();}});
   wirePull();
   $('you').addEventListener('click',function(e){
     const b=e.target.closest('[data-a],[data-pb]');if(!b){return;}
-    if(b.dataset.a==='plans'){openPlans('you_tab');}
-    else if(b.dataset.a==='repair'){openRepair('you_tab');}
+    if(b.dataset.a==='repair'){openRepair('you_tab');}
     else if(b.dataset.a==='numbers'){track('share_copied',{kind:'tester_numbers',streak:S.streak,shares_total:S.shares});copyText(testerLine(),'Copied. Paste it into a message.');}
     else if(b.dataset.a==='reset'){openReset();}
     else if(b.dataset.a==='backup'){openBackup('you_tab');}

@@ -51,7 +51,6 @@ try {
   // ---------- the page's own lists: the moves and the partner's lines ----------
   const { ctx, page } = await open(URL, { kept: true, state: base }); await run(page, 300);
   const lib = await page.evaluate(() => { const C = window.RungCore; return { moves: Object.entries(C.MOVES).map(([id, m]) => ({ id, name: m.name, tip: m.tip || '', how: m.cue || '' })), cheer: C.CHEER }; });
-  const plans = await page.evaluate(() => { document.querySelector('[data-open="plans"]') && document.querySelector('[data-open="plans"]').click(); return ''; }).catch(() => '');
   await ctx.close();
   for (const m of lib.moves) add([{ k: 'seen', t: m.name, d: 'move name' }, { k: 'seen', t: m.tip, d: 'cue of ' + m.id }, { k: 'seen', t: m.how, d: 'how of ' + m.id }].filter(x => x.t), 'moves');
   const lines = v => (Array.isArray(v) ? v : [v]).filter(x => typeof x === 'string');
@@ -78,7 +77,7 @@ try {
   check('one name per thing: no name the term list retired (session, max set, coach’s pick, the You page ...)', old.length === 0, old.slice(0, 12).map(p => p[1].join('+') + ': ' + show([p[0]])[0]));
   // 0.26.0 (build order 1): the old nouns are gone from every text a person can see. "floor" stays where it is the ground under a move, and
   // "Mountain climbers" is a move, so the floor rule looks for the old ladder's floors (a named or numbered floor, or floors) and climb leaves climbers alone.
-  const OLDN = [/\brungs?\b/i, /\bladders?\b/i, /\bclimb(?!ers?\b)\w*/i, /\b(?:ground|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|next) floor\b|\bfloors\b|\bfloor \d/i];
+  const OLDN = [/\brungs?\b/i, /\bladders?\b/i, /\bXP\b/, /\bleagues?\b/i, /\bclimb(?!ers?\b)\w*/i, /\b(?:ground|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|next) floor\b|\bfloors\b|\bfloor \d/i];
   const oldN = seen.filter(x => OLDN.some(r => r.test(x.t)));
   check('0.26.0: no "Rung", "rung", "ladder", "climb" or floor of the old ladder in any text a person can see', oldN.length === 0, show(oldN).slice(0, 12));
   const lvl = seen.filter(x => /\blevel \d/i.test(x.t));
@@ -108,8 +107,9 @@ try {
   if (REPORT) console.log('LABELS WHILE GOING: ' + [...new Set(going.map(g => g[0]))].join(' | ') + '\nPARTNER SAID: ' + [...said].join(' | ') + '\nTOASTS: ' + [...toasts].join(' | ') + '\nBUTTONS: ' + btns.map(b => b.t).join(' | '));
 
   // ---------- 8. money ----------
-  const plan = texts.filter(x => /Nothing is charged/.test(x.t));
-  check('the plans sheet says that nothing is charged, for as long as nothing is', plan.length >= 1, plan.length);
+  // 0.26.0 (the clean cut): no plans sheet, no price and no coach anywhere a person can read
+  const sold = texts.filter(x => /\bPlus\b|\bCoach\b|\$\d|a month\b.*\$|free season|Founding season/.test(x.t));
+  check('nothing is sold: no plan, price or coach in any text', sold.length === 0, sold.slice(0, 5).map(x => x.t.slice(0, 60)));
   check('no page errors', errors.length === 0, errors.slice(0, 5));
 } catch (e) { check('the copy suite ran to the end', false, e.message.split('\n').slice(0, 3)); }
 finish();
