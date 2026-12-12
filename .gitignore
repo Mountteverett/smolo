@@ -1,0 +1,11 @@
+# never committed: secrets, installed packages, test output, people
+.env
+node_modules/
+rungtest/out*/
+rungtest/shots*/
+outreach/
+docs/
+parked/
+*.png
+!rung-web/icons/*.png
+__pycache__/

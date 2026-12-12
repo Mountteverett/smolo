@@ -1,0 +1,11 @@
+import { browser, open, run, still, errors } from './lib6.mjs';
+const URL = 'file:///home/claude/rung-web/dist-artifact/index.html';
+const L = n => ({ push: n, legs: n, core: n, cardio: n });
+const base = { v: 2, placed: true, based: true, rung: 6, xp: 640, sessions: 6, seenPlans: true, goal: 'strong', char: 'ace', streak: 4, best: 4, lastDone: '2026-12-10', xpByDate: { '2026-12-10': 50 }, tapHints: 5, mode: 'program', lv: L(1) };
+const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, viewport: { width: 390, height: 844 }, state: base });
+await run(page, 600);
+console.log(await page.evaluate(() => ({ dt: document.documentElement.dataset.theme || '(none)', lb: document.querySelector('#nav [data-tab="league"]').hidden, title: document.title, eye: document.getElementById('todayEye').textContent, brand: document.getElementById('brand').getAttribute('aria-label') })));
+await page.locator('#nav [data-tab="you"]').click(); await run(page, 500);
+console.log(await page.evaluate(() => ({ rows: [...document.querySelectorAll('#tab-you .rowbtn')].map(b => b.dataset.a).join(','), fine: (document.querySelector('#tab-you .fine') || {}).textContent })));
+console.log('errors', errors);
+await ctx.close(); await browser.close();

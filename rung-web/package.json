@@ -1,0 +1,11 @@
+{
+  "name": "rung-web",
+  "version": "0.4.0",
+  "private": true,
+  "description": "Rung: the web test build of the workout ladder app",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:artifact": "node build.mjs --target=artifact"
+  }
+}

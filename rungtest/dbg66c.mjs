@@ -1,0 +1,11 @@
+import { browser, open, run, still, errors } from './lib6.mjs';
+const URL = 'file:///home/claude/rung-web/dist-artifact/index.html';
+const L = n => ({ push: n, legs: n, core: n, cardio: n });
+const st = { v: 2, placed: true, based: true, rung: 6, xp: 640, sessions: 6, seenPlans: true, goal: 'strong', streak: 4, best: 4, lastDone: '2026-12-06', xpByDate: { '2026-12-06': 50 }, tapHints: 5, mode: 'program', lv: L(1) };
+const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, viewport: { width: 390, height: 844 }, state: st });
+await run(page, 600);
+const info = async () => page.evaluate(() => ({ session: !document.getElementById('session').hidden, smolo: !!document.getElementById('smolo'), at: (() => { const b = document.getElementById('smolo'); if (!b) return null; const r = b.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height), e && (e.id || e.className.baseVal || e.className || e.tagName)]; })() }));
+console.log(await info());
+await page.locator('#smolo').click(); await run(page, 800);
+console.log(await info(), errors);
+await ctx.close(); await browser.close();

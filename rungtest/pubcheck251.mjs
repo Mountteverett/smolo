@@ -1,0 +1,57 @@
+// 0.25.1 on the public link, signed out, real clock: music in front of the workout, no Pause button and a tap that holds, REST for five seconds, and the staggered squat from the front. One open only.
+import { chromium } from 'playwright-core';
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, ...(process.argv[2].startsWith('file:') ? {} : { proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } }), args: ['--no-sandbox'] });
+const ctx = await browser.newContext({ viewport: { width: 393, height: 760 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36' });
+const page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push(e.message));
+const out = [], ok = (n, v, x) => out.push((v ? 'PASS ' : 'FAIL ') + n + (v ? '' : ' -> ' + JSON.stringify(x)));
+await page.goto(process.argv[2], { waitUntil: 'domcontentloaded', timeout: 45000 });
+let f = null;
+for (let i = 0; i < 400 && !f; i++) { await page.waitForTimeout(100); const fr = process.argv[2].startsWith('file:') ? page.mainFrame() : page.frames().find(x => x.url().includes('claudeusercontent.com')); if (fr && await fr.evaluate(() => !!document.getElementById('app') && !document.getElementById('scrim').hidden && !!document.querySelector('#scrim .charcard')).catch(() => false)) f = fr; }
+if (!f) { console.log('FAIL the app never showed its first screen'); await browser.close(); process.exit(1); }
+await page.waitForTimeout(2500);
+const tapIn = sel => f.evaluate(s => { const e = document.querySelector(s); if (!e) return 'missing'; e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(), hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); if (!(hit === e || e.contains(hit))) return 'covered'; (hit && typeof hit.click === 'function' ? hit : e).click(); return 'ok'; }, sel);
+await tapIn('#scrim .charcard[data-c="rio"]'); await page.waitForTimeout(1100);
+await tapIn('#scrim [data-goal="strong"]'); await page.waitForTimeout(1300);
+for (let k = 0; k < 5; k++) { await tapIn('#scrim .opt[data-v="1"]'); await page.waitForTimeout(900); }
+await tapIn('#scrim [data-a="next"]'); await page.waitForTimeout(1100);
+await tapIn('#scrim [data-mins="10"]'); await page.waitForTimeout(1300);
+await tapIn('#scrim [data-a="later"]'); await page.waitForTimeout(900);
+const ver = await f.evaluate(() => { const m = document.documentElement.innerHTML.match(/APP_VERSION='([^']+)'/); return m ? m[1] : ''; });
+ok('the live page is 0.25.1', ver === '0.25.1', ver);
+const acts = () => f.evaluate(() => [...document.querySelectorAll('#sActions [data-a]')].map(b => b.dataset.a).join());
+const held = () => f.evaluate(() => { const z = document.getElementById('sPz'), c = getComputedStyle(z); return { paused: document.getElementById('session').classList.contains('paused'), go: c.display !== 'none' && getComputedStyle(z.querySelector('.pz-go')).display !== 'none', hint: c.display !== 'none' && getComputedStyle(z.querySelector('.pz-hint')).display !== 'none', words: z.querySelector('.pz-go').textContent.trim(), btn: !!document.querySelector('#session [data-a="pause"],#session [data-a="resume"]') }; });
+const t0 = await f.evaluate(() => { const q = id => document.getElementById(id), vis = e => !!e && e.getClientRects().length > 0; return { mode: JSON.parse(localStorage.getItem('rung.progress.v1')).mode, music: vis(q('musicBtn')), adjust: vis(q('tuneRow')), h: Math.round(q('musicBtn').getBoundingClientRect().height) }; });
+ok('a new person, on the program, has the playlist on Today in front of Start workout', t0.mode === 'program' && t0.music && !t0.adjust && t0.h >= 44, t0);
+const mus = await tapIn('#musicBtn'); await page.waitForTimeout(1200);
+const m = await f.evaluate(() => { const sc = document.getElementById('scrim'), s = sc.querySelector('.sheet'); if (sc.hidden || !s) return { open: false }; const r = s.getBoundingClientRect(), ap = document.getElementById('app').getBoundingClientRect(); return { open: true, kind: sc.dataset.kind, full: Math.abs(r.width - ap.width) < 2 && Math.abs(r.height - ap.height) < 2, links: s.querySelectorAll('a[data-svc]').length }; });
+ok('it opens the music screen', mus === 'ok' && m.open && m.kind === 'music' && m.full && m.links === 2, [mus, m]);
+await page.screenshot({ path: 'out17/pub251-today-music.png' });
+await tapIn('#scrim [data-a="x"]'); await page.waitForTimeout(900);
+await page.screenshot({ path: 'out17/pub251-today.png' });
+await tapIn('#todayBtn'); await page.waitForTimeout(3200);
+const a0 = await acts();
+ok('the first screen of the workout offers Music beside Skip', a0 === 'start,music,skip', a0);
+await tapIn('#session [data-a="start"]'); await page.waitForTimeout(3300 + 900);
+const h0 = await held(), a1 = await acts(); await page.screenshot({ path: 'out17/pub251-hint.png' });
+ok('a move that is going has Back and Skip and no Pause button, and says once that a tap holds it', a1 === 'backstep,skip' && !h0.btn && h0.hint && !h0.paused, [a1, h0]);
+await page.waitForTimeout(3600);
+const n0 = await f.evaluate(() => document.getElementById('doseN').textContent);
+await f.evaluate(() => document.getElementById('stage').click()); await page.waitForTimeout(700);
+const h1 = await held(), a2 = await acts(); await page.waitForTimeout(2600); const n1 = await f.evaluate(() => document.getElementById('doseN').textContent);
+ok('a tap on the workout holds it: the mark says how to resume, no Resume button, and the seconds stand still', h1.paused && h1.go && !h1.btn && h1.words === 'Tap anywhere to resume' && a2 === 'backstep,skip' && Number(n1) >= Number(n0) - 1, [h1, a2, n0, n1]);
+await page.screenshot({ path: 'out17/pub251-held.png' });
+await f.evaluate(() => document.getElementById('stage').click()); await page.waitForTimeout(2600);
+const h2 = await held(), n2 = await f.evaluate(() => document.getElementById('doseN').textContent);
+ok('the next tap lets it go and the seconds run again', !h2.paused && !h2.go && Number(n2) < Number(n1), [h2, n1, n2]);
+await tapIn('#session [data-a="skip"]'); const tRest = Date.now(); await page.waitForTimeout(600);
+const nx = () => f.evaluate(() => ({ rest: !!document.querySelector('#session .resttake'), nx: !!document.querySelector('#session .resttake.nx'), n: (document.getElementById('doseN') || {}).textContent }));
+const r0 = await nx(), a3 = await acts(); await page.waitForTimeout(3300 - (Date.now() - tRest)); const r1 = await nx(); await page.screenshot({ path: 'out17/pub251-rest-word.png' });
+await page.waitForTimeout(5900 - (Date.now() - tRest)); const r2 = await nx(); await page.screenshot({ path: 'out17/pub251-rest-next.png' });
+ok('rest shows REST for five seconds (still the word at 3.3 s), then the next move takes the screen; under Skip there is Back and no Pause', r0.rest && !r0.nx && !r1.nx && r2.nx && a3 === 'skiprest,backstep', [r0, r1, r2, a3]);
+await f.evaluate(() => document.querySelector('#session .rt-next .stage').click()); await page.waitForTimeout(700);
+const h3 = await held(), nA = (await nx()).n; await page.waitForTimeout(2200); const nB = (await nx()).n;
+ok('a tap holds the rest too', h3.paused && h3.go && nA === nB, [h3, nA, nB]);
+const fig = await f.evaluate(() => { const g = window.RungCore.FIGS.stagsq; return { front: g.front === true, wide: Math.abs(g.kf[2].f1[0] - g.kf[2].f2[0]), back: g.kf[0].f2[1] - g.kf[0].f1[1] }; });
+ok('the staggered squat to squat is drawn from the front in the live code: a foot back, then out wide', fig.front && fig.wide >= 12 && fig.back >= 4, fig);
+ok('no page errors', errs.length === 0, errs);
+console.log(out.join('\n')); await browser.close();

@@ -1,0 +1,20 @@
+// 0.26.0 slice A: quick looks at Today, a rest, the first card and Settings after the rename.
+import { browser, open, run, still } from './lib6.mjs';
+const URL = 'file:///home/claude/rung-web/dist-artifact/index.html';
+const L = n => ({ push: n, legs: n, core: n, cardio: n });
+const base = { v: 2, placed: true, based: true, rung: 6, xp: 640, sessions: 6, seenPlans: true, goal: 'strong', char: 'ace', streak: 4, best: 4, lastDone: '2026-12-10', xpByDate: { '2026-12-10': 50, '2026-12-09': 30 }, tapHints: 5, mode: 'program', lv: L(1) };
+const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, viewport: { width: 390, height: 844 }, state: base });
+const errs = []; page.on('pageerror', e => errs.push(e.message));
+await run(page, 600); await still(page, 300); await page.screenshot({ path: 'out67/a-today.png' });
+console.log('nav', await page.evaluate(() => [...document.querySelectorAll('#nav button')].map(b => b.textContent.trim() + (b.hidden ? '(hidden)' : '')).join(' | ')));
+await page.locator('#nav [data-tab="you"]').click(); await run(page, 500); await still(page, 300);
+console.log('theme row', await page.evaluate(() => { const b = document.querySelector('[data-a="theme"]'); return b ? b.textContent : null; }), await page.evaluate(() => document.documentElement.dataset.theme || '(none)'));
+await page.locator('[data-a="theme"]').click(); await run(page, 200);
+console.log('after tap', await page.evaluate(() => [document.querySelector('[data-a="theme"]').textContent, document.documentElement.dataset.theme || '(none)']));
+await page.locator('[data-a="theme"]').click(); await run(page, 200); await page.locator('[data-a="theme"]').click(); await run(page, 200);
+console.log('after 3 taps', await page.evaluate(() => [document.querySelector('[data-a="theme"]').textContent, document.documentElement.dataset.theme || '(none)']));
+await page.locator('#nav [data-tab="today"]').click(); await run(page, 400);
+await page.locator('#todayBtn').click(); await run(page, 350); await still(page, 500); await page.screenshot({ path: 'out67/a-card.png' });
+await run(page, 3000); await page.locator('#session [data-a="start"]').click(); await run(page, 31500); await still(page, 400); await run(page, 1500); await still(page, 400); await page.screenshot({ path: 'out67/a-rest.png' });
+console.log('errors', errs);
+await ctx.close(); await browser.close();
