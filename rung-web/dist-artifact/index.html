@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Smolo</title>
-<meta name="claude:search" content="Smolo is a prototype workout app. Three minutes is the whole workout: a drawn figure shows every move, with rep targets and countdown timers, and each finished workout drops one pebble on your pile. Ten pebbles make a stack. Workouts earn XP and keep a streak that counts the days your plan was kept. Concrete gray, asphalt black and one hi-vis yellow; a small daily habit app.">
+<meta name="claude:search" content="Smolo is a prototype workout app. Three minutes is the whole workout: a drawn figure shows every move, with rep targets and countdown timers, and each finished workout drops one pebble on your pile. Ten pebbles make a stack. A streak counts the days your plan was kept. Concrete gray, asphalt black and one hi-vis yellow; a small daily habit app.">
 <meta name="robots" content="noindex">
 <link rel="icon" sizes="16x16" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23FFD60A'/%3E%3Cpath d='M2 8.82A4 4 0 0 1 5.33 4.88L11.37 3.85A2.25 2.25 0 0 1 14 6.07V11A2 2 0 0 1 12 13H4.5A2.5 2.5 0 0 1 2 10.5ZM7 7h2v2h-2ZM10 7h2v2h-2Z' fill='%2315171C' fill-rule='evenodd'/%3E%3C/svg%3E">
 <link rel="icon" sizes="any" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Crect width='1024' height='1024' fill='%23FFD60A'/%3E%3Cpath transform='translate(176.1 109.57) scale(27.3067)' fill='%2315171C' fill-rule='evenodd' d='M0 14.82A8 8 0 0 1 6.65 6.94L18.74 4.86A4.5 4.5 0 0 1 24 9.3V20A4 4 0 0 1 20 24H5A5 5 0 0 1 0 19ZM9.2 13.3A2.1 2.1 0 1 0 13.4 13.3A2.1 2.1 0 1 0 9.2 13.3ZM15.2 13.3A2.1 2.1 0 1 0 19.4 13.3A2.1 2.1 0 1 0 15.2 13.3Z'/%3E%3C/svg%3E">
@@ -381,10 +381,6 @@ main{flex:1;min-height:0;position:relative}
 .plan .link{flex:none;white-space:nowrap}
 .plan-sum{font:600 16px/1.3 var(--body)}
 #todayBtn{position:relative}
-#todayBtn.primary[data-xp]::after{content:attr(data-xp);position:absolute;right:12px;top:50%;transform:translateY(-50%);padding:5px 9px;border-radius:999px;background:rgba(21,23,28,.14);font:700 13px/1 var(--body);white-space:nowrap}
-#todayBtn.primary.dbl[data-xp]::after{background:var(--on-accent);color:var(--accent)}
-#todayBtn.xpop::after{animation:xpop .22s ease-out}
-@keyframes xpop{50%{transform:translateY(-50%) scale(1.16)}}
 .plan-sum.pop{animation:kpop .2s ease-out;transform-origin:left center}
 .plan-note{min-height:19px;margin:-4px 4px 10px;font:500 13.5px/1.4 var(--body);color:var(--mute)}
 .plan-note .link{padding:0;font-size:13.5px;color:inherit}
@@ -500,18 +496,6 @@ main{flex:1;min-height:0;position:relative}
 .h2{margin:30px 0 10px;font:700 18px/1.2 var(--body)}
 .sub{margin-top:6px;font:500 15px/1.45 var(--body);color:var(--mute);max-width:46ch}
 .flag{margin-top:14px;padding:11px 14px;border-radius:14px;background:var(--surface);font:500 13.5px/1.4 var(--body);color:var(--mute)}
-.board{list-style:none;padding:0;margin:16px 0 0}
-.board li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:50px;padding:6px 12px;box-shadow:inset 0 -1px 0 var(--line)}
-.board .rk{font:700 18px/1 var(--display);text-align:center;color:var(--mute)}
-.board .nm{font:600 15.5px/1.25 var(--body);overflow-wrap:anywhere}
-.board .pts{font:900 21px/1 var(--display)}
-.board .pts small{margin-left:4px;font:600 13px/1 var(--body);color:var(--mute)}
-.board li.me{border-radius:14px;background:var(--accent);color:var(--on-accent);box-shadow:none}
-.board li.me .rk,.board li.me .pts small{color:var(--on-accent)}
-.board li.zone{display:flex;align-items:center;gap:6px;min-height:0;margin-top:6px;padding:8px 12px 4px;border-top:2px dashed var(--zc);box-shadow:none;font:600 13px/1.2 var(--body);color:var(--mute);--zc:var(--rail)}
-.board li.zone svg{flex:none;width:12px;height:12px;fill:none;stroke:var(--zc);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.board li.zone.up{--zc:var(--go)}
-.board li.zone.down{--zc:var(--mute)}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin-top:18px;border-radius:22px;overflow:hidden;background:var(--line)}
 .stat{padding:16px 16px 14px;background:var(--surface)}
 .stat b{display:block;font:900 44px/.9 var(--display)}
@@ -1003,31 +987,11 @@ button.chip:active,.buddy:active{transform:scale(.96)}
 .sw .btn{width:100%;max-width:340px;margin-top:18px}
 @media (max-height:640px){.sw-hero{height:120px}.sw-week{margin-top:12px}.sw-goal{margin-top:12px}.sw-facts{margin-top:10px}.sw .btn{margin-top:12px}}
 /* what XP means */
-.xw{text-align:left}
-.xw-n{display:flex;align-items:baseline;gap:8px}
-.xw-n b{font:900 clamp(64px,19vw,84px)/.9 var(--display);color:var(--ink)}
-.xw-n span{font:700 20px/1 var(--body);color:var(--mute)}
-.xw .h1{margin-top:8px}
-.xw-rows{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
-.xw-rows li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:var(--surface)}
-.xw-rows li>span:last-child{font:500 13.5px/1.3 var(--body);color:var(--mute)}
-.xw-rows li b{display:block;font:700 16px/1.2 var(--body);color:var(--ink)}
-.xw-pic{flex:none;width:44px;height:44px;display:grid;place-items:center}
-.xw-ring{width:40px;height:40px;fill:none;stroke:var(--rail);stroke-width:6}
-.xw-ring .on{stroke:var(--accent);stroke-linecap:round;animation:xwfill 2.8s ease-out infinite}
+
 @keyframes xwfill{0%{stroke-dasharray:0 100}55%,100%{stroke-dasharray:var(--f) 100}}
-.xw-pic.x2 b{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--accent);color:var(--on-accent);font:900 19px/1 var(--display);transform:rotate(45deg);animation:xwpop 2.8s ease-in-out infinite}
 @keyframes xwpop{0%,60%,100%{transform:rotate(0) scale(1)}75%{transform:rotate(0) scale(1.14)}}
-.xw-week{margin-top:14px;padding:12px 14px 10px;border-radius:16px;background:var(--surface)}
-.xw-week p{font:500 14px/1.2 var(--body);color:var(--mute)}
-.xw-week p b{font-weight:700;color:var(--ink)}
-.xw-bars{display:flex;align-items:flex-end;gap:6px;height:64px;margin-top:8px}
-.xw-bars span{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;font:600 13px/1 var(--body);color:var(--mute)}
-.xw-bars i{display:block;width:100%;height:var(--h);min-height:4px;border-radius:5px;background:var(--rail);transform-origin:bottom;animation:xwbar .7s var(--ease) backwards}
-.xw-bars i.td{background:var(--accent)}
 @keyframes xwbar{from{transform:scaleY(.05)}}
-.xw-lg{display:block;margin:10px auto 0}
-@media (prefers-reduced-motion:reduce){.sw-rail,.sw-flame .fl,.sw-flame .sp,.sw-flame .ember,.sw-bar i,.xw-ring .on,.xw-pic.x2 b,.xw-bars i{animation:none}}
+@media (prefers-reduced-motion:reduce){.sw-rail,.sw-flame .fl,.sw-flame .sp,.sw-flame .ember,.sw-bar i{animation:none}}
 /* ---- favorites (0.20.0) ---- */
 .favs{display:grid;gap:10px}
 .fav{display:flex;align-items:center;gap:10px;width:100%;min-height:104px;padding:8px 16px 8px 4px;border-radius:22px;background:var(--surface);box-shadow:var(--shadow);text-align:left;overflow:hidden}
@@ -1050,7 +1014,6 @@ button.chip:active,.buddy:active{transform:scale(.96)}
 .fv-need{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .fv-need span{padding:6px 11px;border-radius:999px;background:var(--sunk);font:600 13.5px/1.2 var(--body)}
 .fv-need + .btn{margin-top:16px}
-.btn .fv-xp{margin-left:10px;padding:5px 9px;border-radius:999px;background:rgba(21,23,28,.14);font:700 13px/1 var(--body);white-space:nowrap}
 .fv-beat{display:flex;align-items:stretch;gap:3px;margin-top:22px}
 .fv-beat i{display:flex;align-items:baseline;justify-content:center;gap:4px;min-width:0;padding:9px 4px;background:var(--knob);color:var(--on-knob);font:600 13px/1 var(--body);font-style:normal;white-space:nowrap}
 .fv-beat i:first-child{border-radius:12px 0 0 12px}
@@ -1197,7 +1160,6 @@ button.chip:active,.buddy:active{transform:scale(.96)}
 .rt-logo .rtc{transform:translateX(calc(var(--k)*27px))}
 .rt-logo.box .rtc{transform:translateX(40.5px)}
 .ci-hello .lmark{width:56px;height:56px}
-.nav button[hidden]{display:none}
 .nav button.home .ico{width:56px;height:30px;margin:0;border-radius:999px;background:none;box-shadow:none;color:inherit;transform:none}
 .nav button.home .ico svg{transform:none}
 .nav button.home[aria-current="page"] .ico{background:var(--sunk);color:var(--ink);box-shadow:none}
@@ -1293,7 +1255,7 @@ button.chip:active,.buddy:active{transform:scale(.96)}
 @media (prefers-reduced-motion:reduce){.pl-smolo .pb-e,.pl.land .pb,.rw-pile.full .pile{animation:none}.rw-pile.full .pile{transform:scale(.42)}}
 
 /* 0.26.0, after the first look at slice C */
-#todayBtn.primary[data-xp]::after{display:none}                      /* the button says one thing; XP is counted on the reward */
+                      /* the button says one thing; XP is counted on the reward */
 .ladder{display:block;padding:8px 20px 24px}
 .ladder::before,.ladder::after{display:none}
 #tab-today .cta{box-shadow:none;padding-top:0}
@@ -1379,9 +1341,9 @@ button.chip:active,.buddy:active{transform:scale(.96)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--lit:var(--ink)}}
 :root[data-theme="dark"]{--lit:var(--ink)}
 .chip.flame.lit svg,.k-tick.on,.gchip.sv,.pbpin[aria-pressed="true"] .pbstar,.saves svg.on,.pbrow[aria-pressed="true"] .pbstar{fill:var(--ink)}
-.k-fill,.k-ptr,.xw-ring .on{stroke:var(--ink)}
-.chip.risk,.lvchip.unset,.tchip,.board li.me,.xw-pic.x2 b,.fv-list li.on::before,.here{background:var(--ink);color:var(--bg)}
-.hud-i.rest::after,.hud-tip,.segbar i.on,.rowbtn .sw.on,.cal i.on.today,.segs i.cur,.pips i.next,.aimbar i,.ci-road i.tst,.ci-strip i.on,.mood.match::after,.sw-bar i,.xw-bars i.td,.meter i,.s-body.last .meter i{background:var(--ink);box-shadow:none}
+.k-fill,.k-ptr{stroke:var(--ink)}
+.chip.risk,.lvchip.unset,.tchip,.fv-list li.on::before,.here{background:var(--ink);color:var(--bg)}
+.hud-i.rest::after,.hud-tip,.segbar i.on,.rowbtn .sw.on,.cal i.on.today,.segs i.cur,.pips i.next,.aimbar i,.ci-road i.tst,.ci-strip i.on,.mood.match::after,.sw-bar i,.meter i,.s-body.last .meter i{background:var(--ink);box-shadow:none}
 .tp i.cur u{background:var(--bg)}
 .tp i.next{box-shadow:inset 0 0 0 1.5px var(--bg)}
 .stat.pin{box-shadow:inset 0 -4px 0 var(--ink)}
@@ -1417,7 +1379,7 @@ button.chip:active,.buddy:active{transform:scale(.96)}
 @media (prefers-reduced-motion:reduce){.mrk[data-k="top"] .mrk-p{transition:none}}
 
 /* ---- 0.26.0, build order version 3 ---- */
-.chip[hidden]{display:none}
+
 .pl-gift{fill:none;stroke:var(--ink);stroke-width:1.6}
 .mrk[data-k="top"].on .mrk-p{transform:none}
 .wm-box{stroke:var(--ink);opacity:0}
@@ -1425,7 +1387,6 @@ button.chip:active,.buddy:active{transform:scale(.96)}
 @keyframes wmbox{0%{opacity:1;transform:none}55%{opacity:1}100%{opacity:0;transform:scaleX(6.2)}}
 /* the main button on Today carries the mark: ink on yellow, as on the icon. With it every quarter of Today holds a pebble. */
 :root{--peb-mask-s:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M0 14.82A8 8 0 0 1 6.65 6.94L18.74 4.86A4.5 4.5 0 0 1 24 9.3V20A4 4 0 0 1 20 24H5A5 5 0 0 1 0 19ZM8.25 13.3A2.45 2.45 0 1 0 13.15 13.3A2.45 2.45 0 1 0 8.25 13.3ZM15.25 13.3A2.45 2.45 0 1 0 20.15 13.3A2.45 2.45 0 1 0 15.25 13.3Z'/%3E%3C/svg%3E")}
-#todayBtn.primary[data-xp]::after{content:"";display:block;right:18px;width:22px;height:22px;padding:0;border-radius:0;background:var(--on-accent);-webkit-mask:var(--peb-mask-s) center/contain no-repeat;mask:var(--peb-mask-s) center/contain no-repeat;animation:none}
 .ci-tiles.one .opt.tile{min-height:76px}
 
 /* ---- 0.26.0: one huge thing, everything else 16 or 13 px. The sizes the new suite found between them, brought onto the two. ---- */
@@ -1448,6 +1409,8 @@ button.chip:active,.buddy:active{transform:scale(.96)}
 .plus .eyebrow{color:inherit}
 
 .pilebox.under .prog{visibility:visible}
+
+#todayBtn.primary::after{content:"";position:absolute;right:18px;top:50%;width:22px;height:22px;transform:translateY(-50%);background:var(--on-accent);-webkit-mask:var(--peb-mask-s) center/contain no-repeat;mask:var(--peb-mask-s) center/contain no-repeat}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="kgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="kg0"/><stop offset="1" class="kg1"/></linearGradient></defs></svg>
 <div class="app" id="app">
@@ -1456,7 +1419,6 @@ button.chip:active,.buddy:active{transform:scale(.96)}
   <button class="brand" id="brand" aria-label="Smolo. Change the app color"><svg class="wm" viewBox="0 0 165 24" aria-hidden="true" fill="none" stroke-width="3"><g class="pb pb-ink"><path class="pb-s" fill-rule="evenodd" d="M0 14.82A8 8 0 0 1 6.65 6.94L18.74 4.86A4.5 4.5 0 0 1 24 9.3V20A4 4 0 0 1 20 24H5A5 5 0 0 1 0 19ZM9.2 13.3A2.1 2.1 0 1 0 13.4 13.3A2.1 2.1 0 1 0 9.2 13.3ZM15.2 13.3A2.1 2.1 0 1 0 19.4 13.3A2.1 2.1 0 1 0 15.2 13.3Z"/></g><path class="wm-l" pathLength="100" transform="translate(33 0)" d="M24 1.5H1.5V12H22.5V22.5H0"/><path class="wm-l" pathLength="100" transform="translate(60 0)" d="M1.5 24V1.5H22.5V24M12 1.5V13.5"/><path class="wm-l" pathLength="100" transform="translate(87 0)" d="M1.5 1.5H22.5V22.5H1.5Z"/><path class="wm-l" pathLength="100" transform="translate(114 0)" d="M1.5 0V22.5H24"/><path class="wm-l" pathLength="100" transform="translate(141 0)" d="M1.5 1.5H22.5V22.5H1.5Z"/></svg></button>
   <div class="chips">
     <button class="chip flame" id="chipStreak" aria-label="0 day streak. Open your streak"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8c.7 3.6 5.2 5.6 5.2 10.4a5.2 5.2 0 0 1-10.4 0c0-2.2 1-3.7 2.4-5.2.3 1.5 1.1 2.5 2 3 .6-2.6 1-5.1.8-8.2z"/></svg><b id="streakN">0</b></button>
-    <button class="chip" id="chipXp" hidden aria-label="0 XP. What XP means"><b id="xpN">0</b><span>XP</span></button>
     <button class="buddy" id="buddy" hidden></button>
   </div>
 </header>
@@ -1492,14 +1454,12 @@ button.chip:active,.buddy:active{transform:scale(.96)}
   </div>
 </section>
 <section class="tab" id="tab-ladder" aria-label="Trail" hidden><div class="scroll" id="ladderScroll"><div class="ladder" id="ladder"></div></div></section>
-<section class="tab" id="tab-league" aria-label="League" hidden><div class="scroll"><div class="pad" id="league"></div></div></section>
 <section class="tab" id="tab-stats" aria-label="All-time stats" hidden><div class="scroll"><div class="pad" id="stats"></div></div></section>
 <section class="tab" id="tab-you" aria-label="You" hidden><div class="scroll"><div class="pad" id="you"></div></div></section>
 </main>
 
 <nav class="nav" id="nav" aria-label="Sections">
   <button data-tab="ladder"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20.5h9v-6h-9zM12.5 20.5h9v-6h-9zM7.5 13.5h9v-6h-9z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></span>Trail</button>
-  <button data-tab="league"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-7h5v7M9.5 20V5h5v15M15 20v-5h5v5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg></span>League</button>
   <button data-tab="today" class="home" aria-current="page"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 14.82A6.5 6.5 0 0 1 6.9 8.41L18.99 6.34A3 3 0 0 1 22.5 9.3V20A2.5 2.5 0 0 1 20 22.5H5A3.5 3.5 0 0 1 1.5 19Z" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span>Today</button>
   <button data-tab="stats"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16M7 16v-4.5M12 16V7M17 16v-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>Stats</button>
   <button data-tab="you"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.4" r="4" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M4.6 20.4c.5-4 3.6-6 7.4-6s6.9 2 7.4 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>You</button>
@@ -1701,7 +1661,6 @@ const LAP=[18,8,13,17,14,7,12,16,6,19],FLOOR_NAMES=[];   /* since 0.26.0 a floor
 function rungAt(n){n=Math.max(1,Math.floor(n)||1);return n<=RUNGS.length?RUNGS[n-1]:RUNGS[LAP[(n-RUNGS.length-1)%LAP.length]];}
 function floorOf(n){return Math.floor((Math.max(1,n)-1)/10);}
 function floorName(k){return 'Stack '+(k+1);}
-function isBonus(n){return n>0&&n%5===0;}
 /* The four tests. They used to be rungs; now they are challenges in Stats, taken whenever the climber likes. */
 const CHECKS=[{move:'kneepush',kind:'reps',key:'kneepush',noun:'knee push-ups'},{move:'pushup',kind:'reps',key:'pushup',noun:'push-ups'},{move:'wallsit',kind:'hold',key:'wallsit',noun:'wall sit'},{move:'plank',kind:'hold',key:'plank',noun:'plank'}];
 function checkRung(key){for(let i=0;i<CHECKS.length;i++){if(CHECKS[i].key===key){return {t:PB_KEYS[i][1],f:'Check',m:[['march',30]],check:CHECKS[i]};}}return null;}
@@ -1854,7 +1813,6 @@ const SECTIONS=[
   {from:16,name:'Solid middle',goal:'A one-minute plank',area:'core',goals:['A 90-second plank','A two-minute plank','A one-minute hollow hold']}
 ];
 const PB_KEYS=[['kneepush','Knee push-ups',false],['pushup','Push-ups',false],['wallsit','Wall sit',true],['plank','Plank',true]];
-const RIVALS=[['mara.lifts',150,.06],['QuietQuads',125,.1],['Dev P.',105,.1],['stairs_not_lift',90,.15],['Noor',80,.2],['benchwarmer_ben',66,.25],['Tasha W.',54,.25],['slowtwitch',44,.3],['Luis',34,.35],['plank_frank',24,.4],['June',16,.5]];
 /* The business model, as the app states it: Basic is free for good, Plus is the cheap upgrade, Coach is the expensive one with a person. */
 const SEASON_END='2027-03-07',SEASON_LABEL='March 7';
 const LADDER_VOTES=[['pullup','First pull-up'],['toes','Touch your toes'],['tenpush','Ten push-ups'],['handstand','Handstand hold']];
@@ -2486,19 +2444,21 @@ function pad2(n){return String(n).padStart(2,'0');}
 function ymd(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
 function dayNum(s){const a=s.split('-');return Math.round(Date.UTC(+a[0],+a[1]-1,+a[2])/DAY);}
 function fromDayNum(n){const d=new Date(n*DAY);return d.getUTCFullYear()+'-'+pad2(d.getUTCMonth()+1)+'-'+pad2(d.getUTCDate());}
-function fresh(){return {v:2,epoch:0,updatedAt:0,placed:false,intensity:1,rung:0,xp:0,streak:0,best:0,saves:2,taps:0,tapHints:0,goals:[],lastDone:null,joined:null,xpByDate:{},minutes:0,sessions:0,pb:{},base:{},setup:0,tested:0,testedOn:'',allout:null,mode:'program',today:null,program:null,sound:true,haptics:true,theme:'light',lost:null,repairs:0,shares:0,seenPlans:false,seenDials:false,intent:{plus:null,coach:false,ladder:null},tune:{mins:0,focus:'auto',gear:'none',style:'strength',seed:0},lv:{push:0,legs:0,core:0,cardio:0},soft:false,based:false,char:'ace',follow:true,pace:1,kit:'marimba',hard:null,music:null,goal:null,cheer:true,prep:{warm:30,cool:0},pins:[],aim:0,dials:null,totals:{},since:null,hue:'yellow',fit:'own',favs:{},work:{},top:{},days:0,rest:[],pause:null,up:{}};}
+function fresh(){return {v:2,epoch:0,updatedAt:0,placed:false,intensity:1,rung:0,streak:0,best:0,saves:2,taps:0,tapHints:0,goals:[],lastDone:null,joined:null,did:{},minutes:0,sessions:0,pb:{},base:{},setup:0,tested:0,testedOn:'',allout:null,mode:'program',today:null,program:null,sound:true,haptics:true,theme:'light',lost:null,repairs:0,shares:0,seenPlans:false,seenDials:false,intent:{plus:null,coach:false,ladder:null},tune:{mins:0,focus:'auto',gear:'none',style:'strength',seed:0},lv:{push:0,legs:0,core:0,cardio:0},soft:false,based:false,char:'ace',follow:true,pace:1,kit:'marimba',hard:null,music:null,goal:null,cheer:true,prep:{warm:30,cool:0},pins:[],aim:0,dials:null,totals:{},since:null,hue:'yellow',fit:'own',favs:{},work:{},top:{},days:0,rest:[],pause:null,up:{}};}
 function num(v,d,min,max){v=Number(v);if(!isFinite(v)){return d;}if(min!=null&&v<min){v=min;}if(max!=null&&v>max){v=max;}return v;}
 function normalize(o){
   const b=fresh(),re=/^\d{4}-\d{2}-\d{2}$/;
   if(!o||typeof o!=='object'){return b;}
   b.epoch=Math.floor(num(o.epoch,0,0));b.updatedAt=num(o.updatedAt,0,0);b.placed=!!o.placed;b.intensity=Math.round(num(o.intensity,1,.6,1.6)*10)/10;
-  b.rung=Math.floor(num(o.rung,0,0,99999));b.xp=Math.floor(num(o.xp,0,0));
+  b.rung=Math.floor(num(o.rung,0,0,99999));
   b.lastDone=(typeof o.lastDone==='string'&&re.test(o.lastDone))?o.lastDone:null;
   b.streak=b.lastDone?Math.floor(num(o.streak,0,0)):0;b.best=Math.max(b.streak,Math.floor(num(o.best,0,0)));
   b.joined=(o.joined!=null&&isFinite(Number(o.joined)))?Math.floor(Number(o.joined)):null;
   b.saves=Math.floor(num(o.saves,2,0,SAVES_MAX));b.minutes=num(o.minutes,0,0);b.sessions=Math.floor(num(o.sessions,0,0));b.sound=o.sound!==false;b.haptics=o.haptics!==false;
   b.theme=(o.theme==='light'||o.theme==='dark')?o.theme:'auto';   /* 0.26.0: saved before the setting existed means it followed the phone, and still does */
-  if(o.xpByDate&&typeof o.xpByDate==='object'){for(const k in o.xpByDate){if(re.test(k)){const v=Math.floor(num(o.xpByDate[k],0,0));if(v>0){b.xpByDate[k]=v;}}}}
+  /* the days a workout counted: date to how many. A save or an old RUNG1 code from before 0.26.0 kept XP by date; any XP that day means one. */
+  if(o.did&&typeof o.did==='object'){for(const k in o.did){if(re.test(k)){const v=Math.floor(num(o.did[k],0,0,99));if(v>0){b.did[k]=v;}}}}
+  else if(o.xpByDate&&typeof o.xpByDate==='object'){for(const k in o.xpByDate){if(re.test(k)&&num(o.xpByDate[k],0,0)>0){b.did[k]=1;}}}
   if(o.pb&&typeof o.pb==='object'){PB_KEYS.forEach(p=>{if(o.pb[p[0]]!=null){b.pb[p[0]]=Math.floor(num(o.pb[p[0]],0,0,9999));}});}
   b.base={};if(o.base&&typeof o.base==='object'){PB_KEYS.forEach(p=>{if(o.base[p[0]]!=null){b.base[p[0]]=Math.floor(num(o.base[p[0]],0,0,9999));}});}
   b.setup=(o.setup===1||o.setup===2)?o.setup:0;   /* 1: the level questions are answered, the length is not; 2 (0.26.0): the first workout came first and the questions are still owed */
@@ -2558,7 +2518,7 @@ function normalize(o){
    The streak counts days the plan was kept. A plan is so many workout days a week (planDays); the days between are rest, and rest is part of
    the plan: up to 7 minus planDays of them in a Monday-to-Sunday week are kept by themselves and add to the streak. Past that a streak save
    covers a missed day. A paused day (sick, hurt, away) neither adds nor breaks. Nothing here can be bought. */
-const PLAN_DAYS={strong:4,lean:4,feel:3,habit:3},SAVES_MAX=3,XP_DAY_CAP=600,COMEBACK_MIN=5;
+const PLAN_DAYS={strong:4,lean:4,feel:3,habit:3},SAVES_MAX=3,COMEBACK_MIN=5;
 function planDays(st){
   const d=st&&st.days;if(d>=2&&d<=7){return d;}
   /* unset: the usual days of the gentlest reason chosen */
@@ -2598,10 +2558,8 @@ function repair(st,today){
   return true;
 }
 function pauseStreak(st,today,days){const t=dayNum(today);st.pause={from:t,until:t+Math.max(1,Math.min(30,Math.floor(days)))-1};return st.pause;}
-function complete(st,today,xp,mins){
-  const out={streakUp:false,earnedSave:false,back:0,capped:false,xp:xp};
-  /* XP from one day stops at the cap: a second long session still counts as a workout, it just is not paid for */
-  const room=Math.max(0,XP_DAY_CAP-(st.xpByDate[today]||0));if(xp>room){xp=room;out.capped=true;out.xp=xp;}
+function complete(st,today,mins){
+  const out={streakUp:false,earnedSave:false,back:0};
   const first=st.lastDone!==today;
   if(first){
     st.streak=(st.streak||0)+1;st.lastDone=today;out.streakUp=true;
@@ -2609,11 +2567,11 @@ function complete(st,today,xp,mins){
   }
   if(st.pause){st.pause=null;}   /* a workout ends a pause */
   if(st.joined==null){st.joined=dayNum(today);}
-  st.xp+=xp;st.xpByDate[today]=(st.xpByDate[today]||0)+xp;st.sessions++;
+  st.did[today]=(st.did[today]||0)+1;st.sessions++;
   /* a perfect week: the day the week's workout days are all done, a streak save is earned */
   if(first){
     const t=dayNum(today),ws=wkStart(t);let n=0;
-    for(let d=ws;d<=t;d++){if(d===t||(st.xpByDate[fromDayNum(d)]||0)>0){n++;}}
+    for(let d=ws;d<=t;d++){if(d===t||(st.did[fromDayNum(d)]||0)>0){n++;}}
     if(n===planDays(st)&&st.saves<SAVES_MAX){st.saves++;out.earnedSave=true;}
   }
   if((mins||0)>=COMEBACK_MIN&&canRepair(st,today)){out.back=st.lost.was;repair(st,today);}
@@ -2621,7 +2579,7 @@ function complete(st,today,xp,mins){
 }
 function merge(local,remote){
   if((remote.epoch||0)!==(local.epoch||0)){return (remote.epoch||0)>(local.epoch||0)?'remote':'local';}
-  if((remote.xp||0)!==(local.xp||0)){return (remote.xp||0)>(local.xp||0)?'remote':'local';}
+  if((remote.sessions||0)!==(local.sessions||0)){return (remote.sessions||0)>(local.sessions||0)?'remote':'local';}
   return (remote.updatedAt||0)>(local.updatedAt||0)?'remote':'local';
 }
 function dose(base,kind,I){return kind==='reps'?Math.max(3,Math.round(base*I)):Math.max(10,Math.round(base*I/5)*5);}
@@ -2968,27 +2926,10 @@ function routinePlan(rt,st){
 }
 function weekStartNum(now){return dayNum(ymd(now))-((now.getDay()+6)%7);}
 function seed3(a,b,c){let h=2166136261;[a,b,c].forEach(v=>{h^=v;h=Math.imul(h,16777619);h^=h>>>13;});return h>>>0;}
-/* Rivals only count the days since you joined the league this week, so a new climber starts level with the board. */
-function rivalXP(now,joined){
-  const ws=weekStartNum(now),wd=(now.getDay()+6)%7,frac=(now.getHours()*60+now.getMinutes())/1440;
-  const from=joined==null?wd:Math.min(wd,Math.max(0,joined-ws));
-  return RIVALS.map((r,i)=>{
-    let xp=0;
-    for(let d=from;d<=wd;d++){
-      const rnd=mulberry(seed3(ws,i,d));rnd();
-      if(rnd()<r[2]){continue;}
-      let v=Math.round(r[1]*(.6+.8*rnd())/10)*10;
-      if(d===wd){v=Math.round(v*frac/10)*10;}
-      xp+=v;
-    }
-    return {name:r[0],xp:xp};
-  });
-}
-function myWeekXP(st,now){const ws=weekStartNum(now);let x=0;for(let d=0;d<7;d++){x+=st.xpByDate[fromDayNum(ws+d)]||0;}return x;}
 function fmtHold(s){return s<60?s+' sec':Math.floor(s/60)+':'+pad2(s%60);}
 /* the slow steps are their base move at a slower pace: one figure, drawn once */
 FIGS.declineslow=Object.assign({},FIGS.decline,{ms:4800});FIGS.pikeslow=Object.assign({},FIGS.pike,{ms:5000});FIGS.bulgslow=Object.assign({},FIGS.bulgarian,{ms:5200});
-window.RungCore={MOVES:MOVES,LADDER:LADDER,fresh:fresh,normalize:normalize,settle:settle,complete:complete,canRepair:canRepair,repair:repair,merge:merge,dose:dose,estMinutes:estMinutes,ymd:ymd,dayNum:dayNum,fromDayNum:fromDayNum,rivalXP:rivalXP,myWeekXP:myWeekXP,FIGS:FIGS,figMarkup:figMarkup,faceMarkup:faceMarkup,bodyParts:bodyParts,flipPose:flipPose,RUNGS:RUNGS,rungAt:rungAt,planDays:planDays,restLeft:restLeft,paused:paused,pauseStreak:pauseStreak,wkStart:wkStart,XP_DAY_CAP:XP_DAY_CAP,SAVES_MAX:SAVES_MAX,checkRung:checkRung,xpFull:function(p,n,pr){return xpFull(p,n,pr);},buildPlan:buildPlan,floorOf:floorOf,floorName:floorName,giftAt:giftAt,GIFTS:GIFTS,CHECKS:CHECKS,MOVES:MOVES,
+window.RungCore={MOVES:MOVES,LADDER:LADDER,fresh:fresh,normalize:normalize,settle:settle,complete:complete,canRepair:canRepair,repair:repair,merge:merge,dose:dose,estMinutes:estMinutes,ymd:ymd,dayNum:dayNum,fromDayNum:fromDayNum,FIGS:FIGS,figMarkup:figMarkup,faceMarkup:faceMarkup,bodyParts:bodyParts,flipPose:flipPose,RUNGS:RUNGS,rungAt:rungAt,planDays:planDays,restLeft:restLeft,paused:paused,pauseStreak:pauseStreak,wkStart:wkStart,SAVES_MAX:SAVES_MAX,checkRung:checkRung,buildPlan:buildPlan,floorOf:floorOf,floorName:floorName,giftAt:giftAt,GIFTS:GIFTS,CHECKS:CHECKS,MOVES:MOVES,
   MIX:MIX,STRETCH:STRETCH,LEVELS:LEVELS,TIMES:TIMES,FOCI:FOCI,GEARS:GEARS,STYLES:STYLES,CHARS:CHARS,buildPlan:buildPlan,restMins:restMins,variantOf:variantOf,raiseFromBests:raiseFromBests,lvOf:lvOf,VARIANTS:VARIANTS,AREAS:AREAS,LV_NAMES:LV_NAMES,BARS:BARS,SOFT:SOFT,levelIndex:levelIndex,gearShapes:gearShapes,fitRounds:fitRounds,stepSeconds:stepSeconds,ROUND_REST:ROUND_REST,COACH_ROUNDS:COACH_ROUNDS,FOCUS_AREA:FOCUS_AREA,lightDay:lightDay,coachTimes:coachTimes,overallLv:overallLv,GOALS:GOALS,goalOf:goalOf,ENDS:ENDS,END_BLOCKS:END_BLOCKS,prepOf:prepOf,endText:endText,CHEER:CHEER,sideNoun:sideNoun,ROUTINES:ROUTINES,routineOf:routineOf,routinePlan:routinePlan,WORK0:WORK0,workOf:workOf,effortOn:effortOn,effortAmt:effortAmt,markMax:markMax,backupCode:function(){return backupCode();},readBackup:function(c){return readBackup(c);}};
 
 /* ---------- usage analytics (PostHog) ----------
@@ -3065,12 +3006,12 @@ function displayMode(){
 }
 function stateProps(){
   const t=dayNum(ymd(new Date()));
-  return {rungs_climbed:S.rung,streak:S.streak,best_streak:S.best,workouts_total:S.sessions,xp_total:S.xp,streak_saves:S.saves,done_today:doneToday(),streak_at_risk:S.streak>0&&!doneToday(),
+  return {rungs_climbed:S.rung,streak:S.streak,best_streak:S.best,workouts_total:S.sessions,streak_saves:S.saves,done_today:doneToday(),streak_at_risk:S.streak>0&&!doneToday(),
     days_since_last_workout:S.lastDone?t-dayNum(S.lastDone):null,days_since_joined:S.joined==null?null:t-S.joined};
 }
 function trackOpen(trigger){track('app_opened',Object.assign({trigger:trigger,display_mode:displayMode(),placed:S.placed},stateProps()));}
 function syncPerson(){
-  setPerson({rungs_climbed:S.rung,current_streak:S.streak,best_streak:S.best,workouts_total:S.sessions,xp_total:S.xp,last_workout_on:S.lastDone,
+  setPerson({rungs_climbed:S.rung,current_streak:S.streak,best_streak:S.best,workouts_total:S.sessions,last_workout_on:S.lastDone,
     intensity_level:levelIndex(S.intensity)+1,minutes_setting:S.tune.mins,focus_setting:S.tune.focus,equipment:S.tune.gear,style_setting:S.tune.style,
     level:overallLv(S),level_push:lvOf(S,'push'),level_legs:lvOf(S,'legs'),level_core:lvOf(S,'core'),level_cardio:lvOf(S,'cardio'),low_impact:!!S.soft,checkin_done:!!S.based,character:S.char,counting:S.follow?'app':'self',pace:S.pace,sound_set:S.sound?S.kit:'off',music_service:S.music||'none',goal:S.goal||'none',encouragement:S.cheer!==false,warmup_seconds:prepOf(S).warm,cooldown_seconds:prepOf(S).cool,
     plus_interest:S.intent.plus||'not_answered',wants_coach:S.intent.coach,ladder_vote:S.intent.ladder||'none'});
@@ -3085,7 +3026,7 @@ function trackStreak(ev){
 /* A workout in progress is noted on the device, so one that is cut off by closing the app can still be counted the next time it opens. */
 function workoutProps(){
   const p=SS.plan;
-  return {rung:SS.n,rung_title:SS.n?titleAt(SS.n):titleOf(SS.r),is_challenge:!!SS.challenge,is_bonus:isBonus(SS.n),floor:SS.n?floorOf(SS.n):null,level:overallLv(S),focus:p.label,is_practice:!!SS.practice,is_check:!!SS.r.check,moves_total:SS.steps.length,planned_minutes:p.mins,
+  return {rung:SS.n,rung_title:SS.n?titleAt(SS.n):titleOf(SS.r),is_challenge:!!SS.challenge,floor:SS.n?floorOf(SS.n):null,level:overallLv(S),focus:p.label,is_practice:!!SS.practice,is_check:!!SS.r.check,moves_total:SS.steps.length,planned_minutes:p.mins,
     goal:S.goal||'none',warmup_seconds:p.prep?p.prep.warm:30,cooldown_seconds:p.prep?p.prep.cool:0,counting:S.follow?'app':'self',mix:p.kind==='routine'?'favorite':(p.kind==='mix'?'custom':(p.kind==='rounds'?'coach_rounds':'coach')),favorite:SS.routine||null,rounds:p.rounds,moves_per_round:p.rounds>1?p.per:null,light_day:!!p.light,style:p.style,equipment:p.gear,intensity_level:levelIndex(SS.I)+1,minutes_setting:p.tune.mins,focus_setting:p.tune.focus};
 }
 function markWorkout(){
@@ -3130,7 +3071,7 @@ function loadLocal(){
   }catch(e){reportError(e,'load_progress');}
 }
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){if(!A.saveErr){A.saveErr=true;reportError(e,'save_progress');}}}
-function prune(){const cut=dayNum(ymd(new Date()))-70;for(const k in S.xpByDate){if(dayNum(k)<cut){delete S.xpByDate[k];}}}
+function prune(){const cut=dayNum(ymd(new Date()))-70;for(const k in S.did){if(dayNum(k)<cut){delete S.did[k];}}}
 function save(){S.updatedAt=Date.now();prune();saveLocal();pushRemote();}
 function pushRemote(){
   if(!Remote.ref||!Remote.ready||Remote.dead){return;}
@@ -3178,7 +3119,7 @@ function initRemote(){
         if(snap&&snap.metadata&&snap.metadata.fromCache===false&&!Remote.ready){
           Remote.ready=true;saveLine();remoteReadyDone();
           const ahead=!data||merge(S,normalize(clone(data)))==='local';
-          if(ahead&&(S.placed||S.xp>0)&&(!data||data.updatedAt!==S.updatedAt)){setTimeout(pushRemote,0);}
+          if(ahead&&(S.placed||S.sessions>0)&&(!data||data.updatedAt!==S.updatedAt)){setTimeout(pushRemote,0);}
         }
       },function(){Remote.dead=true;saveLine();});
     });
@@ -3505,8 +3446,8 @@ function planFor(n){return buildPlan(S,n,seasonOpen());}
 function tuneNow(){return tuneOf(S,seasonOpen());}
 function sectionOf(n){let at=SECTIONS[0];SECTIONS.forEach(function(x){if(x.from<=n){at=x;}});return at;}
 function renderTop(){
-  $('streakN').textContent=S.streak;$('xpN').textContent=S.xp;
-  $('chipStreak').setAttribute('aria-label',S.streak+' day streak. Open your streak');$('chipXp').setAttribute('aria-label',S.xp+' XP. What XP means');$('chipStreak').classList.toggle('lit',S.streak>0);
+  $('streakN').textContent=S.streak;
+  $('chipStreak').setAttribute('aria-label',S.streak+' day streak. Open your streak');$('chipStreak').classList.toggle('lit',S.streak>0);
   /* at risk only when a day without a workout would cost something: no rest day left this week, no pause */
   const tn=dayNum(ymd(new Date()));$('chipStreak').classList.toggle('risk',S.streak>0&&!doneToday()&&!paused(S,tn)&&restLeft(S,tn)===0);
   /* The climber's face: glad once today is done, a bead of sweat while a streak is still waiting on today. */
@@ -3519,7 +3460,7 @@ function todayCardStop(){if(TC){TC();TC=null;}}
 function weekPeb(kind){return kind==='rest'?'<i class="wk-rest"></i>':'<svg class="wk-p" viewBox="0 0 24 24"><g class="pb pb-'+kind+'"><path class="pb-b" d="'+PEB_D+'"/></g></svg>';}
 function weekPips(){
   const done=doneToday(),now=new Date(),t=dayNum(ymd(now)),ws=weekStartNum(now);let wk='';
-  ['M','T','W','T','F','S','S'].forEach(function(d,i){const on=(S.xpByDate[fromDayNum(ws+i)]||0)>0,td=ws+i===t,rs=!on&&S.rest.indexOf(ws+i)>-1;wk+='<span'+(td?' class="td"':'')+'>'+weekPeb(td?(done?'solid':'due'):(on?'stone':(rs?'rest':'none')))+d+'</span>';});
+  ['M','T','W','T','F','S','S'].forEach(function(d,i){const on=(S.did[fromDayNum(ws+i)]||0)>0,td=ws+i===t,rs=!on&&S.rest.indexOf(ws+i)>-1;wk+='<span'+(td?' class="td"':'')+'>'+weekPeb(td?(done?'solid':'due'):(on?'stone':(rs?'rest':'none')))+d+'</span>';});
   return wk;
 }
 /* The tile on Today is the next workout, shown: the partner does its moves one after another, each named with its amount. The tile's bottom
@@ -3625,37 +3566,12 @@ function openStreak(src){
     });
   });
 }
-/* ---- what XP is: the work itself, counted. Ten a minute, double on a bonus rung, half for practice, and it is what the league ranks ---- */
-function openXp(src){
-  if(SS){return;}
-  if(!$('scrim').hidden){closeSheet();}
-  const c=cur(),gain=xpFull(planFor(c),c,false),now=new Date(),ws=weekStartNum(now),t=dayNum(ymd(now)),days=[];let mx=100,wkx=0;
-  for(let i=0;i<7;i++){const v=S.xpByDate[fromDayNum(ws+i)]||0;days.push(v);wkx+=v;if(v>mx){mx=v;}}
-  track('xp_opened',{source:src||'top_bar',xp:S.xp,week_xp:wkx});
-  const ring=function(f){return '<svg class="xw-ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19"/><circle class="on" style="--f:'+f+'" cx="24" cy="24" r="19" pathLength="100" stroke-dasharray="'+f+' 100" transform="rotate(-90 24 24)"/></svg>';};
-  openSheet('<div class="xw"><p class="xw-n" role="img" aria-label="'+S.xp+' XP"><b id="xwN">'+S.xp+'</b><span>XP</span></p>'+
-    '<h2 class="h1">XP is your effort, counted</h2>'+
-    '<p class="sub">'+(S.xp>0?'About '+Math.round(S.xp/10)+' minutes of work so far.':'Your first workout puts the first XP here.')+(LEAGUE_ON?' It ranks you in the weekly league.':'')+'</p>'+
-    '<ul class="xw-rows"><li><span class="xw-pic">'+ring(100)+'</span><span><b>10 XP a minute</b>Longer workouts earn more.</span></li>'+
-    '<li><span class="xw-pic x2" aria-hidden="true"><b>×2</b></span><span><b>Double on a bonus pebble</b>Every fifth one.</span></li>'+
-    '<li><span class="xw-pic">'+ring(50)+'</span><span><b>Half for practice</b>Repeats and tests still count.</span></li></ul>'+
-    '<div class="xw-week" role="img" aria-label="'+wkx+' XP this week"><p><b>'+wkx+' XP</b> this week</p><div class="xw-bars">'+days.map(function(v,i){return '<span><i'+(ws+i===t?' class="td"':'')+' style="--h:'+(v?Math.max(10,Math.round(v/mx*100)):0)+'%"></i>'+'MTWTFSS'.charAt(i)+'</span>';}).join('')+'</div></div>'+
-    '<button class="btn primary wide" data-a="go">'+(doneToday()?'Drop another pebble':'Earn +'+gain+' XP now')+'</button>'+(LEAGUE_ON?'<button class="link xw-lg" data-a="league">See this week’s league</button>':'')+'</div>','xp',function(el){
-    const N=el.querySelector('#xwN'),x=S.xp;
-    if(!REDUCED&&x>0){N.style.minWidth=N.offsetWidth+'px';let k=0;const iv=setInterval(function(){k++;N.textContent=Math.round(x*k/20);if(k>=20){clearInterval(iv);}},30);}
-    el.addEventListener('click',function(e){
-      const b=e.target.closest('[data-a]');if(!b){return;}
-      closeSheet();
-      if(b.dataset.a==='go'){primeAudio();startBuzz();startSession(cur(),false,'xp');}else if(b.dataset.a==='league'){showTab('league');}
-    });
-  });
-}
 function setDials(open,src){
   S.dials=!!open;save();sfx('tick');haptic(12);
   track('dials_toggled',{open:!!open,source:src||'today',sessions:S.sessions});setPerson({dials_shown:!!open});
   renderAll();if(open){hintDials();}
 }
-function btnLabel(){const b=$('todayBtn'),x=b.dataset.xp;b.setAttribute('aria-label',b.textContent);}
+function btnLabel(){const b=$('todayBtn');b.setAttribute('aria-label',b.textContent);}
 /* The first pebble of the current stack that holds a test, at or after the one to drop now: it is flagged in the pile. */
 function nextTestSlot(c){
   const fl=floorOf(c);
@@ -3687,7 +3603,7 @@ function renderLadder(){
   let h='<div class="tr-top">'+bigNum(fl+1)+'<div class="pilehost">'+pileMarkup(n,{today:doneToday()?-1:(c-1)%10,test:nextTestSlot(c),gifts:giftSlots(fl),smolo:false})+'</div></div>'+
     '<div class="tr-h"><b>'+floorName(fl)+'</b><span>'+n+' of 10 dropped</span>'+(top?'<span class="tr-gift">'+giftChip(top)+'At the top: '+giftPhrase(top)+'</span>':'')+'</div>';
   for(let k=lo;k<=hi;k++){
-    const st=k<=S.rung?'done':(k===c?'now':'locked'),plan=planFor(k),g=giftAt(k),bonus=isBonus(k);
+    const st=k<=S.rung?'done':(k===c?'now':'locked'),plan=planFor(k),g=giftAt(k);
     const sub=st==='done'?'':plan.label+', '+plan.mins+' min';
     const right=st==='done'?ICON.tick:(st==='now'?'<span class="here">Start</span>':ICON.lock);
     h+='<button class="trw '+st+'" data-n="'+k+'" aria-label="Pebble '+k+', '+titleAt(k)+', '+(st==='done'?'dropped':st==='now'?'next up':'locked')+(g?'. Unlocks '+giftName(g):'')+'">'+
@@ -4056,7 +3972,7 @@ const ACT=[[0,.8],[0,1],[2,1.1],[3,1.2]];   /* how active: the cardio level and 
 function ringPic(f,watch,mid,unit){
   const cy=watch?27:24,r=watch?18:19;
   return '<svg class="qring" viewBox="0 0 48 48">'+(watch?'<path class="crown" d="M24 3v5.5M20 3h8M38.6 10.4l-2.4 2.4"/>':'')+'<circle cx="24" cy="'+cy+'" r="'+r+'"/><circle class="on" data-f="'+f+'" cx="24" cy="'+cy+'" r="'+r+'" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 24 '+cy+')"/>'+
-    (mid?'<text class="qtx'+(unit?' big':'')+'" x="24" y="'+(cy+(unit?3.4:2.4))+'" text-anchor="middle">'+mid+'</text><text class="qtu" x="24" y="'+(cy+9.6)+'" text-anchor="middle">'+(unit||'XP')+'</text>':'')+'</svg>';
+    (mid?'<text class="qtx'+(unit?' big':'')+'" x="24" y="'+(cy+(unit?3.4:2.4))+'" text-anchor="middle">'+mid+'</text><text class="qtu" x="24" y="'+(cy+9.6)+'" text-anchor="middle">'+(unit||'')+'</text>':'')+'</svg>';
 }
 function qPic(c,k){
   if(c.pic==='dots'){const t=c.n[c.n.length-1];let h='<span class="qdots" data-n="'+c.n[k]+'" style="--cols:'+c.cols+';--d:'+(c.cols>5?9:14)+'px">';for(let j=0;j<t;j++){h+='<i></i>';}return h+'</span>';}
@@ -4327,27 +4243,11 @@ function openRung(n,src){
   });
 }
 
-/* ---------- league and profile ---------- */
-function renderLeague(){
-  const now=new Date(),rows=rivalXP(now,S.joined);
-  rows.push({name:'You',xp:myWeekXP(S,now),me:true});
-  rows.sort((a,b)=>b.xp-a.xp||(a.me?-1:b.me?1:0));
-  const wd=(now.getDay()+6)%7,left=(7-wd)*1440-(now.getHours()*60+now.getMinutes());
-  let h='<p class="eyebrow">Week ends in '+Math.floor(left/1440)+'d '+Math.floor(left%1440/60)+'h</p><h1 class="h1">Timber league</h1>'+
-
-    '<p class="flag">This is a practice league. The other climbers are simulated.</p><ol class="board">';
-  rows.forEach((r,i)=>{
-    if(i===3){h+='<li class="zone up" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 8.5L6 4l4 4.5"/></svg>Moves up</li>';}
-    if(i===rows.length-3){h+='<li class="zone down" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 3.5L6 8l4-4.5"/></svg>Drops out</li>';}
-    h+='<li'+(r.me?' class="me"':'')+'><span class="rk">'+(i+1)+'</span><span class="nm">'+r.name+'</span><span class="pts">'+r.xp+'<small>XP</small></span></li>';
-  });
-  $('league').innerHTML=h+'</ol>';
-}
 function renderYou(){
   const now=new Date(),t=dayNum(ymd(now)),end=t+(6-((now.getDay()+6)%7));
   let cells='';['M','T','W','T','F','S','S'].forEach(d=>{cells+='<em>'+d+'</em>';});
   for(let d=end-27;d<=end;d++){
-    const on=(S.xpByDate[fromDayNum(d)]||0)>0;
+    const on=(S.did[fromDayNum(d)]||0)>0;
     cells+='<i class="'+(on?'on':'')+(d===t?' today':'')+(d>t?' future':'')+'"></i>';
   }
   /* Personal bests. A tap stars one: starred bests lead the list and get a tile of their own at the top of the page. */
@@ -4407,7 +4307,7 @@ function openFav(id,src){
   openSheet('<div class="fv-stage"><div class="fv-fig" id="fvFig"></div><p class="fv-cap" id="fvCap" aria-hidden="true"></p></div>'+
     '<h2 class="h1">'+rt.name+'</h2><p class="sub">'+rt.day+', about '+plan.mins+' min'+(n?'. Done '+n+(n===1?' time':' times')+'.':'')+'</p>'+
     '<div class="fv-need" role="list" aria-label="What you need">'+rt.need.map(function(x){return '<span role="listitem">'+x+'</span>';}).join('')+'</div>'+
-    '<button class="btn primary wide" data-a="go">Start workout<span class="fv-xp">+'+xpFull(plan,0,false)+' XP</span></button>'+
+    '<button class="btn primary wide" data-a="go">Start workout</button>'+
     '<div class="fv-beat" role="img" aria-label="Each pair: '+rt.work+' seconds, straight into '+rt.work+' more, then '+rt.rest+' seconds of rest. Twice."><i style="flex:'+rt.work+'"><b>'+rt.work+'</b> sec</i><i style="flex:'+rt.work+'"><b>'+rt.work+'</b> sec</i><i class="r" style="flex:'+(rt.rest+8)+'"><b>'+rt.rest+'</b> rest</i><em>×2</em></div>'+
     '<ol class="fv-list">'+rt.pairs.map(function(p,i){return '<li data-k="'+i+'"><b>'+MOVES[p[0]].name+'</b><span>then '+MOVES[p[1]].name.replace(/^./,function(c){return /[A-Z]/.test(c)&&!/^Bulgarian/.test(MOVES[p[1]].name)?c.toLowerCase():c;})+(p[2]?', each leg':'')+'</span></li>';}).join('')+
       '<li class="fin" data-k="'+rt.pairs.length+'"><b>Finisher</b><span>'+rt.fin.map(function(f){return f[1];}).join(' / ')+' sec of squats, no rest</span></li></ol>'+
@@ -4505,7 +4405,7 @@ function openPause(){
 }
 function testerLine(){
   const t=dayNum(ymd(new Date()));let active=0;
-  for(let d=t-6;d<=t;d++){if((S.xpByDate[fromDayNum(d)]||0)>0){active++;}}
+  for(let d=t-6;d<=t;d++){if((S.did[fromDayNum(d)]||0)>0){active++;}}
   const plus={yes:'yes',cheaper:'only if cheaper',no:'no'}[S.intent.plus]||'not answered';
   const vote=(LADDER_VOTES.find(l=>l[0]===S.intent.ladder)||[])[1]||'none';
   return BRAND+' numbers: active '+active+' of the last 7 days, '+S.rung+' pebbles dropped, streak '+S.streak+' (best '+S.best+'), streak repairs '+S.repairs+', posts copied '+S.shares+
@@ -4548,14 +4448,14 @@ function openBackup(src){
         const st=readBackup(inp.value);
         if(!st){msg.textContent='That code didn’t work. Paste all of it, starting with SMOLO1.';return;}
         armed=st;btn.textContent='Replace my progress';
-        msg.textContent='This code holds '+st.rung+(st.rung===1?' pebble, ':' pebbles, ')+st.xp+' XP and a '+st.streak+'-day streak. Restoring replaces what is on this phone.';
+        msg.textContent='This code holds '+st.rung+(st.rung===1?' pebble, ':' pebbles, ')+'and a '+st.streak+'-day streak. Restoring replaces what is on this phone.';
       }
     });
   });
 }
 function openReset(){
   openSheet('<h2 class="h1">Erase your progress?</h2>'+
-    '<p class="sub">This clears your pebbles, XP, streak and personal bests. It can’t be undone.</p>'+
+    '<p class="sub">This clears your pebbles, streak and personal bests. It can’t be undone.</p>'+
     '<button class="btn wide" data-a="yes">Erase everything</button><button class="btn primary wide" data-a="x">Keep my progress</button>','reset',function(el){
     el.addEventListener('click',function(e){
       const b=e.target.closest('[data-a]');if(!b){return;}
@@ -4572,7 +4472,6 @@ function renderAll(){
   paintLevelChip();
   renderTop();renderToday();paintConsole();renderPlan();
   if(TAB==='ladder'){renderLadder();}
-  if(TAB==='league'){renderLeague();}
   if(TAB==='you'){renderYou();}
   if(TAB==='stats'){renderStats();}
 }
@@ -4591,8 +4490,8 @@ function renderStats(){
   for(const k in S.totals){reps+=S.totals[k][0];if(S.totals[k][0]||S.totals[k][1]){n++;}}
   const d=S.since?new Date(S.since+'T12:00:00'):null;
   $('stats').innerHTML='<h1 class="h1">All-time stats</h1>'+
-    '<div class="stats"><div class="stat"><b>'+S.sessions+'</b><span>Workouts</span></div><div class="stat"><b>'+S.xp.toLocaleString('en-US')+'</b><span>XP</span></div><div class="stat"><b>'+reps.toLocaleString('en-US')+'</b><span>Reps counted</span></div>'+
-    '<div class="stat"><b>'+Math.round(S.minutes)+'</b><span>Minutes moved</span></div><div class="stat"><b>'+S.best+'</b><span>Best streak, days</span></div><div class="stat"><b>'+S.rung+'</b><span>Pebbles dropped</span></div></div>'+
+    '<div class="stats"><div class="stat"><b>'+S.sessions+'</b><span>Workouts</span></div><div class="stat"><b>'+reps.toLocaleString('en-US')+'</b><span>Reps counted</span></div>'+
+    '<div class="stat"><b>'+Math.round(S.minutes)+'</b><span>Minutes moved</span></div><div class="stat"><b>'+S.best+'</b><span>Best streak, days</span></div></div>'+
     '<h2 class="h2">Beat your best</h2><div class="rows" style="margin-top:12px">'+PB_KEYS.map(function(p){
       const v=S.pb[p[0]],on=S.pins.indexOf(p[0])>-1,val=v==null?'':(p[2]?fmtHold(v):v+' reps');
       return '<div class="rowbtn pbrow"><button class="pbpin" data-pb="'+p[0]+'" aria-pressed="'+on+'" aria-label="'+p[1]+', '+(val||'no best yet')+'. '+(on?'Shown on the You tab. Tap to take it off':'Tap to show it on the You tab')+'">'+
@@ -4604,14 +4503,12 @@ function renderStats(){
     (d?'<p class="sub" id="stSince">Moves are counted from '+d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+'.</p>':'');
   const q=$('stQ');if(q){q.value=STQ;}
 }
-const TABS=['today','ladder','league','stats','you'];
-/* 0.26.0: the league's rivals are simulated, so the tab is hidden until they are real. One flag; the code and its suites are kept. */
-const LEAGUE_ON=!!window.__rungLeague;
+const TABS=['today','ladder','stats','you'];
 function showTab(t){
-  if(TABS.indexOf(t)<0||(t==='league'&&!LEAGUE_ON)){t='today';}
+  if(TABS.indexOf(t)<0){t='today';}
   if(panelOpen()){closeSheet();}
   hudHide(0);
-  const NAVO=['ladder','league','today','stats','you'],was=TAB,pane=$('tab-'+t);
+  const NAVO=['ladder','today','stats','you'],was=TAB,pane=$('tab-'+t);
   pane.classList.remove('from-l','from-r');
   if(was&&was!==t){pane.classList.add(NAVO.indexOf(t)>NAVO.indexOf(was)?'from-r':'from-l');if(t==='today'){rollGym();}}
   TAB=t;
@@ -4992,13 +4889,11 @@ function setFollow(on,src){
   setPerson({counting:S.follow?'app':'self'});
   if(SS&&SS.phase==='move'&&SS.steps[SS.i].kind==='reps'){clearTick();SS.sub='idle';renderSession();}
 }
-/* XP follows the clock: ten for every planned minute. A bonus rung pays double, practice pays half. */
-function xpFull(plan,n,practice){const base=Math.max(30,Math.round(plan.mins)*10);return practice?Math.round(base/10)*5:(isBonus(n)?base*2:base);}
 function startSession(n,practice,src,key,rt){
   const r=rt?{t:rt.name,f:rt.f,m:[]}:(key?checkRung(key):rungAt(n)),plan=rt?routinePlan(rt,S):(key?buildPlan(S,1,seasonOpen(),undefined,r):planFor(n));
   if(key||rt){n=0;practice=true;}
   hudHide(0);
-  SS={n:n,r:r,practice:practice,challenge:!!key,routine:rt?rt.id:null,rt:rt||null,from:src||'',plan:plan,steps:plan.steps,I:S.intensity,i:0,phase:'move',sub:'idle',t0:Date.now(),stepT0:Date.now(),tick:null,stop:null,xp:0,count:0,result:null,paused:false,pc:null,early:false,cut:0};
+  SS={n:n,r:r,practice:practice,challenge:!!key,routine:rt?rt.id:null,rt:rt||null,from:src||'',plan:plan,steps:plan.steps,I:S.intensity,i:0,phase:'move',sub:'idle',t0:Date.now(),stepT0:Date.now(),tick:null,stop:null,count:0,result:null,paused:false,pc:null,early:false,cut:0};
   primeAudio();wakeOn();
   track('workout_started',Object.assign(workoutProps(),{source:src||'ladder',streak_before:S.streak,workouts_before:S.sessions,done_today_already:doneToday()}));
   $('sSegs').classList.toggle('many',plan.steps.length>16);$('sSegs').classList.toggle('lots',plan.steps.length>40);
@@ -5043,7 +4938,7 @@ function goBack(){
   if(!canBack()){return;}
   const going=SS.phase==='move'&&SS.sub!=='idle',again=going&&(SS.i===0||Date.now()-SS.stepT0>=BACK_RESTART_MS),to=again?SS.i:SS.i-1;
   clearTick();
-  for(let k=to;k<=Math.min(SS.i,SS.steps.length-1);k++){const st=SS.steps[k];if(st.done){SS.xp-=SS.practice?5:10;}st.done=false;delete st.got;delete st.short;delete st.auto;if(st.kind==='test'){delete st.val;}}
+  for(let k=to;k<=Math.min(SS.i,SS.steps.length-1);k++){const st=SS.steps[k];st.done=false;delete st.got;delete st.short;delete st.auto;if(st.kind==='test'){delete st.val;}}
   track('move_back',Object.assign(workoutProps(),{from_index:SS.i+1,to_index:to+1,same_move:again,move:SS.steps[to].id,from_rest:SS.phase==='rest'}));
   SS.paused=false;$('session').classList.remove('paused');
   SS.i=to;SS.count=0;SS.chained=false;
@@ -5251,7 +5146,6 @@ function finishStep(done,val,short){
   const st=SS.steps[SS.i];st.done=!!done;
   if(st.kind==='test'&&done){st.val=val||0;}
   if(done&&(st.max||short)&&st.kind!=='test'){st.got=val||0;if(short){st.short=true;}}   /* what a max set, or a set stopped early, really came to */
-  if(done){SS.xp+=SS.practice?5:10;}
   track('move_finished',Object.assign(workoutProps(),{move:st.id,move_name:st.mv.name,move_index:SS.i+1,move_kind:st.kind==='test'?'check':st.kind,target:st.kind==='test'?null:st.amt,
     counted_by:st.kind==='reps'?(SS.pc?'app':'self'):null,result:done?'done':'skipped',check_value:(st.kind==='test'&&done)?st.val:null,seconds_on_move:Math.round((Date.now()-SS.stepT0)/1000)}));
   if(SS.plan.rounds>1&&st.round>=1&&(SS.i>=SS.steps.length-1||roundOf(SS.i+1)!==st.round)){
@@ -5328,29 +5222,29 @@ function finishSession(feel){
   const maxes=learnWork();
   if(SS.routine){S.favs[SS.routine]=(S.favs[SS.routine]||0)+1;}
   if(P.style==='strength'&&(banked>=2||SS.routine)){S.hard={d:dayNum(today),f:P.focus};}   /* the next day on the same muscles is a light one */
-  let xp=SS.challenge?20:Math.max(5,Math.round(xpFull(P,SS.n,SS.practice&&!SS.routine)*did/(SS.steps.length||1)/5)*5);const res={xp:0,test:null,best:false,rounds:banked,of:circ?P.rounds:0};
+  const res={test:null,best:false,rounds:banked,of:circ?P.rounds:0};
   const test=SS.steps.find(s=>s.kind==='test');
   if(test&&test.done){
     const key=test.test.key,prev=S.pb[key];
     res.test={val:test.val,prev:prev==null?null:prev,hold:test.test.kind==='hold',noun:test.test.noun};
     if(test.val>0&&S.base[key]==null){S.base[key]=test.val;res.test.first=true;}   /* the first result is the baseline every later one is set against */
     res.test.base=S.base[key];
-    if(test.val>0&&(prev==null||test.val>prev)){S.pb[key]=test.val;res.best=true;xp+=20;}
+    if(test.val>0&&(prev==null||test.val>prev)){S.pb[key]=test.val;res.best=true;}
     raiseFromBests(S).forEach(function(a){if(ups.indexOf(a)<0){ups.push(a);}});
   }
   res.levels=ups.map(function(a){return [a,lvWas[a]||0,S.lv[a]];});
   res.maxes=maxes;
   if(!SS.practice&&SS.n===S.rung+1){
-    S.rung=SS.n;res.bonus=isBonus(SS.n);res.gift=giftAt(SS.n);if(SS.n%10===0){res.floor='Stack '+(SS.n/10);}
-    if(res.gift&&res.gift[0]==='save'){if(S.saves<SAVES_MAX){S.saves++;}else{xp+=100;res.giftXp=100;}}
+    S.rung=SS.n;res.gift=giftAt(SS.n);if(SS.n%10===0){res.floor='Stack '+(SS.n/10);}
+    if(res.gift&&res.gift[0]==='save'){if(S.saves<SAVES_MAX){S.saves++;}else{res.giftFull=true;}}
   }
-  const out=complete(S,today,xp,P.mins||0);xp=out.xp;
+  const out=complete(S,today,P.mins||0);
   S.minutes=Math.round((S.minutes+(Date.now()-SS.t0)/60000)*10)/10;
   save();
-  res.xp=xp;res.streakUp=out.streakUp;res.earnedSave=out.earnedSave;res.back=out.back;res.capped=out.capped;
+  res.streakUp=out.streakUp;res.earnedSave=out.earnedSave;res.back=out.back;
   if(out.back){track('streak_came_back',{streak_restored:S.streak,streak_was:out.back,repairs_total:S.repairs});}
   trackStreak(sev);
-  track('workout_completed',Object.assign(workoutProps(),{moves_done:did,moves_skipped:SS.steps.length-did,seconds:Math.round((Date.now()-SS.t0)/1000),xp_earned:xp,
+  track('workout_completed',Object.assign(workoutProps(),{moves_done:did,moves_skipped:SS.steps.length-did,seconds:Math.round((Date.now()-SS.t0)/1000),
     feel:feel==null?null:FEELS[feel][0],intensity_level_after:levelIndex(S.intensity)+1,streak_after:S.streak,streak_extended:out.streakUp,earned_streak_save:out.earnedSave,
     rounds_done:banked,ended_early:!!SS.early,ended_from:SS.early?SS.earlyFrom:null,is_new_best:res.best,check_value:res.test?res.test.val:null,workouts_total:S.sessions,rungs_climbed:S.rung,day_number:S.joined==null?1:dayNum(today)-S.joined+1}));
   res.levels.forEach(function(x){track('level_changed',{area:x[0],from:x[1],to:x[2],source:upBy});});
@@ -5361,7 +5255,7 @@ function finishSession(feel){
 function weekDots(){
   const now=new Date(),t=dayNum(ymd(now)),ws=weekStartNum(now);let h='';
   ['M','T','W','T','F','S','S'].forEach((d,i)=>{
-    const on=(S.xpByDate[fromDayNum(ws+i)]||0)>0,td=ws+i===t;
+    const on=(S.did[fromDayNum(ws+i)]||0)>0,td=ws+i===t;
     h+='<span'+(td?' class="td"':'')+'>'+weekPeb(td?(on?'solid':'due'):(on?'stone':'none'))+d+'</span>';
   });
   return h;
@@ -5377,7 +5271,6 @@ function renderReward(body,act){
     else{note=v+' today. Your best is still '+(r.test.hold?fmtHold(r.test.prev||0):(r.test.prev||0))+'.';}
   }else if(r.back){note='Your '+r.back+'-day streak is back.';}
   else if(r.earnedSave){note='A perfect week: every planned day done. You earned a streak save.';}
-  else if(r.capped){note='Extra work today. Rest is part of the plan.';}
   else if(r.streakUp){note=(S.sessions===1?'Thanks for starting. ':'')+(tom||'See you tomorrow.');}
   else{note=tom?'Extra today. '+tom.replace(/^Tomorrow: /,'Next: '):'Extra work today.';}
   if(r.levels&&r.levels.length){note+=' Level up: '+r.levels.map(function(x){return areaName(x[0]).toLowerCase()+' moves are now '+LV_NAMES[x[2]];}).join(', ')+'.';}
@@ -5403,10 +5296,6 @@ function renderReward(body,act){
   if(drop){clack(REDUCED?0:.42,0);if(full){clack(REDUCED?.2:.95,-2);}}else{sfx('done');}
   const pile=$('rwPile'),skip=function(){pile.classList.add('skip');};
   pile.addEventListener('click',skip);   /* a tap skips the drop */
-  if(!REDUCED){
-    const el=$('xpUp'),t0=performance.now();
-    if(el){(function up(now){if(!el.isConnected){return;}const p=Math.max(0,Math.min(1,(now-t0)/700));el.textContent='+'+Math.round(r.xp*(1-Math.pow(1-p,3)));if(p<1){requestAnimationFrame(up);}})(t0);}
-  }
 }
 /* The max sets of this workout: the number, the move, and how far past the old best it went. */
 /* 0.26.0: "Here's where you are right now" left setup. It is offered on the reward after the first workout, and once more on a later
@@ -5446,7 +5335,7 @@ function giftBlock(r){
   const hue=g[0]==='hue'?hueOf(g[1]):null,fit=g[0]==='fit'?fitOf(g[1]):null,inUse=(hue&&S.hue===g[1])||(fit&&S.fit===g[1]);
   const pic=hue?'<i class="gsw" style="background:'+hue[2]+'"></i>':(fit?'<i class="gsw" style="background:'+(fit[2].top==='accent'?'var(--accent)':fit[2].top)+';box-shadow:inset 0 -9px 0 '+fit[2].bot+'"></i>':
     '<svg class="gsv" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 2.6v5.6c0 4.4-3 8.1-7.5 9.8-4.5-1.7-7.5-5.4-7.5-9.8V5.6z"/></svg>');
-  const line=hue?'A new color for the app':(fit?'A new outfit for the figure':(r.giftXp?'You already hold the most':'It covers one missed day'));
+  const line=hue?'A new color for the app':(fit?'A new outfit for the figure':(r.giftFull?'You already hold the most':'It covers one missed day'));
   return '<div class="gift" id="rGift">'+pic+'<div><b>'+giftName(g)+' unlocked</b><span>'+line+'</span></div>'+
     (hue||fit?'<button class="btn mini" data-a="usegift"'+(inUse?' disabled':'')+'>'+(inUse?'In use':(hue?'Use it':'Wear it'))+'</button>':'')+'</div>';
 }
@@ -5459,7 +5348,6 @@ function workLine(r,days){
     SS.work=[reps,secs,Math.max(1,Math.round((Date.now()-SS.t0)/60000))];
   }
   const w=SS.work,bits=[];
-  if(days){bits.push('<span><b id="xpUp">+'+(REDUCED?r.xp:0)+'</b> XP'+(r.bonus?', doubled':'')+'</span>');}
   if(!SS.r.check){
     if(w[0]){bits.push('<span><b>'+w[0]+'</b> reps</span>');}
     if(w[1]){bits.push('<span><b>'+w[1]+'</b> sec</span>');}
@@ -5907,7 +5795,7 @@ function renderPlan(){
     $('progRow').hidden=!prog;$('nwOpts').hidden=false;$('nwOpts').classList.toggle('solo',prog);$('modeBack').hidden=prog||!S.program;
     if(prog){$('tChips').innerHTML=TIMES.map(function(m){return '<button class="tchip2" data-m="'+m+'" aria-pressed="'+(m===cm)+'" aria-label="'+m+' minutes today">'+m+'</button>';}).join('');} }
   $('nwMusic').textContent=S.music==='apple'?'Apple Music':(S.music==='spotify'?'Spotify':'Choose');
-  { const x=$('todayBtn'),v='+'+xpFull(plan,c,false)+' XP';if(x.dataset.xp&&x.dataset.xp!==v){x.classList.remove('xpop');void x.offsetWidth;x.classList.add('xpop');}x.dataset.xp=v;x.classList.toggle('dbl',isBonus(c));btnLabel(); }
+  btnLabel();
   if($('tNote').innerHTML!==note){$('tNote').innerHTML=note;}
   if($('tList')){
     const cp=plan.rounds>1?' A '+ROUND_REST+'-second checkpoint follows each round.':'';
@@ -6049,7 +5937,6 @@ function dayCheck(){
 function start(hot){
   loadTester();analyticsStart();
   loadLocal();applyHue();applyTheme();
-  if(!LEAGUE_ON){const lb=$('nav').querySelector('[data-tab="league"]');if(lb){lb.hidden=true;}}
   const ev=settle(S,ymd(new Date()));if(ev){save();}
   reportCutOffWorkout();trackOpen('load');
   /* ask the browser to keep this page's storage; a browser that will not says no quietly */
@@ -6106,7 +5993,6 @@ function start(hot){
   $('session').addEventListener('click',sessionTap);
   $('buddy').addEventListener('click',function(){track('top_bar_tapped',{item:'partner',tab:TAB});sfx('tick');haptic(12);showTab('you');});
   $('chipStreak').addEventListener('click',function(){openStreak('top_bar');});
-  $('chipXp').addEventListener('click',function(){openXp('top_bar');});
   $('weekBtn').addEventListener('click',function(){openStreak('week');});
   $('tChips').addEventListener('click',function(e){
     const b=e.target.closest('[data-m]');if(!b){return;}

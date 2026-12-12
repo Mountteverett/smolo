@@ -2,7 +2,7 @@
 import { browser, open, run, still, check, finish, errors, playThrough } from './lib6.mjs';
 const URL = process.env.RUNG_URL || 'file:///home/claude/rung-web/dist-artifact/index.html';
 const L = n => ({ push: n, legs: n, core: n, cardio: n });
-const mk = (rung, extra) => Object.assign({ v: 2, placed: true, based: true, rung, xp: 640, sessions: rung, seenPlans: true, goal: 'strong', goals: ['strong'], streak: 4, best: 4, lastDone: '2026-12-06', xpByDate: { '2026-12-06': 50 }, tapHints: 5, mode: 'program', lv: L(1) }, extra || {});
+const mk = (rung, extra) => Object.assign({ v: 2, placed: true, based: true, rung, sessions: rung, seenPlans: true, goal: 'strong', goals: ['strong'], streak: 4, best: 4, lastDone: '2026-12-06', did: { '2026-12-06': 1 }, tapHints: 5, mode: 'program', lv: L(1) }, extra || {});
 const ls = page => page.evaluate(() => JSON.parse(localStorage.getItem('rung.progress.v1')));
 const YELLOW = 'rgb(255, 214, 10)';
 // every visible element that paints with the accent, except a main button, the pause sheet's go button and today's pebble
@@ -122,15 +122,15 @@ for (const [name, extra, want] of [['12 workouts, setting untouched', { sessions
 }
 // ---- 6. a save from 0.25.3 loads with nothing lost; the other stops ----
 {
-  const old = { v: 2, placed: true, based: true, rung: 23, xp: 2310, sessions: 25, streak: 9, best: 12, lastDone: '2026-12-06', xpByDate: { '2026-12-06': 80 }, char: 'rio', hue: 'red', fit: 'ember', pb: { pushup: 18, plank: 75 }, goal: 'strong', goals: ['strong'], lv: { push: 2, legs: 1, core: 2, cardio: 1 }, mode: 'program', seenPlans: true, tapHints: 5 };
+  const old = { v: 2, placed: true, based: true, rung: 23, sessions: 25, streak: 9, best: 12, lastDone: '2026-12-06', xpByDate: { '2026-12-06': 80 }, char: 'rio', hue: 'red', fit: 'ember', pb: { pushup: 18, plank: 75 }, goal: 'strong', goals: ['strong'], lv: { push: 2, legs: 1, core: 2, cardio: 1 }, mode: 'program', seenPlans: true, tapHints: 5 };
   const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, viewport: { width: 390, height: 844 }, state: old });
   await run(page, 600);
   const s = await ls(page), today = await page.locator('#tab-today').innerText();
   check('A 0.25.3 save loads: streak, pebbles, bests, unlocks, partner', s.rung === 23 && s.streak === 9 && s.best === 12 && s.pb.pushup === 18 && s.pb.plank === 75 && s.hue === 'red' && s.fit === 'ember' && s.char === 'rio' && /Pebble 24/.test(today) && /Stack 3/.test(today), { rung: s.rung, streak: s.streak, pb: s.pb, hue: s.hue, fit: s.fit, char: s.char });
   check('A returning person keeps the phone’s light or dark setting', (await page.evaluate(() => document.documentElement.dataset.theme || '')) === '' && (s.theme === undefined || s.theme === 'auto'));
   for (const [tab, name] of [['ladder', 'Trail'], ['stats', 'Stats'], ['you', 'You']]) { await page.locator('#nav [data-tab="' + tab + '"]').click(); await run(page, 500); await audit(page, name); }
-  check('The League tab is hidden', await page.evaluate(() => document.querySelector('#nav [data-tab="league"]').hidden));
-  check('XP shows in Stats', /XP/.test(await page.locator('#tab-stats').innerText()));
+  check('There is no League tab and no league screen', await page.evaluate(() => !document.querySelector('#nav [data-tab="league"]') && !document.getElementById('tab-league')));
+  check('No XP in Stats either (build order version 4: no XP anywhere)', !/XP/.test(await page.locator('#tab-stats').innerText()));
   await page.locator('#nav [data-tab="today"]').click(); await run(page, 400);
   await page.locator('#smolo').click(); await run(page, 600); await page.locator('#session [data-a="start"]').click(); await run(page, 6000);
   await audit(page, 'A move in progress');
@@ -139,7 +139,7 @@ for (const [name, extra, want] of [['12 workouts, setting untouched', { sessions
 }
 // ---- 6b. an old RUNG1 backup code still loads, and a new code starts with SMOLO1 ----
 {
-  const old = { v: 2, placed: true, based: true, rung: 31, xp: 3100, sessions: 33, streak: 6, best: 14, lastDone: '2026-12-06', xpByDate: { '2026-12-06': 80 }, char: 'kit', hue: 'pink', fit: 'team', pb: { pushup: 21 }, goal: 'lean', goals: ['lean'], lv: { push: 2, legs: 2, core: 1, cardio: 1 }, mode: 'program', seenPlans: true };
+  const old = { v: 2, placed: true, based: true, rung: 31, sessions: 33, streak: 6, best: 14, lastDone: '2026-12-06', xpByDate: { '2026-12-06': 80 }, char: 'kit', hue: 'pink', fit: 'team', pb: { pushup: 21 }, goal: 'lean', goals: ['lean'], lv: { push: 2, legs: 2, core: 1, cardio: 1 }, mode: 'program', seenPlans: true };
   const code = 'RUNG1.' + Buffer.from(JSON.stringify(old), 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, viewport: { width: 390, height: 844 }, state: mk(2) });
   await ctx.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
