@@ -1,9 +1,9 @@
 # Cut Smolo's two families down to the characters the app shows and write them to fonts/. build.mjs puts them inside the page.
-# Barlow 500/600/700 (words), Big Shoulders Display 700/900 (numerals). Both are SIL Open Font License; the license files sit beside them.
+# Barlow 500/700 (words), Big Shoulders Display 900 (numerals). Both are SIL Open Font License; the license files sit beside them.
 import subprocess,os,shutil
 SRC=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','tests','node_modules','@fontsource')   # run from app/
 uni='U+0020-007E,U+00A0,U+00B0,U+00B7,U+00BD,U+00D7,U+2013,U+2014,U+2018,U+2019,U+201C,U+201D,U+2026,U+2032,U+2033'
-jobs=[('barlow','barlow-latin-%d-normal.woff2',[500,600,700],'barlow-%d.woff2'),('big-shoulders-display','big-shoulders-display-latin-%d-normal.woff2',[700,900],'bigshoulders-%d.woff2')]
+jobs=[('barlow','barlow-latin-%d-normal.woff2',[500,700],'barlow-%d.woff2'),('big-shoulders-display','big-shoulders-display-latin-%d-normal.woff2',[900],'bigshoulders-%d.woff2')]
 for pkg,pat,ws,out in jobs:
     for w in ws:
         src=os.path.join(SRC,pkg,'files',pat%w); dst=os.path.join('fonts',out%w)
@@ -28,4 +28,4 @@ def add_tnum(path):
         glyf[n+'.tf']=g; hm[n+'.tf']=(W,lsb+dx)
     addOpenTypeFeaturesFromString(f,'feature tnum { '+' '.join('sub %s by %s.tf;'%(n,n) for n in names)+' } tnum;')
     f.flavor='woff2'; f.save(path); print(path,'tnum width',W,os.path.getsize(path))
-for w in (700,900): add_tnum('fonts/bigshoulders-%d.woff2'%w)
+for w in (900,): add_tnum('fonts/bigshoulders-%d.woff2'%w)

@@ -144,8 +144,8 @@ try {
   { const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, viewport: { width: 320, height: 568 }, state: Object.assign({}, base, { streak: 0, best: 6, lastDone: '2026-12-01', did: {} }) });
     await run(page, 400);
     await page.locator('#chipStreak').click(); await run(page, 700); await still(page, 300);
-    const sw = await page.evaluate(() => { const s = document.querySelector('#scrim .sw'), last = s.lastElementChild; last.scrollIntoView(false); return { ember: !!s.querySelector('.sw-flame .ember'), lit: !!s.querySelector('.sw-flame.lit'), line: s.querySelector('.sw-line').textContent, lastIn: last.getBoundingClientRect().bottom <= innerHeight + 1 }; });
-    check('with no streak the flame is out, an ember in it, and the sheet says what lights it; on a short phone its last line can be reached', sw.ember && !sw.lit && /You reached 6 days before\. Light it again today\./.test(sw.line) && sw.lastIn, sw);
+    const sw = await page.evaluate(() => { const s = document.querySelector('#scrim .sw'), last = s.lastElementChild; last.scrollIntoView(false); return { flame: !!document.querySelector('[class*="flame"]'), chip: document.getElementById('chipStreak').className, stones: getComputedStyle(document.querySelector('#chipStreak svg')).fill, line: s.querySelector('.sw-line').textContent, lastIn: last.getBoundingClientRect().bottom <= innerHeight + 1 }; });
+    check('with no streak the chip\'s three stones are rail, nothing is named flame, and the sheet says how to start again; on a short phone its last line can be reached', !sw.flame && sw.chip === 'chip streak' && sw.stones === 'rgb(183, 185, 179)' && /You reached 6 days before\. Start again today\./.test(sw.line) && sw.lastIn, sw);
     await ctx.close(); }
   { const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, time: '2026-12-09T19:05:00', state: Object.assign({}, base, { days: 7, saves: 0, streak: 9, best: 9, lastDone: '2026-12-07', did: { '2026-12-07': 1 } }) });
     await run(page, 600);
@@ -153,7 +153,7 @@ try {
     await tab(page, 'you');
     const row = await page.locator('#you [data-a="repair"]').count(), txt = row ? await page.locator('#you [data-a="repair"]').innerText() : '';
     await page.locator('#you [data-a="repair"]').click(); await run(page, 500);
-    check('a streak that ended yesterday can be brought back from You', row === 1 && /Your 9-day streak ended/.test(txt) && await kind(page) === 'repair', [row, txt]);
+    check('a streak that ended yesterday can be brought back from You', row === 1 && /Your 9-day streak can come back/.test(txt) && /See how/.test(txt) && await kind(page) === 'repair', [row, txt]);
     await ctx.close(); }
   // ---------- a barbell on the figure ----------
   { const { ctx, page } = await open(URL, { kept: true, state: Object.assign({}, base, { pebbles: 40, sessions: 40, lv: L(2), mode: 'custom', tune: { mins: 15, focus: 'full', gear: 'gym', style: 'strength', seed: 0 } }) });

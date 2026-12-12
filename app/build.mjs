@@ -52,8 +52,7 @@ const escapeForScript = value => JSON.stringify(String(value)).slice(1, -1).repl
 let filled = 0;
 // The two font families ship inside the page (design rules: fonts fetched from another company's server fail offline and on hosts that block
 // outside requests). fonts/ holds them cut down to the characters the app shows; tools/fonts.py makes those files.
-const FACES = [['Barlow', 500, 'barlow-500.woff2'], ['Barlow', 600, 'barlow-600.woff2'], ['Barlow', 700, 'barlow-700.woff2'],
-  ['Big Shoulders Display', 700, 'bigshoulders-700.woff2'], ['Big Shoulders Display', 900, 'bigshoulders-900.woff2']];
+const FACES = [['Barlow', 500, 'barlow-500.woff2'], ['Barlow', 700, 'barlow-700.woff2'], ['Big Shoulders Display', 900, 'bigshoulders-900.woff2']];
 const fontCss = FACES.map(([family, weight, file]) => '@font-face{font-family:"' + family + '";font-style:normal;font-weight:' + weight + ';font-display:block;src:url(data:font/woff2;base64,' +
   readFileSync(join(root, 'fonts', file)).toString('base64') + ') format("woff2")}').join('\n');
 let fonts = 0;
@@ -71,10 +70,12 @@ const siteHead = ['<link rel="manifest" href="manifest.webmanifest">', '<link re
   '<meta property="og:type" content="website">', '<meta property="og:url" content="' + SITE_URL + '">',
   '<meta property="og:title" content="Smolo. Three minutes. That\'s the whole workout.">',
   '<meta property="og:description" content="For people starting again. Rest days keep your streak. Nothing to download.">',
-  '<meta property="og:image" content="' + SITE_URL + 'icons/icon-1024.png">', '<meta name="twitter:card" content="summary">'].join('\n');
-let heads = 0;
-const page = html.replace('<!--%SITE_HEAD%-->', () => { heads++; return off ? '' : siteHead; });
-if (heads !== 1) { console.error('build: the site head placeholder is missing from src/index.html.'); process.exit(1); }
+  '<meta property="og:image" content="' + SITE_URL + 'icons/icon-1024.png">', '<meta name="twitter:card" content="summary">',
+  '<meta name="apple-mobile-web-app-title" content="Smolo">'].join('\n');   // the Home Screen keeps the short name; the tab and the preview carry the line
+let heads = 0, titles = 0;
+const page = html.replace('<!--%SITE_HEAD%-->', () => { heads++; return off ? '' : siteHead; })
+  .replace('<title>Smolo</title>', m => { titles++; return off ? m : '<title>Smolo. Three minutes. That\'s the whole workout.</title>'; });
+if (heads !== 1 || titles !== 1) { console.error('build: the site head placeholder or the <title> is missing from src/index.html.'); process.exit(1); }
 const outDir = join(root, off ? 'dist-artifact' : 'dist');
 mkdirSync(outDir, {recursive: true});
 writeFileSync(join(outDir, 'index.html'), page);

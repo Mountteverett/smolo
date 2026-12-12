@@ -38,7 +38,7 @@ const movesSheet = async page => { await page.locator('#mixBtn').click(); await 
         if (p.rounds === 3 && secs(p) > 1200) bad.push(tag + ' three rounds past 20 minutes');
         if (p.rounds === 2 && want === 3) { const three = secs(p) + (secs(p) - C.stepSeconds(p.steps[0]) - 10) / 2 + 20; if (three <= 1200) bad.push(tag + ' cut to two rounds though three would fit: ' + three); }
       }
-      if (p.mins !== Math.max(2, Math.round(secs(p) / 60))) bad.push(tag + ' minutes ' + p.mins + ' for ' + secs(p) + ' s');
+      { const run = C.runSecs(p, st); if (run > p.mins * 60 + (p.mins === 3 ? 0 : 10) || run <= (p.mins - 1) * 60 - 10) bad.push(tag + ' minutes ' + p.mins + ' for ' + run + ' s'); }   // 0.27.0: a pick names its minutes on the clock, rounded up
       if (p.mins !== C.estMinutes(R, I, st, T)) bad.push(tag + ' estimate differs from the plan');
       maxMin = Math.max(maxMin, p.mins);
     }

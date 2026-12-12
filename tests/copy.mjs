@@ -75,7 +75,7 @@ try {
   const generic = texts.map(x => [x, hit(FAIL, x)]).filter(p => p[1].length);
   check('none of the words that mark a generic draft (the dated list in the writing rules)', generic.length === 0, generic.slice(0, 12).map(p => p[1].join('+') + ': ' + show([p[0]])[0]));
   // one name per thing: the retired names. Only names that can mean nothing else in this app are listed; the rest need a person.
-  const RETIRED = ['session', 'sessions', 'routine', 'exercise', 'exercises', 'drill', 'tier', 'milestone', 'coach’s pick', 'the coach’s moves', 'buddy', 'climber', 'avatar', 'days in a row', 'daily streak', 'streak freeze', 'streak repair', 'max set', 'max sets', 'burnout', 'assessment', 'personal record', 'this device', 'you page', 'your page', 'tap when you’re done', 'intensity level',
+  const RETIRED = ['flame', 'fire', 'burn', 'session', 'sessions', 'routine', 'exercise', 'exercises', 'drill', 'tier', 'milestone', 'coach’s pick', 'the coach’s moves', 'buddy', 'climber', 'avatar', 'days in a row', 'daily streak', 'streak freeze', 'streak repair', 'max set', 'max sets', 'burnout', 'assessment', 'personal record', 'this device', 'you page', 'your page', 'tap when you’re done', 'intensity level',
     // added in version 2 of the rules (Dec 12): the term list's "Never" column, where the word has no honest use in this app.
     // Left to a person: earn and collect (a perfect week earns a streak save), restore (a backup code is restored), playlist (a playlist on Spotify), check, plan, level, course, map, path, record, break.
     'mascot', 'trainer', 'token', 'tower', 'repair', 'freeze', 'shield', 'skin', 'costume', 'challenge', 'circuit', 'personal best', 'personal bests', 'smolo does', 'smolo holds', 'rung’s pick'];

@@ -39,7 +39,7 @@ try {
     cdp = await finger(page, 195, s0.top + 14, 150);
     const gone = await sheet(page), g1 = await ghost(page); await still(page, 150); const g2 = await ghost(page);
     check('pulled past the mark, the sheet closes', gone.open === false, gone);
-    check('it leaves from where the finger left it and slides on down, at full strength, while only the backdrop fades', g1 && g1.anim === 'sheetout' && g1.ms === '0.3s' && g1.pull === '150.0px' && g1.opacity === '1' && g1.gOpacity === '1' && g1.backdrop === 'fadeout' && g1.taps === 'none' && g1.ids === 0 && g2 && g2.ty > 150 + 0.5 * g1.h, { g1, g2 });
+    check('it leaves from where the finger left it and slides on down, at full strength, while only the backdrop fades', g1 && g1.anim === 'sheetout' && g1.ms === '0.28s' && g1.pull === '150.0px' && g1.opacity === '1' && g1.gOpacity === '1' && g1.backdrop === 'fadeout' && g1.taps === 'none' && g1.ids === 0 && g2 && g2.ty > 150 + 0.5 * g1.h, { g1, g2 });
     await still(page, 250); await run(page, 400);
     check('then the leaving copy is gone', (await ghost(page)) === null);
     // a flick: short but fast

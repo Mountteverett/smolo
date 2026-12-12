@@ -29,7 +29,8 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
     for (const rung of [1, 4, 11, 16, 19]) for (const lv of [0, 2, 3]) for (const w of C.ENDS) for (const c of C.ENDS) for (const mins of [0, 5, 15]) {
       const p = P(rung, lv, { warm: w, cool: c }, { tune: { mins } }), tag = 'r' + rung + ' L' + lv + ' w' + w + ' c' + c + ' m' + mins; n++;
       const warm = p.steps.filter(x => x.part === 'warm'), cool = p.steps.filter(x => x.part === 'cool'), blocks = C.END_BLOCKS;
-      if (c ? cool.length !== blocks[c].length || cool.some((x, i) => x.amt !== blocks[c][i] || x.kind !== 'time' || !C.STRETCH[x.id] || x.id === 'calfst' || (x.sides && x.amt < 40)) : cool.length) bad.push(tag + ' cool-down ' + shape(p));
+      const promised = rung === 1 && w === 30 && c <= 30 && p.kind === 'pick';   // 0.27.0: the first workout leaves out its default cool-down to keep the promise
+      if (c && !promised ? cool.length !== blocks[c].length || cool.some((x, i) => x.amt !== blocks[c][i] || x.kind !== 'time' || !C.STRETCH[x.id] || x.id === 'calfst' || (x.sides && x.amt < 40)) : cool.length) bad.push(tag + ' cool-down ' + shape(p));
       if (new Set(cool.map(x => x.id)).size !== cool.length) bad.push(tag + ' repeats a stretch');
       if (w > 30 ? warm.length !== blocks[w].length || warm.some((x, i) => x.amt !== blocks[w][i]) : warm.length) bad.push(tag + ' warm-up ' + shape(p));
       if (p.cool !== cool.length) bad.push(tag + ' cool count');
@@ -50,7 +51,7 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
       norm: [C.normalize({ goal: 'lean' }).goal, C.normalize({ goal: 'rich' }).goal, C.normalize({ prep: { warm: 120, cool: 45 } }).prep, C.normalize({ pins: ['plank', 'x', 'pushup'] }).pins, C.normalize({ cheer: false }).cheer, C.fresh().prep, C.fresh().goal] };
   });
   check('rules: ' + r.n + ' plans across every warm-up and cool-down length keep their shape and land on the dial', r.badN === 0, r.bad);
-  check('rules: short and short is the rung as written plus one 30-second stretch, about 4 minutes', /^\.:march:30 \.:squat:8 \.:incline:6 \.:bridge:10 \.:plank:15 C:[a-z]+:30$/.test(r.d) && r.dSum.join() === '4,5,0,1', [r.d, r.dSum]);
+  check('rules: short and short is the rung as written with the cool-down left out, three minutes: the first workout keeps the promise', /^\.:march:30 \.:squat:8 \.:incline:6 \.:bridge:10 \.:plank:15$/.test(r.d) && r.dSum.join() === '3,5,0,0', [r.d, r.dSum]);
   check('rules: none and none drops the rung’s own warm-up: four moves', r.none === '.:squat:8 .:incline:6 .:bridge:10 .:plank:15', r.none);
   check('rules: five minutes each way is five one-minute blocks either side of the four moves', r.long[0] === 'march60,catcow60,jacks60,deepsquat60,downdog60' && r.long[1] === 4 && r.long[2] === 5 && r.long[3] >= 13, r.long);
   check('rules: a circuit keeps its ends outside the rounds, the same every time it is drawn', /^W:\w+:30 W:\w+:30 1:.* 2:\S+ C:\w+:40s? C:\w+:40s? C:\w+:40s?$/.test(r.mid) && r.midSame, r.mid);
@@ -177,7 +178,7 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
   await page.locator('#nav [data-tab="you"]').click(); await run(page, 100);
   y = await rows();
   check('star again to stop; a reps best reads as a best set', /^12 Push-ups, best set\* \| – Wall sit, no best yet\* \| \d/.test(y.tiles) || /^– Wall sit, no best yet\* \| 12 Push-ups, best set\* \| \d/.test(y.tiles), y.tiles);
-  check('Settings show the goal, the lengths and encouragement', /Your goal=Build a habit/.test(y.set) && /Warm-up and cool-down=30 sec, none/.test(y.set) && /Encouragement=On \| Count my reps=(On|Off) \| Vibration=On/.test(y.set), y.set);
+  check('Settings show the goal, the lengths and encouragement', /Your goal=Build a habit/.test(y.set) && /Warm-up and cool-down=30 sec, none/.test(y.set) && /Encouragement=On \| Count my reps=(On|Off) \| Haptics=On/.test(y.set), y.set);
   await page.locator('#you [data-a="goal"]').click(); await run(page, 100);
   // 0.25.2: the sheet takes any number of reasons and stays open. To change the lead: take the old one back, pick the new one, Done.
   await page.locator('#scrim [data-goal="habit"]').click(); await run(page, 100); await page.locator('#scrim [data-goal="lean"]').click(); await run(page, 100);
@@ -229,7 +230,7 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
   const one = await open(URL, { follow: true, prep: true, viewport: { width: 320, height: 568 }, state: Object.assign({}, base, { pebbles: 0, lv: L(0) }) });
   await one.page.locator('#todayBtn').click(); await run(one.page, 300);
   t = await trail(one.page);
-  check('with one pass the trail counts the moves, and fits a small phone', t.parts === 'Move 1[C....] *' && t.eye === 'Move 1 of 5' && t.fits, t);
+  check('with one pass the trail counts the moves, and fits a small phone (the first workout has no cool-down: it keeps the promise)', t.parts === 'Move 1[C....]' && t.eye === 'Move 1 of 5' && t.fits, t);
   await one.ctx.close();
   const chk = await open(URL, { state: Object.assign({}, base, { pebbles: 4, lv: L(1) }) });
   await chk.page.locator('#nav [data-tab="stats"]').click(); await run(chk.page, 100);
@@ -254,7 +255,7 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
   const r = await playThrough(page); if (r === 'feelsave') { await page.locator('#session [data-a="feelsave"]').click(); await run(page, 600); }
   await run(page, 1200);
   const rw = await page.evaluate(() => { const q = s => document.querySelector('#session ' + s); return { hero: q('#rHero').textContent, big: getComputedStyle(q('#rHero b')).fontSize, xp: !!q('#xpUp') || /XP/.test(q('#sBody').innerText), note: q('.cue').textContent, btn: q('[data-a="close"]').textContent }; });
-  check('the reward says which pebble dropped and shows no XP; the first one says thanks', rw.hero === 'Pebble 1 dropped' && rw.xp === false && /^Thanks for starting\. Tomorrow: .+, about \d+ min\. 4 pebbles to Red\.$/.test(rw.note) && rw.btn === 'Done', rw);
+  check('the reward says which pebble dropped and shows no XP; the first one says thanks', rw.hero === 'Pebble 1 dropped' && rw.xp === false && /^Thanks for starting\. Next: .+, about \d+ min\. 4 pebbles to Red\.$/.test(rw.note) && rw.btn === 'Done', rw);
   await page.locator('#session [data-aim="7"]').click(); await run(page, 150);
   check('a streak goal picked on the reward shows on the streak line at once: "1-day streak of 7"', (await page.locator('#session .rw-streak').innerText()).replace(/\s+/g, ' ') === '1-day streak of 7', await page.locator('#session .rw-streak').innerText());
   await page.locator('#session [data-a="close"]').click(); await run(page, 500);

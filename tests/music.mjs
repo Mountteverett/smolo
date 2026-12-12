@@ -61,7 +61,7 @@ const TABLE = {
   s = await sheet(page);
   const after = await page.evaluate(() => [navigator.audioSession.type, window.SmoloCore.sfxLog().slice(-1)[0]]);
   check('picking Intense moves the choice, keeps the mark on the match, and re-points both links', s.moods === 'Calm Steady Upbeat* Intense+' && s.links[0].href.endsWith(TABLE.spotify.allout[0]) && s.links[0].line === '“Beast Mode” playlist' && s.links[1].href.endsWith(TABLE.apple.allout[0]) && s.links[1].line === '“Latest HIITs” playlist' && s.why === 'Upbeat fits a legs workout.', s);
-  check('the pick ticks, and Smolo’s sounds are declared ambient so they mix with a music app', after[1] === 'tick' && before[0] === 'auto' && after[0] === 'ambient', [before, after]);
+  check('the pick is silent (brand system: picks make no sound), and Smolo’s sounds are declared ambient so they mix with a music app', after[1] !== 'tick' && after[1] !== 'notch' && before[0] === 'auto' && after[0] === 'ambient', [before, after]);
   await page.locator('#scrim .mood[data-mood="upbeat"]').click(); await run(page, 60);
   const [pop] = await Promise.all([ctx.waitForEvent('page'), page.locator('#scrim a[data-svc="apple"]').click()]);
   await pop.waitForLoadState();

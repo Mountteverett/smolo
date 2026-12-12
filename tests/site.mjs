@@ -40,7 +40,7 @@ const quiet = ctx => ctx.addInitScript(() => { try { if (!localStorage.getItem('
   const man = JSON.parse(fs.readFileSync(path.join(DIST, 'manifest.webmanifest'), 'utf8')), sw = fs.readFileSync(path.join(DIST, 'sw.js'), 'utf8');
   const ver = /APP_VERSION='([^']+)'/.exec(web)[1];
   check('both builds let the page reach the screen edges, so safe-area padding can keep it clear of the notch and the home bar', /viewport-fit=cover/.test(art) && /viewport-fit=cover/.test(web) && /env\(safe-area-inset-top\)/.test(web));
-  check('the web build names its manifest, Home Screen icon and link preview; the Claude build names none of them', /rel="manifest"/.test(web) && /apple-touch-icon/.test(web) && /og:title" content="Smolo\. Three minutes\. That's the whole workout\."/.test(web) && !/rel="manifest"|og:title|apple-touch-icon|SITE_HEAD/.test(art));
+  check('the web build names its manifest, Home Screen icon and link preview; the Claude build names none of them', /rel="manifest"/.test(web) && /apple-touch-icon/.test(web) && /<title>Smolo\. Three minutes\. That's the whole workout\.<\/title>/.test(web) && /apple-mobile-web-app-title" content="Smolo"/.test(web) && /og:title" content="Smolo\. Three minutes\. That's the whole workout\."/.test(web) && !/rel="manifest"|og:title|apple-touch-icon|SITE_HEAD/.test(art));
   check('the manifest opens Smolo standalone from its own folder, with its icons beside it', man.name === 'Smolo' && man.display === 'standalone' && man.start_url === './' && man.icons.every(i => fs.existsSync(path.join(DIST, i.src))), man);
   check('the service worker carries the release in its cache name, so a new release replaces the old copy', sw.includes("'smolo-" + ver + "'") && !sw.includes('%VERSION%'), ver);
 }
@@ -77,7 +77,7 @@ const quiet = ctx => ctx.addInitScript(() => { try { if (!localStorage.getItem('
   await ctx.setOffline(true);
   await page.reload(); await still(page, 300);
   const off = await page.evaluate(() => ({ title: document.title, app: !!document.getElementById('app'), pebbles: JSON.parse(localStorage.getItem('smolo.progress.v1')).pebbles }));
-  check('after one visit the page opens with the network off, progress intact', ready && controlled && off.title === 'Smolo' && off.app && off.pebbles === 1, [ready, controlled, off]);
+  check('after one visit the page opens with the network off, progress intact', ready && controlled && off.title === 'Smolo. Three minutes. That\'s the whole workout.' && off.app && off.pebbles === 1, [ready, controlled, off]);
   await ctx.setOffline(false); await ctx.close();
 }
 {
@@ -88,18 +88,35 @@ const quiet = ctx => ctx.addInitScript(() => { try { if (!localStorage.getItem('
 }
 
 // ---------- the Home Screen sheet: once, on the open after a first workout ----------
+const iphone = ctx => quiet(ctx).then(() => ctx.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1', configurable: true }); }));
+const android = ctx => quiet(ctx).then(() => ctx.addInitScript(() => { document.addEventListener('DOMContentLoaded', () => { const e = new Event('beforeinstallprompt'); e.prompt = () => { window.__prompted = true; }; e.userChoice = Promise.resolve({ outcome: 'accepted' }); window.dispatchEvent(e); }); }));
 {
-  const { ctx, page } = await open(SITE, { state: done, setup: quiet });
+  const { ctx, page } = await open(SITE, { state: done, setup: iphone });
   await run(page, 1700);
   const k = await sheetKind(page), txt = await page.evaluate(() => document.getElementById('scrim').innerText.replace(/\n+/g, ' | '));
-  check('on the open after a first workout, in a browser tab, the sheet says how to put Smolo on the Home Screen', k === 'home' && /Add Smolo to your Home Screen/.test(txt) && /tap Share, then Add to Home Screen/.test(txt), txt);
-  await page.locator('#scrim [data-a="x"]').click(); await run(page, 500);
+  check('on an iPhone, on the open after a first workout, the sheet says where Safari keeps the button', k === 'home' && txt === 'Keep Smolo on your home screen | Tap the Share button, then Add to Home Screen. | Got it | Not now', txt);
+  await page.locator('#scrim .link[data-a="x"]').click(); await run(page, 500);
   await page.reload(); await run(page, 1700);
   check('it shows once: the next open has no sheet', await sheetKind(page) === '' && await page.evaluate(() => JSON.parse(localStorage.getItem('smolo.progress.v1')).homeAsked === true));
   await ctx.close();
 }
 {
-  const { ctx, page } = await open(SITE, { follow: true, setup: quiet });
+  const { ctx, page } = await open(SITE, { state: done, setup: android });
+  await run(page, 1700);
+  const txt = await page.evaluate(() => document.getElementById('scrim').innerText.replace(/\n+/g, ' | '));
+  check('a browser with its own install prompt gets a button for it', txt === 'Keep Smolo on your home screen | It opens like an app, even offline. | Add to Home Screen | Not now', txt);
+  await page.locator('#scrim [data-a="install"]').click(); await run(page, 300);
+  check('and the button opens that prompt', await page.evaluate(() => window.__prompted === true));
+  await ctx.close();
+}
+{
+  const { ctx, page } = await open(SITE, { state: done, setup: quiet });
+  await run(page, 1700);
+  check('a browser that can do neither gets no sheet', await sheetKind(page) !== 'home');
+  await ctx.close();
+}
+{
+  const { ctx, page } = await open(SITE, { follow: true, setup: iphone });
   await run(page, 1700);
   check('a first open never gets it (the promise comes first)', await sheetKind(page) !== 'home');
   await ctx.close();

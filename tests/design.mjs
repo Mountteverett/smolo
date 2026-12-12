@@ -27,7 +27,7 @@ const uniq = a => [...new Set(a)];
 try {
   // ---------- type ----------
   const faces = [...dist.matchAll(/@font-face\{font-family:"([^"]+)";font-style:normal;font-weight:(\d+);font-display:block;src:url\(data:font\/woff2;base64,/g)].map(m => m[1] + ' ' + m[2]);
-  check('type: the two families ship inside the file, five weights, nothing fetched from a font server', faces.join() === 'Barlow 500,Barlow 600,Barlow 700,Big Shoulders Display 700,Big Shoulders Display 900' && !/fonts\.googleapis|fonts\.gstatic|@import/.test(dist) && !/<link[^>]+stylesheet/.test(dist), faces);
+  check('type: the two families ship inside the file, three weights, nothing fetched from a font server', faces.join() === 'Barlow 500,Barlow 700,Big Shoulders Display 900' && !/fonts\.googleapis|fonts\.gstatic|@import/.test(dist) && !/<link[^>]+stylesheet/.test(dist), faces);
   const stacks = (css.match(/--(?:display|body):[^;]+/g) || []).join(' '), fonts = uniq([...css.matchAll(/(?:^|[;{\s])font:([^;}]+)/g)].map(m => m[1].trim())).filter(v => !/(var\(--display\)|var\(--body\)|^inherit)$/.test(v));
   check('type: no banned face anywhere, and no third family: every font is one of the two stacks', !/\b(Inter|Roboto|Geist|Space Grotesk|Arial)\b/.test(css) && /"Big Shoulders Display"/.test(stacks) && /"Barlow"/.test(stacks) && !/font-family:/.test(rules) && !/monospace|system-ui|cursive/.test(css) && fonts.length === 0, { stacks, fonts });
   const smallCss = [...css.matchAll(/([^{}]*)\{[^{}]*?font(?:-size)?:[^;}]*?\b(\d+(?:\.\d+)?)px/g)].filter(m => parseFloat(m[2]) < 13 && !ALLOW.svgUnits.some(r => r.test(m[1]))).map(m => m[1].trim().slice(-40) + ' ' + m[2]);
@@ -56,7 +56,8 @@ try {
   const layoutProps = /^(width|height|min-width|min-height|max-width|max-height|margin|padding|left|right|top|bottom|inset)(-|$)/, tprops = uniq([...css.matchAll(/transition(?:-property)?:([^;}]+)/g)].flatMap(m => m[1].split(',').map(p => p.trim().split(/\s+/)[0]))).filter(p => layoutProps.test(p));
   const kf = [...css.matchAll(/@keyframes\s+([\w-]+)\s*\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g)].filter(m => /(?:^|[;{\s])(width|height|margin(?:-\w+)?|padding(?:-\w+)?|left|right|top|bottom)\s*:/.test(m[2])).map(m => m[1]);
   check('motion: nothing animates width, height, margin, padding or position offsets', tprops.length === 0 && kf.length === 0, { tprops, kf });
-  check('motion: linear only on loops and on bars that track time', (css.match(/[^{};]*\blinear\b[^;}]*/g) || []).every(m => /infinite|gradient/.test(m)), (css.match(/[^{};]*\blinear\b[^;}]*/g) || []).filter(m => !/infinite|gradient/.test(m)).slice(0, 4));
+  // the pebble drop and the opening's drop set their curves per keyframe (the brand system: a fall, then ease), so their own timing is linear
+  check('motion: linear only on loops, on bars that track time, and on the two drops whose keyframes carry their curves', (css.match(/[^{};]*\blinear\b[^;}]*/g) || []).every(m => /infinite|gradient|\b(pldrop|introdrop)\b/.test(m)), (css.match(/[^{};]*\blinear\b[^;}]*/g) || []).filter(m => !/infinite|gradient|\b(pldrop|introdrop)\b/.test(m)).slice(0, 4));
 
   // ---------- every screen, light and dark ----------
   const acc = newAcc(); await tour(URL, acc, {}); await tour(URL, acc, { dark: true });
@@ -73,7 +74,7 @@ try {
   const tiny = texts.filter(t => t.fs < 12.99).map(t => t.fs + 'px ' + t.d + ' "' + t.t + '" @' + t.stop);
   check('no text on any screen is under 13px', tiny.length === 0, tiny.slice(0, 8));
   const fams = uniq(texts.map(t => t.fam)).sort(), wts = uniq(texts.map(t => t.fam + ' ' + t.w)).sort();
-  check('only the two families reach the screen, in the five weights that ship', fams.join() === 'Barlow,Big Shoulders Display' && wts.every(w => ['Barlow 500', 'Barlow 600', 'Barlow 700', 'Big Shoulders Display 700', 'Big Shoulders Display 900'].includes(w)), { fams, wts });
+  check('only the two families reach the screen, in the three weights that ship', fams.join() === 'Barlow,Big Shoulders Display' && wts.every(w => ['Barlow 500', 'Barlow 700', 'Big Shoulders Display 900'].includes(w)), { fams, wts });
   check('no emoji in interface text', acc.emoji.size === 0, [...acc.emoji.values()].slice(0, 6));
 
   // ---------- digits hold their width ----------

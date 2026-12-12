@@ -9,7 +9,7 @@ The whole app is one HTML file. It is published as a Claude artifact: https://cl
 ```
 app/src/index.html    the app: markup, styles and script in one file
 app/build.mjs         puts the fonts inside the page and writes the two builds
-app/fonts/            the two families, cut down to the characters the app shows
+app/fonts/            Barlow 500 and 700, Big Shoulders Display 900, cut down to the characters the app shows
 app/icons/            the app icon at each size
 app/site/             the web build's own files: manifest.webmanifest and sw.js (the offline copy)
 app/tools/            cover.py (coverage report), dead.py (names nothing uses), fonts.py (recuts fonts/), pages.sh (publishes to GitHub Pages)
@@ -43,6 +43,8 @@ The suites drive Chrome at `/usr/bin/google-chrome`. `wk6` and `wk9` drive WebKi
 
 Done means the whole suite is green in one run on the exact file to be published. No skipped suite, no known failure.
 
+Two suites hold the standards set in December 2026: `brand.mjs` (the brand system: type tokens, weights, line heights, motion tokens and curves, presses, loops, the pebble drop, Smolo's blink, reduced motion, the streak without a flame) and `promise.mjs` (no workout runs past the length it names by more than 10 seconds, a 3-minute one runs 180 seconds at most, and a first open's first workout is timed on the clock).
+
 ## Coverage
 
 ```
@@ -63,6 +65,12 @@ The full run on Dec 12 (27 suites, 919 checks) left 15 small functions, 2 blocks
 - **Placeholders replaced before use**: `remoteReadyDone`, and the no-op `runFig` returns when there is no figure or nowhere to draw it.
 - **Rare input or timing**: Enter in the tester name field (the suite taps Join), a question's sliding copy removed when a second answer lands before the first slide ends, and the window losing focus mid-drag.
 - **The Claude host's hot reload** (`hotApi.snapshot`): only when Claude reloads the page in place.
+
+## How long a workout takes
+
+`runSecs(plan, st)` is the workout on the clock: a 3-second count-in before each move, the move at the person's own pace (each figure's rep time), and the rest after it (a round's breather at a checkpoint). It matched the clock within 5 seconds on every workout measured in December 2026. Every plan is held to its length with `fitTo`: the cool-down goes first, then every move a little shorter (a quarter at most), then the last round, then the last move. The program's pick names its minutes rounded up; the time dial's rest notch is the shortest length that holds it. The program's first workout is held to 172 seconds because the promise names three minutes.
+
+The generators that fill a length (`pickRounds`, `mixRounds`, `stretchSteps`) still count a move with `stepSeconds`, a rough 2.6 seconds a rep. So a dial workout never runs long, but an upper-body mix at the lowest intensity can fall up to 15 percent short. Filling on `runSecs` is the next job here.
 
 ## The December bridge
 

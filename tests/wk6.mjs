@@ -48,7 +48,7 @@ try {
   await run(page, 600); await page.locator('#scrim [data-a="later"]').tap(); await run(page, 60);
   { const pile = await page.locator('#pileBox .pile').isVisible(), hid = !(await page.locator('#console').isVisible()); await page.locator('#modeBtn').tap(); await run(page, 150); await page.locator('#tuneRow').tap(); await run(page, 200);
     check('webkit: a newcomer sees the pile, and Adjust brings the dials', pile && hid && await page.locator('#console').isVisible()); }
-  check('webkit: Today with both dials', await val(page, 'time') === '4 min' && await val(page, 'intensity') === '5 of 11');   // a new climber's three minutes plus the short cool-down
+  check('webkit: Today with both dials', await val(page, 'time') === '3 min' && await val(page, 'intensity') === '5 of 11');   // a new climber's first workout: three minutes, the promise (0.27.0)
   console.log('switch control known to this WebKit build:', await page.evaluate(() => 'switch' in HTMLInputElement.prototype));
   await shot(page, '02-today');
   // the plus button: a finger tap lands on the label, which flips the unseen switch (the thing an iPhone ticks for) and steps the dial once

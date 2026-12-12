@@ -34,24 +34,25 @@ window.SMOLO_ENV={POSTHOG_PROJECT_TOKEN:"%POSTHOG_PROJECT_TOKEN%",POSTHOG_HOST:"
 --scrim:rgba(14,16,19,.5);--desk:#D9DAD5;--shadow:0 1px 1px rgba(21,23,28,.04),0 14px 30px -18px rgba(21,23,28,.32);--knob-shadow:drop-shadow(0 5px 6px rgba(21,23,28,.26));
 --display:"Big Shoulders Display","DIN Condensed","Avenir Next Condensed",sans-serif;
 --body:"Barlow","Avenir Next","Segoe UI","Helvetica Neue",sans-serif;
---ease:cubic-bezier(.2,.8,.2,1);--t-press:120ms;--hit:44px;color-scheme:light}
+--ease:cubic-bezier(.2,.8,.2,1);--t-press:120ms;--fs-fill:min(100cqh,220px);--fs-hero:clamp(88px,27vw,128px);--fs-head:clamp(28px,8.4vw,36px);--fs-title:22px;--fs-body:16px;--fs-small:13px;--t-quick:200ms;--t-move:280ms;--t-moment:600ms;--t-step:60ms;--t-breathe:1200ms;--spring:cubic-bezier(.3,1.4,.5,1);--ease-fall:cubic-bezier(.55,0,1,.45);--ease-loop:cubic-bezier(.45,0,.55,1);--hit:44px;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1013;--sheet:#15181C;--surface:#1A1D22;--sunk:#272B32;--ink:#F2F2EE;--mute:#A1A6AF;--line:rgba(255,255,255,.11);--rail:#3D424B;
 --knob:#262A31;--knob-hi:#3B414B;--lit:var(--accent);--go:#3CCB8C;--scrim:rgba(0,0,0,.62);--desk:#050607;--shadow:none;--knob-shadow:none;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0E1013;--sheet:#15181C;--surface:#1A1D22;--sunk:#272B32;--ink:#F2F2EE;--mute:#A1A6AF;--line:rgba(255,255,255,.11);--rail:#3D424B;
 --knob:#262A31;--knob-hi:#3B414B;--lit:var(--accent);--go:#3CCB8C;--scrim:rgba(0,0,0,.62);--desk:#050607;--shadow:none;--knob-shadow:none;color-scheme:dark}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
-body{background:var(--bg);color:var(--ink);font:500 16px/1.45 var(--body);font-synthesis:none;-webkit-font-smoothing:antialiased;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font:500 var(--fs-body)/1.45 var(--body);font-variant-numeric:tabular-nums;font-synthesis:none;-webkit-font-smoothing:antialiased;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
 b,strong{font-weight:700}
 /* Feedback: everything tappable presses in, within one press (120ms). scale is a property of its own, so it never fights a transform already on
    the element. Components with a pressed look of their own are left to it. */
 :where(button,a[href],[role="button"]){transition:scale var(--t-press) var(--ease)}
-:where(button,a[href],[role="button"]):not(.btn,.chip,.lvchip,.tile,.opt,.mood,.nwo,.k-step,.rowbtn,.mvbtn,.link):active{scale:.97}
-.tap:active>button:not(.k-step){scale:.97}
+:where(button,a[href],[role="button"]):not(.btn,.chip,.lvchip,.tile,.opt,.mood,.nwo,.k-step,.rowbtn,.mvbtn,.link):active{scale:.96}
+.tap:active>button:not(.k-step){scale:.96}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 [hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Reduced motion (0.27.0, the brand system): nothing moves, things still fade. Times shorten, springs and falls become the plain curve, every
+   moving keyframe has an opacity-only twin, and the loops stop. The press scale stays (under 4 percent, and it answers a finger). */
 
 </style>
 </head>
@@ -69,70 +70,70 @@ b,strong{font-weight:700}
 .brand{display:flex;align-items:center;flex:none;padding:4px 0}
 .brand svg{display:block;width:96px;height:24px;overflow:visible}
 /* Opening. The wordmark is the first thing on screen and the app builds in under it. A tap skips it. */
-.intro{position:absolute;inset:0;z-index:60;animation:introsafe .4s 7s both}
-.intro-bg{position:absolute;inset:0;background:var(--bg);transition:opacity .5s ease-out}
-.intro-m{position:absolute;left:calc(50% - 28px);top:calc(50% - 112px);width:224px;height:56px;overflow:visible;transform-origin:0 0;animation:introcell .3s ease-out backwards;transition:transform .8s cubic-bezier(.6,0,.2,1)}
+.intro{position:absolute;inset:0;z-index:60;animation:introsafe var(--t-move) 7s both}
+.intro-bg{position:absolute;inset:0;background:var(--bg);transition:opacity var(--t-move) var(--ease)}
+.intro-m{position:absolute;left:calc(50% - 28px);top:calc(50% - 112px);width:224px;height:56px;overflow:visible;transform-origin:0 0;animation:introcell var(--t-move) var(--ease) backwards;transition:transform var(--t-moment) var(--ease)}
 .intro.go .intro-bg{opacity:0}
-.intro.go .intro-m{transition-duration:.46s}
+.intro.go .intro-m{transition-duration:var(--t-move)}
 @keyframes introcell{from{opacity:0}to{opacity:1}}
 @keyframes introsafe{to{opacity:0;visibility:hidden}}
 @keyframes buildin{from{opacity:0}to{opacity:1}}
-.app.build .chips,.app.build .home>*,.app.build .cta,.app.build .nav,.app.build .sheet>*{animation:buildin .45s ease-out both}
-.app.build .chips{animation-delay:.06s}
-.app.build .home>:nth-child(1),.app.build .sheet>:nth-child(1){animation-delay:.1s}
-.app.build .home>:nth-child(2),.app.build .sheet>:nth-child(2){animation-delay:.15s}
-.app.build .home>:nth-child(3),.app.build .sheet>:nth-child(3){animation-delay:.2s}
-.app.build .home>:nth-child(4),.app.build .sheet>:nth-child(4){animation-delay:.25s}
-.app.build .home>:nth-child(5),.app.build .sheet>:nth-child(5){animation-delay:.3s}
-.app.build .cta{animation-delay:.4s}
-.app.build .nav{animation-delay:.45s}
-@media (prefers-reduced-motion:reduce){.intro{display:none}}
+.app.build .chips,.app.build .home>*,.app.build .cta,.app.build .nav,.app.build .sheet>*{animation:buildin var(--t-move) var(--ease) both}
+.app.build .chips{animation-delay:calc(var(--t-step) * 1)}
+.app.build .home>:nth-child(1),.app.build .sheet>:nth-child(1){animation-delay:calc(var(--t-step) * 2)}
+.app.build .home>:nth-child(2),.app.build .sheet>:nth-child(2){animation-delay:calc(var(--t-step) * 3)}
+.app.build .home>:nth-child(3),.app.build .sheet>:nth-child(3){animation-delay:calc(var(--t-step) * 4)}
+.app.build .home>:nth-child(4),.app.build .sheet>:nth-child(4){animation-delay:calc(var(--t-step) * 5)}
+.app.build .home>:nth-child(5),.app.build .sheet>:nth-child(5){animation-delay:calc(var(--t-step) * 6)}
+.app.build .cta{animation-delay:calc(var(--t-step) * 7)}
+.app.build .nav{animation-delay:calc(var(--t-step) * 8)}
+
 .chips{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;height:32px;min-width:0;clip-path:inset(-6px)}
-.chip{display:flex;align-items:baseline;gap:5px;padding:7px 12px 6px;border-radius:999px;background:var(--surface);font:600 13px/1 var(--body);color:var(--mute);transition:background .2s var(--ease)}
-.chip b{font:900 19px/1 var(--display);color:var(--ink)}
-.chip.flame{align-items:center;gap:4px;padding-left:9px}
-.chip.flame svg{width:17px;height:17px;fill:currentColor;opacity:.55}
-.chip.flame.lit svg{fill:var(--lit,var(--accent));opacity:1}
+.chip{display:flex;align-items:baseline;gap:5px;padding:7px 12px 6px;border-radius:999px;background:var(--surface);font:700 var(--fs-small)/1 var(--body);color:var(--mute);transition:background var(--t-quick) var(--ease)}
+.chip b{font:900 var(--fs-title)/1 var(--display);color:var(--ink)}
+/* the streak's mark (0.27.0): three stones in a row, the days in a row. Rail until today is kept, ink once it is; at risk the chip is yellow, his to do now */
+.chip.streak{align-items:center;gap:4px;padding-left:9px}
+.chip.streak svg{width:24px;height:12px;fill:var(--rail)}
+.chip.streak.kept svg,.chip.streak.risk svg{fill:var(--ink)}
 .chip.risk{background:var(--accent);color:var(--on-accent)}
-.chip.flame.risk svg{fill:var(--on-accent);opacity:1}
 .chip.risk b{color:var(--on-accent)}
-.eyebrow{font:600 14px/1.25 var(--body);color:var(--mute)}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 22px;border-radius:18px;background:var(--sunk);color:var(--ink);font:700 17px/1.1 var(--body);text-align:center;transition:transform .12s var(--ease)}
+.eyebrow{font:500 var(--fs-small)/1.3 var(--body);color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 22px;border-radius:18px;background:var(--sunk);color:var(--ink);font:700 var(--fs-body)/1.25 var(--body);text-align:center;transition:scale var(--t-press) var(--ease)}
 .btn.primary{background:var(--accent-bg,var(--accent));color:var(--on-accent);box-shadow:inset 0 -3px 0 rgba(21,23,28,.16)}
 .btn.wide{width:100%}
-.btn:active{transform:scale(.98)}
-.link{padding:10px 4px;font:600 15px/1.2 var(--body);color:var(--ink);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;transition:opacity var(--t-press) var(--ease)}
+.btn:active{scale:.96}
+.link{padding:10px 4px;font:700 var(--fs-body)/1.25 var(--body);color:var(--ink);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;transition:opacity var(--t-press) var(--ease)}
 .link:active{opacity:.55}
 main{flex:1;min-height:0;position:relative}
-.tab{position:absolute;inset:0;display:flex;flex-direction:column;animation:tabin .22s var(--ease)}
-.tab.from-r{animation:tabinR .28s var(--ease)}
-.tab.from-l{animation:tabinL .28s var(--ease)}
-@keyframes tabinR{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
-@keyframes tabinL{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+.tab{position:absolute;inset:0;display:flex;flex-direction:column;animation:tabin var(--t-move) var(--ease)}
+.tab.from-r{animation:tabinR var(--t-move) var(--ease)}
+.tab.from-l{animation:tabinL var(--t-move) var(--ease)}
+@keyframes tabinR{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes tabinL{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
 @keyframes tabin{from{opacity:0;transform:translateY(8px)}}
 .scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 
 /* ---- today: the workout and its dials ---- */
 .home{padding:6px 20px 14px}
 .prog{display:block;width:100%;padding:8px 0 2px;text-align:left}
-.prog-txt{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font:600 14px/1.2 var(--body);color:var(--mute)}
+.prog-txt{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font:500 var(--fs-small)/1.3 var(--body);color:var(--mute)}
 .prog-txt b{font-weight:700;color:var(--ink)}
-.t-title{margin-top:16px;font:700 30px/1.1 var(--body);letter-spacing:-.01em;text-wrap:balance}
-.t-sub{margin-top:4px;font:500 15px/1.4 var(--body);color:var(--mute)}
+.t-title{margin-top:16px;font:700 var(--fs-head)/1.08 var(--body);letter-spacing:-.01em;text-wrap:balance}
+.t-sub{margin-top:4px;font:500 var(--fs-body)/1.45 var(--body);color:var(--mute)}
 .t-row{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
 .t-row .t-title{min-width:0}
-.lvchip{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:5px 11px 5px 14px;border-radius:999px;background:var(--surface);font:600 13.5px/1 var(--body);white-space:nowrap;box-shadow:var(--shadow);transition:transform .12s var(--ease)}
-.lvchip:active{transform:scale(.96)}
+.lvchip{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:5px 11px 5px 14px;border-radius:999px;background:var(--surface);font:700 var(--fs-small)/1 var(--body);white-space:nowrap;box-shadow:var(--shadow);transition:scale var(--t-press) var(--ease)}
+.lvchip:active{scale:.96}
 .lvchip svg{width:10px;height:10px;transform:rotate(-90deg)}
 .lvchip.unset{background:var(--accent);color:var(--on-accent)}
 .lvrows{margin-top:14px;padding:4px 16px;border-radius:20px;background:var(--surface)}
 .lvrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;box-shadow:inset 0 -1px 0 var(--line)}
 .lvrow:last-child{box-shadow:none}
 .lvrow-t{min-width:0}
-.lvrow-t b{display:block;font:700 16.5px/1.2 var(--body)}
-.lvrow-t span{display:block;margin-top:2px;font:500 13.5px/1.3 var(--body);color:var(--mute)}
+.lvrow-t b{display:block;font:700 var(--fs-body)/1.25 var(--body)}
+.lvrow-t span{display:block;margin-top:2px;font:500 var(--fs-small)/1.3 var(--body);color:var(--mute)}
 .lvstep{flex:none;display:flex;align-items:center;gap:2px}
-.lvstep b{min-width:98px;font:700 15px/1.2 var(--body);text-align:center}
+.lvstep b{min-width:98px;font:700 var(--fs-body)/1.25 var(--body);text-align:center}
 .lvstep .k-step{width:40px;height:40px}
 .k-step:disabled{opacity:.32}
 .ci-foot{flex:none;display:flex;justify-content:space-between;gap:12px;margin-top:6px}
@@ -144,11 +145,11 @@ main{flex:1;min-height:0;position:relative}
 .scrim[data-kind="placement"] .sheet{display:flex;flex-direction:column;height:100%;max-height:100%;padding:16px 20px 14px;border-radius:0;overflow:hidden}
 .ci-stage{position:relative;flex:1;min-height:0;margin-top:16px}
 .ci-pane{position:absolute;inset:0;display:flex;flex-direction:column;overflow-y:auto}
-.ci-pane.in-r{animation:ciInR .36s var(--ease) both}
-.ci-pane.in-l{animation:ciInL .36s var(--ease) both}
+.ci-pane.in-r{animation:ciInR var(--t-move) var(--ease) both}
+.ci-pane.in-l{animation:ciInL var(--t-move) var(--ease) both}
 .ci-ghost{position:absolute;z-index:32;display:flex;flex-direction:column;pointer-events:none;--hole:var(--sheet)}
-.ci-ghost.out-l{animation:ciOutL .24s ease-in-out both}
-.ci-ghost.out-r{animation:ciOutR .24s ease-in-out both}
+.ci-ghost.out-l{animation:ciOutL var(--t-quick) var(--ease) both}
+.ci-ghost.out-r{animation:ciOutR var(--t-quick) var(--ease) both}
 @keyframes ciInR{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
 @keyframes ciInL{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
 @keyframes ciOutL{to{opacity:0;transform:translateX(-40px)}}
@@ -158,7 +159,7 @@ main{flex:1;min-height:0;position:relative}
 .ci-tiles.two{grid-template-columns:1fr 1fr}
 .opt.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:0;margin:0;padding:14px;overflow:hidden;text-align:center}
 .opt.tile .tpic{flex:none;min-height:0;width:100%;display:grid;place-items:center;margin:0}
-.opt.tile b{font-size:18px}
+.opt.tile b{font-size:var(--fs-body)}
 .opt.goal.tile .gart{width:min(66%,132px);height:auto;aspect-ratio:1}
 .ci-tiles.six{gap:8px}
 .ci-tiles.six .opt.tile{gap:8px;padding:10px}
@@ -171,21 +172,21 @@ main{flex:1;min-height:0;position:relative}
 .qring .qtu{font:700 5.6px/1 var(--body);fill:var(--mute);letter-spacing:.04em}
 .opt.tile .tpic:has(.qfig){flex:0 1 120px}
 .opt.tile[aria-pressed="true"]{box-shadow:inset 0 0 0 2.5px var(--ink)}
-.gart{width:72px;height:72px;fill:none;stroke:var(--ink);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}.ga-lift{animation:galift 1.5s ease-in-out infinite}
+.gart{width:72px;height:72px;fill:none;stroke:var(--ink);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}.ga-lift{animation:galift 1.5s var(--ease-loop) infinite}
 .ga-a{animation:gaa .9s steps(1) infinite}
 .ga-b{animation:gab .9s steps(1) infinite}
-.ga-beat{transform-origin:24px 27px;animation:gabeat 1.3s ease-in-out infinite}
+.ga-beat{transform-origin:24px 27px;animation:gabeat var(--t-breathe) var(--ease-loop) infinite}
 .ga-day{stroke:none;opacity:.16;animation:gaday 3.4s linear infinite}
 @keyframes galift{0%,100%{transform:translateY(7px)}50%{transform:translateY(-7px)}}
 @keyframes gaa{0%{opacity:1}50%{opacity:0}}
 @keyframes gab{0%{opacity:0}50%{opacity:1}}
 @keyframes gabeat{0%,56%,100%{transform:scale(1)}14%{transform:scale(1.17)}28%{transform:scale(1)}42%{transform:scale(1.1)}}
 @keyframes gaday{0%{opacity:.16}7%,80%{opacity:1}90%,100%{opacity:.16}}
-.qdots i,.qweek i{transition:transform .16s var(--ease),background .12s,opacity .12s}
+.qdots i,.qweek i{transition:transform var(--t-quick) var(--ease),background var(--t-press) var(--ease),opacity var(--t-press) var(--ease)}
 .qdots i.on{transform:scale(1.18)}
-.tchip{display:inline-flex;align-items:center;gap:6px;min-height:34px;margin-top:2px;padding:0 14px;border-radius:999px;background:var(--accent);color:var(--on-accent);font:700 14px/1 var(--body);white-space:nowrap}
-.tchip.got{background:var(--sunk);color:var(--ink);font-weight:600}
-.tchip.got b{font:700 14px/1 var(--body)}
+.tchip{display:inline-flex;align-items:center;gap:6px;min-height:34px;margin-top:2px;padding:0 14px;border-radius:999px;background:var(--accent);color:var(--on-accent);font:700 var(--fs-small)/1 var(--body);white-space:nowrap}
+.tchip.got{background:var(--sunk);color:var(--ink)}
+.tchip.got b{font:700 var(--fs-small)/1 var(--body)}
 .tpic .qdots{display:grid;grid-template-columns:repeat(var(--cols),var(--d,9px));gap:calc(var(--d,9px)*.45);margin:0}
 .qdots i{width:var(--d,9px);height:var(--d,9px);border-radius:50%;background:var(--rail);opacity:.45}
 .qdots i.on{background:var(--accent);opacity:1}
@@ -197,9 +198,9 @@ main{flex:1;min-height:0;position:relative}
 .qfig,.tpic .qfig{display:block;width:100%;height:100%;min-height:0;margin:0}
 .opt.tile .qfig{max-height:150px}
 .rows.lvgrid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:10px;margin-top:14px;padding:0;background:none;border-radius:0;box-shadow:none;list-style:none}
-.rows.lvgrid li{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;min-height:0;padding:12px 14px;border-radius:18px;background:var(--surface);box-shadow:none;font:700 16px/1.2 var(--body)}
+.rows.lvgrid li{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;min-height:0;padding:12px 14px;border-radius:18px;background:var(--surface);box-shadow:none;font:700 var(--fs-body)/1.25 var(--body)}
 .rows.lvgrid li .qfig{flex:0 1 96px}
-.ci-jump{flex:none;display:flex;justify-content:space-between;margin-top:10px;padding:12px 14px;border-radius:14px;background:var(--surface);font:500 15px/1.2 var(--body)}
+.ci-jump{flex:none;display:flex;justify-content:space-between;margin-top:10px;padding:12px 14px;border-radius:14px;background:var(--surface);font:500 var(--fs-body)/1.25 var(--body)}
 .ci-jump b{font-weight:700}
 @media (max-height:640px){.rows.lvgrid li{flex-direction:row;align-items:center;justify-content:space-between;padding:10px 12px}.rows.lvgrid li .qfig{display:none}.ci-jump{margin-top:8px;padding:10px 12px}}
 .ci-head{display:grid;grid-template-columns:minmax(0,1fr) 116px;align-items:center;gap:8px}
@@ -207,39 +208,39 @@ main{flex:1;min-height:0;position:relative}
 @media (max-height:600px){.ci-head{display:block}.ci-fig{display:none}}
 .console{margin-top:16px;padding:20px 12px 12px;border-radius:28px;background:var(--surface);box-shadow:var(--shadow)}
 .dials{display:flex;justify-content:space-around;align-items:flex-start;gap:8px}
-.dial{display:flex;flex-direction:column;align-items:center;flex:1;min-width:0;transition:opacity .2s var(--ease)}
+.dial{display:flex;flex-direction:column;align-items:center;flex:1;min-width:0;transition:opacity var(--t-quick) var(--ease)}
 .knob{position:relative;width:min(150px,38vw);aspect-ratio:1;border-radius:50%;overflow:hidden;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .knob svg{display:block;width:100%;height:100%}
 .k-track,.k-fill{fill:none;stroke-width:3.6;stroke-linecap:round}
 .k-track{stroke:var(--rail);opacity:.7}
-.k-fill{stroke:var(--lit);stroke-dasharray:0 2000;transition:stroke-dasharray .2s var(--ease)}
-.k-tick{fill:var(--hole,var(--surface));transform-box:fill-box;transform-origin:center;transition:transform .18s var(--ease),fill .15s}
+.k-fill{stroke:var(--lit);stroke-dasharray:0 2000;transition:stroke-dasharray var(--t-quick) var(--ease)}
+.k-tick{fill:var(--hole,var(--surface));transform-box:fill-box;transform-origin:center;transition:transform var(--t-quick) var(--ease),fill var(--t-quick) var(--ease)}
 .k-tick.on{fill:var(--lit);transform:scale(3.1)}
 .k-base{fill:url(#kgrad);filter:var(--knob-shadow)}
 .kg0{stop-color:var(--knob-hi)}
 .kg1{stop-color:var(--knob)}
-.k-cap{transform-box:view-box;transform-origin:60px 60px;transform:rotate(var(--a,0deg));transition:transform .22s cubic-bezier(.3,1.6,.5,1)}
+.k-cap{transform-box:view-box;transform-origin:60px 60px;transform:rotate(var(--a,0deg));transition:transform var(--t-quick) var(--spring)}
 .k-body{fill:none;stroke:rgba(255,255,255,.07);stroke-width:1}
-.k-grip{fill:none;stroke:var(--on-knob);stroke-width:3;stroke-dasharray:1.6 4.683;opacity:.26;transition:opacity .15s}
+.k-grip{fill:none;stroke:var(--on-knob);stroke-width:3;stroke-dasharray:1.6 4.683;opacity:.26;transition:opacity var(--t-quick) var(--ease)}
 .k-ptr{fill:none;stroke:var(--accent);stroke-width:5.5;stroke-linecap:round}
 .knob.held{cursor:grabbing}
 .knob.held .k-grip{opacity:.62}
-.k-cap.bump-hi{animation:bumphi .24s ease-out}
-.k-cap.bump-lo{animation:bumplo .24s ease-out}
+.k-cap.bump-hi{animation:bumphi var(--t-quick) var(--ease)}
+.k-cap.bump-lo{animation:bumplo var(--t-quick) var(--ease)}
 @keyframes bumphi{40%{transform:rotate(calc(var(--a,0deg) + 8deg))}}
 @keyframes bumplo{40%{transform:rotate(calc(var(--a,0deg) - 8deg))}}
-.k-cap.hint{animation:khint 1.3s ease-in-out .7s 1}
+.k-cap.hint{animation:khint var(--t-breathe) var(--ease-loop) .7s 1}
 @keyframes khint{22%{transform:rotate(calc(var(--a,0deg) + 20deg))}55%{transform:rotate(calc(var(--a,0deg) - 14deg))}80%{transform:rotate(var(--a,0deg))}}
 .k-read{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding-top:4%;pointer-events:none;color:var(--on-knob);text-align:center}
-.k-num{font:900 42px/.86 var(--display);letter-spacing:.01em}
-.k-unit{font:600 13px/1 var(--body);color:var(--knob-mute)}
+.k-num{font:900 var(--fs-title)/1 var(--display);letter-spacing:.01em}
+.k-unit{font:500 var(--fs-small)/1 var(--body);color:var(--knob-mute)}
 .k-read.word{padding-top:0}
-.k-read.word .k-num{max-width:44%;font:700 15px/1.14 var(--body);letter-spacing:0;text-wrap:balance}
+.k-read.word .k-num{max-width:44%;font:700 var(--fs-body)/1.25 var(--body);letter-spacing:0;text-wrap:balance}
 .k-read.word .k-unit:empty{display:none}
-.k-read.pop .k-num{animation:kpop .2s ease-out}
+.k-read.pop .k-num{animation:kpop var(--t-quick) var(--ease)}
 @keyframes kpop{from{transform:scale(1.2)}}
 .k-row{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:4px;width:100%;max-width:176px;margin-top:-12px}
-.k-label{flex:1;padding-bottom:6px;font:600 14px/1.15 var(--body);text-align:center}
+.k-label{flex:1;padding-bottom:6px;font:500 var(--fs-small)/1.3 var(--body);text-align:center}
 .tap{position:relative;display:inline-flex}
 .k-row{pointer-events:none}
 .k-row .tap{pointer-events:auto}
@@ -248,58 +249,58 @@ main{flex:1;min-height:0;position:relative}
 .nohx .hx{display:none}
 .hd{position:absolute;inset:0;z-index:3;overflow:hidden;contain:strict;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .nohx .hd,.dial.off .hd,.dial.locked .hd{display:none}
-.k-step{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--sunk);transition:transform .12s var(--ease),background .12s}
+.k-step{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--sunk);transition:scale var(--t-press) var(--ease),background var(--t-press) var(--ease)}
 .k-step svg{width:18px;height:18px}
-.tap:active .k-step,.k-step:active,.stepper button:active{transform:scale(.92);background:var(--rail)}
-.stepper button{transition:transform var(--t-press) var(--ease),background var(--t-press)}
+.tap:active .k-step,.k-step:active,.stepper button:active{scale:.96;background:var(--rail)}
+.stepper button{transition:scale var(--t-press) var(--ease),background var(--t-press) var(--ease)}
 .knob:active .k-grip{opacity:.62}
 .dial.off{opacity:.38}
 /* ---- the readout above the finger ----
    A finger on a knob hides the number in its middle. While a knob is held, its stops run on a tape in a capsule above it,
    and the stop it is on sits under the lens. The capsule grows out of the knob and goes back when the finger has gone. */
 .hud{position:absolute;z-index:36;left:0;top:0;width:228px;height:76px;border-radius:24px;background:var(--knob);color:var(--on-knob);box-shadow:0 18px 34px -14px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.09);pointer-events:none;
-  opacity:0;transform:translateY(10px) scale(.8);transform-origin:var(--tx,50%) 100%;transition:opacity .12s ease-out,transform .2s cubic-bezier(.3,1.5,.5,1)}
+  opacity:0;transform:translateY(10px) scale(.8);transform-origin:var(--tx,50%) 100%;transition:opacity var(--t-press) var(--ease),transform var(--t-quick) var(--spring)}
 .hud.on{opacity:1;transform:none}
 .hud.below{transform:translateY(-10px) scale(.8);transform-origin:var(--tx,50%) 0}
 .hud.below.on{transform:none}
 .hud-win{position:absolute;left:0;right:0;top:8px;height:42px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent 7%,#000 27%,#000 73%,transparent 93%);mask-image:linear-gradient(90deg,transparent 7%,#000 27%,#000 73%,transparent 93%)}
 .hud-lens{position:absolute;left:var(--tx,50%);top:0;width:58px;height:42px;border-radius:14px;background:rgba(255,255,255,.1);transform:translateX(-50%)}
-.hud-lens.tick{animation:hudtick .26s ease-out}
+.hud-lens.tick{animation:hudtick var(--t-quick) var(--ease)}
 @keyframes hudtick{from{background:rgba(255,255,255,.3)}}
-.hud-tape{position:absolute;left:0;top:0;height:42px;display:flex;align-items:center;white-space:nowrap;transform:translateX(var(--x,0px));transition:transform .22s cubic-bezier(.3,1.35,.5,1)}
-.hud-i{position:relative;flex:none;min-width:46px;font:900 21px/1 var(--display);letter-spacing:.01em;text-align:center;opacity:.42;transition:transform .2s var(--ease),opacity .2s var(--ease)}
+.hud-tape{position:absolute;left:0;top:0;height:42px;display:flex;align-items:center;white-space:nowrap;transform:translateX(var(--x,0px));transition:transform var(--t-quick) var(--spring)}
+.hud-i{position:relative;flex:none;min-width:46px;font:900 var(--fs-title)/1 var(--display);letter-spacing:.01em;text-align:center;opacity:.42;transition:transform var(--t-quick) var(--ease),opacity var(--t-quick) var(--ease)}
 .hud-i.on{opacity:1;transform:scale(1.62)}
 .hud-i.rest::after{content:"";position:absolute;left:50%;bottom:-9px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--accent)}
-.hud-cap{position:absolute;left:var(--tx,50%);bottom:8px;font:600 13px/1 var(--body);color:var(--knob-mute);white-space:nowrap;transform:translateX(-50%)}
+.hud-cap{position:absolute;left:var(--tx,50%);bottom:8px;font:500 var(--fs-small)/1 var(--body);color:var(--knob-mute);white-space:nowrap;transform:translateX(-50%)}
 .hud-tip{position:absolute;left:var(--tx,50%);bottom:-7px;width:14px;height:14px;margin-left:-7px;border-radius:3px;background:var(--accent);transform:rotate(45deg);-webkit-clip-path:polygon(100% 0,100% 100%,0 100%);clip-path:polygon(100% 0,100% 100%,0 100%)}
 .hud.below .hud-tip{bottom:auto;top:-7px;-webkit-clip-path:polygon(0 0,100% 0,0 100%);clip-path:polygon(0 0,100% 0,0 100%)}
 .hud.word{width:min(320px,calc(100% - 20px));height:58px}
 .hud.word .hud-win{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18%,#000 82%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 18%,#000 82%,transparent 100%)}
-.hud.word .hud-i{min-width:0;padding:0 15px;font:600 15px/1 var(--body);letter-spacing:0}
+.hud.word .hud-i{min-width:0;padding:0 15px;font:700 var(--fs-body)/1 var(--body);letter-spacing:0}
 .hud.word .hud-i.on{transform:scale(1.26)}
 .hud.word .hud-cap{display:none}
-.hud.bump-hi .hud-tape{animation:hudhi .24s ease-out}
-.hud.bump-lo .hud-tape{animation:hudlo .24s ease-out}
+.hud.bump-hi .hud-tape{animation:hudhi var(--t-quick) var(--ease)}
+.hud.bump-lo .hud-tape{animation:hudlo var(--t-quick) var(--ease)}
 @keyframes hudhi{40%{transform:translateX(calc(var(--x,0px) - 9px))}}
 @keyframes hudlo{40%{transform:translateX(calc(var(--x,0px) + 9px))}}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
-.tile{display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-height:74px;padding:10px 10px 11px 12px;border-radius:18px;background:var(--sunk);text-align:left;transition:transform .12s var(--ease),opacity .2s var(--ease)}
-.tile:active{transform:scale(.97)}
-.tile-l{display:flex;align-items:center;justify-content:space-between;gap:4px;font:600 13px/1.2 var(--body);color:var(--mute);white-space:nowrap}
+.tile{display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-height:74px;padding:10px 10px 11px 12px;border-radius:18px;background:var(--sunk);text-align:left;transition:scale var(--t-press) var(--ease),opacity var(--t-quick) var(--ease)}
+.tile:active{scale:.96}
+.tile-l{display:flex;align-items:center;justify-content:space-between;gap:4px;font:500 var(--fs-small)/1.3 var(--body);color:var(--mute);white-space:nowrap}
 .tile-l svg{flex:none;width:10px;height:10px}
-.tile-v{font:700 14.5px/1.18 var(--body);text-wrap:balance}
+.tile-v{font:700 var(--fs-small)/1.3 var(--body);text-wrap:balance}
 .tile.off{opacity:.42}
 .dials-cap .tune-hide{display:inline-block;min-height:0;margin:-14px 0 -14px 4px;padding:14px 4px;font:inherit;color:inherit;text-decoration:underline}
 .dials-cap .tune-hide::after{display:none}
 .tune-hide[hidden]{display:none}
-.dials-cap{margin-top:10px;padding-bottom:6px;font:500 13px/1.3 var(--body);color:var(--mute);text-align:center}
+.dials-cap{margin-top:10px;padding-bottom:6px;font:500 var(--fs-small)/1.3 var(--body);color:var(--mute);text-align:center}
 .plan{align-items:baseline;justify-content:space-between;gap:12px}
 .plan .link{flex:none;white-space:nowrap}
-.plan-sum{font:600 16px/1.3 var(--body)}
+.plan-sum{font:500 var(--fs-body)/1.25 var(--body)}
 #todayBtn{position:relative}
-.plan-sum.pop{animation:kpop .2s ease-out;transform-origin:left center}
-.plan-note{font:500 13.5px/1.4 var(--body);color:var(--mute)}
-.plan-note .link{padding:0;font-size:13.5px;color:inherit}
+.plan-sum.pop{animation:kpop var(--t-quick) var(--ease);transform-origin:left center}
+.plan-note{font:500 var(--fs-body)/1.45 var(--body);color:var(--mute)}
+.plan-note .link{padding:0;font-size:var(--fs-small);color:inherit}
 .cta{padding:4px 20px 12px;box-shadow:inset 0 1px 0 var(--line)}
 .cta .btn{min-height:60px}
 
@@ -309,16 +310,15 @@ main{flex:1;min-height:0;position:relative}
   .k-step{width:40px;height:40px}
   .tiles{gap:6px}
   .tile{padding-left:10px;padding-right:8px}
-  .tile-l{font-size:13px;letter-spacing:-.01em}
+  .tile-l{letter-spacing:-.01em}
   .cta{padding-left:14px;padding-right:14px}
 }
 @media (max-height:760px){
   .top{padding-top:10px}
   .home{padding-bottom:8px}
-  .t-title{margin-top:8px;font-size:26px}
+  .t-title{margin-top:8px}
   .console{margin-top:10px;padding:14px 10px 10px}
   .knob{width:min(118px,32vw)}
-  .k-num{font-size:34px}
   .tiles{margin-top:12px}
   .tile{min-height:58px}
   .dials-cap{margin-top:8px}
@@ -327,11 +327,10 @@ main{flex:1;min-height:0;position:relative}
 @media (max-height:640px){
   .top{padding-top:8px}
   .prog{padding-top:4px}
-  .t-title{margin-top:6px;font-size:24px}
-  .t-sub{margin-top:2px;font-size:14px}
+  .t-title{margin-top:6px}
+  .t-sub{margin-top:2px}
   .console{margin-top:8px;padding:12px 10px 8px}
   .knob{width:min(106px,29vw)}
-  .k-num{font-size:31px}
   .tiles{margin-top:10px}
   .tile{min-height:54px;padding-top:8px;padding-bottom:9px}
   .dials-cap{margin-top:6px}
@@ -344,27 +343,25 @@ main{flex:1;min-height:0;position:relative}
   .dials-cap,.plan-note{display:none}
   .plan{padding-bottom:6px}
   .knob{width:min(96px,27vw)}
-  .k-num{font-size:28px}
-  .k-unit{font-size:13px}
   .tile{min-height:50px}
 }
 /* ---- trail ---- */
-.here{display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:999px;background:var(--accent);color:var(--on-accent);font:700 14px/1 var(--body);box-shadow:inset 0 -2px 0 rgba(21,23,28,.16);white-space:nowrap}
+.here{display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:999px;background:var(--accent);color:var(--on-accent);font:700 var(--fs-small)/1 var(--body);box-shadow:inset 0 -2px 0 rgba(21,23,28,.16);white-space:nowrap}
 .gchip{display:inline-block;flex:none;width:16px;height:16px;border-radius:5px;vertical-align:-3px;margin-right:6px}
 .gchip.sv{border-radius:0;fill:var(--accent);stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round}
 /* ---- you ---- */
 .pad{padding:12px 20px 32px}
-.h1{font:700 28px/1.12 var(--body);letter-spacing:-.01em;text-wrap:balance}
+.h1{font:700 var(--fs-head)/1.08 var(--body);letter-spacing:-.01em;text-wrap:balance}
 .eyebrow + .h1{margin-top:4px}
-.h2{margin:30px 0 10px;font:700 18px/1.2 var(--body)}
-.sub{margin-top:6px;font:500 15px/1.45 var(--body);color:var(--mute);max-width:46ch}
-.flag{margin-top:14px;padding:11px 14px;border-radius:14px;background:var(--surface);font:500 13.5px/1.4 var(--body);color:var(--mute)}
+.h2{margin:30px 0 10px;font:700 var(--fs-body)/1.25 var(--body)}
+.sub{margin-top:6px;font:500 var(--fs-body)/1.45 var(--body);color:var(--mute);max-width:46ch}
+.flag{margin-top:14px;padding:11px 14px;border-radius:14px;background:var(--surface);font:500 var(--fs-body)/1.45 var(--body);color:var(--mute)}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin-top:18px;border-radius:22px;overflow:hidden;background:var(--line)}
 .stat{padding:16px 16px 14px;background:var(--surface)}
-.stat b{display:block;font:900 44px/.9 var(--display)}
-.stat span{display:block;margin-top:7px;font:500 13.5px/1.25 var(--body);color:var(--mute)}
+.stat b{display:block;font:900 var(--fs-title)/1 var(--display)}
+.stat span{display:block;margin-top:7px;font:500 var(--fs-small)/1.3 var(--body);color:var(--mute)}
 .hues{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
-.hue{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 4px 10px;border-radius:18px;background:var(--surface);font:600 14px/1 var(--body);color:var(--mute)}
+.hue{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 4px 10px;border-radius:18px;background:var(--surface);font:700 var(--fs-small)/1 var(--body);color:var(--mute)}
 .hue i{display:block;width:44px;height:44px;border-radius:14px;box-shadow:inset 0 0 0 1.5px rgba(21,23,28,.18)}
 .hue[aria-pressed="true"]{color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
 .hue.locked i{display:grid;place-items:center;opacity:.45;color:#15171C}
@@ -373,53 +370,54 @@ main{flex:1;min-height:0;position:relative}
 .fitrow .mood{flex:none;min-width:0;padding:0 16px;white-space:nowrap}
 .mood.locked{display:inline-flex;align-items:center;justify-content:center;gap:5px;color:var(--mute)}
 .mood.locked svg{width:14px;height:14px}
-.stq{display:block;width:100%;height:48px;margin:0 0 10px;padding:0 16px;border:0;border-radius:16px;background:var(--surface);box-shadow:var(--shadow),inset 0 0 0 1px var(--line);color:var(--ink);font:500 16px/1 var(--body);-webkit-appearance:none;appearance:none}
+.stq{display:block;width:100%;height:48px;margin:0 0 10px;padding:0 16px;border:0;border-radius:16px;background:var(--surface);box-shadow:var(--shadow),inset 0 0 0 1px var(--line);color:var(--ink);font:500 var(--fs-body)/1 var(--body);-webkit-appearance:none;appearance:none}
 .stq::placeholder{color:var(--mute)}
-#stList small{display:block;margin-top:2px;font:500 13px/1.2 var(--body);color:var(--mute)}.pbrow span{display:flex;align-items:center;gap:10px}
+#stList small{display:block;margin-top:2px;font:500 var(--fs-small)/1.3 var(--body);color:var(--mute)}.pbrow span{display:flex;align-items:center;gap:10px}
 div.pbrow{gap:8px;padding-left:6px}
 .pbpin{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px}
 .pbpin .pbstar{fill:none;stroke:var(--mute);stroke-width:1.8;stroke-linejoin:round}
 .pbpin[aria-pressed="true"] .pbstar{fill:var(--accent);stroke:var(--ink);stroke-width:1.6}
 .pbrow .pbn{flex:1;min-width:0}
-.pbrow .pbn small{display:block;margin-top:2px;font:500 13px/1.2 var(--body);color:var(--mute)}
+.pbrow .pbn small{display:block;margin-top:2px;font:500 var(--fs-small)/1.3 var(--body);color:var(--mute)}
 .pbrow b.none{font-weight:500;color:var(--mute)}
 .pbrow .none{display:flex;align-items:center;gap:6px}
 .saves{display:flex;gap:8px;margin-top:10px}
 .saves svg{width:30px;height:30px;fill:none;stroke:var(--rail);stroke-width:2;stroke-linejoin:round}
 .saves svg.on{fill:var(--accent);stroke:var(--ink)}
-.rowbtn .sw{flex:none;position:relative;width:42px;height:26px;border-radius:13px;background:var(--rail);transition:background .2s var(--ease)}
-.rowbtn .sw i{position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--bg);transition:transform .2s var(--ease)}
+.rowbtn .sw{flex:none;position:relative;width:42px;height:26px;border-radius:13px;background:var(--rail);transition:background var(--t-quick) var(--ease)}
+.rowbtn .sw i{position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--bg);transition:transform var(--t-quick) var(--ease)}
 .rowbtn .sw.on{background:var(--accent)}
 .rowbtn .sw.on i{transform:translateX(16px);background:var(--on-accent)}
 .pbstar{flex:none;fill:none;stroke:var(--rail);stroke-width:2;stroke-linejoin:round}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:340px}
-.cal em{padding-bottom:2px;font:600 13px/1 var(--body);font-style:normal;text-align:center;color:var(--mute)}
+.cal em{padding-bottom:2px;font:500 var(--fs-small)/1 var(--body);font-style:normal;text-align:center;color:var(--mute)}
 .cal i{height:26px;border-radius:8px;background:var(--sunk)}
 .cal i.on{background:var(--ink)}
 .cal i.today{box-shadow:inset 0 0 0 2px var(--ink)}
 .cal i.on.today{background:var(--accent)}
 .cal i.future{background:none;box-shadow:inset 0 0 0 1.5px var(--line)}
 .rows{list-style:none;margin:0;padding:0;border-radius:20px;overflow:hidden;background:var(--surface)}
-.rows li,.rowbtn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:10px 16px;font:500 16px/1.25 var(--body);text-align:left;box-shadow:inset 0 -1px 0 var(--line)}
+.rows li,.rowbtn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:10px 16px;font:500 var(--fs-body)/1.25 var(--body);text-align:left;box-shadow:inset 0 -1px 0 var(--line)}
 .rows li:last-child,.rowbtn:last-child{box-shadow:none}
-.rowbtn{transition:background var(--t-press) var(--ease)}
+.rowbtn{transition:background var(--t-quick) var(--ease)}
 .rowbtn:active{background:var(--sunk)}
-.rows b,.rowbtn b{font:700 15px/1.2 var(--body);white-space:nowrap}
+.rows b,.rowbtn b{font:700 var(--fs-body)/1.25 var(--body);white-space:nowrap}
 .rows b.none{font-weight:500;color:var(--mute)}
-.fine{margin-top:20px;font:500 13px/1.5 var(--body);color:var(--mute);max-width:52ch}
+.fine{margin-top:20px;font:500 var(--fs-body)/1.45 var(--body);color:var(--mute);max-width:52ch}
 .nav{display:flex;padding:6px 8px 8px;box-shadow:inset 0 1px 0 var(--line);background:var(--bg)}
-.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;font:600 13px/1 var(--body);color:var(--mute)}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;font:700 var(--fs-small)/1 var(--body);color:var(--mute)}
 .nav button:active{scale:1}
-.nav button:active .ico{scale:.88}
-.nav .ico{display:grid;place-items:center;width:56px;height:30px;border-radius:999px;transition:background .2s var(--ease)}
+.nav button:active .ico{scale:.96}
+.nav .ico{display:grid;place-items:center;width:56px;height:30px;border-radius:999px;transition:background var(--t-quick) var(--ease)}
 .nav svg{width:22px;height:22px}
 .nav button[aria-current="page"]{color:var(--ink)}
 .nav button[aria-current="page"] .ico{background:var(--sunk)}
 /* Today is home: in the middle */
 .nav button.home .ico svg{width:22px;height:22px}
 /* ---- session ---- */
-.session{--hole:var(--bg);position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--bg);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);animation:rise .26s var(--ease)}
+.session{--hole:var(--bg);position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--bg);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);animation:rise var(--t-move) var(--ease)}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes riseN{from{opacity:0;transform:translateY(12px)}}
 .s-top{display:flex;align-items:center;gap:14px;padding:14px 20px 8px}
 .s-x{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:var(--sunk)}
 .s-x svg{width:15px;height:15px}
@@ -437,7 +435,7 @@ div.pbrow{gap:8px;padding-left:6px}
 .pips i.on{background:var(--ink);opacity:1}
 .pips i.next{background:var(--accent);opacity:1;box-shadow:0 0 0 1.5px var(--ink)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.trail{display:flex;align-items:center;gap:6px;min-height:22px;margin-top:-2px;font:700 13px/1 var(--body);color:var(--mute)}
+.trail{display:flex;align-items:center;gap:6px;min-height:22px;margin-top:-2px;font:700 var(--fs-small)/1 var(--body);color:var(--mute)}
 .trail + .s-name{margin-top:6px}
 .tn{display:grid;place-items:center;flex:none;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--rail);font-style:normal;font-variant-numeric:tabular-nums}
 .tn.done{background:var(--ink);box-shadow:none}
@@ -449,20 +447,20 @@ div.pbrow{gap:8px;padding-left:6px}
 .tp i.on{background:var(--on-knob)}
 .tp i.cur{width:26px;overflow:hidden}
 .tp i.cur u{display:block;min-width:7px;width:0;height:100%;border-radius:4px;text-decoration:none}
-.tp i.next{background:none;animation:pipWait 1.1s ease-in-out infinite alternate}
+.tp i.next{background:none;animation:pipWait var(--t-breathe) var(--ease-loop) infinite alternate}
 .tp.many{gap:3px}
 .tp.many i{width:5px;height:5px}
 .tp.many i.cur{width:18px}
 .tp.many i.cur u{min-width:5px}
 .tp.far i{background:var(--rail);opacity:.75}
-.tcap{margin-left:auto;padding-left:6px;font:600 14px/1 var(--body);white-space:nowrap}
-.tp i.just,.tn.just{animation:pipPop .44s var(--ease)}
+.tcap{margin-left:auto;padding-left:6px;font:500 var(--fs-small)/1 var(--body);white-space:nowrap}
+.tp i.just,.tn.just{animation:pipPop var(--t-move) var(--ease)}
 @keyframes pipPop{0%{transform:scale(.4);background:var(--accent)}55%{transform:scale(1.6);background:var(--accent)}100%{transform:scale(1)}}
 @keyframes pipWait{from{opacity:.4}to{opacity:1}}
-.s-count{min-width:40px;font:700 15px/1 var(--body);text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.s-count{min-width:40px;font:700 var(--fs-body)/1 var(--body);text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
 .s-body{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 24px 0;overflow-y:auto}
-.s-name{margin-top:4px;font:700 clamp(30px,8.8vw,38px)/1.08 var(--body);letter-spacing:-.01em;text-wrap:balance}
-.s-name span{font-weight:600;color:var(--mute)}
+.s-name{margin-top:4px;font:700 var(--fs-head)/1.08 var(--body);letter-spacing:-.01em;text-wrap:balance}
+.s-name span{font-weight:500;color:var(--mute)}
 .stage{flex:1 1 0;min-height:120px;margin:0 0 14px}
 .fig{display:block;width:100%;height:100%;overflow:visible;color:var(--ink)}
 .fig line{stroke:currentColor;stroke-width:3.3;stroke-linecap:round}
@@ -476,7 +474,7 @@ div.pbrow{gap:8px;padding-left:6px}
 .fig .c-shadow{fill:rgba(21,23,28,.14)}
 .fig .c-hair{fill:var(--c-hair)}
 .fig .c-sweat path{opacity:0}
-.fig[data-mood="1"] .c-sweat .d1,.fig[data-mood="2"] .c-sweat path{opacity:1;animation:sweat 1.5s ease-in infinite}
+.fig[data-mood="1"] .c-sweat .d1,.fig[data-mood="2"] .c-sweat path{opacity:1;animation:sweat 1.5s var(--ease-fall) infinite}
 .fig[data-mood="2"] .c-sweat .d2{animation-delay:.5s}
 .fig[data-mood="2"] .c-sweat .d3{animation-delay:1s}
 @keyframes sweat{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(6px);opacity:0}}
@@ -490,96 +488,97 @@ div.pbrow{gap:8px;padding-left:6px}
 .fig line.bar.end{stroke-width:4.6;stroke-linecap:butt}
 .dose{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px}
 .s-name + .dose{margin-top:10px}
-.dose b{font:900 clamp(76px,23vw,108px)/.84 var(--display);font-variant-numeric:tabular-nums;text-transform:uppercase}
-.dose span{font:600 18px/1.1 var(--body);color:var(--mute)}
+.dose b{font:900 var(--fs-hero)/.84 var(--display);font-variant-numeric:tabular-nums;text-transform:uppercase}
+.dose span{font:500 var(--fs-body)/1.25 var(--body);color:var(--mute)}
 .meter{flex:none;height:8px;margin-top:14px;border-radius:4px;overflow:hidden;background:var(--sunk)}
 .meter i{display:block;width:0;height:100%;border-radius:4px;background:var(--lit)}
 .resttake{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .rt-word{width:100%}
 .rt-wd{display:block;width:100%;height:auto;overflow:visible}
-.rt-wd .rtc{transition:transform .5s cubic-bezier(.2,.9,.25,1)}
+.rt-wd .rtc{transition:transform var(--t-moment) var(--ease)}
 .rt-wd.box .rtc{transition:none}
 .rt-wd path{stroke-linecap:butt;stroke-linejoin:miter}
 .resttake .dose{justify-content:center;margin-top:22px}
-.resttake .dose b{font-size:clamp(88px,27vw,128px)}
+.resttake .dose b{font-size:var(--fs-hero)}
 .resttake .meter{align-self:stretch;height:10px;margin-top:22px;border-radius:5px}
 .resttake .meter i{border-radius:5px}
 .resttake .pips{justify-content:center;margin-top:12px}
-.mk{margin:16px 0 8px;font:600 13px/1.2 var(--body);color:var(--mute)}
+.mk{margin:16px 0 8px;font:500 var(--fs-small)/1.3 var(--body);color:var(--mute)}
 .mchips{display:flex;flex-wrap:wrap;gap:8px}
-.mchip{min-height:44px;padding:0 16px;border-radius:999px;background:var(--surface);box-shadow:var(--shadow);font:600 15px/1 var(--body)}
+.mchip{min-height:44px;padding:0 16px;border-radius:999px;background:var(--surface);box-shadow:var(--shadow);font:700 var(--fs-body)/1 var(--body)}
 .mchip[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .mlink{display:block;margin:10px auto 0;color:var(--mute)}
 .s-actions .btn + .btn{margin-top:8px}
-.s-card{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:0 26px;background:var(--bg);pointer-events:none;opacity:0;transition:opacity .28s ease}
+.s-card{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:0 26px;background:var(--bg);pointer-events:none;opacity:0;transition:opacity var(--t-move) var(--ease)}
 .s-card.on{opacity:1}
 .bw{display:block;height:auto;overflow:visible}
-.bw .rtc{transform:translateX(var(--x));transition:transform .5s cubic-bezier(.2,.9,.25,1)}
+.bw .rtc{transform:translateX(var(--x));transition:transform var(--t-moment) var(--ease)}
 .bw.box .rtc{transform:translateX(var(--c));transition:none}
-@media (prefers-reduced-motion:reduce){.bw .rtc{transition:none}.s-card{transition:none}}
+
 .prog-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 10px;margin:8px 0 10px}
-.prog-k{font:600 13px/1.2 var(--body);color:var(--mute);padding-left:4px}
-.prog-row .link{font-size:14px}
+.prog-k{font:500 var(--fs-small)/1.3 var(--body);color:var(--mute);padding-left:4px}
+.prog-row .link{font-size:var(--fs-small)}
 .tchips{grid-column:1 / -1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
-.tchip2{min-height:46px;border-radius:14px;background:var(--surface);box-shadow:var(--shadow);font:900 19px/1 var(--display)}
+.tchip2{min-height:46px;border-radius:14px;background:var(--surface);box-shadow:var(--shadow);font:900 var(--fs-title)/1 var(--display)}
 .tchip2[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .plan{position:relative}
-#modeBack{position:absolute;right:2px;top:6px;font-size:13.5px}
-.rt-praise{margin-bottom:16px;font:700 clamp(28px,8.4vw,38px)/1.08 var(--body)}
+#modeBack{position:absolute;right:2px;top:6px;font-size:var(--fs-small)}
+.rt-praise{margin-bottom:16px;font:700 var(--fs-head)/1.08 var(--body)}
 .rt-next{display:none}
 .resttake .pips + .rt-note{margin-top:6px}
 @media (max-height:640px){.rt-praise{margin-bottom:8px}}
 .huepg{display:block;margin:12px auto 0}
 .hue.look i{box-shadow:inset 0 0 0 1.5px rgba(21,23,28,.18),inset 0 8px 10px -6px rgba(255,255,255,.7)}
-.rt-note{margin-top:10px;font:600 16px/1.3 var(--body);color:var(--mute)}
+.rt-note{margin-top:10px;font:500 var(--fs-body)/1.25 var(--body);color:var(--mute)}
 .session.paused .resttake .rt-word{opacity:.4}   /* 0.25.0: a held rest dims the word and the figure, never the seconds or the next move's name */
-@media (prefers-reduced-motion:reduce){.rt-wd .rtc{transition:none}}
-@media (max-height:600px){.rt-word{width:78%}.resttake .dose{margin-top:12px}.resttake .dose b{font-size:clamp(72px,22vw,100px)}}
-.cue{margin-top:12px;font:500 16px/1.45 var(--body);max-width:40ch}
+
+@media (max-height:600px){:root{--fs-hero:88px}}   /* a short phone: the hero at its smallest, so the move still fits */
+@media (max-height:600px){.rt-word{width:78%}.resttake .dose{margin-top:12px}}
+.cue{margin-top:12px;font:500 var(--fs-body)/1.45 var(--body);max-width:40ch}
 .s-actions{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 24px 16px}
 .s-actions .link{color:var(--mute)}
 .linkrow{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px}
 .pace{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-bottom:8px}
-.pace .btn{min-height:44px;padding:0 18px;border-radius:14px;font-size:15px}
+.pace .btn{min-height:44px;padding:0 18px;border-radius:14px;font-size:var(--fs-body)}
 .pace .btn:disabled{opacity:.4}
-.pace span{font:600 15px/1.2 var(--body);color:var(--mute);font-variant-numeric:tabular-nums}
+.pace span{font:500 var(--fs-body)/1.25 var(--body);color:var(--mute);font-variant-numeric:tabular-nums}
 .s-body.counting .cue{display:none}
 .sides{display:flex;gap:6px;margin-top:8px}
-.sides b{padding:5px 11px;border-radius:999px;background:var(--sunk);color:var(--mute);font:700 14px/1.2 var(--body);transition:background .2s,color .2s}
+.sides b{padding:5px 11px;border-radius:999px;background:var(--sunk);color:var(--mute);font:700 var(--fs-small)/1.3 var(--body);transition:background var(--t-quick) var(--ease),color var(--t-quick) var(--ease)}
 .sides b.on{background:var(--ink);color:var(--bg)}
 .sides b.alt{color:var(--ink)}
 .sides + .dose{margin-top:10px}
-.say{position:absolute;top:8px;right:14px;z-index:2;max-width:37%;padding:8px 12px;border-radius:16px 16px 16px 4px;background:var(--surface);color:var(--ink);font:700 14px/1.25 var(--body);box-shadow:var(--shadow),0 0 0 1px var(--line);pointer-events:none}
-.say.pop{animation:saypop .28s var(--ease)}
+.say{position:absolute;top:8px;right:14px;z-index:2;max-width:37%;padding:8px 12px;border-radius:16px 16px 16px 4px;background:var(--surface);color:var(--ink);font:700 var(--fs-small)/1.3 var(--body);box-shadow:var(--shadow),0 0 0 1px var(--line);pointer-events:none}
+.say.pop{animation:saypop var(--t-move) var(--ease)}
 @keyframes saypop{from{transform:translateY(6px) scale(.92);opacity:0}}
 .session.paused .stage{opacity:.4}
 .feelhead{flex:none}
 .feelface{float:right;width:60px;height:60px;margin:0 0 4px 10px;border-radius:50%;overflow:hidden;background:var(--surface)}
-@media (max-height:600px){.trail{margin-top:-5px}.trail + .s-name{margin-top:4px}.sides{margin-top:4px}.sides b{padding:3px 9px;font-size:13px}.sides + .dose{margin-top:6px}.s-body.counting:has(.sides) .trail,.s-body.running:has(.sides) .trail{display:none}}
+@media (max-height:600px){.trail{margin-top:-5px}.trail + .s-name{margin-top:4px}.sides{margin-top:4px}.sides b{padding:3px 9px;font-size:var(--fs-small)}.sides + .dose{margin-top:6px}.s-body.counting:has(.sides) .trail,.s-body.running:has(.sides) .trail{display:none}}
 @media (max-height:600px){.s-body.running .cue{display:none}.pace{margin-bottom:4px}.pace .btn{min-height:40px}}
 .stepper{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 6px}
 .stepper button{display:grid;place-items:center;width:68px;height:68px;border-radius:50%;background:var(--sunk)}
 .stepper button svg{width:26px;height:26px}
-.stepper b{font:900 108px/.84 var(--display);font-variant-numeric:tabular-nums}
+.stepper b{font:900 var(--fs-hero)/.84 var(--display);font-variant-numeric:tabular-nums}
 .week{display:flex;gap:6px;margin-top:8px}
-.week span{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;font:600 13px/1 var(--body);color:var(--mute)}
+.week span{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;font:500 var(--fs-small)/1 var(--body);color:var(--mute)}
 .week i{width:100%;height:10px;border-radius:5px;background:var(--sunk)}
 @keyframes stamp{from{transform:scale(1.35)}}
 .aimof{color:var(--mute)}
 .aimbar{height:6px;margin-top:8px;border-radius:3px;background:var(--rail);overflow:hidden}
 .aimbar i{display:block;height:100%;border-radius:3px;background:var(--accent)}
-.aims{margin-top:16px;border-radius:22px;animation:rise .4s var(--ease) .15s backwards}.aims .pills{margin:10px 0 0}
-.aims .mood{background:var(--sunk);font-weight:700;font-size:16px}.aimbar i{transform-origin:left;animation:grow .7s var(--ease) backwards}
+.aims{margin-top:16px;border-radius:22px;animation:riseN var(--t-move) var(--ease) .5s backwards}.aims .pills{margin:10px 0 0}
+.aims .mood{background:var(--sunk);font-weight:700;font-size:var(--fs-body)}.aimbar i{transform-origin:left;animation:grow var(--t-moment) var(--ease) .5s backwards}
 @keyframes grow{from{transform:scaleX(0)}}
-.gift{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 14px;border-radius:20px;background:var(--surface);animation:rise .4s var(--ease) .1s backwards}
+.gift{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 14px;border-radius:20px;background:var(--surface);animation:riseN var(--t-move) var(--ease) .44s backwards}
 .gift .gsw{flex:none;width:40px;height:40px;border-radius:12px}
 .gift .gsv{flex:none;width:40px;height:40px;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
 .gift div{flex:1;min-width:0}
-.gift b{display:block;font:700 16px/1.2 var(--body)}
-.gift span{display:block;margin-top:2px;font:500 13.5px/1.3 var(--body);color:var(--mute)}
-.btn.mini{min-height:38px;padding:0 16px;border-radius:999px;font:700 14px/1 var(--body);white-space:nowrap}
+.gift b{display:block;font:700 var(--fs-body)/1.25 var(--body)}
+.gift span{display:block;margin-top:2px;font:500 var(--fs-small)/1.3 var(--body);color:var(--mute)}
+.btn.mini{min-height:38px;padding:0 16px;border-radius:999px;font:700 var(--fs-small)/1 var(--body);white-space:nowrap}
 .btn.mini:disabled{background:var(--sunk);color:var(--mute)}
-.rstats{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:12px;font:500 14px/1.3 var(--body);color:var(--mute);animation:rise .5s var(--ease) .7s backwards}
+.rstats{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:12px;font:500 var(--fs-small)/1.3 var(--body);color:var(--mute);animation:riseN var(--t-move) var(--ease) .56s backwards}
 .rstats b{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
 .aims .mood{min-height:50px}
 .lvp{display:inline-flex;gap:5px;vertical-align:middle}
@@ -587,40 +586,40 @@ div.pbrow{gap:8px;padding-left:6px}
 .lvp i.on{background:var(--ink);opacity:1}
 .dials.feel{margin-top:auto}
 .dials.feel .knob{width:min(214px,56vw)}
-.dials.feel .k-read.word .k-num{font-size:18px}
+.dials.feel .k-read.word .k-num{font-size:var(--fs-body)}
 .dials.solo{margin-top:18px}
 .dials.solo .knob{width:min(190px,50vw)}
 .feelrow{display:flex;gap:10px;width:100%;max-width:300px;margin:16px auto 0}
 .feelrow .tap{flex:1;display:flex}
-.feelrow .btn{flex:1;min-height:48px;border-radius:999px;font-size:15px}
+.feelrow .btn{flex:1;min-height:48px;border-radius:999px;font-size:var(--fs-body)}
 .feelnote{max-width:30ch;min-height:2.9em;margin:12px auto auto;text-align:center;color:var(--mute)}
 
 /* ---- sheets ---- */
-.scrim{position:absolute;inset:0;z-index:30;display:flex;align-items:flex-end;background:var(--scrim);animation:fade .2s ease-out}
+.scrim{position:absolute;inset:0;z-index:30;display:flex;align-items:flex-end;background:var(--scrim);animation:fade var(--t-quick) var(--ease)}
 @keyframes fade{from{opacity:0}}
-.sheet{--hole:var(--sheet);position:relative;width:100%;max-height:92%;overflow-y:auto;padding:30px 20px calc(22px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:var(--sheet);animation:sheetin .3s var(--ease)}
+.sheet{--hole:var(--sheet);position:relative;width:100%;max-height:92%;overflow-y:auto;padding:30px 20px calc(22px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:var(--sheet);animation:sheetin var(--t-move) var(--ease)}
 @keyframes sheetin{from{transform:translateY(48px);opacity:.3}}
 .sheet::before{content:"";position:absolute;left:50%;top:10px;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--rail)}
 .sheet:focus{outline:none}
 .sheet .btn{margin-top:12px}
 .sheet .sub + .btn,.sheet .flag + .btn{margin-top:18px}
 .scrim.out{z-index:31;pointer-events:none;background:none;animation:none}
-.scrim.out::before{content:"";position:absolute;inset:0;background:var(--scrim);animation:fadeout .2s var(--ease) forwards}
+.scrim.out::before{content:"";position:absolute;inset:0;background:var(--scrim);animation:fadeout var(--t-quick) var(--ease) forwards}
 /* 0.25.2: down and away. It starts from wherever a pull left it (--pull) and ends past the bottom edge, so the quick part of the curve is the part on screen. */
-.scrim.out .sheet{animation:sheetout .3s var(--ease) forwards}
+.scrim.out .sheet{animation:sheetout var(--t-move) var(--ease) forwards}
 @keyframes fadeout{to{opacity:0}}
 @keyframes sheetout{from{transform:translateY(var(--pull,0px))}to{transform:translateY(115%)}}
 /* while a finger pulls it the sheet follows with no animation; let go short of the mark and it settles back. "pulled" stays, so the way in never replays. */
 .sheet.pulled{animation:none}
 .sheet.pull{-webkit-user-select:none;user-select:none}
 .sheet.back{transition:transform var(--t-press) var(--ease)}
-.opt{display:block;width:100%;margin-top:10px;padding:14px 16px;border-radius:18px;background:var(--surface);text-align:left;transition:transform .12s var(--ease)}
-.opt:active{transform:scale(.985)}
-.opt b{display:block;font:700 17px/1.2 var(--body)}
+.opt{display:block;width:100%;margin-top:10px;padding:14px 16px;border-radius:18px;background:var(--surface);text-align:left;transition:scale var(--t-press) var(--ease)}
+.opt:active{scale:.96}
+.opt b{display:block;font:700 var(--fs-body)/1.25 var(--body)}
 .opt.goal{display:flex;align-items:center;gap:14px;min-height:60px}
 .opt.goal svg{flex:none;width:26px;height:26px}
 .opt[data-kit][aria-pressed="true"],.opt[data-goal][aria-pressed="true"]{box-shadow:inset 0 0 0 2.5px var(--ink)}
-.opt span{display:block;margin-top:3px;font:500 14px/1.4 var(--body);color:var(--mute)}
+.opt span{display:block;margin-top:3px;font:500 var(--fs-body)/1.45 var(--body);color:var(--mute)}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
 a.opt{color:inherit;text-decoration:none}
 .opt.go{display:flex;align-items:center;gap:12px}
@@ -628,66 +627,66 @@ a.opt{color:inherit;text-decoration:none}
 .opt.go i{flex:none;display:flex;color:var(--mute)}
 .mu-why b{color:var(--ink);font-weight:700}
 .moods{display:flex;gap:6px;margin:14px 0 4px}
-.mood{position:relative;flex:1 1 0;min-width:0;min-height:46px;padding:0 4px;border-radius:999px;background:var(--surface);font:600 15px/1.1 var(--body);white-space:nowrap;transition:transform .12s var(--ease)}
-.mood:active{transform:scale(.96)}
+.mood{position:relative;flex:1 1 0;min-width:0;min-height:46px;padding:0 4px;border-radius:999px;background:var(--surface);font:700 var(--fs-body)/1.25 var(--body);white-space:nowrap;transition:scale var(--t-press) var(--ease)}
+.mood:active{scale:.96}
 .mood[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .mood.match::after{content:"";position:absolute;top:4px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 1.5px var(--ink)}
-.mu-fine{margin-top:12px;font:500 13.5px/1.4 var(--body);color:var(--mute)}
+.mu-fine{margin-top:12px;font:500 var(--fs-body)/1.45 var(--body);color:var(--mute)}
 .pills{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 2px}
 .endlab{margin-top:16px}
 .goalline b{color:var(--ink);font-weight:700}
 .mvcard .pace{margin:14px 0 0}
 .opts .tap{display:flex}
-.optchip{flex:1;min-height:50px;padding:6px 12px;border-radius:16px;background:var(--surface);font:600 15px/1.15 var(--body);transition:background .15s,color .15s}
+.optchip{flex:1;min-height:50px;padding:6px 12px;border-radius:16px;background:var(--surface);font:700 var(--fs-body)/1.25 var(--body);transition:background var(--t-quick) var(--ease),color var(--t-quick) var(--ease)}
 .optchip[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .opts.many{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.opts.many .optchip{min-height:46px;padding:6px 4px;font-size:14.5px}
+.opts.many .optchip{min-height:46px;padding:6px 4px;font-size:var(--fs-small)}
 .mix-list{list-style:none;margin:16px 0 4px;padding:4px 16px;border-radius:20px;background:var(--surface)}
-.mix-list li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:11px 0;font:500 15.5px/1.3 var(--body);box-shadow:inset 0 -1px 0 var(--line)}
+.mix-list li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:11px 0;font:500 var(--fs-body)/1.25 var(--body);box-shadow:inset 0 -1px 0 var(--line)}
 .mix-list li:last-child{box-shadow:none}
-.mix-list b{font:700 15px/1.2 var(--body);white-space:nowrap}
+.mix-list b{font:700 var(--fs-body)/1.25 var(--body);white-space:nowrap}
 .mix-list li.tapli{padding:0}
-.mix-list li.rhead{display:block;padding:12px 0 7px;font:700 13px/1.2 var(--body);color:var(--mute)}
+.mix-list li.rhead{display:block;padding:12px 0 7px;font:700 var(--fs-small)/1.3 var(--body);color:var(--mute)}
 .mvbtn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;padding:10px 0;font:inherit;text-align:left;transition:opacity var(--t-press) var(--ease)}
 .mvbtn:active{opacity:.55}
 .mvbtn i{flex:none;display:grid;place-items:center;width:22px;height:22px;margin-left:-2px;border-radius:50%;background:var(--sunk)}
 .mvbtn i svg{width:9px;height:9px;transform:rotate(-90deg)}
 .mvbtn span{flex:1;min-width:0}
 .mvstage{height:176px;max-width:280px;margin:2px auto 10px}
-.ask{margin-top:16px;font:700 15px/1.3 var(--body)}
+.ask{margin-top:16px;font:700 var(--fs-body)/1.25 var(--body)}
 .choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.choice{flex:1 1 auto;min-height:46px;padding:6px 14px;border-radius:999px;background:var(--sunk);color:var(--ink);font:600 15px/1.1 var(--body)}
-.copybox,.field{display:block;width:100%;margin-top:12px;padding:12px 14px;border:0;border-radius:14px;background:var(--surface);color:var(--ink);font:500 16px/1.4 var(--body);box-shadow:inset 0 0 0 1.5px var(--line)}
+.choice{flex:1 1 auto;min-height:46px;padding:6px 14px;border-radius:999px;background:var(--sunk);color:var(--ink);font:700 var(--fs-body)/1.25 var(--body)}
+.copybox,.field{display:block;width:100%;margin-top:12px;padding:12px 14px;border:0;border-radius:14px;background:var(--surface);color:var(--ink);font:500 var(--fs-body)/1.45 var(--body);box-shadow:inset 0 0 0 1.5px var(--line)}
 .copybox{resize:none}
 .field{min-height:52px}
 .field:focus-visible,.copybox:focus-visible{outline-offset:0}
-.toast{position:absolute;left:20px;right:20px;top:calc(14px + env(safe-area-inset-top));z-index:40;padding:13px 16px;border-radius:16px;background:var(--knob);color:var(--on-knob);font:600 14px/1.4 var(--body);text-align:center;box-shadow:0 14px 30px -14px rgba(0,0,0,.55);animation:toastin .24s var(--ease);pointer-events:none}
+.toast{position:absolute;left:20px;right:20px;top:calc(14px + env(safe-area-inset-top));z-index:40;padding:13px 16px;border-radius:16px;background:var(--knob);color:var(--on-knob);font:500 var(--fs-body)/1.45 var(--body);text-align:center;box-shadow:0 14px 30px -14px rgba(0,0,0,.55);animation:toastin var(--t-quick) var(--ease);pointer-events:none}
 @keyframes toastin{from{opacity:0;transform:translateY(-10px)}}
 /* 0.17.0: the top bar's chips are buttons */
 button.chip{cursor:pointer}
-button.chip:active{transform:scale(.96)}
+button.chip:active{scale:.96}
 /* Today: the gym tile, the week under it, and the next-workout block */
 #todayScroll{display:flex;flex-direction:column}
 #todayScroll>.home{flex:1 0 auto;display:flex;flex-direction:column}
 .t-sub:empty{display:none}
 .scrim.panel{display:block;background:none;pointer-events:none;animation:none}
-.scrim.panel .sheet{position:absolute;max-height:none;padding:16px 16px 14px;border:3px solid var(--rail);border-radius:26px;background:var(--surface);--hole:var(--surface);box-shadow:var(--shadow);overflow-y:auto;overscroll-behavior:contain;pointer-events:auto;animation:panelin .12s ease-out}
+.scrim.panel .sheet{position:absolute;max-height:none;padding:16px 16px 14px;border:3px solid var(--rail);border-radius:26px;background:var(--surface);--hole:var(--surface);box-shadow:var(--shadow);overflow-y:auto;overscroll-behavior:contain;pointer-events:auto;animation:panelin var(--t-press) var(--ease)}
 .scrim.panel .sheet::before{display:none}
-.scrim.panel .sheet .h1{font-size:22px}
+.scrim.panel .sheet .h1{font-size:var(--fs-title)}
 .scrim.panel .sheet .eyebrow{display:none}
 @keyframes panelin{from{opacity:0}}.weekbtn{display:block;width:100%;margin-top:10px;padding:4px 2px 2px;border-radius:12px}
 .weekbtn .week{margin-top:0;align-items:flex-end}
 .plan{display:block;padding:8px 4px 0}
-.plan-k{display:block;font:600 13px/1.2 var(--body);color:var(--mute)}
+.plan-k{display:block;font:500 var(--fs-small)/1.3 var(--body);color:var(--mute)}
 .plan-sum{margin-top:2px}
 .plan-note{min-height:19px;margin:2px 4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nw-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
 .nwo{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:3px 7px;min-height:58px;padding:9px 11px;border-radius:16px;background:var(--surface);box-shadow:var(--shadow);text-align:left}
 .nwo svg{width:19px;height:19px;color:var(--mute)}
-.nwo b{font:700 15px/1.1 var(--body);white-space:nowrap}
-.nwo span{grid-column:1 / -1;min-width:0;font:500 13px/1.2 var(--body);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nwo b{font:700 var(--fs-body)/1.25 var(--body);white-space:nowrap}
+.nwo span{grid-column:1 / -1;min-width:0;font:500 var(--fs-small)/1.3 var(--body);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nwo[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--ink)}
-.nwo:active{transform:scale(.98)}
+.nwo:active{scale:.96}
 .cta #todayBtn{width:100%}
 /* tabs v2: the dials open over the tile and the week, in the same box, so nothing on the page moves */
 #todayScroll>.home{position:relative}
@@ -704,37 +703,29 @@ button.chip:active{transform:scale(.96)}
 .sw-fig{display:block;height:74%;aspect-ratio:84/66;margin-right:-34px}
 .sw-fig svg{width:100%;height:100%}
 .sw-fig .gnd,.sw-fig .c-shadow{display:none}
-.sw-flame{height:100%;width:auto;aspect-ratio:1;overflow:visible}
-.sw-flame .fl{fill:var(--rail);opacity:.5;transform-origin:12px 18.4px}
-.sw-flame.lit .fl{opacity:1;animation:swflick 1.7s ease-in-out infinite}
-.sw-flame.lit .fl0{fill:var(--ink)}.sw-flame.lit .fl1{fill:var(--mute);animation-duration:1.3s;animation-delay:-.4s}.sw-flame.lit .fl2{fill:var(--rail);animation-duration:1.1s;animation-delay:-.7s}.sw-flame.lit .fl3{fill:var(--bg);animation-duration:.9s;animation-delay:-.2s}
-@keyframes swflick{0%,100%{transform:scale(1,1) skewX(0)}30%{transform:scale(.96,1.05) skewX(-2.5deg)}65%{transform:scale(1.03,.96) skewX(2deg)}}
-.sw-flame .sp{fill:var(--ink);opacity:0;animation:swspark 2.6s ease-out infinite}
-.sw-flame .sp1{animation-delay:.5s}.sw-flame .sp2{animation-delay:1.1s}.sw-flame .sp3{animation-delay:1.6s}.sw-flame .sp4{animation-delay:2.1s}
-@keyframes swspark{0%{opacity:0;transform:translateY(3px)}15%{opacity:1}100%{opacity:0;transform:translateY(-7px)}}
-.sw-flame .ember{fill:var(--mute);animation:swember 1.8s ease-in-out infinite;transform-origin:12px 16.6px}
-@keyframes swember{0%,100%{opacity:.45;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
 .sw-n{display:flex;align-items:baseline;justify-content:center;gap:10px;margin-top:10px}
-.sw-n b{font:900 clamp(84px,26vw,120px)/.86 var(--display)}
-.sw-n span{font:700 20px/1 var(--body)}
-.sw-line{max-width:300px;margin-top:10px;font:500 16px/1.4 var(--body);color:var(--mute);text-wrap:balance}
+.sw-n b{font:900 var(--fs-hero)/.84 var(--display)}
+.sw-n span{font:700 var(--fs-title)/1.15 var(--body)}
+.sw-line{max-width:300px;margin-top:10px;font:500 var(--fs-body)/1.45 var(--body);color:var(--mute);text-wrap:balance}
 .sw-week{width:100%;max-width:320px;margin-top:20px}
 .sw-week i{height:14px;border-radius:7px}
+.sw-week .pb-stone,.sw-week .pb-solid{animation:stoneset var(--t-quick) var(--ease) backwards;animation-delay:calc(var(--t-step) * var(--k,0))}
+@keyframes stoneset{from{opacity:0;transform:translateY(-6px)}}
 .sw-goal{width:100%;max-width:320px;margin-top:22px}
-.sw-goal p{font:500 15px/1.3 var(--body);color:var(--mute)}
+.sw-goal p{font:500 var(--fs-body)/1.25 var(--body);color:var(--mute)}
 .sw-goal p b{font-weight:700;color:var(--ink)}
 .sw-bar{height:10px;margin-top:8px;border-radius:5px;overflow:hidden;background:var(--sunk)}
-.sw-bar i{display:block;height:100%;min-width:10px;border-radius:5px;background:var(--accent);transform-origin:left;animation:swgrow .9s var(--ease) .2s backwards}
+.sw-bar i{display:block;height:100%;min-width:10px;border-radius:5px;background:var(--accent);transform-origin:left;animation:swgrow var(--t-moment) var(--ease) .2s backwards}
 @keyframes swgrow{from{transform:scaleX(0)}}
 .sw-mss{display:flex;justify-content:space-between;gap:6px;margin-top:12px}
-.sw-mss span{flex:1;padding:7px 0 6px;border-radius:10px;background:var(--sunk);font:900 16px/1 var(--display);color:var(--mute)}
+.sw-mss span{flex:1;padding:7px 0 6px;border-radius:10px;background:var(--sunk);font:900 var(--fs-title)/1 var(--display);color:var(--mute)}
 .sw-mss span.next{box-shadow:inset 0 0 0 2px var(--ink);color:var(--ink)}
 .sw-mss span.on{background:var(--ink);color:var(--bg)}
-.sw-facts{margin-top:16px;font:500 13.5px/1.4 var(--body);color:var(--mute);text-wrap:balance}
+.sw-facts{margin-top:16px;font:500 var(--fs-body)/1.45 var(--body);color:var(--mute);text-wrap:balance}
 .sw .btn{width:100%;max-width:340px;margin-top:18px}
 @media (max-height:640px){.sw-hero{height:120px}.sw-week{margin-top:12px}.sw-goal{margin-top:12px}.sw-facts{margin-top:10px}.sw .btn{margin-top:12px}}
 
-@media (prefers-reduced-motion:reduce){.sw-flame .fl,.sw-flame .sp,.sw-flame .ember,.sw-bar i{animation:none}}
+
 /* ---- favorites (0.20.0) ---- */
 .favs{display:grid;gap:10px}
 .fav{display:flex;align-items:center;gap:10px;width:100%;min-height:104px;padding:8px 16px 8px 4px;border-radius:22px;background:var(--surface);box-shadow:var(--shadow);text-align:left;overflow:hidden}
@@ -742,8 +733,8 @@ button.chip:active{transform:scale(.96)}
 .fav-fig svg{position:absolute;left:50%;bottom:0;width:124px;height:97px;margin-left:-62px}
 .fav-fig .gnd,.fav-fig .c-shadow,.fav-fig .prop{display:none}
 .fav-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
-.fav-t b{font:700 19px/1.15 var(--body)}
-.fav-t i{font:500 14px/1.3 var(--body);font-style:normal;color:var(--mute)}
+.fav-t b{font:700 var(--fs-title)/1.15 var(--body)}
+.fav-t i{font:500 var(--fs-small)/1.3 var(--body);font-style:normal;color:var(--mute)}
 .fav-go{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--sunk)}
 .fav-go svg{width:14px;height:14px;transform:rotate(-90deg)}
 .fv-stage{display:flex;align-items:center;gap:4px;height:140px;margin:-8px 0 12px;padding-right:16px;border-radius:22px;background:var(--surface);overflow:hidden}
@@ -751,28 +742,28 @@ button.chip:active{transform:scale(.96)}
 .fv-fig svg{position:absolute;left:50%;bottom:8px;width:164px;height:129px;margin-left:-82px}
 .fv-fig .gnd{display:none}
 .fv-cap{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
-.fv-cap b{font:700 18px/1.15 var(--body);color:var(--ink);text-wrap:balance}
-.fv-cap i{align-self:flex-start;padding:4px 10px;border-radius:999px;background:var(--sunk);font:700 13px/1.2 var(--body);font-style:normal;color:var(--ink)}
+.fv-cap b{font:700 var(--fs-body)/1.25 var(--body);color:var(--ink);text-wrap:balance}
+.fv-cap i{align-self:flex-start;padding:4px 10px;border-radius:999px;background:var(--sunk);font:700 var(--fs-small)/1.3 var(--body);font-style:normal;color:var(--ink)}
 .fv-cap i.w{background:var(--ink);color:var(--bg)}
 .fv-need{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.fv-need span{padding:6px 11px;border-radius:999px;background:var(--sunk);font:600 13.5px/1.2 var(--body)}
+.fv-need span{padding:6px 11px;border-radius:999px;background:var(--sunk);font:500 var(--fs-small)/1.3 var(--body)}
 .fv-need + .btn{margin-top:16px}
 .fv-beat{display:flex;align-items:stretch;gap:3px;margin-top:22px}
-.fv-beat i{display:flex;align-items:baseline;justify-content:center;gap:4px;min-width:0;padding:9px 4px;background:var(--knob);color:var(--on-knob);font:600 13px/1 var(--body);font-style:normal;white-space:nowrap}
+.fv-beat i{display:flex;align-items:baseline;justify-content:center;gap:4px;min-width:0;padding:9px 4px;background:var(--knob);color:var(--on-knob);font:500 var(--fs-small)/1 var(--body);font-style:normal;white-space:nowrap}
 .fv-beat i:first-child{border-radius:12px 0 0 12px}
 .fv-beat i.r{border-radius:0 12px 12px 0;background:var(--sunk);color:var(--mute)}
-.fv-beat i b{font:900 20px/1 var(--display);color:inherit}
+.fv-beat i b{font:900 var(--fs-title)/1 var(--display);color:inherit}
 .fv-beat i.r b{color:var(--ink)}
-.fv-beat em{align-self:center;margin-left:7px;font:900 20px/1 var(--display);font-style:normal}
+.fv-beat em{align-self:center;margin-left:7px;font:900 var(--fs-title)/1 var(--display);font-style:normal}
 .fv-list{list-style:none;margin:14px 0 0;padding:0;counter-reset:fv}
-.fv-list li{position:relative;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;padding:8px 0 8px 30px;box-shadow:inset 0 -1px 0 var(--line);font:500 14px/1.3 var(--body);color:var(--mute);counter-increment:fv}
-.fv-list li::before{content:counter(fv);position:absolute;left:0;top:7px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--sunk);color:var(--ink);font:700 13px/1 var(--body);transition:background .2s,color .2s}
+.fv-list li{position:relative;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;padding:8px 0 8px 30px;box-shadow:inset 0 -1px 0 var(--line);font:500 var(--fs-small)/1.3 var(--body);color:var(--mute);counter-increment:fv}
+.fv-list li::before{content:counter(fv);position:absolute;left:0;top:7px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--sunk);color:var(--ink);font:700 var(--fs-small)/1 var(--body);transition:background var(--t-quick) var(--ease),color var(--t-quick) var(--ease)}
 .fv-list li.fin::before{content:"+"}
 .fv-list li.on::before{background:var(--accent);color:var(--on-accent)}
 .fv-list li b{font-weight:700;color:var(--ink)}
 .fv-src{margin-top:16px;text-decoration:none;color:inherit}
-.then{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;margin-top:10px;padding:9px 12px;border-radius:14px;background:var(--sunk);font:500 14px/1.25 var(--body);color:var(--mute);max-width:40ch}
-.then b{font-weight:700;font-size:15.5px;color:var(--ink)}
+.then{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;margin-top:10px;padding:9px 12px;border-radius:14px;background:var(--sunk);font:500 var(--fs-small)/1.3 var(--body);color:var(--mute);max-width:40ch}
+.then b{font-weight:700;font-size:var(--fs-body);color:var(--ink)}
 .then i{font-style:normal}
 .trail.long{gap:5px}
 .trail.long .tn.done{width:8px;height:8px}
@@ -780,37 +771,37 @@ button.chip:active{transform:scale(.96)}
 @media (max-height:600px){.then{margin-top:6px;padding:6px 10px}}
 /* ---- effort (0.21.0) ---- */
 .rmax{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
-.rmax span{display:inline-flex;align-items:baseline;gap:7px;padding:7px 12px 7px 10px;border-radius:14px;background:var(--surface);box-shadow:var(--shadow);font:600 14px/1.2 var(--body)}
-.rmax b{font:900 22px/1 var(--display)}
+.rmax span{display:inline-flex;align-items:baseline;gap:7px;padding:7px 12px 7px 10px;border-radius:14px;background:var(--surface);box-shadow:var(--shadow);font:500 var(--fs-small)/1.3 var(--body)}
+.rmax b{font:900 var(--fs-title)/1 var(--display)}
 .rmax i{font-style:normal;font-weight:700;color:var(--go)}
 /* ---- backup code (0.21.0) ---- */
-.bk-in{display:block;width:100%;min-height:88px;margin:0;padding:12px;border:2px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:500 16px/1.3 var(--body);resize:none;word-break:break-all}
+.bk-in{display:block;width:100%;min-height:88px;margin:0;padding:12px;border:2px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:500 var(--fs-body)/1.25 var(--body);resize:none;word-break:break-all}
 .bk-msg{min-height:22px}
 .bk-msg + .btn{margin-top:10px}
 /* ---- tap targets (0.22.0): 44 by 44 for everything, by growing the hit area, not the shape ---- */
 .brand,.chip,.link,.tchip,.lvchip,.weekbtn,.btn.mini,.k-step,.pbpin{position:relative}
 .brand::after,.chip::after,.link::after,.tchip::after,.lvchip::after,.weekbtn::after,.btn.mini::after,.k-step::after,.pbpin::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,var(--hit));height:max(100%,var(--hit));transform:translate(-50%,-50%)}
 /* ---- the kept-plan streak (0.23.0) ---- */
-.sw-plan{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:340px;margin-top:14px;padding:4px 4px 4px 16px;border-radius:18px;background:var(--surface);font:600 15px/1.2 var(--body);text-align:left}
-.sw-plan .lvstep b{min-width:30px;font:900 21px/1 var(--display)}
-.sw .sw-pause{margin-top:2px;font-size:14px;color:var(--mute)}
+.sw-plan{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:340px;margin-top:14px;padding:4px 4px 4px 16px;border-radius:18px;background:var(--surface);font:500 var(--fs-body)/1.25 var(--body);text-align:left}
+.sw-plan .lvstep b{min-width:30px;font:900 var(--fs-title)/1 var(--display)}
+.sw .sw-pause{margin-top:2px;font-size:var(--fs-small);color:var(--mute)}
 @media (max-height:700px){.sw-hero{height:104px}.sw-plan{margin-top:8px}.sw-goal{margin-top:10px}}
 /* ---- step-ups (0.24.0) ---- */
-.rnext{margin-top:10px;font:500 15px/1.3 var(--body);color:var(--mute)}
+.rnext{margin-top:10px;font:500 var(--fs-body)/1.25 var(--body);color:var(--mute)}
 .rnext b{color:var(--ink)}
 /* ---- rest, second half: the next move takes the screen (0.25.0) ---- */
 .resttake.nx{align-items:stretch;justify-content:flex-start;text-align:left}
-.resttake.nx>*{animation:rtin .28s var(--ease) both}
+.resttake.nx>*{animation:rtin var(--t-move) var(--ease) both}
 @keyframes rtin{from{opacity:0;transform:translateY(8px)}}
 .resttake.nx .rt-word,.resttake.nx .rt-praise{display:none}
 .resttake.nx .rt-next{order:-1;flex:1;min-height:0;display:flex;flex-direction:column}
 .resttake.nx .rt-next .stage{flex:1 1 0;min-height:120px;margin:0 0 12px}
-.rt-eye{font:600 14px/1 var(--body);color:var(--mute)}
-.rt-name{margin-top:6px;font:700 clamp(26px,7.6vw,32px)/1.1 var(--body)}
-.rt-amt{margin-top:6px;font:600 18px/1.3 var(--body);color:var(--mute)}
+.rt-eye{font:500 var(--fs-small)/1 var(--body);color:var(--mute)}
+.rt-name{margin-top:6px;font:700 var(--fs-head)/1.08 var(--body)}
+.rt-amt{margin-top:6px;font:700 var(--fs-body)/1.25 var(--body);color:var(--mute)}
 .resttake.nx .dose{justify-content:flex-start;align-items:baseline;gap:10px;margin-top:14px}
-.resttake.nx .dose b{font-size:56px}
-.resttake.nx .dose .vh{position:static;width:auto;height:auto;margin:0;clip:auto;clip-path:none;overflow:visible;white-space:normal;font:600 16px/1.2 var(--body);color:var(--mute)}
+.resttake.nx .dose b{font-size:var(--fs-hero)}
+.resttake.nx .dose .vh{position:static;width:auto;height:auto;margin:0;clip:auto;clip-path:none;overflow:visible;white-space:normal;font:500 var(--fs-body)/1.25 var(--body);color:var(--mute)}
 .resttake.nx .meter{margin-top:10px}
 .resttake.nx .pips{justify-content:flex-start}
 /* ---- music is its own screen (0.25.0) ---- */
@@ -825,15 +816,15 @@ button.chip:active{transform:scale(.96)}
 
 /* 0.25.0: the pause mark. It sits over the dimmed stage and never takes a tap. */
 .s-pz{position:absolute;left:0;right:0;top:13%;z-index:3;display:none;justify-content:center;pointer-events:none}
-.s-pz b{display:none;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 14px;border-radius:999px;background:var(--ink);color:var(--bg);font:600 15px/1.2 var(--body)}
+.s-pz b{display:none;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 14px;border-radius:999px;background:var(--ink);color:var(--bg);font:700 var(--fs-body)/1.25 var(--body)}
 .s-pz svg{width:20px;height:20px;flex:none}
 /* held: the one hi-vis thing on the screen says what a tap does now */
-.s-pz .pz-go{min-height:56px;padding:0 24px 0 18px;background:var(--accent-bg,var(--accent));color:var(--on-accent);font:700 17px/1.2 var(--body)}
+.s-pz .pz-go{min-height:56px;padding:0 24px 0 18px;background:var(--accent-bg,var(--accent));color:var(--on-accent);font:700 var(--fs-body)/1.25 var(--body)}
 .session.paused .s-pz,.s-pz.hint{display:flex;animation:pzin var(--t-press) var(--ease) both}
 .session.paused .s-pz .pz-go,.session:not(.paused) .s-pz.hint .pz-hint{display:flex}
 .session:not(.paused) .s-pz.hint{top:58px}   /* the hint sits right under the top bar, clear of the figure's head on a short phone */
 @keyframes pzin{from{opacity:0;scale:.86}to{opacity:1;scale:1}}
-@media (prefers-reduced-motion:reduce){.session.paused .s-pz,.s-pz.hint{animation:none}}
+
 
 /* 0.25.1: on the program the options row holds the playlist alone, as one line across */
 .nw-opts.solo{grid-template-columns:minmax(0,1fr);margin:2px 0 10px}
@@ -846,16 +837,16 @@ button.chip:active{transform:scale(.96)}
 .ci-tiles.eight .opt.goal.tile{position:relative;flex-direction:row;justify-content:flex-start;gap:10px;padding:8px 10px;text-align:left}
 .ci-tiles.eight .opt.goal.tile .tpic{flex:none;width:auto}
 .ci-tiles.eight .opt.goal.tile .gart{width:clamp(34px,6.4vh,56px)}
-.ci-tiles.eight .opt.goal.tile b{flex:1;min-width:0;font-size:16px;line-height:1.15}
+.ci-tiles.eight .opt.goal.tile b{flex:1;min-width:0;font-size:var(--fs-body);line-height:1.15}
 /* the first pick leads: a small "1", shown only on that one. The name makes room for it, so the two never meet. */
-.glead{display:none;position:absolute;right:7px;top:7px;width:22px;height:22px;border-radius:50%;place-items:center;background:var(--ink);color:var(--bg);font:700 15px/1 var(--display);font-style:normal}
+.glead{display:none;position:absolute;right:7px;top:7px;width:22px;height:22px;border-radius:50%;place-items:center;background:var(--ink);color:var(--bg);font:900 var(--fs-title)/1 var(--display);font-style:normal}
 .opt.goal[data-lead] .glead{display:grid}
 .opt.goal[data-lead] b{padding-right:20px}
 .opt.goal{position:relative}
 .opt.goal:not(.tile) .glead{top:50%;right:14px;translate:0 -50%}
 .goals2 .opt.goal{min-height:52px;margin-top:8px;padding:10px 16px}
 /* Next waits for a first pick: until then its place holds a quiet line that says so, and takes no tap */
-.btn.wait{background:none;box-shadow:none;color:var(--mute);font-weight:600;pointer-events:none}
+.btn.wait{background:none;box-shadow:none;color:var(--mute);pointer-events:none}
 /* setup and the first-open question are not pulled away, so they show no grab bar */
 .scrim[data-kind="placement"] .sheet::before,.scrim[data-kind="welcome"] .sheet::before{display:none}
 /* ---- the all-out set. It is rare and it ends when the person says so. The back plane says ALL OUT; under the count a ground line carries
@@ -863,17 +854,17 @@ button.chip:active{transform:scale(.96)}
 .marks{position:relative;flex:none;padding-bottom:24px}
 .marks .meter{margin-top:0}.mrk{position:absolute;left:var(--at);display:flex;flex-direction:column;align-items:center;width:0;pointer-events:none}
 .mrk::before{content:"";flex:none;width:3px;height:18px;border-radius:2px;background:var(--mute)}
-.mrk b{font:700 14px/1 var(--body);font-variant-numeric:tabular-nums;color:var(--mute)}
+.mrk b{font:700 var(--fs-small)/1 var(--body);font-variant-numeric:tabular-nums;color:var(--mute)}
 .mrk.on::before{background:var(--ink)}
-.mrk.on b{color:var(--ink);animation:stamp .3s var(--ease)}
+.mrk.on b{color:var(--ink);animation:stamp var(--t-move) var(--ease)}
 .mrk.hid b{visibility:hidden}
 .sides + .dose.mx{margin-top:16px}   /* clear of the block the number stands on once a best falls */
-@media (prefers-reduced-motion:reduce){.mrk.on b{animation:none}}
+
 /* a short phone keeps the marks and gives up their numbers: the words beside the count still name the one to beat */
-@media (max-height:600px){.marks{margin-top:8px;padding-bottom:8px}.mrk b{display:none}.sides + .dose.mx{margin-top:12px}.dose.mx b{font-size:72px}}
+@media (max-height:600px){.s-body .marks{margin-top:8px;padding-bottom:8px}.mrk b{display:none}.sides + .dose.mx{margin-top:12px}}
 /* 0.25.4: once a move is going its words leave the screen, at any height: a glance takes in the figure, the name and the number */
 .s-body.running .cue{display:none}
-.rt-tip{margin-top:8px;font:600 18px/1.3 var(--body);color:var(--ink)}
+.rt-tip{margin-top:8px;font:500 var(--fs-body)/1.25 var(--body);color:var(--ink)}
 
 /* ---- 0.26.0: Smolo ---- */
 .peb{display:block;overflow:visible}
@@ -882,7 +873,7 @@ button.chip:active{transform:scale(.96)}
 .pb-stone .pb-b{fill:var(--surface)}
 .pb-slot .pb-b{stroke:var(--rail);stroke-width:1.5;stroke-dasharray:2.6 2.6}
 .pb-e{fill:var(--ink);stroke:none}
-.wm-l{stroke:var(--ink)}.intro-m.wm{transform:none;transition:opacity .3s ease-out}
+.wm-l{stroke:var(--ink)}.intro-m.wm{transform:none;transition:opacity var(--t-move) var(--ease)}
 .intro.go .intro-m.wm{opacity:0}
 .rt-wd .rtc{transform:translateX(calc(var(--k)*27px))}
 .rt-wd.box .rtc{transform:translateX(40.5px)}
@@ -906,7 +897,7 @@ button.chip:active{transform:scale(.96)}
 .say{margin-left:34px}
 .say::before{content:"";position:absolute;left:-30px;bottom:-2px;width:24px;height:24px;background:var(--ink);-webkit-mask:var(--peb-mask) center/contain no-repeat;mask:var(--peb-mask) center/contain no-repeat}
 /* ---- 0.26.0: the pile, Today, the reward, the Trail ---- */
-.bignum{position:absolute;right:-.03em;bottom:0;z-index:0;font:900 220px/.74 var(--display);font-size:min(132cqh,calc(124cqw/var(--d,1)));letter-spacing:-.02em;color:var(--rail);pointer-events:none;user-select:none}
+.bignum{position:absolute;right:-.03em;bottom:0;z-index:0;font:900 var(--fs-fill)/.74 var(--display);font-size:min(132cqh,calc(124cqw/var(--d,1)));letter-spacing:-.02em;color:var(--rail);pointer-events:none;user-select:none}
 .pile{display:block;width:100%;height:100%;overflow:visible}
 .pilehost{position:relative;z-index:1;aspect-ratio:108/105}
 .pl-gnd{stroke:var(--rail);stroke-width:1.5;stroke-linecap:round}
@@ -915,60 +906,61 @@ button.chip:active{transform:scale(.96)}
 .pb-due .pb-b{stroke-width:2.4;stroke-dasharray:3 3}
 .pb-none .pb-b{stroke:var(--rail);stroke-width:2.4}
 .pl-bob,.pl-smolo .pb-e,.pl.land .pb{transform-box:fill-box;transform-origin:50% 100%}
-.pl-smolo .pb-e{transform-origin:50% 50%;animation:plblink 3.4s infinite}
-@keyframes plblink{0%,94%,100%{transform:none}97%{transform:scaleY(.12)}}.pilebox{position:relative;flex:1 1 150px;min-height:150px;max-height:min(300px,78vw);margin-top:6px;container-type:size}
+.rm-in{animation:fade var(--t-move) var(--ease)}
+.pl-smolo .pb-bl{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;opacity:0}.pl-smolo.blink .pb-e{opacity:0}.pl-smolo.blink .pb-bl{opacity:1}
+.pilebox{position:relative;flex:1 1 150px;min-height:150px;max-height:min(300px,78vw);margin-top:6px;container-type:size}
 .pilebox .pilehost{position:absolute;left:0;bottom:0;height:calc(100% - 26px)}
 .pilebox .prog{position:relative;z-index:2;width:auto;padding:4px 0}
-.pilebox .prog-txt{justify-content:flex-start;gap:8px;font-size:13px}
+.pilebox .prog-txt{justify-content:flex-start;gap:8px;font-size:var(--fs-small)}
 .smolo{position:absolute;z-index:2;width:22.22%;height:22.86%;border-radius:12px}
 .smolo::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,var(--hit));height:max(100%,var(--hit));transform:translate(-50%,-50%)}
 .smolo:active{scale:1}.week .wk-p{display:block;width:22px;height:22px;overflow:visible}
 .week .wk-rest{display:block;width:6px;height:6px;margin:8px 0;border-radius:50%;background:var(--rail)}
 .week span.td{color:var(--ink);font-weight:700}
 #tab-today .t-row{align-items:center}
-#tab-today .t-title{margin-top:0;font:700 16px/1.25 var(--body);letter-spacing:0}
+#tab-today .t-title{margin-top:0;font:700 var(--fs-body)/1.25 var(--body);letter-spacing:0}
 #tab-today[data-adj="0"] .plan-k{display:none}
 #tab-today[data-adj="0"] .plan{padding-top:6px}
-#tab-today .plan-sum{font:500 13px/1.3 var(--body);color:var(--mute)}
-.cta .btn{font-size:16px}
+#tab-today .plan-sum{font:500 var(--fs-small)/1.3 var(--body);color:var(--mute)}
+.cta .btn{font-size:var(--fs-body)}
 /* the reward */
 .rw-pile{position:relative;height:min(30vh,236px);margin:6px 0 0;container-type:size}
 .rw-pile .pilehost{position:absolute;left:0;bottom:0;height:100%}
-.pl.land .pb{animation:pldrop .62s var(--ease) backwards}
-@keyframes pldrop{0%{transform:translateY(-110px);opacity:0}12%{opacity:1}68%{transform:translateY(0)}80%{transform:scale(1.14,.76)}100%{transform:none}}
-.rw-pile.full .pile{transform-origin:0 100%;animation:plsettle .26s ease-out .7s backwards,plshrink .5s cubic-bezier(.6,0,.2,1) 1s forwards}
+.pl.land .pb{animation:pldrop var(--t-moment) linear backwards}
+@keyframes pldrop{0%{transform:translateY(-110px);opacity:0;animation-timing-function:var(--ease-fall)}6%{opacity:1}60%{transform:translateY(0);animation-timing-function:var(--ease)}73%{transform:scale(1.09,.84);animation-timing-function:var(--ease)}100%{transform:none}}
+.rw-pile.full .pile{transform-origin:0 100%;animation:plsettle var(--t-quick) var(--ease) .6s backwards,plshrink var(--t-moment) var(--ease) .9s forwards}
 @keyframes plsettle{0%{transform:none}45%{transform:scale(1.03,.95)}100%{transform:none}}
 @keyframes plshrink{to{transform:scale(.42)}}
 .rw-pile.skip .pb,.rw-pile.skip .pile{animation:none}
 .rw-pile.full.skip .pile{transform:scale(.42)}
-.rw-line{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:14px;font:500 13px/1.3 var(--body);color:var(--mute)}
-.rw-line>b{font:700 16px/1.25 var(--body);color:var(--ink)}
-.rw-streak{margin-top:12px;font:500 13px/1.3 var(--body);color:var(--mute)}
-.rw-streak b{font:700 16px/1.25 var(--body);color:var(--ink)}
+.rw-line{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:14px;font:500 var(--fs-small)/1.3 var(--body);color:var(--mute)}
+.rw-line>b{font:700 var(--fs-body)/1.25 var(--body);color:var(--ink)}
+.rw-streak{margin-top:12px;font:500 var(--fs-small)/1.3 var(--body);color:var(--mute)}
+.rw-streak b{font:700 var(--fs-body)/1.25 var(--body);color:var(--ink)}
 .aims .mood.rec{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 /* the Trail */
 .tr-top{position:relative;height:min(34vh,260px);container-type:size}
 .tr-top .pilehost{position:absolute;left:0;bottom:0;height:100%}
-.tr-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:14px 0 6px;font:500 13px/1.3 var(--body);color:var(--mute)}
-.tr-h b{font:700 16px/1.25 var(--body);color:var(--ink)}
+.tr-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:14px 0 6px;font:500 var(--fs-small)/1.3 var(--body);color:var(--mute)}
+.tr-h b{font:700 var(--fs-body)/1.25 var(--body);color:var(--ink)}
 .tr-gift{display:inline-flex;align-items:center;gap:6px;flex-basis:100%}
 .trw{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:6px 0;text-align:left;box-shadow:inset 0 1px 0 var(--line)}
 .trw-p{flex:none;width:26px;height:26px;overflow:visible}
-.trw .n{flex:none;width:26px;font:700 16px/1 var(--display);color:var(--mute)}
+.trw .n{flex:none;width:26px;font:900 var(--fs-title)/1 var(--display);color:var(--mute)}
 .trw .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.trw .t{font:600 16px/1.25 var(--body)}
-.trw .s{font:500 13px/1.3 var(--body);color:var(--mute)}
+.trw .t{font:700 var(--fs-body)/1.25 var(--body)}
+.trw .s{font:500 var(--fs-small)/1.3 var(--body);color:var(--mute)}
 .trw .st{flex:none;display:flex;align-items:center;gap:8px;color:var(--mute)}
-.trw .here{padding:6px 12px;border-radius:999px;background:var(--ink);color:var(--bg);font:700 13px/1 var(--body)}
+.trw .here{padding:6px 12px;border-radius:999px;background:var(--ink);color:var(--bg);font:700 var(--fs-small)/1 var(--body)}
 .trw.locked .t{color:var(--mute)}
 .trw.done .st{color:var(--go)}
-.tr-sub{margin:22px 0 4px;font:700 16px/1.25 var(--body)}
+.tr-sub{margin:22px 0 4px;font:700 var(--fs-body)/1.25 var(--body)}
 .tr-row{display:grid;grid-template-columns:64px 1fr;grid-template-rows:auto auto;column-gap:14px;align-items:center;padding:10px 0;box-shadow:inset 0 1px 0 var(--line)}
 .tr-row .pilehost{grid-row:1 / 3;width:64px}
-.tr-row b{align-self:end;font:600 16px/1.25 var(--body)}
-.tr-row span{align-self:start;font:500 13px/1.3 var(--body);color:var(--mute)}
+.tr-row b{align-self:end;font:700 var(--fs-body)/1.25 var(--body)}
+.tr-row span{align-self:start;font:500 var(--fs-small)/1.3 var(--body);color:var(--mute)}
 .pile.mini .pb-b{stroke-width:4}
-@media (prefers-reduced-motion:reduce){.pl-smolo .pb-e,.pl.land .pb,.rw-pile.full .pile{animation:none}.rw-pile.full .pile{transform:scale(.42)}}
+
 
 /* 0.26.0, after the first look at slice C */
 .trail-list{position:relative;min-height:100%;padding:8px 20px 24px}
@@ -979,48 +971,47 @@ button.chip:active{transform:scale(.96)}
 
 /* 0.26.0: yellow means only "this is yours to do now". The goal picker, the gift and small buttons are ink and paper. */
 .aims{padding:0;background:none;box-shadow:none}
-.aims-h{padding:0;font:700 16px/1.25 var(--body)}
+.aims-h{padding:0;font:700 var(--fs-body)/1.25 var(--body)}
 .gift{box-shadow:inset 0 0 0 1px var(--line)}
 .gift .gsv{fill:var(--ink)}
-.gift span{font-size:13px}
+.gift span{font-size:var(--fs-small)}
 .btn.mini{background:var(--ink);color:var(--bg)}
 
 /* ---- 0.26.0: setup ---- */
 .pg-strip{flex:none}
-.pg-t{font:500 13px/1.3 var(--body);color:var(--mute)}
+.pg-t{font:500 var(--fs-small)/1.3 var(--body);color:var(--mute)}
 .pg-chips{display:flex;flex-wrap:wrap;gap:6px;min-height:32px;margin-top:6px}
-.pg-chip{display:inline-flex;align-items:center;height:32px;min-width:48px;padding:0 11px;border-radius:999px;font:600 13px/1 var(--body);color:transparent;box-shadow:inset 0 0 0 1.5px var(--rail);white-space:nowrap}
+.pg-chip{display:inline-flex;align-items:center;height:32px;min-width:48px;padding:0 11px;border-radius:999px;font:700 var(--fs-small)/1 var(--body);color:transparent;box-shadow:inset 0 0 0 1.5px var(--rail);white-space:nowrap}
 .pg-chip:empty{box-shadow:none;outline:1.5px dashed var(--rail);outline-offset:-1.5px;opacity:.7}
 .pg-chip[data-k="soft"]:empty{display:none}
-.pg-chip.on{color:var(--ink);background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--ink);animation:chipin .22s var(--ease)}
+.pg-chip.on{color:var(--ink);background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--ink);animation:chipin var(--t-quick) var(--ease)}
 @keyframes chipin{from{transform:scale(.9)}to{transform:none}}
-.pg-fly{position:absolute;z-index:80;pointer-events:none;animation:flyx .46s var(--ease) forwards}
-.pg-fly i{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:999px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--ink);font:600 13px/1 var(--body);font-style:normal;white-space:nowrap;animation:flyy .46s cubic-bezier(.6,0,.2,1) forwards}
+.pg-fly{position:absolute;z-index:80;pointer-events:none;animation:flyx var(--t-move) var(--ease) forwards}
+.pg-fly i{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:999px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--ink);font:500 var(--fs-small)/1 var(--body);font-style:normal;white-space:nowrap;animation:flyy var(--t-move) var(--ease-fall) forwards}
 @keyframes flyx{to{transform:translateX(var(--dx))}}
 @keyframes flyy{to{transform:translateY(var(--dy))}}
 /* the step number stands inside its own box: a little under the box's height, so it never touches the answers above it, and nothing of it scrolls */
 .ci-num{position:relative;flex:1 1 0;min-height:0;container-type:size;overflow:hidden;pointer-events:none}
 .ci-num .bignum{font-size:min(124cqh,calc(124cqw/var(--d,1)))}
-.ci-num span{position:absolute;right:calc(min(124cqh,124cqw)*.5 + 10px);bottom:6px;font:500 13px/1 var(--body);color:var(--mute)}
+.ci-num span{position:absolute;right:calc(min(124cqh,124cqw)*.5 + 10px);bottom:6px;font:500 var(--fs-small)/1 var(--body);color:var(--mute)}
 .ci-pane:has(.ci-num) .ci-tiles{flex:0 1 auto;grid-auto-rows:minmax(60px,auto)}
 .ci-pane:has(.ci-num) .ci-tiles.six{grid-auto-rows:auto}
-.ci-pane .h1{font:700 16px/1.3 var(--body);letter-spacing:0}
-.ci-pane .sub{font-size:13px}
-.ci-pane .opt.tile b{font-size:16px}
+.ci-pane .h1{font:700 var(--fs-body)/1.25 var(--body);letter-spacing:0}
+.ci-pane .opt.tile b{font-size:var(--fs-body)}
 .pr{flex:1;min-height:0;display:flex;flex-direction:column}
 .pr-top .wm{overflow:visible}
-.pr-top p{margin-top:8px;font:500 13px/1.3 var(--body);color:var(--mute)}
+.pr-top p{margin-top:8px;font:500 var(--fs-small)/1.3 var(--body);color:var(--mute)}
 .pr-mid{position:relative;flex:1;min-height:120px;container-type:size}
 .pr-smolo{position:absolute;left:4%;bottom:0;z-index:1;width:36%;height:auto;aspect-ratio:1}
 .pr-gnd{position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:var(--rail)}
-.pr-line{margin-top:18px;font:700 16px/1.3 var(--body)}
+.pr-line{margin-top:18px;font:700 var(--fs-body)/1.25 var(--body)}
 .pg-pile{position:relative;flex:1 1 0;min-height:120px;margin-top:10px;container-type:size}
 .pg-pile .pilehost{position:absolute;left:0;bottom:0;height:min(100%,96cqw)}
-.pg-k{margin-top:14px;font:500 13px/1.3 var(--body);color:var(--mute)}
+.pg-k{margin-top:14px;font:500 var(--fs-small)/1.3 var(--body);color:var(--mute)}
 .pg-week{justify-content:flex-start;gap:14px;margin-top:8px}
-.pg-week span{flex:0 0 auto;font-size:13px}
-.pg-today{margin-top:2px;font:700 16px/1.3 var(--body)}
-@media (prefers-reduced-motion:reduce){.pg-chip.on{animation:none}}
+.pg-week span{flex:0 0 auto;font-size:var(--fs-small)}
+.pg-today{margin-top:2px;font:700 var(--fs-body)/1.25 var(--body)}
+
 
 /* 0.26.0: setup's pictures are ink and paper too */
 .gart .ga-fill{fill:var(--ink)}
@@ -1030,14 +1021,14 @@ button.chip:active{transform:scale(.96)}
 /* ---- 0.26.0: a move in three planes ---- */
 .mv-back{position:absolute;left:24px;right:24px;top:10px;z-index:0;overflow:hidden;pointer-events:none}
 .mv-back span{display:block;font:700 96px/.92 var(--body);letter-spacing:-.025em;color:var(--rail)}
-.mv-back.num span{font:900 220px/.74 var(--display);font-size:min(100cqh,220px)}
+.mv-back.num span{font:900 var(--fs-fill)/.74 var(--display);font-size:var(--fs-fill)}
 .mv-back.ao .wd{display:block;width:62%;height:auto;margin-bottom:5%;overflow:visible}
 .mv-back .wm-l{stroke:var(--rail)}
 .s-body .stage{position:relative;z-index:1}
 .stage.fit{box-shadow:0 3px 0 var(--rail)}
 .stage.fit .gnd{display:none}
-.s-name.sm{font:700 16px/1.25 var(--body);letter-spacing:0}
-.s-body .dose span{font:600 16px/1.2 var(--body)}
+.s-name.sm{font:700 var(--fs-body)/1.25 var(--body);letter-spacing:0}
+.s-body .dose span{font:500 var(--fs-body)/1.25 var(--body)}
 /* the marks of an all-out set: three pebbles on a ground line, solid once passed */
 .marks{margin-top:30px}
 .marks .meter{height:3px;border-radius:2px;overflow:visible;background:var(--rail)}
@@ -1047,14 +1038,14 @@ button.chip:active{transform:scale(.96)}
 .mrk-p{flex:none;width:22px;height:22px;overflow:visible}
 .mrk .pb-b{fill:var(--bg)}
 .mrk.on .pb-b{fill:var(--ink)}
-.mrk b{margin-top:8px;font-size:13px}
+.mrk b{margin-top:8px;font-size:var(--fs-small)}
 /* ---- 0.26.0: yellow means one thing, this is yours to do now. It stays on a screen's main button and on today's pebble.
    Every other mark that was yellow is ink. ---- */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--lit:var(--ink)}}
 :root[data-theme="dark"]{--lit:var(--ink)}
-.chip.flame.lit svg,.k-tick.on,.gchip.sv,.pbpin[aria-pressed="true"] .pbstar,.saves svg.on,.pbrow[aria-pressed="true"] .pbstar{fill:var(--ink)}
+.k-tick.on,.gchip.sv,.pbpin[aria-pressed="true"] .pbstar,.saves svg.on,.pbrow[aria-pressed="true"] .pbstar{fill:var(--ink)}
 .k-fill,.k-ptr{stroke:var(--ink)}
-.chip.risk,.lvchip.unset,.tchip,.fv-list li.on::before,.here{background:var(--ink);color:var(--bg)}
+.lvchip.unset,.tchip,.fv-list li.on::before,.here{background:var(--ink);color:var(--bg)}
 .hud-i.rest::after,.hud-tip,.rowbtn .sw.on,.cal i.on.today,.segs i.cur,.pips i.next,.aimbar i,.mood.match::after,.sw-bar i,.meter i,.s-body.last .meter i{background:var(--ink);box-shadow:none}
 .tp i.cur u{background:var(--bg)}
 .tp i.next{box-shadow:inset 0 0 0 1.5px var(--bg)}
@@ -1062,7 +1053,7 @@ button.chip:active{transform:scale(.96)}
 .sides b.mx{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
 
 /* ---- 0.26.0: the opening on a first open ---- */
-.intro-tag{position:absolute;left:0;right:0;top:calc(50% + 32px);text-align:center;font:500 13px/1.3 var(--body);color:var(--mute);opacity:0}
+.intro-tag{position:absolute;left:0;right:0;top:calc(50% + 32px);text-align:center;font:500 var(--fs-small)/1.3 var(--body);color:var(--mute);opacity:0}
 .intro.first .pb{transform-box:fill-box;transform-origin:50% 100%}
 @keyframes tagin{to{opacity:1}}
 .intro.go .intro-tag{opacity:0;animation:none}
@@ -1074,58 +1065,74 @@ button.chip:active{transform:scale(.96)}
 .pr-top .wm{width:165px;height:24px}
 .pl-bob{transform:none}                                             /* today's pebble keeps its eyes level */
 .pilehost:has(.smolo:active) .pl-bob{transform:scale(1.09,.84)}
-.mrk[data-k="top"] .mrk-p{transform-origin:50% 92%;transition:transform .2s var(--ease)}:root{--peb-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M0 14.82A8 8 0 0 1 6.65 6.94L18.74 4.86A4.5 4.5 0 0 1 24 9.3V20A4 4 0 0 1 20 24H5A5 5 0 0 1 0 19ZM9.2 13.3A2.1 2.1 0 1 0 13.4 13.3A2.1 2.1 0 1 0 9.2 13.3ZM15.2 13.3A2.1 2.1 0 1 0 19.4 13.3A2.1 2.1 0 1 0 15.2 13.3Z'/%3E%3C/svg%3E")}
-.intro.first .wm-l{stroke-dasharray:100;animation:wmdraw .3s var(--ease) .06s backwards}
-.intro.first .wm-l:nth-of-type(2){animation-delay:.16s}
-.intro.first .wm-l:nth-of-type(3){animation-delay:.26s}
-.intro.first .wm-l:nth-of-type(4){animation-delay:.36s}
-.intro.first .wm-l:nth-of-type(5){animation-delay:.46s}
+.mrk[data-k="top"] .mrk-p{transform-origin:50% 92%;transition:transform var(--t-quick) var(--ease)}:root{--peb-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M0 14.82A8 8 0 0 1 6.65 6.94L18.74 4.86A4.5 4.5 0 0 1 24 9.3V20A4 4 0 0 1 20 24H5A5 5 0 0 1 0 19ZM9.2 13.3A2.1 2.1 0 1 0 13.4 13.3A2.1 2.1 0 1 0 9.2 13.3ZM15.2 13.3A2.1 2.1 0 1 0 19.4 13.3A2.1 2.1 0 1 0 15.2 13.3Z'/%3E%3C/svg%3E")}
+.intro.first .wm-l{stroke-dasharray:100;animation:wmdraw var(--t-move) var(--ease) .32s backwards}
+.intro.first .wm-l:nth-of-type(2){animation-delay:.415s}
+.intro.first .wm-l:nth-of-type(3){animation-delay:.51s}
+.intro.first .wm-l:nth-of-type(4){animation-delay:.605s}
+.intro.first .wm-l:nth-of-type(5){animation-delay:.7s}
 @keyframes wmdraw{from{stroke-dashoffset:100}}
-.intro.first .pb{animation:introdrop .5s var(--ease) .8s backwards}
-@keyframes introdrop{0%{translate:0 -36px;opacity:0}12%{opacity:1}48%{translate:0 0;scale:1 1}64%{scale:1.09 .84}100%{scale:1 1}}
-.intro.first .intro-tag{animation:tagin .2s ease-out 1.1s forwards}
-@media (prefers-reduced-motion:reduce){.mrk[data-k="top"] .mrk-p{transition:none}}
+.intro.first .pb{animation:introdrop 500ms linear 1s backwards}
+@keyframes introdrop{0%{translate:0 -36px;opacity:0;animation-timing-function:var(--ease-fall)}12%{opacity:1}48%{translate:0 0;scale:1 1;animation-timing-function:var(--ease)}64%{scale:1.09 .84;animation-timing-function:var(--ease)}100%{scale:1 1}}
+.intro.first .intro-tag{animation:tagin var(--t-quick) var(--ease) 1.3s forwards}
+
 
 /* ---- 0.26.0, build order version 3 ---- */
 
 .pl-gift{fill:none;stroke:var(--ink);stroke-width:1.6}
 .mrk[data-k="top"].on .mrk-p{transform:none}
 .wm-box{stroke:var(--ink);opacity:0}
-.intro.first .wm-box{transform-box:fill-box;transform-origin:0 50%;animation:wmbox .35s var(--ease) backwards}
-@keyframes wmbox{0%{opacity:1;transform:none}55%{opacity:1}100%{opacity:0;transform:scaleX(6.2)}}
+.intro.first .wm-box{stroke-dasharray:100;transform-box:fill-box;transform-origin:0 50%;animation:wmbox 460ms var(--ease) backwards}
+@keyframes wmbox{0%{opacity:1;transform:none;stroke-dashoffset:100}39%{opacity:1;transform:none;stroke-dashoffset:0}100%{opacity:0;transform:scaleX(6.2);stroke-dashoffset:0}}
 /* the main button on Today carries the mark: ink on yellow, as on the icon. With it every quarter of Today holds a pebble. */
 :root{--peb-mask-s:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M0 14.82A8 8 0 0 1 6.65 6.94L18.74 4.86A4.5 4.5 0 0 1 24 9.3V20A4 4 0 0 1 20 24H5A5 5 0 0 1 0 19ZM8.25 13.3A2.45 2.45 0 1 0 13.15 13.3A2.45 2.45 0 1 0 8.25 13.3ZM15.25 13.3A2.45 2.45 0 1 0 20.15 13.3A2.45 2.45 0 1 0 15.25 13.3Z'/%3E%3C/svg%3E")}
 .ci-tiles.one .opt.tile{min-height:76px}
 
 /* ---- 0.26.0: one huge thing, everything else 16 or 13 px. The sizes the new suite found between them, brought onto the two. ---- */
-.h1,.h2,.sheet .h1,.btn,.link,.sub,#modeBtn,.chip b,.tchip2,.aims-h,.plan-sum.big{font-size:16px}
+.h1,.h2,.sheet .h1,.btn,.link,.sub,#modeBtn,.chip b,.tchip2,.aims-h,.plan-sum.big{font-size:var(--fs-body)}
 .h1,.h2{line-height:1.3;letter-spacing:0}
-.lvchip,#tNote,#mixReset,#sCount,#saveLine,.sides b,.effort b,.rmax span,.fine,.eyebrow,.chip span,.mrk b,.rowbtn b,.stat span,.plan-note{font-size:13px}
+.lvchip,#tNote,#mixReset,#sCount,#saveLine,.sides b,.effort b,.rmax span,.eyebrow,.chip span,.mrk b,.rowbtn b,.stat span{font-size:var(--fs-small)}
 .tn.just{animation:none}
-.rstats span,.rstats b,.rowbtn .btn,.fav-t i{font-size:13px}
-.glead,.nwo b,.pace .btn,#paceTxt,.fav-t b{font-size:16px}
+.rstats span,.rstats b,.rowbtn .btn,.fav-t i{font-size:var(--fs-small)}
+.glead,.nwo b,.pace .btn,#paceTxt,.fav-t b{font-size:var(--fs-body)}
 
 /* 0.26.0, from the design suite's first run on this build: the streak number can be read when the chip is at risk, and the line that opens
    the Trail from Today has a full-size tap target */
-.chip.risk b,.chip.risk span{color:var(--bg)}
-.chip.risk svg{fill:var(--bg)}
 .pilebox .prog::after{content:"";position:absolute;left:0;top:50%;width:max(100%,var(--hit));height:var(--hit);transform:translateY(-50%)}
 
-/* 0.26.0, evening: the dials take the pile's room; the flame can be read on an at-risk chip; the plans card's small line follows its text */
+/* 0.26.0, evening: the dials take the pile's room; the plans card's small line follows its text */
 .pilebox.under{visibility:hidden}
-.chip.flame.risk svg,.chip.risk.lit svg{fill:var(--bg)}
 
 .pilebox.under .prog{visibility:visible}
 
 #todayBtn.primary::after{content:"";position:absolute;right:18px;top:50%;width:22px;height:22px;transform:translateY(-50%);background:var(--on-accent);-webkit-mask:var(--peb-mask-s) center/contain no-repeat;mask:var(--peb-mask-s) center/contain no-repeat}
+@media (prefers-reduced-motion:reduce){
+  :root{--t-quick:120ms;--t-move:150ms;--t-moment:150ms;--spring:var(--ease);--ease-fall:var(--ease)}
+  @keyframes rise{from{opacity:0}} @keyframes riseN{from{opacity:0}}
+  @keyframes tabin{from{opacity:0}} @keyframes tabinR{from{opacity:0}} @keyframes tabinL{from{opacity:0}}
+  @keyframes ciInR{from{opacity:0}} @keyframes ciInL{from{opacity:0}} @keyframes ciOutL{to{opacity:0}} @keyframes ciOutR{to{opacity:0}}
+  @keyframes sheetin{from{opacity:0}} @keyframes sheetout{to{opacity:0}}
+  @keyframes toastin{from{opacity:0}} @keyframes rtin{from{opacity:0}} @keyframes chipin{from{opacity:0}} @keyframes pzin{from{opacity:0}}
+  @keyframes pldrop{from{opacity:0}} @keyframes introdrop{from{opacity:0}}
+  @keyframes kpop{from{opacity:.4}} @keyframes pipPop{from{opacity:.4}} @keyframes stamp{from{opacity:.4}}
+  @keyframes saypop{from{opacity:0}} @keyframes plsettle{from{opacity:1}} @keyframes grow{from{opacity:0}} @keyframes swgrow{from{opacity:0}}
+  @keyframes bumphi{from{opacity:.5}} @keyframes bumplo{from{opacity:.5}} @keyframes hudhi{from{opacity:.5}} @keyframes hudlo{from{opacity:.5}}
+  .ga-lift,.ga-beat,.tp i.next,.c-sweat *,.k-cap.hint{animation:none}
+  @keyframes stoneset{from{opacity:0}}
+  .rw-pile.full .pile{animation:none;transform:scale(.42)}
+  .hud,.hud-tape,.hud-i{transition-property:opacity}   /* a dial's readout fades; it does not slide or spring */
+  /* the opening's last frame, faded in */
+  .intro.still .wm-l,.intro.still .wm-box,.intro.still .pb{animation:none}
+  .intro.still .intro-m,.intro.still .intro-tag{opacity:1;animation:fade var(--t-move) var(--ease) both}
+}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="kgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="kg0"/><stop offset="1" class="kg1"/></linearGradient></defs></svg>
 <div class="app" id="app">
-<div class="intro" id="intro" aria-hidden="true"><i class="intro-bg"></i><svg class="intro-m wm" id="introM" viewBox="0 0 165 24" fill="none" stroke-width="3"><rect class="wm-box" x="34.5" y="1.5" width="21" height="21"/><g class="pb pb-ink"><path class="pb-s" fill-rule="evenodd" d="M0 14.82A8 8 0 0 1 6.65 6.94L18.74 4.86A4.5 4.5 0 0 1 24 9.3V20A4 4 0 0 1 20 24H5A5 5 0 0 1 0 19ZM9.2 13.3A2.1 2.1 0 1 0 13.4 13.3A2.1 2.1 0 1 0 9.2 13.3ZM15.2 13.3A2.1 2.1 0 1 0 19.4 13.3A2.1 2.1 0 1 0 15.2 13.3Z"/></g><path class="wm-l" pathLength="100" transform="translate(33 0)" d="M24 1.5H1.5V12H22.5V22.5H0"/><path class="wm-l" pathLength="100" transform="translate(60 0)" d="M1.5 24V1.5H22.5V24M12 1.5V13.5"/><path class="wm-l" pathLength="100" transform="translate(87 0)" d="M1.5 1.5H22.5V22.5H1.5Z"/><path class="wm-l" pathLength="100" transform="translate(114 0)" d="M1.5 0V22.5H24"/><path class="wm-l" pathLength="100" transform="translate(141 0)" d="M1.5 1.5H22.5V22.5H1.5Z"/></svg><p class="intro-tag">Small counts.</p></div>
+<div class="intro" id="intro" aria-hidden="true"><i class="intro-bg"></i><svg class="intro-m wm" id="introM" viewBox="0 0 165 24" fill="none" stroke-width="3"><rect class="wm-box" pathLength="100" x="34.5" y="1.5" width="21" height="21"/><g class="pb pb-ink"><path class="pb-s" fill-rule="evenodd" d="M0 14.82A8 8 0 0 1 6.65 6.94L18.74 4.86A4.5 4.5 0 0 1 24 9.3V20A4 4 0 0 1 20 24H5A5 5 0 0 1 0 19ZM9.2 13.3A2.1 2.1 0 1 0 13.4 13.3A2.1 2.1 0 1 0 9.2 13.3ZM15.2 13.3A2.1 2.1 0 1 0 19.4 13.3A2.1 2.1 0 1 0 15.2 13.3Z"/></g><path class="wm-l" pathLength="100" transform="translate(33 0)" d="M24 1.5H1.5V12H22.5V22.5H0"/><path class="wm-l" pathLength="100" transform="translate(60 0)" d="M1.5 24V1.5H22.5V24M12 1.5V13.5"/><path class="wm-l" pathLength="100" transform="translate(87 0)" d="M1.5 1.5H22.5V22.5H1.5Z"/><path class="wm-l" pathLength="100" transform="translate(114 0)" d="M1.5 0V22.5H24"/><path class="wm-l" pathLength="100" transform="translate(141 0)" d="M1.5 1.5H22.5V22.5H1.5Z"/></svg><p class="intro-tag">Small counts.</p></div>
 <header class="top">
   <button class="brand" id="brand" aria-label="Smolo. Change the app color"><svg class="wm" viewBox="0 0 165 24" aria-hidden="true" fill="none" stroke-width="3"><g class="pb pb-ink"><path class="pb-s" fill-rule="evenodd" d="M0 14.82A8 8 0 0 1 6.65 6.94L18.74 4.86A4.5 4.5 0 0 1 24 9.3V20A4 4 0 0 1 20 24H5A5 5 0 0 1 0 19ZM9.2 13.3A2.1 2.1 0 1 0 13.4 13.3A2.1 2.1 0 1 0 9.2 13.3ZM15.2 13.3A2.1 2.1 0 1 0 19.4 13.3A2.1 2.1 0 1 0 15.2 13.3Z"/></g><path class="wm-l" pathLength="100" transform="translate(33 0)" d="M24 1.5H1.5V12H22.5V22.5H0"/><path class="wm-l" pathLength="100" transform="translate(60 0)" d="M1.5 24V1.5H22.5V24M12 1.5V13.5"/><path class="wm-l" pathLength="100" transform="translate(87 0)" d="M1.5 1.5H22.5V22.5H1.5Z"/><path class="wm-l" pathLength="100" transform="translate(114 0)" d="M1.5 0V22.5H24"/><path class="wm-l" pathLength="100" transform="translate(141 0)" d="M1.5 1.5H22.5V22.5H1.5Z"/></svg></button>
   <div class="chips">
-    <button class="chip flame" id="chipStreak" aria-label="0 day streak. Open your streak"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8c.7 3.6 5.2 5.6 5.2 10.4a5.2 5.2 0 0 1-10.4 0c0-2.2 1-3.7 2.4-5.2.3 1.5 1.1 2.5 2 3 .6-2.6 1-5.1.8-8.2z"/></svg><b id="streakN">0</b></button>
+    <button class="chip streak" id="chipStreak" aria-label="0 day streak. Open your streak"><svg viewBox="0 10 24 12" aria-hidden="true"><path d="M1.5 20V17.2A2.8 2.8 0 0 1 3.8 14.4L6.1 14A1.9 1.9 0 0 1 8 15.9V20ZM8.75 20V17.2A2.8 2.8 0 0 1 11.05 14.4L13.35 14A1.9 1.9 0 0 1 15.25 15.9V20ZM16 20V17.2A2.8 2.8 0 0 1 18.3 14.4L20.6 14A1.9 1.9 0 0 1 22.5 15.9V20Z"/></svg><b id="streakN">0</b></button>
   </div>
 </header>
 
@@ -1398,7 +1405,7 @@ const PEB_D='M1.5 14.82A6.5 6.5 0 0 1 6.9 8.41L18.99 6.34A3 3 0 0 1 22.5 9.3V20A
 function pebIn(kind,small){
   if(kind==='ink'){return '<g class="pb pb-ink"><path class="pb-s" fill-rule="evenodd" d="'+PEB_OUT+(small?PEB_HOLES_S:PEB_HOLES)+'"/></g>';}
   const eyes=kind==='today'?(small?'<circle class="pb-e" cx="10.7" cy="13.3" r="2.2"/><circle class="pb-e" cx="17.7" cy="13.3" r="2.2"/>':'<circle class="pb-e" cx="11.3" cy="13.3" r="1.9"/><circle class="pb-e" cx="17.3" cy="13.3" r="1.9"/>'):'';
-  return '<g class="pb pb-'+kind+'"><path class="pb-b" d="'+PEB_D+'"/>'+eyes+'</g>';
+  return '<g class="pb pb-'+kind+'"><path class="pb-b" d="'+PEB_D+'"/>'+eyes+(kind==='today'&&!small?'<path class="pb-bl" d="M9.7 13.3h3.2M15.7 13.3h3.2"/>':'')+'</g>';
 }
 /* The pile. A stack is ten slots in rows of 4, 3, 2 and 1, filled from the bottom row, left to right; the tenth crowns it.
    n is how many have dropped. o.today is the slot waiting for today's pebble (Smolo, yellow, hangs over it unless o.smolo is false),
@@ -2015,7 +2022,12 @@ function runFig(host,id,label,gear,opt){
   const fg=FIGS[id];
   if(!host||!fg){return function(){};}
   host.classList.toggle('fit',!!(opt&&opt.fit));
-  if(REDUCED){host.innerHTML=figMarkup(id,fg.kf[1],fg.kf[0],label,gear,opt);return function(){};}
+  if(REDUCED){
+    let k=0;
+    const draw=function(){host.innerHTML=figMarkup(id,fg.kf[k%Math.min(2,fg.kf.length)],null,label,gear,opt);if(host.firstChild&&host.firstChild.classList){host.firstChild.classList.add('rm-in');}k++;};
+    draw();if(fg.kf.length<2){return function(){};}
+    const iv=setInterval(draw,1500);return function(){clearInterval(iv);};
+  }
   host.innerHTML=figMarkup(id,fg.kf[0],null,label,gear,opt);
   const live=host.querySelector('.live'),els=live.querySelectorAll('.cj'),gears=live.querySelectorAll('.gear,.plate,.bar');
   const n=fg.kf.length,t0=performance.now(),clock=opt&&opt.clock,flip=opt&&opt.flip;let raf=0,dead=false;
@@ -2041,7 +2053,7 @@ function pad2(n){return String(n).padStart(2,'0');}
 function ymd(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
 function dayNum(s){const a=s.split('-');return Math.round(Date.UTC(+a[0],+a[1]-1,+a[2])/DAY);}
 function fromDayNum(n){const d=new Date(n*DAY);return d.getUTCFullYear()+'-'+pad2(d.getUTCMonth()+1)+'-'+pad2(d.getUTCDate());}
-function fresh(){return {v:2,epoch:0,updatedAt:0,placed:false,intensity:1,pebbles:0,streak:0,best:0,saves:2,taps:0,tapHints:0,goals:[],lastDone:null,joined:null,did:{},minutes:0,sessions:0,pb:{},base:{},setup:0,allout:null,mode:'program',today:null,program:null,sound:true,haptics:true,theme:'light',lost:null,repairs:0,shares:0,seenDials:false,tune:{mins:0,focus:'auto',gear:'none',style:'strength',seed:0},lv:{push:0,legs:0,core:0,cardio:0},soft:false,based:false,follow:true,pace:1,kit:'marimba',hard:null,music:null,goal:null,cheer:true,prep:{warm:30,cool:0},pins:[],aim:0,dials:null,totals:{},since:null,hue:'yellow',fit:'own',favs:{},work:{},top:{},days:0,rest:[],pause:null,up:{}};}
+function fresh(){return {v:2,epoch:0,updatedAt:0,placed:false,intensity:1,pebbles:0,streak:0,best:0,saves:2,taps:0,tapHints:0,goals:[],lastDone:null,joined:null,did:{},minutes:0,sessions:0,pb:{},base:{},setup:0,allout:null,mode:'program',today:null,program:null,sound:true,haptics:true,theme:'light',lost:null,repairs:0,shares:0,seenDials:false,tune:{mins:0,focus:'auto',gear:'none',style:'strength',seed:0},lv:{push:0,legs:0,core:0,cardio:0},soft:false,based:false,follow:true,pace:1,hard:null,music:null,goal:null,cheer:true,prep:{warm:30,cool:0},pins:[],aim:0,dials:null,totals:{},since:null,hue:'yellow',fit:'own',favs:{},work:{},top:{},days:0,rest:[],pause:null,up:{}};}
 function num(v,d,min,max){v=Number(v);if(!isFinite(v)){return d;}if(min!=null&&v<min){v=min;}if(max!=null&&v>max){v=max;}return v;}
 function normalize(o){
   const b=fresh(),re=/^\d{4}-\d{2}-\d{2}$/;
@@ -2079,7 +2091,6 @@ function normalize(o){
   if(o.lv&&typeof o.lv==='object'){AREAS.forEach(a=>{b.lv[a[0]]=Math.floor(num(o.lv[a[0]],0,0,3));});}
   b.soft=!!o.soft;b.based=!!o.based;
   b.follow=o.follow!==false;b.pace=Math.round(num(o.pace,1,.6,1.6)*10)/10;
-  if(KIT_IDS.indexOf(o.kit)>-1){b.kit=o.kit;}
   if(o.music==='spotify'||o.music==='apple'){b.music=o.music;}
   /* the reasons, in the order picked; a save from before 0.25.2 has the one goal. S.goal is always the kind of the first. */
   b.goals=(Array.isArray(o.goals)?o.goals:[]).filter(function(g,k,a){return !!goalOf(g)&&a.indexOf(g)===k;});
@@ -2308,23 +2319,77 @@ function pickPass(r,I,st,R,bare){
   return {steps:out,rounds:R,per:steps.length,warm:warm.length,cool:cool.length};
 }
 function passSecs(c){let s=(c.steps.length-1)*10+(c.rounds-1)*(ROUND_REST-10);c.steps.forEach(x=>{s+=stepSeconds(x);});return s;}
-function estMinutes(r,I,st,today){
-  return Math.max(2,Math.round((passSecs(pickPass(r,I,st,pickTimes(r,I,st,today).n))+(r.check?55:0))/60));
+/* The program's pick (0.27.0). It names the minutes it really takes on the clock (runSecs), rounded up, so it never runs past what it says.
+   The program's first workout is the one the promise names ("Three minutes. That's the whole workout."), so it is held to three minutes. */
+const PROMISE_SECS=172;   /* three minutes, less the few seconds a count can run past the model */
+function pickPlan(r,I,st,today){
+  const ct=pickTimes(r,I,st,today),c=pickPass(r,I,st,ct.n),ck=checkOf(r,st);
+  if(ck){c.steps.push({id:ck.move,mv:MOVES[ck.move],kind:'test',test:ck,done:false,val:0,g:''});c.per=c.steps.length;}
+  const p={steps:c.steps,mix:false,kind:'pick',rounds:c.rounds,per:c.per,warm:c.warm,cool:c.cool||0,prep:r.check?{warm:30,cool:0}:prepOf(st),light:ct.light,want:ct.want,
+    roundRest:ROUND_REST,style:'strength',focus:FOCUS_OF[r.f]||'full',label:r.f,rest:restFor(st),gear:'none'};
+  const pr=p.prep;
+  if(r===WRITTEN[0]&&pr.warm===30&&pr.cool<=30){   /* as a new person gets it: the cool-down goes, then the rests shorten by 2 s at most; the moves stay as written */
+    fitTo(p,st,PROMISE_SECS,true);
+    const over=runSecs(p,st)-PROMISE_SECS,gaps=p.steps.length-1;
+    if(over>0&&gaps>0){p.rest=Math.max(p.rest-2,p.rest-Math.ceil(over/gaps));}
+  }
+  p.mins=namedMins(runSecs(p,st));
+  return p;
 }
+function namedMins(secs){const m=Math.ceil((secs-10)/60);return Math.max(2,secs>180&&m<4?4:m);}   /* minutes, rounded up: it never runs past what it says by more than 10 s, and a 3 is three minutes */
+/* Hold a workout to a length: the cool-down goes first, then the last round, then the last move (a strength workout keeps three moves,
+   a stretch one). coolOnly stops after the cool-down; keepEnds leaves the warm-up and cool-down the person chose. */
+function fitTo(p,st,secs,coolOnly,keepEnds){
+  const cut=function(){
+    const cool=p.steps.filter(x=>x.part==='cool');
+    if(cool.length&&!keepEnds){const x=cool[cool.length-1];p.steps=p.steps.filter(y=>y!==x);p.cool=Math.max(0,(p.cool||0)-1);return true;}
+    if(coolOnly){return false;}
+    /* then every move a little shorter, by a quarter at most, so the workout keeps its shape */
+    if((p.trimF||1)>.75){
+      if(!p.trimBase){p.trimBase=p.steps.map(x=>x.amt);}
+      const ok=x=>!x.part&&(x.kind==='reps'||x.kind==='time');let ws=0;p.steps.forEach(x=>{if(ok(x)){ws+=workSecs(x,st);}});
+      const f=Math.max(.75,(p.trimF||1)*(1-(runSecs(p,st)-secs)/Math.max(1,ws))-.01),base=p.trimBase;p.trimF=f;
+      p.steps=p.steps.map((x,i)=>{if(!ok(x)){return x;}const y=Object.assign({},x);y.amt=x.kind==='reps'?Math.max(1,Math.round(base[i]*f)):Math.max(10,Math.round(base[i]*f/5)*5);return y;});
+      return true;
+    }
+    if(p.rounds>1){const R=p.rounds;p.steps=p.steps.filter(y=>y.round!==R);p.rounds--;return true;}
+    const work=p.steps.filter(x=>!x.part);
+    if(work.length>(p.style==='stretch'?1:3)){const x=work[work.length-1];p.steps=p.steps.filter(y=>y!==x);p.per=Math.max(1,p.per-1);return true;}
+    return false;
+  };
+  while(runSecs(p,st)>secs&&cut()){}
+  delete p.trimF;delete p.trimBase;
+  return p;
+}
+function estMinutes(r,I,st,today){return pickPlan(r,I,st,today).mins;}
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
 function levelIndex(I){let b=0;for(let i=1;i<LEVELS.length;i++){if(Math.abs(LEVELS[i]-I)<Math.abs(LEVELS[b]-I)-1e-9){b=i;}}return b;}
 function strHash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
 /* The time dial rests on the notch nearest the workout as written, and there it follows the program.
    tune.mins is 0 until the person sets a time; a setting that lands on the rest notch counts as the program's too. */
-function restMins(r,I,st,today){const e=estMinutes(r,I,st,today);let b=TIMES[0];TIMES.forEach(t=>{if(Math.abs(t-e)<Math.abs(b-e)){b=t;}});return b;}
-function ownMins(t,r,I,st,today){return !!t.mins&&t.mins!==restMins(r,I,st,today);}
+function restMins(r,I,st,today){const e=estMinutes(r,I,st,today);for(let i=0;i<TIMES.length;i++){if(TIMES[i]>=e){return TIMES[i];}}return TIMES[TIMES.length-1];}   /* the shortest length on the dial that holds the pick (0.27.0; it was the nearest) */
+function ownMins(t,r,I,st,today){return !!t.mins&&t.mins!==estMinutes(r,I,st,today);}   /* a length chosen is the pick only when the pick really takes that long (0.27.0) */
 function isPickTune(t,r,I,st,today){return !ownMins(t,r,I,st,today)&&t.focus==='auto'&&t.gear==='none'&&t.style==='strength';}
 /* The goal sets the rests: shorter to keep someone moving, longer for a gentler day. */
-function restFor(st){return st.goal==='lean'?8:(st.goal==='feel'?15:10);}
+function restFor(st){const g=st&&st.goal;return g==='lean'?8:(g==='feel'?15:10);}
 let forceMins=0;   /* set only while a comeback workout is being built: its length, whatever the dials or the program say */
 function tuneOf(st){const t=st.tune,td=(st.mode!=='custom'&&st.today&&st.today.d===ymd(new Date()))?st.today.mins:null;return {mins:forceMins||(td!=null?td:t.mins),focus:t.focus,gear:t.gear,style:t.style,seed:t.seed};}
 function stepOf(id,amt){const mv=MOVES[id];return {id:id,mv:mv,kind:mv.kind,amt:amt,done:false,g:(MIX[id]||{}).g||mv.g||''};}
+const GET_SET=3;   /* the count-in before a move, in seconds */
+/* the generators' rough cost of a move while they fill the minutes; the finished workout is then held to its length on runSecs */
 function stepSeconds(s){return (s.kind==='reps'?s.amt*2.6*(s.mv.each?2:1):(s.kind==='time'?s.amt:49))+6;}
+/* What a workout really takes on the clock (0.27.0): a count-in before each move, the move at the person's own pace, and the rest after it
+   (a round's breather at a checkpoint). The length a workout names is held to this, so "3 min" is three minutes. */
+function workSecs(x,st){
+  if(x.kind==='reps'){const fg=FIGS[x.mv.fig];return x.amt*fg.ms/repsPerLoop(fg)*((st&&st.pace)||1)/1000*(x.mv.each?2:1);}
+  if(x.kind==='time'){return x.amt;}   /* a two-sided hold's time already covers both sides */
+  return 49;
+}
+function runSecs(p,st){
+  let s=0;
+  p.steps.forEach(function(x,i){s+=GET_SET+workSecs(x,st);const nx=p.steps[i+1];if(nx){s+=(x.round>0&&nx.round>x.round)?p.roundRest:p.rest;}});
+  return Math.round(s);
+}
 function gearRank(need,have){
   if(have==='none'){return need==='none'?1:0;}
   if(have==='gym'){return need==='gym'?3:(need==='none'?1:2);}
@@ -2467,24 +2532,23 @@ function stretchSteps(focus,t,rnd){
    Turn another dial and the moves are drawn to fit the dials, also as a circuit. Checks are never changed, and a stretch is one pass. */
 function buildPlan(st,n,today,r0){
   const r=r0||workoutAt(n),I=st.intensity,t=tuneOf(st);
-  if(r.check||isPickTune(t,r,I,st,today)){
-    const ct=pickTimes(r,I,st,today),c=pickPass(r,I,st,ct.n),ck=checkOf(r,st);
-    if(ck){c.steps.push({id:ck.move,mv:MOVES[ck.move],kind:'test',test:ck,done:false,val:0,g:''});c.per=c.steps.length;}
-    return markMax({steps:c.steps,mix:false,kind:'pick',rounds:c.rounds,per:c.per,warm:c.warm,cool:c.cool||0,prep:r.check?{warm:30,cool:0}:prepOf(st),light:ct.light,want:ct.want,roundRest:ROUND_REST,style:'strength',focus:FOCUS_OF[r.f]||'full',label:r.f,rest:restFor(st),gear:'none',mins:estMinutes(r,I,st,today),tune:t},st);
-  }
+  if(r.check||isPickTune(t,r,I,st,today)){const p=pickPlan(r,I,st,today);p.tune=t;return markMax(p,st);}
   /* Built to the minutes on the dial: the person's own, or the rest notch while only another dial is turned. */
   const m=Object.assign({},t,{mins:ownMins(t,r,I,st,today)?t.mins:restMins(r,I,st,today)});
   const focus=t.focus==='auto'?(FOCUS_OF[r.f]||'full'):t.focus,stretch=t.style==='stretch';
   const rnd=mulberry(seed3(n*131+t.seed*7919,strHash(focus+t.gear+t.style),m.mins));
-  const label=function(secs){return Math.abs(secs-m.mins*60)<=45?m.mins:Math.max(2,Math.round(secs/60));};
+  /* Held to the minutes on the dial: never longer on the clock (runSecs), by trimming the work and keeping the ends the person chose. Ends
+     longer than two minutes in all are on top of the dial, as before, and then it names what it takes. It keeps the dial's minutes as its
+     name unless it falls more than 15 percent short, which only a mix at the lowest intensity does (the generators still fill on
+     stepSeconds' rough count). */
+  const held=function(p){const pe=prepOf(st);if(pe.warm+pe.cool<=120){fitTo(p,st,m.mins*60,false,true);}p.secs=runSecs(p,st);p.mins=m.mins*60-p.secs<=Math.max(75,m.mins*9)?m.mins:namedMins(p.secs);return p;};
   if(stretch){
-    const steps=stretchSteps(focus,m,rnd);let secs=(steps.length-1)*5;steps.forEach(x=>{secs+=stepSeconds(x);});
-    return {steps:steps,mix:true,kind:'mix',rounds:1,per:steps.length,warm:0,cool:0,prep:{warm:0,cool:0},roundRest:ROUND_REST,style:'stretch',focus:focus,label:focus==='full'?'Full-body stretch':FOCUS_LABEL[focus]+' stretch',rest:5,gear:'none',mins:label(secs),tune:t};
+    const steps=stretchSteps(focus,m,rnd);
+    return held({steps:steps,mix:true,kind:'mix',rounds:1,per:steps.length,warm:0,cool:0,prep:{warm:0,cool:0},roundRest:ROUND_REST,style:'stretch',focus:focus,label:focus==='full'?'Full-body stretch':FOCUS_LABEL[focus]+' stretch',rest:5,gear:'none',tune:t});
   }
   const own=t.focus==='auto'&&t.gear==='none';   /* only the time dial is turned */
   const c=own?pickRounds(r,m.mins,I,st,rnd,focus,n):mixRounds(focus,m,I,st.pebbles,rnd,st,n);
-  let secs=(c.steps.length-1)*10+(c.rounds-1)*(ROUND_REST-10);c.steps.forEach(x=>{secs+=stepSeconds(x);});
-  return markMax({steps:c.steps,mix:!own,kind:own?'rounds':'mix',extra:!!c.extra,rounds:c.rounds,per:c.per,warm:c.warm,cool:c.cool||0,prep:prepOf(st),roundRest:ROUND_REST,style:'strength',focus:focus,label:own?r.f:FOCUS_LABEL[focus],rest:restFor(st),gear:t.gear,mins:label(secs),secs:secs,tune:t},st);
+  return markMax(held({steps:c.steps,mix:!own,kind:own?'rounds':'mix',extra:!!c.extra,rounds:c.rounds,per:c.per,warm:c.warm,cool:c.cool||0,prep:prepOf(st),roundRest:ROUND_REST,style:'strength',focus:focus,label:own?r.f:FOCUS_LABEL[focus],rest:restFor(st),gear:t.gear,tune:t}),st);
 }
 /* ---- favorites ----
    A favorite is a set workout, run the way it was made, outside the trail: it never drops a pebble, and it counts for the day and the streak.
@@ -2494,7 +2558,6 @@ const ROUTINES=[{id:'quads',name:'Front legs and calves',day:'Leg day',focus:'le
   need:['2 dumbbells','A chair','A wall','A block or thick book'],by:'Caroline Girvan',from:'EPIC III, Day 11',url:'https://youtu.be/pNqJ3ZAU178',
   pairs:[['hesq2','hesq15'],['slunge2','flunge',1],['hesq1','hesqh'],['calfr','calfp'],['wscalf','wshold'],['stagsq','stag',1],['hesqp','hesqph'],['bulg1','slunge',1],['bulgp','bulgpl',1]],
   fin:[['hesq2',30],['hesq1h',30],['hesqpl',30]]}];
-const GET_SET=3;
 function routineOf(id){for(let i=0;i<ROUTINES.length;i++){if(ROUTINES[i].id===id){return ROUTINES[i];}}return null;}
 function routinePlan(rt,st){
   const steps=[],pr=prepOf(st),put=function(id,amt,o){steps.push(Object.assign(stepOf(id,amt),o));};
@@ -2519,13 +2582,13 @@ function seed3(a,b,c){let h=2166136261;[a,b,c].forEach(v=>{h^=v;h=Math.imul(h,16
 function fmtHold(s){return s<60?s+' sec':Math.floor(s/60)+':'+pad2(s%60);}
 /* the slow steps are their base move at a slower pace: one figure, drawn once */
 FIGS.declineslow=Object.assign({},FIGS.decline,{ms:4800});FIGS.pikeslow=Object.assign({},FIGS.pike,{ms:5000});FIGS.bulgslow=Object.assign({},FIGS.bulgarian,{ms:5200});
-window.SmoloCore={MOVES:MOVES,STEP_UP:STEP_UP,fresh:fresh,normalize:normalize,settle:settle,complete:complete,canRepair:canRepair,dose:dose,estMinutes:estMinutes,ymd:ymd,dayNum:dayNum,FIGS:FIGS,figMarkup:figMarkup,flipPose:flipPose,WRITTEN:WRITTEN,planDays:planDays,pauseStreak:pauseStreak,testWorkout:testWorkout,buildPlan:buildPlan,giftAt:giftAt,MIX:MIX,STRETCH:STRETCH,LEVELS:LEVELS,TIMES:TIMES,
+window.SmoloCore={runSecs:runSecs,MOVES:MOVES,STEP_UP:STEP_UP,fresh:fresh,normalize:normalize,settle:settle,complete:complete,canRepair:canRepair,dose:dose,estMinutes:estMinutes,ymd:ymd,dayNum:dayNum,FIGS:FIGS,figMarkup:figMarkup,flipPose:flipPose,WRITTEN:WRITTEN,planDays:planDays,pauseStreak:pauseStreak,testWorkout:testWorkout,buildPlan:buildPlan,giftAt:giftAt,MIX:MIX,STRETCH:STRETCH,LEVELS:LEVELS,TIMES:TIMES,
   FOCI:FOCI,GEARS:GEARS,STYLES:STYLES,restMins:restMins,variantOf:variantOf,raiseFromBests:raiseFromBests,gearShapes:gearShapes,fitRounds:fitRounds,stepSeconds:stepSeconds,ENDS:ENDS,END_BLOCKS:END_BLOCKS,CHEER:CHEER,ROUTINES:ROUTINES,routinePlan:routinePlan,workOf:workOf,effortOn:effortOn,effortAmt:effortAmt,backupCode:function(){return backupCode();}};
 
 /* ---------- usage analytics (PostHog) ----------
    Off unless this build was given a project token (see build.mjs and .env), and off for each tester until they agree on the welcome sheet.
    Every call is fire-and-forget inside try/catch, so analytics can never stop or slow the app. */
-const APP_VERSION='0.26.1';
+const APP_VERSION='0.27.0';
 const ENV=window.SMOLO_ENV||{};
 function envVal(k){const v=String(ENV[k]==null?'':ENV[k]).trim();return /^%[A-Z_]+%$/.test(v)?'':v;}
 const PH_TOKEN=envVal('POSTHOG_PROJECT_TOKEN'),PH_HOST=envVal('POSTHOG_HOST'),ANALYTICS_OFF=envVal('SMOLO_ANALYTICS')==='off';
@@ -2609,7 +2672,7 @@ function trackOpen(trigger){track('app_opened',Object.assign({trigger:trigger,di
 function syncPerson(){
   setPerson({workout_days_a_week:planDays(S),pebbles_dropped:S.pebbles,current_streak:S.streak,best_streak:S.best,workouts_total:S.sessions,last_workout_on:S.lastDone,
     intensity_level:levelIndex(S.intensity)+1,minutes_setting:S.tune.mins,focus_setting:S.tune.focus,equipment:S.tune.gear,style_setting:S.tune.style,
-    level:overallLv(S),level_push:lvOf(S,'push'),level_legs:lvOf(S,'legs'),level_core:lvOf(S,'core'),level_cardio:lvOf(S,'cardio'),low_impact:!!S.soft,checkin_done:!!S.based,counting:S.follow?'app':'self',pace:S.pace,sound_set:S.sound?S.kit:'off',music_service:S.music||'none',goal:S.goal||'none',encouragement:S.cheer!==false,warmup_seconds:prepOf(S).warm,cooldown_seconds:prepOf(S).cool});
+    level:overallLv(S),level_push:lvOf(S,'push'),level_legs:lvOf(S,'legs'),level_core:lvOf(S,'core'),level_cardio:lvOf(S,'cardio'),low_impact:!!S.soft,checkin_done:!!S.based,counting:S.follow?'app':'self',pace:S.pace,sound_set:S.sound?'on':'off',music_service:S.music||'none',goal:S.goal||'none',encouragement:S.cheer!==false,warmup_seconds:prepOf(S).warm,cooldown_seconds:prepOf(S).cool});
 }
 function trackStreak(ev){
   if(!ev){return;}
@@ -2822,16 +2885,33 @@ function wirePull(){
   window.addEventListener('click',function(e){if(performance.now()-PULL_T<350){PULL_T=-1e9;e.stopPropagation();e.preventDefault();}},true);
 }
 let PANEL_KEEP=false;   /* true while one panel sheet hands over to another (the moves list to the warm-up lengths and back) */
+/* Smolo blinks (0.27.0): the dots hide and the locked blink lines show for 120 ms. The next blink is 3 to 7 s later, chosen at random, and one in
+   five is doubled (not under reduced motion). Only while Today is showing, never during a workout, and once soon after an open. */
+let blinkT=0;
+function blinkOnce(){
+  const g=document.querySelector('#tab-today .pl-smolo');if(!g){return;}
+  g.classList.add('blink');setTimeout(function(){g.classList.remove('blink');},120);
+}
+function blinkLoop(first){
+  clearTimeout(blinkT);
+  blinkT=setTimeout(function(){
+    if(TAB==='today'&&!SS&&!document.hidden){blinkOnce();if(!REDUCED&&Math.random()<.2){setTimeout(blinkOnce,220);}}
+    blinkLoop(false);
+  },first?600:3000+Math.random()*4000);
+}
 /* 0.26.1: once, on the open after a first workout, on the web build in a browser tab: how to put Smolo on the Home Screen. A browser that offers
-   its own install prompt (Android) gets a button for it; Safari has none, so the sheet says where the button is. */
+   its own install prompt (Android) gets a button for it; Safari has none, so on an iPhone or iPad the sheet says where the button is.
+   Any other browser has no way to do it, so it gets no sheet. */
 let installEv=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();installEv=e;});
 function maybeHome(){
-  if(ANALYTICS_OFF||window.claude||S.homeAsked||!S.sessions||S.setup!==0||SS||!$('scrim').hidden||displayMode()!=='browser'){return;}
+  const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(ANALYTICS_OFF||window.claude||S.homeAsked||!S.sessions||S.setup!==0||SS||!$('scrim').hidden||displayMode()!=='browser'||!(installEv||ios)){return;}
   S.homeAsked=true;save();track('home_screen_offered',{has_prompt:!!installEv});
-  openSheet('<h2 class="h1">Add '+BRAND+' to your Home Screen</h2>'+
-    '<p class="sub">'+(installEv?'It opens like an app and works with no signal.':'In Safari, tap Share, then Add to Home Screen. It opens like an app and works with no signal.')+'</p>'+
-    (installEv?'<button class="btn primary wide" data-a="install">Add it</button><button class="link" data-a="x" style="display:block;margin:4px auto 0">Not now</button>':'<button class="btn primary wide" data-a="x">Got it</button>'),'home',function(el){
+  openSheet('<h2 class="h1">Keep '+BRAND+' on your home screen</h2>'+
+    '<p class="sub">'+(installEv?'It opens like an app, even offline.':'Tap the Share button, then Add to Home Screen.')+'</p>'+
+    (installEv?'<button class="btn primary wide" data-a="install">Add to Home Screen</button>':'<button class="btn primary wide" data-a="x">Got it</button>')+
+    '<button class="link" data-a="x" style="display:block;margin:4px auto 0">Not now</button>','home',function(el){
     el.addEventListener('click',function(e){
       const b=e.target.closest('[data-a]');if(!b){return;}
       if(b.dataset.a==='install'&&installEv){const ev=installEv;installEv=null;closeSheet();try{ev.prompt();ev.userChoice.then(function(c){track('home_screen_choice',{outcome:c&&c.outcome});}).catch(function(){});}catch(err){}}
@@ -2866,13 +2946,8 @@ function closeSheet(){
 }
 let actx=null,SND=null,hd=null;   /* hd: the twist an iPhone's switch is following, if any */
 /* ---------- sound ----------
-   Every sound is a struck note or a tick from one of three sets (KITS), played through one path: a limiter, and a short room so nothing sounds bare.
-   The notes come from one key (A major), so a count-in, a run of reps and a finish make a small tune, and a dial plays a scale as it turns.
-   Nothing here is a recording: each note is a handful of sine partials that die away at their own rates, plus a few milliseconds of filtered noise for the strike. */
-const NOTE={A4:440,Cs5:554.37,E5:659.26,Fs5:739.99,A5:880,Cs6:1108.73,E6:1318.51};
-const SCALE=[0,2,4,5,7,9,11,12,14,16,17,19,21,23,24],PENTA=[0,2,4,7,9,12,14,16,19,21,24];
-/* The note for stop i on a dial of n stops: a major scale for long dials, a five-note scale for short ones, both from A4. */
-function noteAt(i,n){const sc=n>7?SCALE:PENTA;return 440*Math.pow(2,sc[Math.max(0,Math.min(sc.length-1,i))]/12);}
+   Every sound is a struck stone (0.27.0, the brand system): the clack's own recipe, a band of noise and one sine, changed only in pitch, level, count
+   and room. One path: a limiter, and a short room so nothing sounds bare. Nothing here is a recording. No failure sound, ever. */
 function soundPath(c){
   const lim=c.createWaveShaper(),out=c.createGain(),wet=c.createGain(),conv=c.createConvolver(),sr=c.sampleRate;
   /* No compressor: a browser's compressor flattens the first 30 ms of a struck note, the part that makes it sound struck.
@@ -2892,13 +2967,6 @@ function soundPath(c){
 }
 /* A note's own mixing point: straight to the output, and a share of it to the room. */
 function voiceBus(P,room){const c=P.ctx,v=c.createGain();v.connect(P.out);if(room){const w=c.createGain();w.gain.value=room;v.connect(w);w.connect(P.wet);}return v;}
-/* One partial: a sine at f that reaches its peak in 4 ms and dies away over t60 seconds. */
-function partial(P,v,t,f,peak,t60){
-  const c=P.ctx,o=c.createOscillator(),g=c.createGain();
-  o.type='sine';o.frequency.value=f;
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+t60);
-  o.connect(g);g.connect(v);o.start(t);o.stop(t+t60+.03);
-}
 /* The knock of the strike: a few milliseconds of noise through a band filter. */
 function knock(P,v,t,f,peak,ms){
   const c=P.ctx,src=c.createBufferSource(),bp=c.createBiquadFilter(),g=c.createGain();
@@ -2906,53 +2974,39 @@ function knock(P,v,t,f,peak,ms){
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+.001);g.gain.exponentialRampToValueAtTime(.0001,t+ms/1000);
   src.connect(bp);bp.connect(g);g.connect(v);src.start(t,Math.random()*.2);src.stop(t+ms/1000+.02);
 }
-const KITS={
-  /* a wooden bar: the fundamental, then partials at 4 and about 10 times it that die fast, and a soft mallet */
-  marimba:{name:'Marimba',about:'Warm and woody',room:.17,
-    note:function(P,t,f,v,len){
-      const b=voiceBus(P,this.room),T=.5*len*Math.pow(660/f,.35);
-      partial(P,b,t,f,.5*v,T);
-      if(f*4<9000){partial(P,b,t,f*4,.13*v,T*.32);}
-      if(f*9.9<11000){partial(P,b,t,f*9.9,.04*v,T*.12);}
-      knock(P,b,t,1900,.22*v,12);
-    },
-    tick:function(P,t,f,v){const b=voiceBus(P,this.room*.5);partial(P,b,t,f,.34*v,.09);if(f*4<9000){partial(P,b,t,f*4,.07*v,.03);}knock(P,b,t,2200,.14*v,8);}},
-  /* a metal bar, an octave up: partials at 2.76 and 5.4 times the fundamental ring on */
-  chime:{name:'Chime',about:'Bright and glassy',room:.24,
-    note:function(P,t,f,v,len){
-      const b=voiceBus(P,this.room),F=f*2,T=.85*len*Math.pow(1320/F,.3);
-      partial(P,b,t,F,.3*v,T);partial(P,b,t,F*2.76,.1*v,T*.6);
-      if(F*5.4<12000){partial(P,b,t,F*5.4,.045*v,T*.33);}
-      knock(P,b,t,5200,.07*v,5);
-    },
-    tick:function(P,t,f,v){const b=voiceBus(P,this.room*.5),F=f*2;partial(P,b,t,F,.2*v,.07);partial(P,b,t,F*2.76,.06*v,.035);}},
-  /* hollow wood blocks: a very short tone and a sharp knock */
-  blocks:{name:'Blocks',about:'Dry clicks, like a metronome',room:.12,
-    note:function(P,t,f,v,len){
-      const b=voiceBus(P,this.room),F=f*2.4,T=.075+.03*len;
-      partial(P,b,t,F,.56*v,T);partial(P,b,t,F*1.48,.18*v,T*.6);knock(P,b,t,F,.34*v,9);
-    },
-    tick:function(P,t,f,v){const b=voiceBus(P,0),F=f*2.4;partial(P,b,t,F,.26*v,.035);knock(P,b,t,F,.2*v,6);}}
-};
-const KIT_IDS=Object.keys(KITS);
-/* The thud of a dial against its end stop, the same in every set. */
+/* The thud of a dial against its end stop. */
 function thud(P,t){
   const c=P.ctx,o=c.createOscillator(),g=c.createGain(),b=voiceBus(P,0);
   o.type='sine';o.frequency.setValueAtTime(230,t);o.frequency.exponentialRampToValueAtTime(120,t+.08);
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.4,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.12);
   o.connect(g);g.connect(b);o.start(t);o.stop(t+.15);knock(P,b,t,800,.16,10);
 }
-/* The app's sounds by name. at: seconds from now (used to line up a demo). */
-function playSfx(P,kit,name,x,at){
-  const K=KITS[kit]||KITS.marimba,t=P.ctx.currentTime+.004+(at||0),n=function(f,dt,v,len){K.note(P,t+dt,f,v*(P.exact?1:.95+Math.random()*.1),len);};
-  if(name==='count'){n(NOTE.Cs5,0,.7,.5);}                                              /* three, two, one */
-  else if(name==='go'){n(NOTE.A5,0,1,1.1);}
-  else if(name==='rep'){n(NOTE.E5,0,.85,.8);}                                           /* a finished rep */
-  else if(name==='turn'){K.tick(P,t,NOTE.A4,.55);}                                      /* the turn of a rep */
-  else if(name==='switch'){n(NOTE.Fs5,0,.9,.6);n(NOTE.Fs5,.15,.9,.8);}                  /* switch sides */
-  else if(name==='done'){n(NOTE.E5,0,.85,.7);n(NOTE.A5,.1,.95,.9);n(NOTE.Cs6,.2,1,1.5);}   /* a move finished */
-  else if(name==='round'){n(NOTE.A5,0,.8,.9);n(NOTE.E6,.13,.9,1.6);}                    /* a round finished: the checkpoint */
-  else if(name==='tick'){K.tick(P,t,x||NOTE.E5,.8);}                                    /* a dial notch, an answer, a pick */
+/* One struck stone: 12 ms of noise through a band-pass at f, and a sine at 0.62 f.
+   room: share sent to the room. dec: the sine's decay in seconds. ring: a longer, quieter sine tail. */
+function stone(P,t,f,v,o){
+  o=o||{};
+  const c=P.ctx,b=voiceBus(P,o.room||0),src=c.createBufferSource(),bp=c.createBiquadFilter(),ng=c.createGain(),s=c.createOscillator(),sg=c.createGain(),dec=o.dec||.06;
+  src.buffer=P.noise;bp.type='bandpass';bp.frequency.value=f;bp.Q.value=4;
+  ng.gain.setValueAtTime(v,t);ng.gain.exponentialRampToValueAtTime(.0001,t+.012);
+  src.connect(bp);bp.connect(ng);ng.connect(b);src.start(t,P.exact?.05:Math.random()*.2,.03);
+  s.type='sine';s.frequency.setValueAtTime(f*.62,t);
+  sg.gain.setValueAtTime(.0001,t);sg.gain.exponentialRampToValueAtTime(v*.45,t+.002);sg.gain.exponentialRampToValueAtTime(.0001,t+dec);
+  s.connect(sg);sg.connect(b);s.start(t);s.stop(t+dec+.03);
+  if(o.ring){const r=c.createOscillator(),rg=c.createGain();r.type='sine';r.frequency.value=f*.62;
+    rg.gain.setValueAtTime(.0001,t);rg.gain.exponentialRampToValueAtTime(v*o.ring,t+.006);rg.gain.exponentialRampToValueAtTime(.0001,t+o.ringT);
+    r.connect(rg);rg.connect(b);r.start(t);r.stop(t+o.ringT+.03);}
+}
+/* The app's sounds by name. x and n: stop x of n, for a notch. at: seconds from now. Levels (peak): go .7, set .55, count and switch .5, rep .32,
+   notch .2, the thud .4; the clack (.9 and .7) is the loudest. */
+function playSfx(P,name,x,n,at){
+  const t=P.ctx.currentTime+.004+(at||0);
+  if(name==='count'){stone(P,t,1900,.5,{room:.1});}                                         /* 3, 2, 1; a rest's last 3 s */
+  else if(name==='go'){stone(P,t,2850,.7,{room:.15,ring:.22,ringT:.25});}                  /* a move starts; a new best */
+  else if(name==='rep'){stone(P,t,1600,.32,{dec:.04});}                                     /* a counted rep */
+  else if(name==='switch'){stone(P,t,1900,.5,{room:.1});stone(P,t+.14,1900,.5,{room:.1});}  /* the other side */
+  else if(name==='set'){stone(P,t,1400,.55,{room:.25,dec:.09,ring:.12,ringT:.3});}          /* a move or a round is done */
+  else if(name==='notch'){stone(P,t,2000+1200*(x||0)/Math.max(1,(n||2)-1),.2,{dec:.025});} /* stop x of n on a dial or an answer list */
+  else if(name==='allout'){stone(P,t,1900,.5,{room:.1});stone(P,t+.24,2132,.55,{room:.1});stone(P,t+.48,2393,.6,{room:.1});}
   else if(name==='stop'){thud(P,t);}
 }
 const SFX_LOG=[];   /* the last few sounds played, for the tests */
@@ -2984,32 +3038,19 @@ function clack(at,step){
   if(!S.sound||!SND){return;}
   try{const t=SND.ctx.currentTime+.004+(at||0),k=Math.pow(1.122,step||0);clackAt(SND,t,1900*k,.9);clackAt(SND,t+.07,2500*k,.7);SFX_LOG.push('clack');if(SFX_LOG.length>400){SFX_LOG.shift();}}catch(e){}
 }
-function sfx(name,x,at){
+function sfx(name,x,n,at){
   if(!S.sound||!SND){return;}
-  try{playSfx(SND,S.kit,name,x,at);SFX_LOG.push(name);if(SFX_LOG.length>400){SFX_LOG.shift();}}catch(e){}
+  try{playSfx(SND,name,x,n,at);SFX_LOG.push(name);if(SFX_LOG.length>400){SFX_LOG.shift();}}catch(e){}
 }
 /* A sound drawn into a buffer instead of played: lets a test measure exactly what a phone would be sent. */
-function renderSfx(kit,name,x,secs,mode){
+function renderSfx(name,x,n,secs,mode){
   const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,c=new OC(1,Math.ceil(44100*(secs||2.5)),44100),P=soundPath(c);
   if(mode==='dry'){P.wet.gain.value=0;}
   P.exact=!!mode;
-  playSfx(P,kit,name,x);
+  if(name==='clack'){clackAt(P,.004,1900,.9);clackAt(P,.074,2500,.7);}else{playSfx(P,name,x,n);}
   return c.startRendering().then(function(buf){return buf.getChannelData(0);});
 }
-Object.assign(window.SmoloCore,{KITS:KITS,NOTE:NOTE,noteAt:noteAt,renderSfx:renderSfx,sfxLog:function(){return SFX_LOG;},blendPose:blendPose,lerpPose:lerpPose});
-/* A set's sample: a count-in, two reps and a finish. A new sample cuts off the one before it. */
-let demoBus=null;
-function demoSfx(){
-  if(!S.sound||!SND){return;}
-  try{
-    const c=SND.ctx;
-    if(demoBus){demoBus.out.gain.setValueAtTime(0,c.currentTime);demoBus.wet.gain.setValueAtTime(0,c.currentTime);}
-    const o=c.createGain(),w=c.createGain();o.connect(SND.out);w.connect(SND.wet);
-    demoBus={ctx:c,out:o,wet:w,noise:SND.noise};
-    [['count',0],['count',.42],['count',.84],['go',1.26],['rep',1.95],['rep',2.6],['done',3.25]].forEach(function(q){playSfx(demoBus,S.kit,q[0],null,q[1]);});
-    SFX_LOG.push('demo:'+S.kit);
-  }catch(e){}
-}
+Object.assign(window.SmoloCore,{renderSfx:renderSfx,sfxLog:function(){return SFX_LOG;},blendPose:blendPose,lerpPose:lerpPose});
 /* A short vibration. Android browsers take the request directly. iPhones have no such call: there, a knob being twisted asks its unseen switch for a tick (see "iPhone ticks"). */
 function haptic(ms){
   if(S.haptics===false){return;}
@@ -3017,13 +3058,13 @@ function haptic(ms){
   try{if(navigator.vibrate){navigator.vibrate(ms);}}catch(e){}
 }
 function buzz(){haptic(120);}
-/* Start workout answers with a quick run of pulses. Android vibrates. An iPhone gives web pages no vibration, so there a hidden switch is flipped
+/* Start workout answers with a pulse. Android vibrates. An iPhone gives web pages no vibration, so there a hidden switch is flipped
    a few times, which recent iOS answers with its own tick; where neither exists nothing happens. */
 let iosTick=null;
 function startBuzz(){
   if(S.haptics===false){return;}
   try{
-    if(navigator.vibrate){navigator.vibrate([24,34,24,34,24,34,60]);return;}
+    if(navigator.vibrate){navigator.vibrate(24);return;}   /* one short pulse (brand system, 0.27.0) */
     if(!iosTick){const l=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.cssText='position:absolute;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0';l.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.appendChild(l);iosTick=l;}
     for(let k=0;k<5;k++){setTimeout(function(){try{iosTick.click();}catch(e){}},k*60);}
   }catch(e){}
@@ -3052,16 +3093,21 @@ function planFor(n){return buildPlan(S,n);}
 function tuneNow(){return tuneOf(S);}
 function renderTop(){
   $('streakN').textContent=S.streak;
-  $('chipStreak').setAttribute('aria-label',S.streak+' day streak. Open your streak');$('chipStreak').classList.toggle('lit',S.streak>0);
+  $('chipStreak').classList.toggle('kept',S.streak>0&&doneToday());
   /* at risk only when a day without a workout would cost something: no rest day left this week, no pause */
-  const tn=dayNum(ymd(new Date()));$('chipStreak').classList.toggle('risk',S.streak>0&&!doneToday()&&!paused(S,tn)&&restLeft(S,tn)===0);
+  const tn=dayNum(ymd(new Date())),risk=S.streak>0&&!doneToday()&&!paused(S,tn)&&restLeft(S,tn)===0;
+  $('chipStreak').classList.toggle('risk',risk);$('chipStreak').setAttribute('aria-label',S.streak+'-day streak'+(risk?'. Today keeps it.':''));
 }
 /* The dials fold away until a person has used them: a newcomer sees today's workout and where it leads, not five controls. */
 function dialsOpen(){const t=S.tune;if(S.mode!=='custom'){return false;}return S.dials===true||(S.dials==null&&(S.seenDials||t.mins>0||t.focus!=='auto'||t.gear!=='none'||t.style!=='strength'));}
 function weekPeb(kind){return kind==='rest'?'<i class="wk-rest"></i>':'<svg class="wk-p" viewBox="0 0 24 24"><g class="pb pb-'+kind+'"><path class="pb-b" d="'+PEB_D+'"/></g></svg>';}
 function weekPips(){
   const done=doneToday(),now=new Date(),t=dayNum(ymd(now)),ws=weekStartNum(now);let wk='';
-  ['M','T','W','T','F','S','S'].forEach(function(d,i){const on=(S.did[fromDayNum(ws+i)]||0)>0,td=ws+i===t,rs=!on&&S.rest.indexOf(ws+i)>-1;wk+='<span'+(td?' class="td"':'')+'>'+weekPeb(td?(done?'solid':'due'):(on?'stone':(rs?'rest':'none')))+d+'</span>';});
+  const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  ['M','T','W','T','F','S','S'].forEach(function(d,i){const on=(S.did[fromDayNum(ws+i)]||0)>0,td=ws+i===t,rs=!on&&S.rest.indexOf(ws+i)>-1;
+    /* read aloud in the streak sheet, one day at a time (copy queue, Dec 12) */
+    const say=DAYS[i]+', '+(on||(td&&done)?'kept':rs?'rest day':ws+i>=t?'to come':'missed');
+    wk+='<span'+(td?' class="td"':'')+' role="img" aria-label="'+say+'" style="--k:'+i+'">'+weekPeb(td?(done?'solid':'due'):(on?'stone':(rs?'rest':'none')))+d+'</span>';});
   return wk;
 }
 function fitConsole(){
@@ -3096,10 +3142,9 @@ function tabPanel(kind,opener){
   if(!sc.hidden){const same=panelOpen()&&sc.dataset.kind===kind;closeSheet();if(same){return;}}
   PANEL=true;try{opener();}finally{PANEL=false;}
 }
-/* ---- the streak, as a place: the flame, the week, how far the next mark is, and what is at stake today ---- */
+/* ---- the streak, as a place: the count, the week, how far the next mark is, and what is at stake today ---- */
 const STREAK_GOALS=[3,7,14,30,50,100,200,365];
 function streakGoal(n){for(let k=0;k<STREAK_GOALS.length;k++){if(STREAK_GOALS[k]>n){return STREAK_GOALS[k];}}return (Math.floor(n/100)+1)*100;}
-const FLAME='M12 2.8c.7 3.6 5.2 5.6 5.2 10.4a5.2 5.2 0 0 1-10.4 0c0-2.2 1-3.7 2.4-5.2.3 1.5 1.1 2.5 2 3 .6-2.6 1-5.1.8-8.2z';
 const XICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 function openStreak(src){
   if(SS){return;}
@@ -3107,18 +3152,16 @@ function openStreak(src){
   const n=S.streak,done=doneToday(),goal=streakGoal(n),prev=STREAK_GOALS.filter(function(g){return g<=n;}).pop()||0,left=goal-n,hrs=24-new Date().getHours(),lit=n>0;
   track('streak_opened',{source:src||'top_bar',streak:n,best:S.best,done_today:done,saves:S.saves});
   const tn=dayNum(ymd(new Date())),rl=restLeft(S,tn),psd=paused(S,tn);
-  const line=psd?'Paused until '+dayShort(S.pause.until)+'. It won’t grow or break.':(!lit?(S.best>0?'You reached '+S.best+' days before. Light it again today.':'One workout lights it.'):(done?'Safe for today. Tomorrow makes it '+(n+1)+'.':'Work out today to make it '+(n+1)+'.'+(rl>0?' Or rest: '+rl+(rl===1?' rest day':' rest days')+' left this week.':' No rest days left this week.')));
-  const flame='<svg class="sw-flame'+(lit?' lit':'')+'" viewBox="0 0 24 24" aria-hidden="true">'+[1,.76,.54,.33].map(function(k,i){return '<g transform="translate(12 18.4) scale('+k+') translate(-12 -18.4)"><path class="fl fl'+i+'" d="'+FLAME+'"/></g>';}).join('')+
-    (lit?[0,1,2,3,4].map(function(i){return '<circle class="sp sp'+i+'" cx="'+(7+i*2.5)+'" cy="6" r=".55"/>';}).join(''):'<circle class="ember" cx="12" cy="16.6" r="1.5"/>')+'</svg>';
+  const line=psd?'Paused until '+dayShort(S.pause.until)+'. It won’t grow or break.':(!lit?(S.best>0?'You reached '+S.best+' days before. Start again today.':'One workout starts it.'):(done?'Safe for today. Tomorrow makes it '+(n+1)+'.':'Work out today to make it '+(n+1)+'.'+(rl>0?' Or rest: '+rl+(rl===1?' rest day':' rest days')+' left this week.':' No rest days left this week.')));
   const facts=[];
   if(S.best>n){facts.push('Best: '+S.best+' days');}
   facts.push(S.saves+(S.saves===1?' streak save':' streak saves')+(S.saves>0?', each covers a missed day':''));
   if(lit&&!done&&!psd&&rl===0){facts.push(hrs+(hrs===1?' hour':' hours')+' left today');}
   openSheet('<div class="sw"><button class="sw-x" data-a="x" aria-label="Close">'+XICON+'</button>'+
-    '<div class="sw-hero"><span class="sw-fig" id="swFig" aria-hidden="true"></span>'+flame+'</div>'+
+    '<div class="sw-hero"><span class="sw-fig" id="swFig" aria-hidden="true"></span></div>'+
     '<p class="sw-n" role="img" aria-label="'+n+' day streak"><b id="swN">'+n+'</b><span>day streak</span></p>'+
     '<p class="sw-line">'+line+'</p>'+
-    '<div class="week sw-week"'+(done?' role="img" aria-label="Today is done"':' aria-hidden="true"')+'>'+weekPips()+'</div>'+
+    '<div class="week sw-week" role="group" aria-label="This week">'+weekPips()+'</div>'+
     '<div class="sw-goal"><p><b>'+left+(left===1?' day':' days')+'</b> to a '+goal+'-day streak</p><div class="sw-bar" aria-hidden="true"><i style="width:'+Math.round((n-prev)/(goal-prev)*100)+'%"></i></div>'+
       '<div class="sw-mss" aria-hidden="true">'+STREAK_GOALS.slice(0,6).map(function(g){return '<span class="'+(n>=g?'on':(g===goal?'next':''))+'">'+g+'</span>';}).join('')+'</div></div>'+
     '<p class="sw-facts">'+facts.join(' · ')+'</p>'+
@@ -3133,7 +3176,7 @@ function openStreak(src){
       const dd=e.target.closest('[data-d]');
       if(dd){   /* the plan: workout days a week, 2 to 7. The rest of the week is rest, and rest keeps the streak. */
         const v=Math.max(2,Math.min(7,planDays(S)+(+dd.dataset.d)));if(v===planDays(S)){return;}
-        S.days=v;save();sfx('tick');haptic(12);el.querySelector('#swDays').textContent=v;renderTop();track('plan_days_set',{workout_days_a_week:v});
+        S.days=v;save();sfx('notch',v-2,6);haptic(12);el.querySelector('#swDays').textContent=v;renderTop();track('plan_days_set',{workout_days_a_week:v});
         const r2=restLeft(S,tn),ln=el.querySelector('.sw-line');if(ln&&lit&&!done&&!psd){ln.textContent='Work out today to make it '+(n+1)+'.'+(r2>0?' Or rest: '+r2+(r2===1?' rest day':' rest days')+' left this week.':' No rest days left this week.');}
         return;
       }
@@ -3146,7 +3189,7 @@ function openStreak(src){
   });
 }
 function setDials(open,src){
-  S.dials=!!open;save();sfx('tick');haptic(12);
+  S.dials=!!open;save();haptic(12);
   track('dials_toggled',{open:!!open,source:src||'today',sessions:S.sessions});setPerson({dials_shown:!!open});
   renderAll();if(open){hintDials();}
 }
@@ -3206,38 +3249,12 @@ function openHue(src){
     '<button class="btn primary wide" data-a="x" style="margin-top:16px">Done</button>','hue',function(el){
     el.addEventListener('click',function(e){
       const h=e.target.closest('.hue');
-      if(e.target.closest('[data-a="pg"]')){pg=pg?0:1;sfx('tick');haptic(10);$('hues').innerHTML=grid();$('huePg').textContent=pager();$('hueH').textContent=pg?'Summit looks':'App color';track('color_page',{page:pg?'looks':'first'});return;}
+      if(e.target.closest('[data-a="pg"]')){pg=pg?0:1;haptic(10);$('hues').innerHTML=grid();$('huePg').textContent=pager();$('hueH').textContent=pg?'Summit looks':'App color';track('color_page',{page:pg?'looks':'first'});return;}
       if(h&&h.classList.contains('locked')){toast(hueOf(h.dataset.hue)[1]+' unlocks at pebble '+giftPebble('hue',h.dataset.hue)+'.');return;}
       if(h&&hueOf(h.dataset.hue)){
-        const was=S.hue;S.hue=h.dataset.hue;save();applyHue();sfx('tick');haptic(12);
+        const was=S.hue;S.hue=h.dataset.hue;save();applyHue();haptic(12);
         if(was!==S.hue){track('color_set',{color:S.hue,was:was,source:src||'you'});setPerson({app_color:S.hue});syncPerson();}
         $('hues').innerHTML=grid();if(TAB==='you'){renderYou();}
-        return;
-      }
-      if(e.target.closest('[data-a="x"]')){closeSheet();}
-    });
-  });
-}
-/* ---- sounds: three sets and off ---- */
-function openSounds(src){
-  if(SS){return;}
-  if(!$('scrim').hidden){closeSheet();}
-  track('sounds_opened',{source:src||'you'});
-  openSheet('<h2 class="h1">Sounds</h2><p class="sub">Tap one to hear it.</p>'+
-    KIT_IDS.map(function(k){return '<button class="opt" data-kit="'+k+'"><b>'+KITS[k].name+'</b><span>'+KITS[k].about+'</span></button>';}).join('')+
-    '<button class="opt" data-kit="off"><b>Off</b><span>No sounds</span></button>'+
-    '<button class="btn primary wide" data-a="x" style="margin-top:16px">Done</button>','sounds',function(el){
-    const mark=function(){const on=S.sound?S.kit:'off';el.querySelectorAll('[data-kit]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.kit===on));});};
-    mark();
-    el.addEventListener('click',function(e){
-      const k=e.target.closest('[data-kit]');
-      if(k){
-        const was=S.sound?S.kit:'off',to=k.dataset.kit;
-        if(to==='off'){S.sound=false;if(demoBus&&SND){demoBus.out.gain.setValueAtTime(0,SND.ctx.currentTime);demoBus.wet.gain.setValueAtTime(0,SND.ctx.currentTime);}}
-        else{S.sound=true;S.kit=to;}
-        save();primeAudio();demoSfx();haptic(12);mark();
-        if(to!==was){track('sound_set_chosen',{sound_set:to,was:was,source:src||'you'});setPerson({sound_set:to});}
-        if(TAB==='you'){renderYou();}
         return;
       }
       if(e.target.closest('[data-a="x"]')){closeSheet();}
@@ -3265,7 +3282,7 @@ function openEnds(src){
       if(b){
         const key=b.parentNode.dataset.end,to=+b.dataset.secs,was=prepOf(S)[key];
         if(to!==was){
-          S.prep[key]=to;prepKnown=true;save();primeAudio();sfx('tick',noteAt(ENDS.indexOf(to),6));haptic(12);
+          S.prep[key]=to;prepKnown=true;save();primeAudio();sfx('notch',ENDS.indexOf(to),ENDS.length);haptic(12);
           b.parentNode.querySelectorAll('[data-secs]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});
           track('ends_set',{part:key==='warm'?'warm_up':'cool_down',seconds:to,was:was,source:src||'you'});
           setPerson({warmup_seconds:S.prep.warm,cooldown_seconds:S.prep.cool});
@@ -3321,7 +3338,7 @@ function openGoal(src){
     '<button class="btn primary wide" data-a="x" style="margin-top:16px">Done</button>','goal',function(el){
     el.addEventListener('click',function(e){
       const g=e.target.closest('[data-goal]');
-      if(g){toggleGoal(g.dataset.goal,src||'you');primeAudio();sfx('tick',NOTE.A4);haptic(12);goalMarks(el);if(TAB==='you'){renderYou();}return;}
+      if(g){toggleGoal(g.dataset.goal,src||'you');primeAudio();haptic(12);goalMarks(el);if(TAB==='you'){renderYou();}return;}
       if(e.target.closest('[data-a="x"]')){closeSheet();}
     });
   });
@@ -3380,7 +3397,7 @@ function openMusic(src){if(!$('scrim').hidden||(SS&&!musicFirst())){return;}
       const mb=e.target.closest('.mood'),a=e.target.closest('a[data-svc]');
       if(mb){
         if(mb.dataset.mood!==mood){
-          mood=mb.dataset.mood;primeAudio();sfx('tick',noteAt(MOODS.findIndex(function(m){return m[0]===mood;}),4));haptic(12);paint();fig();
+          mood=mb.dataset.mood;primeAudio();haptic(12);paint();fig();
           track('music_mood_picked',{mood:mood,fitting_mood:fit[0]});
         }
         return;
@@ -3413,7 +3430,7 @@ function openOutfit(src){
       const f=e.target.closest('[data-fit]');
       if(f){
         if(f.classList.contains('locked')){toast('The '+fitOf(f.dataset.fit)[1]+' outfit unlocks at pebble '+giftPebble('fit',f.dataset.fit)+'.');return;}
-        if(S.fit!==f.dataset.fit){S.fit=f.dataset.fit;save();sfx('tick',NOTE.E5);haptic(12);track('outfit_set',{outfit:S.fit,source:src||'you'});}
+        if(S.fit!==f.dataset.fit){S.fit=f.dataset.fit;save();haptic(12);track('outfit_set',{outfit:S.fit,source:src||'you'});}
         $('fitRow').innerHTML=fits();stop();stop=runFig($('fitFig'),'jacks','',null,null);renderAll();return;
       }
       if(e.target.closest('[data-a="x"]')){closeSheet();}
@@ -3603,25 +3620,25 @@ function openCheckin(src,opt){
         const l=bg.dataset.begin==='again'?1:0,name=LV_NAMES[l].toLowerCase();
         S.lv={push:l,legs:l,core:l,cardio:l};S.soft=true;S.based=false;S.placed=true;S.setup=2;if(!S.program){S.program={mins:0};}if(!prepKnown){S.prep.cool=30;prepKnown=true;}
         save();track('placement_chosen',{level:name,start:bg.dataset.begin,first_time:true,after_reset:S.epoch>0,low_impact:true});setPerson({starting_level:name});syncPerson();
-        primeAudio();sfx('tick',NOTE.E5);startBuzz();leave();renderAll();startSession(cur(),false,'first_workout');return;
+        primeAudio();sfx('notch',0,n);startBuzz();leave();renderAll();startSession(cur(),false,'first_workout');return;
       }
-      if(gl){toggleGoal(gl.dataset.goal,'checkin');primeAudio();sfx('tick',NOTE.Cs5);haptic(12);goalMarks(el);paintStrip(gl);return;}
-      if(o){ans[i-off]=+o.dataset.v;i++;primeAudio();sfx('tick',noteAt(i,6));haptic(12);if(first&&i===W){committed=false;commit();}paintStrip(o);paint(1);return;}
+      if(gl){toggleGoal(gl.dataset.goal,'checkin');primeAudio();sfx('notch',i,n);haptic(12);goalMarks(el);paintStrip(gl);return;}
+      if(o){ans[i-off]=+o.dataset.v;i++;primeAudio();sfx('notch',i,n);haptic(12);if(first&&i===W){committed=false;commit();}paintStrip(o);paint(1);return;}
       if(ts){
         /* a test, here and now: it runs like any other, sets the baseline, and comes back to this page */
         primeAudio();track('setup_test_started',{best:ts.dataset.test});leave();startSession(0,true,'setup',ts.dataset.test);return;
       }
       if(mn){
         /* the length chosen here is the program's usual length; the next page shows the program it makes */
-        const m=+mn.dataset.mins;S.tune.mins=m===timeRest()?0:m;S.program={mins:S.tune.mins};S.mode='program';S.today=null;save();track('program_length_set',{minutes:m});
-        lenSet=true;i++;primeAudio();sfx('tick',NOTE.E5);haptic(12);paintStrip(mn);paint(1);return;
+        const m=+mn.dataset.mins;S.tune.mins=m===estMinutes(workoutAt(dialPebble()),S.intensity,S)?0:m;S.program={mins:S.tune.mins};S.mode='program';S.today=null;save();track('program_length_set',{minutes:m});
+        lenSet=true;i++;primeAudio();sfx('notch',i,n);haptic(12);paintStrip(mn);paint(1);return;
       }
       if(!b){return;}
       const a=b.dataset.a;
       if(a==='back'){i=Math.max(0,i-1);paint(-1);}
       else if(a==='x'){leave();renderAll();}
       else if(a==='fin'){end('done',S.tune.mins);leave();renderAll();offerTests();}
-      else if(a==='next'){if(b.classList.contains('wait')){return;}i++;primeAudio();sfx('tick',NOTE.E5);haptic(12);paint(1);}
+      else if(a==='next'){if(b.classList.contains('wait')){return;}i++;primeAudio();haptic(12);paint(1);}
       else if(a==='later'){if(!S.program){S.program={mins:S.tune.mins};}end('later',0);leave();renderAll();hintDials();}
       else if(a==='begin'){end('workout',S.tune.mins);primeAudio();startBuzz();leave();renderAll();startSession(cur(),false,'first_workout');}
       else if(a==='own'){
@@ -3678,7 +3695,7 @@ function openLevels(src){
       if(d&&row){
         const a=row.dataset.area,from=lvOf(S,a),to=Math.max(0,Math.min(3,from+(+d.dataset.d)));
         if(to===from){return;}
-        S.lv[a]=to;S.based=true;save();primeAudio();sfx('tick',noteAt(to,4));haptic(12);
+        S.lv[a]=to;S.based=true;save();primeAudio();sfx('notch',to,4);haptic(12);
         track('level_changed',{area:a,from:from,to:to,source:'manual'});syncPerson();
         el.innerHTML=body();renderAll();
         const again=el.querySelector('.lvrow[data-area="'+a+'"] [data-d="'+d.dataset.d+'"]');
@@ -3729,18 +3746,18 @@ function renderYou(){
         '<span class="fav-go" aria-hidden="true">'+ICON.chev+'</span></button>';}).join('')+'</div>'+
     '<h2 class="h2">Last four weeks</h2><div class="cal" role="img" aria-label="Days you trained in the last four weeks">'+cells+'</div>'+
     '<h2 class="h2">Streak saves</h2><div class="saves" role="img" aria-label="You hold '+S.saves+' of '+SAVES_MAX+'">'+[0,1,2].map(function(k){return '<svg viewBox="0 0 24 24"'+(k<S.saves?' class="on"':'')+'><path d="M12 3l7.5 2.6v5.6c0 4.4-3 8.1-7.5 9.8-4.5-1.7-7.5-5.4-7.5-9.8V5.6z"/></svg>';}).join('')+'</div><p class="sub" style="margin-top:8px">One covers a missed day. A perfect week earns one.</p>'+
-    (canRepair(S,ymd(now))?'<div class="rows" style="margin-top:12px"><button class="rowbtn" data-a="repair"><span>Your '+S.lost.was+'-day streak ended</span><b>Come back</b></button></div>':'')+
+    (canRepair(S,ymd(now))?'<div class="rows" style="margin-top:12px"><button class="rowbtn" data-a="repair"><span>Your '+S.lost.was+'-day streak can come back</span><b>See how</b></button></div>':'')+
     (A.on?'<h2 class="h2">Test version</h2><p class="sub">Your activity in the app is shared with the maker of '+BRAND+' to improve it. You can turn that off in Settings below.</p>':
       '<h2 class="h2">Testing '+BRAND+' for someone?</h2><p class="sub">Send your numbers to whoever shared it.</p>'+
       '<button class="btn wide" data-a="numbers" style="margin-top:12px">Copy my numbers</button>')+
     '<h2 class="h2">Settings</h2><div class="rows"><button class="rowbtn" data-a="levels"><span>Your level</span><b>'+(S.based?LV_NAMES[overallLv(S)]:'Set it')+'</b></button><button class="rowbtn" data-a="outfit"><span>Outfit</span><b>'+((fitOf(S.fit)&&fitOpen(S.fit)?fitOf(S.fit):FITS[0])[1])+'</b></button><button class="rowbtn" data-a="hue"><span>App color</span><b>'+(hueOf(S.hue)||HUES[0])[1]+'</b></button><button class="rowbtn" data-a="theme"><span>Light or dark</span><b>'+({light:'Light',dark:'Dark'}[S.theme]||'Match phone')+'</b></button>'+
     '<button class="rowbtn" data-a="goal"><span>Your goal'+(S.goals.length>1?'s':'')+'</span><b>'+(goalLead()?goalLead()[1]+(S.goals.length>1?' +'+(S.goals.length-1):''):'Set it')+'</b></button>'+
     '<button class="rowbtn" data-a="ends"><span>Warm-up and cool-down</span><b>'+endText(prepOf(S).warm)+', '+endText(prepOf(S).cool).toLowerCase()+'</b></button>'+
-    '<button class="rowbtn" data-a="sound"><span>Sounds</span><b>'+(S.sound?KITS[S.kit].name:'Off')+'</b></button>'+
+    '<button class="rowbtn" data-a="sound"><span>Sound</span>'+'<b class="sw'+(S.sound?' on':'')+'" role="img" aria-label="'+(S.sound?'On':'Off')+'"><i></i></b>'+'</button>'+
     '<button class="rowbtn" data-a="allout"><span>All-out sets</span>'+'<b class="sw'+(allOutOn(S)?' on':'')+'" role="img" aria-label="'+(allOutOn(S)?'On':'Off')+'"><i></i></b>'+'</button>'+
     '<button class="rowbtn" data-a="cheer"><span>Encouragement</span>'+'<b class="sw'+(S.cheer!==false?' on':'')+'" role="img" aria-label="'+(S.cheer!==false?'On':'Off')+'"><i></i></b>'+'</button>'+
     '<button class="rowbtn" data-a="follow"><span>Count my reps</span>'+'<b class="sw'+(S.follow?' on':'')+'" role="img" aria-label="'+(S.follow?'On':'Off')+'"><i></i></b>'+'</button>'+
-    '<button class="rowbtn" data-a="haptics"><span>Vibration</span>'+'<b class="sw'+(S.haptics!==false?' on':'')+'" role="img" aria-label="'+(S.haptics!==false?'On':'Off')+'"><i></i></b>'+'</button>'+
+    (navigator.vibrate||IOS_TICKS?'<button class="rowbtn" data-a="haptics"><span>Haptics</span>'+'<b class="sw'+(S.haptics!==false?' on':'')+'" role="img" aria-label="'+(S.haptics!==false?'On':'Off')+'"><i></i></b>'+'</button>':'')+   /* a phone with neither vibration nor the iPhone's switch tick gets no switch that does nothing */
     (A.configured?'<button class="rowbtn" data-a="usage"><span>Share my activity</span>'+'<b class="sw'+(A.on?' on':'')+'" role="img" aria-label="'+(A.on?'On':'Off')+'"><i></i></b>'+'</button>':'')+
     '<button class="rowbtn" data-a="backup"><span>Back up or move my progress</span><b>Code</b></button>'+
     '<button class="rowbtn" data-a="reset"><span>Reset my progress</span><b>Reset</b></button></div>'+
@@ -3799,8 +3816,8 @@ function openRepair(src){
   if(!S.lost){return;}
   const was=S.lost.was,t=dayNum(ymd(new Date())),lastDay=t-S.lost.day>=1;
   track('streak_repair_offered',{streak_was:was,source:src||'you_tab',repair_available:true});
-  openSheet('<h2 class="h1">You missed a day.</h2>'+
-    '<p class="sub">Finish '+COMEBACK_MIN+' min '+(lastDay?'today':'today or tomorrow')+' and your '+was+'-day streak holds.</p>'+
+  openSheet('<h2 class="h1">Your '+was+'-day streak can come back.</h2>'+
+    '<p class="sub">Finish '+COMEBACK_MIN+' min '+(lastDay?'today':'today or tomorrow')+'.</p>'+
     '<button class="btn primary wide" data-a="fix">Start the comeback</button><button class="btn wide" data-a="x">Start a new streak</button>','repair',function(el){
     el.addEventListener('click',function(e){
       const b=e.target.closest('[data-a]');if(!b){return;}
@@ -3884,7 +3901,7 @@ function openReset(){
       closeSheet();
       if(b.dataset.a==='yes'){
         track('progress_reset',{pebbles_dropped:S.pebbles,streak:S.streak,workouts_total:S.sessions});
-        const ep=S.epoch+1,keep={sound:S.sound,kit:S.kit,haptics:S.haptics,follow:S.follow,pace:S.pace,music:S.music,cheer:S.cheer,prep:S.prep,hue:S.hue,dials:S.dials};S=fresh();S.epoch=ep;Object.assign(S,keep);save();syncPerson();showTab('today');openPlacement();
+        const ep=S.epoch+1,keep={sound:S.sound,haptics:S.haptics,follow:S.follow,pace:S.pace,music:S.music,cheer:S.cheer,prep:S.prep,hue:S.hue,dials:S.dials};S=fresh();S.epoch=ep;Object.assign(S,keep);save();syncPerson();showTab('today');openPlacement();
       }
     });
   });
@@ -4171,7 +4188,7 @@ function leftText(){
   const m=Math.max(1,Math.round(t/60));
   return m+' min to go.';
 }
-Object.assign(window.SmoloCore,{amtText:amtText,CHEER:CHEER,said:function(){return SAID;}});
+Object.assign(window.SmoloCore,{amtText:amtText,CHEER:CHEER,said:function(){return SAID;},session:function(){return SS;}});
 function repsPerLoop(fg){return fg.kf.length===4?2:1;}   /* a four-frame figure shows one rep on each side */
 function repMs(mv){const fg=FIGS[mv.fig];return fg.ms/repsPerLoop(fg)*S.pace;}
 function paceText(mv){return (repMs(mv)/1000).toFixed(1)+' s a rep';}
@@ -4191,7 +4208,7 @@ function pcPaint(){
     if(c>top){unit=c<=T?who+'’s mark: '+T:'past '+who+'’s mark';}
     if(c===T+1&&!p.saidPast){p.saidPast=true;say('You outlasted me.',2600);}
     if(c===T+3&&!p.saidTap){p.saidTap=true;say('Stopped? Stop the count.',3200);}   /* for someone who has stopped and is watching the count run on */
-    if(best&&c===best+1&&!p.saidBest){p.saidBest=true;say('New best.',2600);sfx('tick');haptic(20);}
+    if(best&&c===best+1&&!p.saidBest){p.saidBest=true;say('New best.',2600);sfx('go');haptic(20);}
   }else if(togo<=3&&(p.per||p.n)>=6){unit=togo===1?'last one':togo+' to go';}
   $('sBody').classList.toggle('last',togo<=3&&(p.per||p.n)>=6);
   sidesAt(p.per?((p.wait||k>=p.per)?2:1):0);
@@ -4211,7 +4228,7 @@ function pcTick(){
   const was=p.pos;
   p.pos+=dt/repMs(SS.steps[SS.i].mv);
   if(p.pos>=p.n){
-    p.pos=p.n;clearTick();sfx('done');buzz();
+    p.pos=p.n;clearTick();sfx('set');buzz();
     if(p.open){const st=SS.steps[SS.i];st.auto=true;finishStep(true,st.amt);}else{finishStep(true);}   /* a max set nobody stopped is taken as the working amount, and teaches nothing */
     return;
   }
@@ -4224,7 +4241,7 @@ function pcTick(){
       if(p.open){if(done===p.goal){say(p.goal+' done. Extra from here.',2600);}}
       else if(left===1&&p.n>=4&&(p.per||p.n)<6){say(cheer('last'),1800);}else if(done===Math.ceil(p.n/2)&&p.n>=6){say(cheer('half'),1800);}
     }
-  }else if(Math.floor(p.pos+.5)>Math.floor(was+.5)){sfx('turn');}
+  }
   pcPaint();
 }
 function startPaced(){
@@ -4294,7 +4311,7 @@ function setPace(d,mv,id){
   if(SS&&SS.pc){SS.pc.pos=pcPos();SS.pc.last=Date.now();}
   const to=Math.max(.6,Math.min(1.6,Math.round((S.pace+d)*10)/10));
   if(to===S.pace){return;}
-  S.pace=to;save();sfx('tick',d>0?NOTE.Cs5:NOTE.Fs5);
+  S.pace=to;save();sfx('notch',Math.round((to-.6)*10),11);
   const at=SS?SS.steps[Math.min(SS.i,SS.steps.length-1)]:null,m=mv||(at?at.mv:null);
   if(m){document.querySelectorAll('.pace').forEach(function(row){row.outerHTML=paceRow(m);});}
   track('pace_changed',{pace:S.pace,seconds_per_rep:m?Math.round(repMs(m)/100)/10:null,move:at?at.id:(id||null),where:SS?(SS.pc?'count':'before_count'):'move_card'});
@@ -4364,7 +4381,7 @@ function goBack(){
 }
 function beginMove(){
   SS.phase='move';SS.sub='idle';SS.stepT0=Date.now();renderSession();
-  { const s0=SS.steps[SS.i];if(s0&&s0.part==='cool'&&SS.i>0&&SS.steps[SS.i-1].part!=='cool'){showCards([['COOL','DOWN']]);}else if(s0&&s0.max){showCards([['ALL','OUT']]);clack(.1,0);clack(.34,2);clack(.58,4);} }
+  { const s0=SS.steps[SS.i];if(s0&&s0.part==='cool'&&SS.i>0&&SS.steps[SS.i-1].part!=='cool'){showCards([['COOL','DOWN']]);}else if(s0&&s0.max){showCards([['ALL','OUT']]);sfx('allout',0,0,.1);} }
   /* Following along, the next move starts itself: three beeps, then the count or the timer. Checks always wait for a tap. */
   if(S.follow||SS.routine){const k=SS.steps[SS.i].kind;if(k==='reps'){startPaced();}else if(k==='time'){startTimed();}}
 }
@@ -4389,7 +4406,7 @@ function openMore(){
     '<button class="btn primary wide" data-a="add">Add it</button><button class="link mlink" data-a="x">No thanks</button>','more',function(el){
     el.addEventListener('click',function(e){
       const fb=e.target.closest('[data-f]'),mb=e.target.closest('[data-m]'),b=e.target.closest('[data-a]');
-      if(fb||mb){if(fb){f=fb.dataset.f;}else{m=+mb.dataset.m;}sfx('tick');haptic(10);el.querySelector('#moreC').innerHTML=chips();return;}
+      if(fb||mb){if(fb){f=fb.dataset.f;}else{m=+mb.dataset.m;}haptic(10);el.querySelector('#moreC').innerHTML=chips();return;}
       if(!b){return;}
       closeSheet();
       if(b.dataset.a==='add'){addMore(f,m);}else if(held){resumeSession();}
@@ -4464,7 +4481,7 @@ function renderSession(){
       act.innerHTML='<button class="btn primary wide" data-a="counted">Done</button>'+skipRow('Skip the test')+'';
     }else{
       body.innerHTML=bub+backPlane(st)+'<div class="stage" id="stage"></div><p class="eyebrow vh">Test, move '+(SS.i+1)+' of '+n+'</p>'+trailMarkup(SS.i,false)+'<h2 class="s-name">'+mv.name+'</h2>'+
-        '<div class="dose"><b id="doseN">Max</b><span id="doseU">hold</span></div><p class="cue">Hold until your form goes, then stop the clock.</p>';
+        '<div class="dose"><b id="doseN">Max</b><span id="doseU">hold</span></div><p class="cue">Hold until your form goes. Then stop the clock.</p>';
       act.innerHTML='<button class="btn primary wide" data-a="start">Start the clock</button>'+skipRow('Skip the test')+'';
     }
     if($('marks')){marksFit();}
@@ -4481,7 +4498,7 @@ function renderSession(){
       const did=roundOf(SS.i-1),R=SS.plan.rounds;let pips='';
       for(let k=1;k<=R;k++){pips+='<i class="'+(k<=did?'on':(k===did+1?'next':''))+'"></i>';}
       $('sCount').textContent='Checkpoint';
-      sfx('round',null,.5);
+      sfx('set',0,0,.5);
       body.innerHTML=restTake(rs,'<p class="eyebrow vh">Checkpoint</p><h2 class="s-name vh">Round '+did+' done <span>'+(R-did)+' to go</span></h2>',
         '<div class="pips" role="img" aria-label="'+did+' of '+R+' rounds done">'+pips+'</div><p class="rt-note">Round '+(did+1)+' of '+R+' is next</p>','seconds, then round '+(did+1),'',[nx.mv.name,label,nx.mv.tip]);
     }else{
@@ -4536,7 +4553,7 @@ function startTimed(){
           if(SS.count===T&&!st.saidPast){st.saidPast=true;say('You outlasted me.',2600);}
           if(U.textContent!==u){U.textContent=u;}
           if(SS.count===st.amt+1&&!st.saidSet){st.saidSet=true;say(st.amt+' sec done. Extra from here.',2600);}
-          if(best&&SS.count===best+1&&!st.saidBest){st.saidBest=true;say('New best.',2600);sfx('tick');haptic(20);}
+          if(best&&SS.count===best+1&&!st.saidBest){st.saidBest=true;say('New best.',2600);sfx('go');haptic(20);}
         }
         if(st.max&&SS.count>=Math.max(180,st.amt*3)){clearTick();st.auto=true;finishStep(true,st.amt);}
       },200);
@@ -4552,7 +4569,7 @@ function startTimed(){
         if(st.sides&&c===st.amt/2){sfx('switch');buzz();U.textContent='seconds, right '+sn;toast('Right '+sn+' now.');SS.side2=true;sidesAt(2);}
         else if(c===10&&st.amt>=25){say(cheer('ten'),2000);}
         else if(!st.sides&&st.amt>=20&&c===Math.floor(st.amt/2)){say(cheer('half'),2000);}
-      },function(p){if(bar){bar.firstChild.style.width=(p*100).toFixed(1)+'%';}trailFill(p);},function(){sfx(st.chain?'switch':'done');buzz();finishStep(true);});
+      },function(p){if(bar){bar.firstChild.style.width=(p*100).toFixed(1)+'%';}trailFill(p);},function(){sfx(st.chain?'switch':'set');buzz();finishStep(true);});
     }
   });
 }
@@ -4679,7 +4696,7 @@ function renderReward(body,act){
   const r=SS.result,next=SS.practice?0:S.pebbles+1;let note,share='';
   /* what tomorrow holds, and how far the next thing to unlock is */
   const ng=next?nextGift(next):null,togo=ng?ng[0]-S.pebbles:0;
-  const tom=next?'Tomorrow: '+titleAt(next)+', about '+buildPlan(S,next,dayNum(ymd(new Date()))+1).mins+' min.'+(ng?(togo===1?' 1 pebble to '+giftPhrase(ng[1])+'.':' '+togo+' pebbles to '+giftPhrase(ng[1])+'.'):''):'';
+  const tom=next?'Next: '+titleAt(next)+', about '+buildPlan(S,next,dayNum(ymd(new Date()))+1).mins+' min.'+(ng?(togo===1?' 1 pebble to '+giftPhrase(ng[1])+'.':' '+togo+' pebbles to '+giftPhrase(ng[1])+'.'):''):'';
   if(r.test){
     const v=r.test.hold?fmtHold(r.test.val):r.test.val+' '+r.test.noun,up=r.test.prev!=null?', up from '+(r.test.hold?fmtHold(r.test.prev):r.test.prev):'';
     if(r.best){note='A new best: '+v+up+'.';share='New best on '+BRAND+': '+v+up+'.';}
@@ -4687,7 +4704,7 @@ function renderReward(body,act){
   }else if(r.back){note='Your '+r.back+'-day streak is back.';}
   else if(r.earnedSave){note='A perfect week: every planned day done. You earned a streak save.';}
   else if(r.streakUp){note=(S.sessions===1?'Thanks for starting. ':'')+(tom||'See you tomorrow.');}
-  else{note='Second workout today. Your streak counts days.'+(tom?' '+tom.replace(/^Tomorrow: /,'Next: '):'');}
+  else{note='Second workout today. Your streak counts days.'+(tom?' '+tom:'');}
   if(r.levels&&r.levels.length){note+=' Level up: '+r.levels.map(function(x){return areaName(x[0]).toLowerCase()+' moves are now '+LV_NAMES[x[2]];}).join(', ')+'.';}
   if(!share&&r.streakUp&&SHARE_DAYS.indexOf(S.streak)>-1){const per=S.sessions?Math.max(1,Math.min(60,Math.round(S.minutes/S.sessions))):0;share=S.streak+'-day streak on '+BRAND+'.'+(per?' About '+(per===1?'a minute':per+' minutes')+' a day.':'');}
   SS.share=share;
@@ -4708,7 +4725,7 @@ function renderReward(body,act){
     (next?'<button class="link" data-a="next">Next pebble</button>':'');
   SS.stop=function(){};
   /* the clack lands with the pebble; a full stack gets a second one as the pile settles. Under reduced motion the pebble is already down. */
-  if(drop){clack(REDUCED?0:.42,0);if(full){clack(REDUCED?.2:.95,-2);}}else{sfx('done');}
+  if(drop){clack(REDUCED?0:.36,0);if(full){clack(REDUCED?.2:.62,-2);}}else{sfx('set');}
   const pile=$('rwPile'),skip=function(){pile.classList.add('skip');};
   pile.addEventListener('click',skip);   /* a tap skips the drop */
 }
@@ -4774,7 +4791,7 @@ function aimBlock(){
 }
 function setAim(n){
   if(AIMS.indexOf(n)<0){return;}
-  const was=S.aim;S.aim=n;save();sfx('tick');haptic(12);
+  const was=S.aim;S.aim=n;save();haptic(12);
   track('streak_aim_set',{days:n,was:was,streak:S.streak,source:'reward'});setPerson({streak_aim:n});syncPerson();
   const el=$('aims'),sl=document.querySelector('#sBody .rw-streak');
   if(el){el.outerHTML=aimBlock();}
@@ -4825,7 +4842,7 @@ function sessionClick(e){
   else if(a==='maxdone'||a==='stop'){
     const got=SS.pc?Math.floor(pcPos()+.35):0;
     clearTick();
-    if(got>0){sfx('done');buzz();finishStep(true,got,a==='stop');}else{finishStep(false);}
+    if(got>0){sfx('set');buzz();finishStep(true,got,a==='stop');}else{finishStep(false);}
   }
   else if(a==='stophold'){finishStep(true,SS.count);}
   else if(a==='feelsave'){finishSession(SS.feel);}
@@ -4838,7 +4855,7 @@ function sessionClick(e){
     const g=SS.result&&SS.result.gift;if(!g){return;}
     if(g[0]==='hue'){S.hue=g[1];applyHue();track('color_set',{color:g[1],source:'gift'});}
     else if(g[0]==='fit'){S.fit=g[1];track('outfit_set',{outfit:g[1],source:'gift'});}
-    save();sfx('tick');haptic(12);b.disabled=true;b.textContent='In use';renderTop();
+    save();haptic(12);b.disabled=true;b.textContent='In use';renderTop();
   }
 }
 function quitSession(){
@@ -5064,7 +5081,7 @@ function setDial(name,i){
   if(i<0||i>d.n-1){bumpDial(name,i<0?-1:1);return;}
   if(i===from){return;}
   d.set(i);
-  sfx('tick',noteAt(i,d.n));
+  sfx('notch',i,d.n);
   haptic(12);
   if(d.tune){
     S.seenDials=true;save();
@@ -5218,7 +5235,7 @@ function openMoves(src){
       const pb=e.target.closest('[data-a="slower"],[data-a="faster"]');
       if(pb&&cardMv){primeAudio();setPace(pb.dataset.a==='slower'?.1:-.1,cardMv[0],cardMv[1]);return;}
       if(e.target.closest('#tEnds')){closeSheet();openEnds('moves');return;}
-      if(e.target.closest('#tShuffle')){S.tune.seed=(S.tune.seed+1)%10000;save();primeAudio();sfx('tick',NOTE.E5);track('mix_shuffled',{pebble:cur()||null});renderPlan();}
+      if(e.target.closest('#tShuffle')){S.tune.seed=(S.tune.seed+1)%10000;save();primeAudio();track('mix_shuffled',{pebble:cur()||null});renderPlan();}
       else if(e.target.closest('#tStart')){const now=cur();closeSheet();if(now){openWorkout(now,'moves');}}
     });
   });
@@ -5227,7 +5244,7 @@ function openMoves(src){
 function resetMix(){
   TUNE_DIALS.forEach(flushDial);
   S.tune.mins=0;S.tune.focus='auto';S.tune.gear='none';S.tune.style='strength';save();
-  primeAudio();sfx('tick',NOTE.E5);haptic(12);
+  primeAudio();haptic(12);
   track('mix_reset',{pebble:cur()||null});syncPerson();
   paintConsole();renderPlan();
 }
@@ -5287,7 +5304,8 @@ function setSharing(on){
    A tap skips the rest. */
 function introRun(){
   const box=$('intro');if(!box){return;}
-  if(REDUCED||window.__smoloNoIntro){box.remove();return;}
+  const first=!(S&&S.placed);
+  if(window.__smoloNoIntro||(REDUCED&&!first)){box.remove();return;}
   const app=$('app'),timers=[];let over=false;
   const done=function(){
     if(over){return;}over=true;timers.forEach(clearTimeout);
@@ -5295,10 +5313,11 @@ function introRun(){
   };
   box.addEventListener('click',done);   /* on the click, not the press: the mark is still under the finger when it lifts, so the tap cannot fall through to the screen behind */
   /* Someone returning gets the still wordmark, then the app builds in under it. A first open gets the opening: the letters come in,
-     the pebble drops into place as the last of them (the clack plays if sound is already awake), and "Small counts." fades in. */
-  const first=!(S&&S.placed);
-  if(first){box.classList.add('first');clack(1.04,0);}
-  timers.push(setTimeout(function(){app.classList.add('build');box.classList.add('go');timers.push(setTimeout(done,first?140:460));},first?1380:420));
+     the pebble drops into place as the last of them, and "Small counts." fades in. */
+  /* silent: the opening runs only on a first open, before any tap, and a browser gives a page no sound until it is tapped (0.27.0) */
+  if(first&&REDUCED){box.classList.add('first','still');}
+  else if(first){box.classList.add('first');}
+  timers.push(setTimeout(function(){app.classList.add('build');box.classList.add('go');timers.push(setTimeout(done,first?140:460));},first?1500:420));
 }
 function firstRun(){
   if(A.configured&&!A.tester){if(!SS&&$('scrim').hidden){openWelcome();}return;}
@@ -5325,6 +5344,7 @@ function start(hot){
   /* 0.26.1: on its own address the page keeps a copy of itself, so it opens with no network after one visit. Never inside Claude. */
   if(!ANALYTICS_OFF&&!window.claude&&window.isSecureContext&&'serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}
   setTimeout(maybeHome,1500);
+  blinkLoop(true);
   buildConsole();
   const goTab=function(t){const was=TAB;showTab(t);if(TAB!==was){track('tab_viewed',{tab:TAB});}};
   $('nav').addEventListener('click',function(e){const b=e.target.closest('[data-tab]');if(b){goTab(b.dataset.tab);}});
@@ -5344,7 +5364,7 @@ function start(hot){
     if(p){
       const k=p.dataset.pb,at=S.pins.indexOf(k);
       if(at>-1){S.pins.splice(at,1);}else{S.pins.push(k);}
-      save();primeAudio();sfx('tick',at>-1?NOTE.A4:NOTE.E5);haptic(12);
+      save();primeAudio();haptic(12);
       track('best_highlighted',{best:k,on:at<0,highlighted_total:S.pins.length,tested:S.pb[k]!=null});setPerson({highlighted_bests:S.pins.join(',')||'none'});
       renderStats();
       try{$('stats').querySelector('[data-pb="'+k+'"]').focus({preventScroll:true});}catch(err){}
@@ -5377,15 +5397,15 @@ function start(hot){
   $('weekBtn').addEventListener('click',function(){openStreak('week');});
   $('tChips').addEventListener('click',function(e){
     const b=e.target.closest('[data-m]');if(!b){return;}
-    const m=+b.dataset.m;S.today=null;const rest=timeRest();   /* measured without today's change, so the program's own length reads as "no change" */
-    S.today={d:ymd(new Date()),mins:m===(S.tune.mins||rest)?S.tune.mins:m};save();sfx('tick');haptic(12);
+    const m=+b.dataset.m;S.today=null;const rest=timeRest(),est=estMinutes(workoutAt(dialPebble()),S.intensity,S);   /* measured without today's change, so the program's own length reads as "no change" */
+    S.today={d:ymd(new Date()),mins:m===(S.tune.mins||est)?S.tune.mins:m};save();haptic(12);
     track('today_length_set',{minutes:m,usual:S.tune.mins||rest});renderAll();
   });
-  $('modeBtn').addEventListener('click',function(){S.mode='custom';S.dials=false;save();sfx('tick');haptic(12);track('mode_set',{mode:'custom'});setPerson({mode:'custom'});renderAll();});
+  $('modeBtn').addEventListener('click',function(){S.mode='custom';S.dials=false;save();haptic(12);track('mode_set',{mode:'custom'});setPerson({mode:'custom'});renderAll();});
   $('modeBack').addEventListener('click',function(){
     if(panelOpen()){closeSheet();}
     S.mode='program';S.dials=false;S.tune=Object.assign({},S.tune,{mins:S.program?S.program.mins:0,focus:'auto',gear:'none',style:'strength'});S.mix=null;
-    save();sfx('tick');haptic(12);track('mode_set',{mode:'program'});setPerson({mode:'program'});renderAll();toast('Back on your program.');
+    save();haptic(12);track('mode_set',{mode:'program'});setPerson({mode:'program'});renderAll();toast('Back on your program.');
   });
   window.addEventListener('resize',fitConsole);
   $('scrim').addEventListener('click',function(e){if(e.target===$('scrim')&&$('scrim').dataset.kind!=='welcome'){closeSheet();}});
@@ -5401,7 +5421,7 @@ function start(hot){
     else if(b.dataset.a==='outfit'){openOutfit('you');}
     else if(b.dataset.a==='hue'){openHue('you');}
     else if(b.dataset.a==='follow'){setFollow(!S.follow,'you');renderYou();}
-    else if(b.dataset.a==='sound'){openSounds('you');}
+    else if(b.dataset.a==='sound'){S.sound=!S.sound;save();if(S.sound){primeAudio();}track('sound_set',{sound:S.sound?'on':'off'});setPerson({sound_set:S.sound?'on':'off'});renderYou();haptic(12);}
     else if(b.dataset.a==='goal'){openGoal('you');}
     else if(b.dataset.a==='fav'){openFav(b.dataset.id,'you_tab');}
     else if(b.dataset.a==='ends'){openEnds('you');}

@@ -63,7 +63,7 @@ const toMove2 = async page => { await page.locator('#session [data-a="skip"]').c
   await run(page, 160); s = await snap(page);
   check('after one rep (2.6 s) the count reads 2 and the figure is back at the start', s.n === '2' && Math.abs(s.bar - 12.5) < 1.5 && near(s.pose, pose0, 1.2), s);
   nt = await notes(page);
-  check('one note for the finished rep, one tick at its turn', nt.join() === 'turn,rep', nt);
+  check('one stone for the finished rep, and no sound at its turn (the figure shows the turn)', nt.join() === 'rep', nt);
   await shot(page, 'F01-counting');
   await run(page, 2600 * 5); s = await snap(page);
   check('five reps later it reads 7, and the last stretch counts down: 2 to go (0.25.0)', s.n === '7' && s.u === '2 to go', s);
@@ -74,7 +74,7 @@ const toMove2 = async page => { await page.locator('#session [data-a="skip"]').c
   s = await until(page, x => x.top === 'Rest');
   check('the last rep ends the move by itself and the rest begins', s.top === 'Rest' && /Incline push-up/.test(s.name), s);
   nt = await notes(page);
-  check('eight reps: a tick at every turn, a note for each of the first seven, and the finish for the last', count(nt, 'rep') === 6 && count(nt, 'turn') === 7 && count(nt, 'done') === 1 && nt[nt.length - 1] === 'done', nt);
+  check('eight reps: a stone for each of the first seven, and the set for the last; no sound at the turns', count(nt, 'rep') === 6 && count(nt, 'turn') === 0 && count(nt, 'set') === 1 && nt[nt.length - 1] === 'set', nt);
   // pace
   s = await until(page, x => x.u === 'get set');
   check('move 3 starts itself too', s.name === 'Incline push-up' && s.u === 'get set', s);
@@ -225,7 +225,7 @@ const toMove2 = async page => { await page.locator('#session [data-a="skip"]').c
   s = await until(page, x => x.top === 'Rest');
   check('five more reps and the move is done', /Single-leg glute bridge/.test(s.name), s);
   let nt = await notes(page);
-  check('ten reps in all: eight rep notes, the switch call after the fifth, a go for the other side, and the finish', count(nt, 'rep') === 8 && count(nt, 'switch') === 1 && count(nt, 'go') === 1 && count(nt, 'done') === 1 && count(nt, 'turn') === 10, nt);
+  check('ten reps in all: eight rep stones, the switch after the fifth, a go for the other side, and the set', count(nt, 'rep') === 8 && count(nt, 'switch') === 1 && count(nt, 'go') === 1 && count(nt, 'set') === 1 && count(nt, 'turn') === 0, nt);
   await ctx.close();
 }
 {

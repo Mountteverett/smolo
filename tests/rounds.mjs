@@ -105,7 +105,7 @@ const playRound = async page => { for (let g = 0; g < 60; g++) { const s = await
   s = await until(page, x => x.top === 'Checkpoint', 500);
   check('the end of round 1 is a checkpoint: "Round 1 done, 1 to go"', s.eye === 'Checkpoint' && s.name === 'Round 1 done 1 to go' && s.pips === 'on,next' && s.segs === '#|####|....', s);
   const lg = await page.evaluate(() => window.SmoloCore.sfxLog().slice());
-  check('a finished round has its own sound, after the move’s finish', lg.filter(x => x === 'round').length === 1 && lg.lastIndexOf('done') < lg.lastIndexOf('round') && lg.lastIndexOf('done') > -1, lg.slice(-8));
+  check('a finished round is marked by a second set stone, after the move’s own (brand system: the round plays set, half a second on)', lg.slice(-2).join() === 'set,set', lg.slice(-8));
   check('it gives 30 seconds, names what comes next, and offers Skip, Back and Finish here', s.n === '30' && s.u === 'seconds, then round 2' && s.acts === 'skiprest,backstep,how,finish' && s.scroll === 0, s);
   await shot(page, 'R03-checkpoint');
   await run(page, 12000); await hold(page); await run(page, 120);

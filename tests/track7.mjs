@@ -61,7 +61,7 @@ const esc = async page => { await page.keyboard.press('Escape'); await run(page,
   const ws = last(log, 'workout_started');
   check('workout_started says the app is counting', ws && ws.properties.counting === 'app', ws && ws.properties);
   await page.locator('#session [data-a="skip"]').click(); await run(page, 100);
-  await run(page, 10100);   // the rest runs out; move 2 starts itself
+  for (let i = 0; i < 160; i++) { if (await page.evaluate(() => { const s = window.SmoloCore.session(); return !!s && s.phase === 'move' && s.i === 1; })) break; await run(page, 100); }   // the rest runs out (8 or 10 s since 0.27.0); move 2 starts itself
   await page.locator('#session [data-a="slower"]').click(); await run(page, 50); await settle(page);
   const pch = last(log, 'pace_changed');
   check('pace_changed', pch && pch.properties.pace === 1.1 && pch.properties.seconds_per_rep === 2.9 && typeof pch.properties.move === 'string', pch && pch.properties);
@@ -78,7 +78,8 @@ const esc = async page => { await page.keyboard.press('Escape'); await run(page,
   await page.locator('#session [data-a="self"]').click(); await run(page, 80); await settle(page);
   const cs = last(log, 'counting_set');
   check('counting_set when the person takes over', cs && cs.properties.mode === 'self' && cs.properties.source === 'move_screen' && sets().counting === 'self', cs && cs.properties);
-  await run(page, 4000); await page.locator('#session [data-a="done"]').click(); await settle(page);
+  await run(page, 4000); await page.locator('#session [data-a="done"]').click();
+  for (let i = 0; i < 5; i++) { await run(page, 1000); await new Promise(r => setTimeout(r, 160)); }   // 5 s, not settle's 8: still inside the rest, which can be 8 s since 0.27.0
   mf = log.events.filter(e => e.event === 'move_finished');
   check('a move the person counted is marked so', mf.length === 3 && mf[2].properties.counted_by === 'self' && mf[2].properties.result === 'done', mf.map(e => [e.properties.move, e.properties.result, e.properties.counted_by]));
   await page.locator('#sQuit').click(); await run(page, 80); await page.locator('#scrim [data-a="leave"]').click(); await settle(page);

@@ -126,12 +126,13 @@ const placed = g => g.on && !g.hidden && g.left >= g.appL + 8 && g.right <= g.ap
 // ---------- reduced motion, the dark theme, a small phone, a wide phone ----------
 {
   const r = await open(URL, { state: base, reduced: true });
-  let b = await press(r.page, 'time', .14); let g = await geo(r.page);
-  check('reduced motion: the readout is simply there, no spring', placed(g) && g.opacity === 1, [g.opacity]);
+  let b = await press(r.page, 'time', .14); await still(r.page, 200); let g = await geo(r.page);
+  const moves = await r.page.evaluate(() => getComputedStyle(document.getElementById('hud')).transitionProperty);
+  check('reduced motion: the readout fades in where it belongs; nothing about it slides or springs (brand system)', placed(g) && g.opacity === 1 && moves === 'opacity', [g.opacity, moves]);
   await sweep(r.page, b, -90, -60); g = await geo(r.page);
   check('reduced motion: no nudge at the stop, no flash', !/bump/.test(g.cls) && await r.page.locator('#hudLens.tick').count() === 0, g.cls);
-  await r.page.mouse.up(); await run(r.page, 760); g = await geo(r.page);
-  check('reduced motion: and it leaves without a fade', !g.on && g.opacity === 0);
+  await r.page.mouse.up(); await run(r.page, 760); await still(r.page, 200); g = await geo(r.page);
+  check('reduced motion: and it leaves by fading out', !g.on && g.opacity === 0);
   await r.ctx.close();
   for (const [tag, o] of [['dark', { dark: true }], ['320 wide', { viewport: { width: 320, height: 568 } }], ['360 wide', { viewport: { width: 360, height: 640 } }], ['430 wide', { viewport: { width: 430, height: 932 } }]]) {
     const { page, ctx } = await open(URL, Object.assign({ state: base }, o));

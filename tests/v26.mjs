@@ -31,9 +31,9 @@ const sizes = page => page.evaluate(() => {
     const f = Math.round(parseFloat(cs.fontSize) * 10) / 10; (seen[f] = seen[f] || []).push(e.id ? '#' + e.id : e.tagName.toLowerCase() + '.' + String(e.className).trim().split(/\s+/)[0] + '<' + String(e.parentNode.className || e.parentNode.id).trim().split(/\s+/)[0]);
   });
   const all = Object.keys(seen).map(Number).sort((a, b) => a - b), big = all[all.length - 1];
-  return all.filter(f => f !== 13 && f !== 16 && f < 44).map(f => f + ':' + [...new Set(seen[f])].slice(0, 3).join(','));
+  return all.filter(f => f !== 13 && f !== 16 && f !== 22 && f < 28).map(f => f + ':' + [...new Set(seen[f])].slice(0, 3).join(','));
 });
-const audit = async (page, name) => { const a = await accentOff(page); check(name + ': yellow only on the main action and today’s pebble', a.length === 0, a); const z = await sizes(page); check(name + ': one huge size plus 16 and 13 px', z.length === 0, z); };
+const audit = async (page, name) => { const a = await accentOff(page); check(name + ': yellow only on the main action and today’s pebble', a.length === 0, a); const z = await sizes(page); check(name + ': the brand system\'s sizes only: 13, 16, 22 and the big ones', z.length === 0, z); };
 
 // ---- 1. a new person: the promise, one question, the first move, and nothing else ----
 for (const pick of ['fresh', 'again']) {

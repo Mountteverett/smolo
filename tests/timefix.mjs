@@ -12,7 +12,7 @@ const base = { placed: true, intensity: 1, pebbles: 0, streak: 0, sessions: 0, s
   const { page, ctx } = await open(URL, { state: Object.assign({}, base, { v: 2, tune: { mins: 0, focus: 'auto', gear: 'none', style: 'strength', seed: 0 } }) });
   const r = await page.evaluate(() => {
     const C = window.SmoloCore, bad = [], seq = [];
-    const near = e => { let b = C.TIMES[0]; C.TIMES.forEach(t => { if (Math.abs(t - e) < Math.abs(b - e)) b = t; }); return b; };
+    const near = e => C.TIMES.find(t => t >= e) || C.TIMES[C.TIMES.length - 1];   // 0.27.0: the rest notch is the shortest length that holds the pick
     let n = 0, coachN = 0, mixN = 0;
     for (let rung = 1; rung <= C.WRITTEN.length; rung++) for (const I of C.LEVELS) {
       const R = C.WRITTEN[rung - 1], est = C.estMinutes(R, I), rest = C.restMins(R, I);
@@ -21,7 +21,7 @@ const base = { placed: true, intensity: 1, pebbles: 0, streak: 0, sessions: 0, s
       for (const mins of [0].concat(C.TIMES)) {
         const st = Object.assign(C.fresh(), { pebbles: rung - 1, intensity: I, placed: true }); st.tune = { mins, focus: 'auto', gear: 'none', style: 'strength', seed: 0 };
         const p = C.buildPlan(st, rung); n++;
-        const coach = mins === 0 || mins === rest;
+        const coach = mins === 0 || mins === est;   // 0.27.0: a length chosen is the pick only when the pick takes that long
         if (R.check) { if (p.mix || p.mins !== est) bad.push(['check', rung, I, mins]); continue; }
         if (coach) { coachN++; if (p.mix || p.mins !== est) bad.push(['coach', rung, I, mins, p.mix, p.mins, est]); }
         else { mixN++; if (p.kind !== 'rounds' || p.mix || p.mins !== mins) bad.push(['own time', rung, I, mins, p.kind, p.mins]); }   // 0.8.0: the rung's own moves in rounds, landing on the notch
@@ -90,17 +90,17 @@ const base = { placed: true, intensity: 1, pebbles: 0, streak: 0, sessions: 0, s
 // ---- a later rung, a high level, a check ----
 {
   const a = await open(URL, { state: Object.assign({}, base, { v: 2, pebbles: 11 }) });   // rung 12: about 4 min as written
-  check('rung 12: rests on the lowest notch and reads 4', await val(a.page, 'time') === '4 min' && /about 4 min/.test(await sum(a.page)) && /Smolo’s (pick|moves)/.test(await note(a.page)), [await val(a.page, 'time'), await sum(a.page)]);
+  check('rung 12: rests on the 5 notch (the shortest that holds it) and reads 4', await val(a.page, 'time') === '4 min' && /about 4 min/.test(await sum(a.page)) && /Smolo’s (pick|moves)/.test(await note(a.page)), [await val(a.page, 'time'), await sum(a.page)]);
   await step(a.page, 'time', 1); await run(a.page, 60);
-  check('rung 12: one up is 5', await val(a.page, 'time') === '5 min' && /about 5 min/.test(await sum(a.page)) && (await ls(a.page)).tune.mins === 5);
+  check('rung 12: one up is 10', await val(a.page, 'time') === '10 min' && /(, |about )10 min$/.test(await sum(a.page)) && (await ls(a.page)).tune.mins === 10, [await val(a.page, 'time'), await sum(a.page), (await ls(a.page)).tune.mins]);
   await a.ctx.close();
   const b = await open(URL, { state: Object.assign({}, base, { v: 2, pebbles: 13, intensity: 1.4 }) });   // rung 14 at level 9: about 6 min as written
   const before = [await val(b.page, 'time'), await sum(b.page), await b.page.locator('.dial[data-dial="time"] .knob').getAttribute('aria-valuenow')];
-  check('rung 14, level 9: rests on the second notch and reads 6', before[0] === '6 min' && /about 6 min/.test(before[1]) && before[2] === '2', before);
+  check('rung 14, level 9: rests on the 10 notch and reads 6', before[0] === '6 min' && /about 6 min/.test(before[1]) && before[2] === '3', before);
   await step(b.page, 'time', -1); await run(b.page, 60);
-  check('rung 14, level 9: one down is a 3 minute mix', await val(b.page, 'time') === '3 min' && /about 3 min/.test(await sum(b.page)) && (await ls(b.page)).tune.mins === 3);
+  check('rung 14, level 9: one down is a 5 minute mix', await val(b.page, 'time') === '5 min' && /about 5 min/.test(await sum(b.page)) && (await ls(b.page)).tune.mins === 5);
   await step(b.page, 'time', 1, 2); await run(b.page, 60);
-  check('rung 14, level 9: past the rest notch is 10', await val(b.page, 'time') === '10 min' && /(, |about )10 min$/.test(await sum(b.page)));
+  check('rung 14, level 9: past the rest notch is 15', await val(b.page, 'time') === '15 min' && /(, |about )15 min$/.test(await sum(b.page)));
   await step(b.page, 'time', -1); await run(b.page, 60);
   check('rung 14, level 9: and the rest notch is the coach again', (await ls(b.page)).tune.mins === 0 && await val(b.page, 'time') === '6 min' && /Smolo’s (pick|moves)/.test(await note(b.page)));
   await still(b.page); await shot(b.page, 'tf-03-rung14');
