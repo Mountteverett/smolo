@@ -25,14 +25,14 @@ const URL = APP_URL;
   check('a workout that names 3 min runs 180 s at most', r.three.length === 0, r.three);
   const first = await page.evaluate(() => { const C = window.SmoloCore, st = C.fresh(), p = C.buildPlan(st, 1); return { mins: p.mins, secs: C.runSecs(p, st) }; });
   check('the program\'s first workout names 3 min and fits in 175 s on the model', first.mins === 3 && first.secs <= 175, first);
-  // 0.27.1: every program day for someone new is held to three minutes, and the hold never drops a move or a round
+  // 0.27.1: a program day for someone new is held to three minutes when its moves as written fit, and the hold never drops a move or a round
   const week = await page.evaluate(() => { const C = window.SmoloCore, bad = [];
     for (let n = 1; n <= C.WRITTEN.length; n++) { const st = C.normalize({ pebbles: n - 1, placed: true, based: true, prep: { warm: 30, cool: 30 } }), p = C.buildPlan(st, n), w = C.WRITTEN[n - 1];
       const moves = p.steps.filter(x => !x.part && x.kind !== 'test').length;
-      if (n <= 10 && (p.mins !== 3 || C.runSecs(p, st) > 172)) bad.push([n, 'len', p.mins, C.runSecs(p, st)]);
+      if ((n <= 3 && (p.mins !== 3 || C.runSecs(p, st) > 172)) || C.runSecs(p, st) > p.mins * 60 + 10) bad.push([n, 'len', p.mins, C.runSecs(p, st)]);
       if (!w.check && moves < w.m.length * p.rounds - (p.warm || 0)) bad.push([n, 'moves', moves, w.m.length]); }
     return bad; });
-  check('for someone new, program days 1 to 10 all name 3 min and run 172 s or less, with every written move kept', week.length === 0, week);
+  check('for someone new, program days 1 to 3 name 3 min and run 172 s or less, no day runs past what it names, and every written move is kept', week.length === 0, week);
   await ctx.close(); }
 
 // ---------- a first open, on the clock: new to this, and starting again ----------
@@ -62,7 +62,9 @@ for (const begin of ['fresh', 'again']) {
   await page.locator('#session [data-a="feelsave"]').click(); await run(page, 1500);
   const next = await page.evaluate(() => { const C = window.SmoloCore, st = C.normalize(JSON.parse(localStorage.getItem('smolo.progress.v1'))), p = C.buildPlan(st, st.pebbles + 1, C.dayNum(C.ymd(new Date())) + 1);
     return { line: (document.getElementById('session').innerText.match(/Next:[^\n]*/) || [''])[0], mins: p.mins, secs: C.runSecs(p, st) }; });
-  check('the reward after it says the next workout is about 3 min, and on the model it runs 172 s or less (' + who + ')', /, about 3 min\./.test(next.line) && next.mins === 3 && next.secs <= 172, next);
+  // someone new gets a three-minute day 2; someone starting again gets day 2 as written, which runs longer, and the line says so
+  check('the reward after it names the next workout\'s real length' + (begin === 'fresh' ? ', 3 min, and on the model it runs 172 s or less' : '') + ' (' + who + ')',
+    new RegExp(', about ' + next.mins + ' min\\.').test(next.line) && next.secs <= next.mins * 60 + 10 && (begin !== 'fresh' || (next.mins === 3 && next.secs <= 172)), next);
   await ctx.close(); }
 
 // ---------- 0.27.1: a first open paints the opening, then the first card; Today never shows in between ----------

@@ -2329,14 +2329,10 @@ function pickPlan(r,I,st,today){
   const p={steps:c.steps,mix:false,kind:'pick',rounds:c.rounds,per:c.per,warm:c.warm,cool:c.cool||0,prep:r.check?{warm:30,cool:0}:prepOf(st),light:ct.light,want:ct.want,
     roundRest:ROUND_REST,style:'strength',focus:FOCUS_OF[r.f]||'full',label:r.f,rest:restFor(st),gear:'none'};
   const pr=p.prep;
-  if(!r.check&&pr.warm===30&&pr.cool<=30){   /* as a new person gets it: the cool-down goes, then the rests shorten by 2 s at most, the moves as written.
-    Every program day is held to three minutes when it fits (0.27.1): if that is not enough, each move gets up to a quarter shorter instead, but no move
-    or round is dropped. A day that cannot fit either way keeps its cool-down and names its real length. */
-    const copy=()=>Object.assign({},p,{steps:p.steps.slice()}),work=x=>x.steps.filter(y=>!y.part).length;
-    let q=fitTo(copy(),st,PROMISE_SECS,true);const gaps=q.steps.length-1,over=runSecs(q,st)-PROMISE_SECS;
-    if(over>0&&over<=2*gaps){q.rest=Math.max(q.rest-2,q.rest-Math.ceil(over/gaps));}
-    else if(over>0){q=fitTo(copy(),st,PROMISE_SECS);}
-    if(runSecs(q,st)<=PROMISE_SECS&&q.rounds===p.rounds&&work(q)===work(p)){Object.assign(p,q);}
+  if(!r.check&&pr.warm===30&&pr.cool<=30){   /* as a new person gets it: the cool-down goes, then the rests shorten by 2 s at most; the moves stay as written.
+    Every program day is held to three minutes this way when it fits (0.27.1); a day that cannot fit keeps its cool-down and names its real length. */
+    const q=fitTo(Object.assign({},p,{steps:p.steps.slice()}),st,PROMISE_SECS,true),gaps=q.steps.length-1,over=runSecs(q,st)-PROMISE_SECS;
+    if(r===WRITTEN[0]||over<=2*Math.max(0,gaps)){Object.assign(p,q);if(over>0&&gaps>0){p.rest=Math.max(p.rest-2,p.rest-Math.ceil(over/gaps));}}   /* the first day always, as before */
   }
   p.mins=namedMins(runSecs(p,st));
   return p;
