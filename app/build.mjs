@@ -63,8 +63,26 @@ const html = readFileSync(join(root, 'src/index.html'), 'utf8')
 if (filled !== 3) { console.warn('build: expected 3 settings placeholders in src/index.html, found ' + filled + '.'); }
 if (fonts !== 1) { console.error('build: the fonts placeholder is missing from src/index.html, so the page would have no fonts.'); process.exit(1); }
 
+// The web build is a whole site (0.26.1): the page names its manifest, icon and link preview, and beside it go the manifest, the
+// service worker and the icons. The artifact build lives inside Claude, which serves one file, so it gets none of these.
+const VERSION = (html.match(/const APP_VERSION='([^']+)'/) || [])[1] || 'dev';
+const SITE_URL = 'https://mountteverett.github.io/smolo/';
+const siteHead = ['<link rel="manifest" href="manifest.webmanifest">', '<link rel="apple-touch-icon" href="icons/icon-180.png">',
+  '<meta property="og:type" content="website">', '<meta property="og:url" content="' + SITE_URL + '">',
+  '<meta property="og:title" content="Smolo. Three minutes. That\'s the whole workout.">',
+  '<meta property="og:description" content="For people starting again. Rest days keep your streak. Nothing to download.">',
+  '<meta property="og:image" content="' + SITE_URL + 'icons/icon-1024.png">', '<meta name="twitter:card" content="summary">'].join('\n');
+let heads = 0;
+const page = html.replace('<!--%SITE_HEAD%-->', () => { heads++; return off ? '' : siteHead; });
+if (heads !== 1) { console.error('build: the site head placeholder is missing from src/index.html.'); process.exit(1); }
 const outDir = join(root, off ? 'dist-artifact' : 'dist');
 mkdirSync(outDir, {recursive: true});
-writeFileSync(join(outDir, 'index.html'), html);
+writeFileSync(join(outDir, 'index.html'), page);
+if (!off) {
+  writeFileSync(join(outDir, 'manifest.webmanifest'), readFileSync(join(root, 'site/manifest.webmanifest')));
+  writeFileSync(join(outDir, 'sw.js'), readFileSync(join(root, 'site/sw.js'), 'utf8').replace('%VERSION%', VERSION));
+  mkdirSync(join(outDir, 'icons'), {recursive: true});
+  for (const f of ['icon-180.png', 'icon-1024.png', 'icon-main.svg']) writeFileSync(join(outDir, 'icons', f), readFileSync(join(root, 'icons', f)));
+}
 const analytics = off ? 'off (artifact build)' : (values.POSTHOG_PROJECT_TOKEN && values.POSTHOG_HOST ? 'on, sending to ' + values.POSTHOG_HOST : 'off (not configured)');
-console.log('built ' + join(off ? 'dist-artifact' : 'dist', 'index.html') + '  ' + Math.round(html.length / 1024) + ' KB  usage analytics: ' + analytics);
+console.log('built ' + join(off ? 'dist-artifact' : 'dist', 'index.html') + '  ' + Math.round(page.length / 1024) + ' KB  usage analytics: ' + analytics);

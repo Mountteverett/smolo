@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--%SITE_HEAD%-->
 <title>Smolo</title>
 <meta name="claude:search" content="Smolo is a prototype workout app. Three minutes is the whole workout: a drawn figure shows every move, with rep targets and countdown timers, and each finished workout drops one pebble on your pile. Ten pebbles make a stack. A streak counts the days your plan was kept. Concrete gray, asphalt black and one hi-vis yellow; a small daily habit app.">
 <meta name="robots" content="noindex">
@@ -58,7 +59,7 @@ b,strong{font-weight:700}
 
 <style>
 /* ---- shell ---- */
-.app{height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;position:relative;overflow:hidden;background:var(--bg)}
+.app{height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;position:relative;overflow:hidden;background:var(--bg);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 @media (min-width:600px) and (min-height:640px){
   body{display:grid;place-items:center;background:var(--desk)}
   .app{width:420px;height:min(calc(100% - 40px),880px);margin:0;border-radius:36px;box-shadow:0 40px 80px -40px rgba(0,0,0,.5)}
@@ -417,7 +418,7 @@ div.pbrow{gap:8px;padding-left:6px}
 /* Today is home: in the middle */
 .nav button.home .ico svg{width:22px;height:22px}
 /* ---- session ---- */
-.session{--hole:var(--bg);position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--bg);animation:rise .26s var(--ease)}
+.session{--hole:var(--bg);position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--bg);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);animation:rise .26s var(--ease)}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}}
 .s-top{display:flex;align-items:center;gap:14px;padding:14px 20px 8px}
 .s-x{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:var(--sunk)}
@@ -597,7 +598,7 @@ div.pbrow{gap:8px;padding-left:6px}
 /* ---- sheets ---- */
 .scrim{position:absolute;inset:0;z-index:30;display:flex;align-items:flex-end;background:var(--scrim);animation:fade .2s ease-out}
 @keyframes fade{from{opacity:0}}
-.sheet{--hole:var(--sheet);position:relative;width:100%;max-height:92%;overflow-y:auto;padding:30px 20px 22px;border-radius:28px 28px 0 0;background:var(--sheet);animation:sheetin .3s var(--ease)}
+.sheet{--hole:var(--sheet);position:relative;width:100%;max-height:92%;overflow-y:auto;padding:30px 20px calc(22px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:var(--sheet);animation:sheetin .3s var(--ease)}
 @keyframes sheetin{from{transform:translateY(48px);opacity:.3}}
 .sheet::before{content:"";position:absolute;left:50%;top:10px;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--rail)}
 .sheet:focus{outline:none}
@@ -660,7 +661,7 @@ a.opt{color:inherit;text-decoration:none}
 .copybox{resize:none}
 .field{min-height:52px}
 .field:focus-visible,.copybox:focus-visible{outline-offset:0}
-.toast{position:absolute;left:20px;right:20px;top:14px;z-index:40;padding:13px 16px;border-radius:16px;background:var(--knob);color:var(--on-knob);font:600 14px/1.4 var(--body);text-align:center;box-shadow:0 14px 30px -14px rgba(0,0,0,.55);animation:toastin .24s var(--ease);pointer-events:none}
+.toast{position:absolute;left:20px;right:20px;top:calc(14px + env(safe-area-inset-top));z-index:40;padding:13px 16px;border-radius:16px;background:var(--knob);color:var(--on-knob);font:600 14px/1.4 var(--body);text-align:center;box-shadow:0 14px 30px -14px rgba(0,0,0,.55);animation:toastin .24s var(--ease);pointer-events:none}
 @keyframes toastin{from{opacity:0;transform:translateY(-10px)}}
 /* 0.17.0: the top bar's chips are buttons */
 button.chip{cursor:pointer}
@@ -2045,7 +2046,7 @@ function num(v,d,min,max){v=Number(v);if(!isFinite(v)){return d;}if(min!=null&&v
 function normalize(o){
   const b=fresh(),re=/^\d{4}-\d{2}-\d{2}$/;
   if(!o||typeof o!=='object'){return b;}
-  b.epoch=Math.floor(num(o.epoch,0,0));b.updatedAt=num(o.updatedAt,0,0);b.placed=!!o.placed;b.intensity=Math.round(num(o.intensity,1,.6,1.6)*10)/10;
+  b.epoch=Math.floor(num(o.epoch,0,0));b.updatedAt=num(o.updatedAt,0,0);b.placed=!!o.placed;b.homeAsked=o.homeAsked===true;b.intensity=Math.round(num(o.intensity,1,.6,1.6)*10)/10;
   b.pebbles=Math.floor(num(o.pebbles!=null?o.pebbles:o.rung,0,0,99999));
   b.lastDone=(typeof o.lastDone==='string'&&re.test(o.lastDone))?o.lastDone:null;
   b.streak=b.lastDone?Math.floor(num(o.streak,0,0)):0;b.best=Math.max(b.streak,Math.floor(num(o.best,0,0)));
@@ -2524,7 +2525,7 @@ window.SmoloCore={MOVES:MOVES,STEP_UP:STEP_UP,fresh:fresh,normalize:normalize,se
 /* ---------- usage analytics (PostHog) ----------
    Off unless this build was given a project token (see build.mjs and .env), and off for each tester until they agree on the welcome sheet.
    Every call is fire-and-forget inside try/catch, so analytics can never stop or slow the app. */
-const APP_VERSION='0.26.0';
+const APP_VERSION='0.26.1';
 const ENV=window.SMOLO_ENV||{};
 function envVal(k){const v=String(ENV[k]==null?'':ENV[k]).trim();return /^%[A-Z_]+%$/.test(v)?'':v;}
 const PH_TOKEN=envVal('POSTHOG_PROJECT_TOKEN'),PH_HOST=envVal('POSTHOG_HOST'),ANALYTICS_OFF=envVal('SMOLO_ANALYTICS')==='off';
@@ -2537,6 +2538,10 @@ if(!ANALYTICS_OFF&&!A.configured&&IS_DEV){
   });
 }
 /* Opening the link once with ?internal=1 marks this device as the team's own, so its activity can be filtered out of the numbers. */
+/* 0.26.1: a tester's own link carries a code (?t=S01). It is kept with the tester record and sent with every event, so each person in a test can be
+   told apart. Codes starting with E are the team's own phones and are marked internal. */
+let TESTER_CODE='';
+try{const c=String(new URLSearchParams(location.search).get('t')||'').toUpperCase();if(/^[SE]\d\d$/.test(c)){TESTER_CODE=c;}}catch(e){}
 try{if(new URLSearchParams(location.search).get('internal')==='1'){A.internal=true;}}catch(e){}
 function ph(){return window.posthog;}
 function newId(){
@@ -2550,13 +2555,14 @@ function loadTester(){
   try{
     const o=JSON.parse(localStorage.getItem(TK)||'null');
     if(o&&typeof o==='object'&&typeof o.id==='string'&&o.id.length>=8){
-      A.tester={id:o.id.slice(0,64),name:typeof o.name==='string'?o.name.slice(0,24):'',share:o.share===true,joined:o.joined===true,internal:o.internal===true,at:Number(o.at)||0};
+      A.tester={id:o.id.slice(0,64),name:typeof o.name==='string'?o.name.slice(0,24):'',share:o.share===true,joined:o.joined===true,internal:o.internal===true,at:Number(o.at)||0,code:/^[SE]\d\d$/.test(o.code)?o.code:''};
     }
   }catch(e){}
   if(A.internal&&A.tester&&!A.tester.internal){A.tester.internal=true;saveTester();}
 }
 function saveTester(){try{localStorage.setItem(TK,JSON.stringify(A.tester));}catch(e){}}
 function analyticsStart(){
+  if(A.tester&&TESTER_CODE&&A.tester.code!==TESTER_CODE){A.tester.code=TESTER_CODE;if(TESTER_CODE[0]==='E'){A.tester.internal=true;}saveTester();}
   if(!A.configured||!A.tester||!A.tester.share){return;}
   try{
     if(A.started){ph().opt_in_capturing({captureEventName:false});}
@@ -2573,7 +2579,8 @@ function analyticsStart(){
             const t=A.tester;
             /* The tester id is a random id this app makes and keeps on the device. The name, if given, is a person property only. */
             p.identify(t.id,t.name?{name:t.name}:{});
-            p.register({app_version:APP_VERSION,app_build:'web_test'});
+            p.register(Object.assign({app_version:APP_VERSION,app_build:'web_test'},t.code?{tester_code:t.code}:{}));
+            if(t.code){p.setPersonProperties({tester_code:t.code});}
             if(t.internal){p.setInternalOrTestUser();}
           }catch(e){}
         }
@@ -2600,7 +2607,7 @@ function stateProps(){
 }
 function trackOpen(trigger){track('app_opened',Object.assign({trigger:trigger,display_mode:displayMode(),placed:S.placed},stateProps()));}
 function syncPerson(){
-  setPerson({pebbles_dropped:S.pebbles,current_streak:S.streak,best_streak:S.best,workouts_total:S.sessions,last_workout_on:S.lastDone,
+  setPerson({workout_days_a_week:planDays(S),pebbles_dropped:S.pebbles,current_streak:S.streak,best_streak:S.best,workouts_total:S.sessions,last_workout_on:S.lastDone,
     intensity_level:levelIndex(S.intensity)+1,minutes_setting:S.tune.mins,focus_setting:S.tune.focus,equipment:S.tune.gear,style_setting:S.tune.style,
     level:overallLv(S),level_push:lvOf(S,'push'),level_legs:lvOf(S,'legs'),level_core:lvOf(S,'core'),level_cardio:lvOf(S,'cardio'),low_impact:!!S.soft,checkin_done:!!S.based,counting:S.follow?'app':'self',pace:S.pace,sound_set:S.sound?S.kit:'off',music_service:S.music||'none',goal:S.goal||'none',encouragement:S.cheer!==false,warmup_seconds:prepOf(S).warm,cooldown_seconds:prepOf(S).cool});
 }
@@ -2815,6 +2822,23 @@ function wirePull(){
   window.addEventListener('click',function(e){if(performance.now()-PULL_T<350){PULL_T=-1e9;e.stopPropagation();e.preventDefault();}},true);
 }
 let PANEL_KEEP=false;   /* true while one panel sheet hands over to another (the moves list to the warm-up lengths and back) */
+/* 0.26.1: once, on the open after a first workout, on the web build in a browser tab: how to put Smolo on the Home Screen. A browser that offers
+   its own install prompt (Android) gets a button for it; Safari has none, so the sheet says where the button is. */
+let installEv=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();installEv=e;});
+function maybeHome(){
+  if(ANALYTICS_OFF||window.claude||S.homeAsked||!S.sessions||S.setup!==0||SS||!$('scrim').hidden||displayMode()!=='browser'){return;}
+  S.homeAsked=true;save();track('home_screen_offered',{has_prompt:!!installEv});
+  openSheet('<h2 class="h1">Add '+BRAND+' to your Home Screen</h2>'+
+    '<p class="sub">'+(installEv?'It opens like an app and works with no signal.':'In Safari, tap Share, then Add to Home Screen. It opens like an app and works with no signal.')+'</p>'+
+    (installEv?'<button class="btn primary wide" data-a="install">Add it</button><button class="link" data-a="x" style="display:block;margin:4px auto 0">Not now</button>':'<button class="btn primary wide" data-a="x">Got it</button>'),'home',function(el){
+    el.addEventListener('click',function(e){
+      const b=e.target.closest('[data-a]');if(!b){return;}
+      if(b.dataset.a==='install'&&installEv){const ev=installEv;installEv=null;closeSheet();try{ev.prompt();ev.userChoice.then(function(c){track('home_screen_choice',{outcome:c&&c.outcome});}).catch(function(){});}catch(err){}}
+      else if(b.dataset.a==='x'){closeSheet();}
+    });
+  });
+}
 function closeSheet(){
   const sc=$('scrim'),sheet=sc.firstChild;
   if(sc.hidden){return;}
@@ -3453,7 +3477,7 @@ function openCheckin(src,opt){
       if(i===0){
         return '<div class="pr"><div class="pr-top">'+WORDMARK+'<p>Small counts.</p></div><div class="pr-mid">'+bigNum(3)+pebSvg('ink','pr-smolo')+'<i class="pr-gnd"></i></div>'+
           '<h2 class="pr-line">Three minutes. That’s the whole workout.</h2></div>'+
-          '<button class="btn primary wide" data-a="next">Start 3 min</button>';
+          '<button class="btn primary wide" data-a="next">Start 3 min</button><p class="fine pr-fine">Not medical advice. Stop if anything hurts.</p>';
       }
       /* the one question before the first workout: it sets that workout's level, and nothing else */
       return '<div class="ci-top"><h2 class="h1">New to this, or starting again?</h2></div>'+
@@ -3720,7 +3744,7 @@ function renderYou(){
     (A.configured?'<button class="rowbtn" data-a="usage"><span>Share my activity</span>'+'<b class="sw'+(A.on?' on':'')+'" role="img" aria-label="'+(A.on?'On':'Off')+'"><i></i></b>'+'</button>':'')+
     '<button class="rowbtn" data-a="backup"><span>Back up or move my progress</span><b>Code</b></button>'+
     '<button class="rowbtn" data-a="reset"><span>Reset my progress</span><b>Reset</b></button></div>'+
-    '<p class="fine">'+BRAND+' '+APP_VERSION+' is a prototype. Talk to a doctor before you start if you have an injury or a health condition, and stop if anything hurts.</p>';
+    '<p class="fine">'+BRAND+' '+APP_VERSION+' is a prototype. '+BRAND+' gives general fitness guidance, not medical advice. If you have an injury or a health condition, talk to a doctor before you start.</p>';
   saveLine();favCardStart();
 }
 /* The figure on a favorite's card does the workout's first move. It only runs while the You page is in view. */
@@ -5298,6 +5322,9 @@ function start(hot){
   reportCutOffWorkout();trackOpen('load');
   /* ask the browser to keep this page's storage; a browser that will not says no quietly */
   try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(function(){});}}catch(e){}
+  /* 0.26.1: on its own address the page keeps a copy of itself, so it opens with no network after one visit. Never inside Claude. */
+  if(!ANALYTICS_OFF&&!window.claude&&window.isSecureContext&&'serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}
+  setTimeout(maybeHome,1500);
   buildConsole();
   const goTab=function(t){const was=TAB;showTab(t);if(TAB!==was){track('tab_viewed',{tab:TAB});}};
   $('nav').addEventListener('click',function(e){const b=e.target.closest('[data-tab]');if(b){goTab(b.dataset.tab);}});

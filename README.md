@@ -11,7 +11,8 @@ app/src/index.html    the app: markup, styles and script in one file
 app/build.mjs         puts the fonts inside the page and writes the two builds
 app/fonts/            the two families, cut down to the characters the app shows
 app/icons/            the app icon at each size
-app/tools/            cover.py (coverage report), dead.py (names nothing uses), fonts.py (recuts fonts/)
+app/site/             the web build's own files: manifest.webmanifest and sw.js (the offline copy)
+app/tools/            cover.py (coverage report), dead.py (names nothing uses), fonts.py (recuts fonts/), pages.sh (publishes to GitHub Pages)
 tests/                the suites, one file each, and runall.sh
 ```
 
@@ -20,8 +21,10 @@ tests/                the suites, one file each, and runall.sh
 ```
 cd app
 node build.mjs --target=artifact   # dist-artifact/index.html: the published file, usage analytics off
-node build.mjs                     # dist/index.html: usage analytics on, if .env is set
+node build.mjs                     # dist/: the site for Smolo's own address, usage analytics on if .env is set
 ```
+
+The web build is a whole site: the page names its manifest, Home Screen icon and link preview, and `dist/` also gets the manifest, the service worker (so the site opens with no network after one visit) and the icons. The artifact build lives inside Claude, which serves one file, so it gets none of these.
 
 Build both every time; two suites test the analytics build. The build is repeatable: the same source gives the same bytes.
 
@@ -77,6 +80,8 @@ Progress from the old app (Rung) loads through December. The first January relea
 
 ## Publishing
 
-With the artifact tools, publish `app/dist-artifact/index.html` as `index.html` to slug `0bca1ab6-9701-421e-9bff-adc1ac6d2494` (public, title "Smolo"). Read the live version first and pass it as the base version, then compare the live file's sha256 with the local file.
+Smolo's own address: `app/tools/pages.sh` builds the site and force-pushes `app/dist` to the `gh-pages` branch. The repository's Pages setting must serve that branch (Settings, Pages, Deploy from a branch, `gh-pages`, root).
+
+The Claude link: with the artifact tools, publish `app/dist-artifact/index.html` as `index.html` to slug `0bca1ab6-9701-421e-9bff-adc1ac6d2494` (public, title "Smolo"). Read the live version first and pass it as the base version, then compare the live file's sha256 with the local file.
 
 Where decisions live: the claude.ai project "SMOLO", starting with `claude/rung-build-order.md`.
