@@ -1,5 +1,5 @@
 import { APP_URL } from './where.mjs';
-// 0.25.3 (2026-12-10, night): feedback from a user that Everett passed on at 20:30.
+// 0.25.3 (2026-12-10, night): feedback from a user, passed on at 20:30.
 //   "It counts up and doesn't tell me what amt of reps i have": the all-out set (it was the max set, "All you have") says what it is and names a
 //   number to beat. The user did not know to press Done: the button says what it is for and beats with the count. Jumping jacks: the arms went
 //   straight up the body instead of out to the sides and overhead, and from the front the arms were drawn over the head.

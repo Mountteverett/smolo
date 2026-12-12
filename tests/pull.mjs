@@ -1,6 +1,6 @@
 import { APP_URL } from './where.mjs';
 // 0.25.2: a pop-up can be pulled down and away, and every pop-up leaves by sliding down off the screen.
-// Everett, Dec 10 17:36, with a sheet’s grab bar circled: "I should be able to slide this down. Any pop up should slide down and away".
+// The owner, Dec 10 17:36, with a sheet’s grab bar circled: "I should be able to slide this down. Any pop up should slide down and away".
 import { browser, open, run, still, check, errors, finish } from './lib6.mjs';
 const URL = APP_URL;
 const L = n => ({ push: n, legs: n, core: n, cardio: n });

@@ -70,10 +70,10 @@ Progress from the old app (Rung) loads through December. The first January relea
 
 ## Rules
 
-- Nothing is published until Everett says "Publish" in the Builder chat.
+- Nothing is published until the owner says "Publish" in the Builder chat.
 - No dead code: a feature that is gone is deleted, not hidden or commented out. Git is the archive.
 - The copy chat decides every word a person sees. New lines wait in the project doc `claude/rung-copy-queue.md`.
-- Never commit `.env`, anything that names people outside this project, or keys. App Store signing uses a key Everett puts in the repository's secrets himself.
+- Never commit `.env`, anything that names people outside this project, or keys. App Store signing uses a key the owner puts in the repository's secrets himself.
 
 ## Publishing
 

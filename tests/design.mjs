@@ -67,7 +67,7 @@ try {
   const flat = taps.filter(t => !t.press).map(t => t.d + ' @' + t.stop);
   check('everything tappable has a pressed state', flat.length === 0, flat.slice(0, 8));
   // 0.26.0: the back plane (the huge quiet number, or a move's name behind the figure) is decoration. It is hidden from screen readers and the same
-  // fact stands in front of it in ink, so it is left out of the contrast check. Everett accepted this on Dec 11 ("Accept the conflicts").
+  // fact stands in front of it in ink, so it is left out of the contrast check. The owner accepted this on Dec 11 ("Accept the conflicts").
   const low = texts.filter(t => t.ratio < t.need && !t.dis && !/bignum|mv-back|mvBack|todayNum|k-num/.test(t.d)   /* k-num: the dial's number is white on the knob's dark face, which is SVG this walk cannot see behind it */).map(t => t.theme + ' ' + t.fg + ' on ' + t.bg + ' = ' + t.ratio + ' (needs ' + t.need + ') ' + t.d + ' "' + t.t + '" @' + t.stop);
   check('every text and background pair meets its contrast ratio, in light and in dark', low.length === 0, low.slice(0, 8));
   const tiny = texts.filter(t => t.fs < 12.99).map(t => t.fs + 'px ' + t.d + ' "' + t.t + '" @' + t.stop);

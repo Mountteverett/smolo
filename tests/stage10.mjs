@@ -396,7 +396,7 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
   check('branded cards mark the start, the warm-up, the cool-down and the end, drawn in the logo’s lettering, and never block a tap', first === "LET'S BEGIN|10|none" && words.join(' > ') === "LET'S BEGIN > WARM UP > COOL DOWN > DONE", [first, words]);
   await a.ctx.close();
 }
-// ---------- 0.20.0: favorites. "Addy's favorite" runs as its video does: pairs with no rest inside them, both legs, a finisher ----------
+// ---------- 0.20.0: favorites. The leg favorite runs as its video does: pairs with no rest inside them, both legs, a finisher ----------
 {
   const seed = { v: 2, placed: true, based: true, intensity: 1, pebbles: 3, streak: 2, lastDone: '2026-12-06', sessions: 4, lv: L(1), mode: 'program', program: { mins: 0 } };
   const a = await open(URL, { follow: true, prep: true, program: true, dials: false, state: seed });
@@ -409,23 +409,23 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
     const joint = (q, k) => k === 'th1' ? [q.h[0] - 2.6, q.h[1]] : k === 'th2' ? [q.h[0] + 2.6, q.h[1]] : k === 'ua1' ? [q.s[0] - 4.6, q.s[1] + .9] : k === 'ua2' ? [q.s[0] + 4.6, q.s[1] + .9] : null;
     main.forEach(x => { const fg = C.FIGS[x.mv.fig]; if (!fg) { bad.push('no figure ' + x.id); return; } fg.kf.forEach((q, i) => { for (const k in want) { const A = (fg.front && joint(q, k)) || q[want[k][0][0]], B = q[want[k][0][1]], d = Math.hypot(A[0] - B[0], A[1] - B[1]); if (fg.front ? d - want[k][1] > 1.2 : Math.abs(d - want[k][1]) > 1.2) bad.push(x.id + ' kf' + i + ' ' + k + ' ' + d.toFixed(1)); } }); });
     const pairs = []; for (let i = 0; i + 1 < main.length - 3; i += 2) pairs.push(main[i].id + '>' + main[i + 1].id + ':' + main[i].amt + '/' + main[i + 1].amt + (main[i].chain && !main[i + 1].chain ? '' : ' BADCHAIN') + (main[i].side || '') + (main[i + 1].side || ''));
-    const keep = C.normalize({ favs: { addy: 3, nope: 9, bad: -2 } }).favs;
+    const keep = C.normalize({ favs: { quads: 3, nope: 9, bad: -2 } }).favs;
     return { id: rt.id, name: rt.name, n: main.length, pairs: pairs.join(' '), fin: main.slice(-3).map(x => x.id + ':' + x.amt + (x.chain ? '+' : '')).join(' '), mins: p.mins, rest: p.rest, warm: p.steps[0].part, bad, inMix: main.filter(x => C.MIX[x.id]).length, keep: JSON.stringify(keep), gear: main.filter(x => x.g).length, one: JSON.stringify(C.gearShapes('db1', C.FIGS.stag.kf[0], false).length) + '/' + C.gearShapes('db', C.FIGS.stag.kf[0], false).length };
   });
   const wantPairs = 'hesq2>hesq15:50/50 hesq2>hesq15:50/50 slunge2>flunge:50/50LL slunge2>flunge:50/50RR hesq1>hesqh:50/50 hesq1>hesqh:50/50 calfr>calfp:50/50 calfr>calfp:50/50 wscalf>wshold:50/50 wscalf>wshold:50/50 stagsq>stag:50/50LL stagsq>stag:50/50RR hesqp>hesqph:50/50 hesqp>hesqph:50/50 bulg1>slunge:50/50LL bulg1>slunge:50/50RR bulgp>bulgpl:50/50LL bulgp>bulgpl:50/50RR';
-  check('Addy’s favorite is the workout as listed: nine pairs, each twice, 50 seconds a move, one-leg pairs left then right', plan.id === 'addy' && plan.name === 'Addy’s favorite' && plan.n === 39 && plan.pairs === wantPairs, plan.pairs);
+  check('Quads and calves is the workout as listed: nine pairs, each twice, 50 seconds a move, one-leg pairs left then right', plan.id === 'quads' && plan.name === 'Quads and calves' && plan.n === 39 && plan.pairs === wantPairs, plan.pairs);
   check('it ends on the 30/30/30 finisher, run straight through', plan.fin === 'hesq2:30+ hesq1h:30+ hesqpl:30', plan.fin);
   check('about 40 minutes, with 20 seconds between pairs once the count-in is added (17 + 3)', plan.mins >= 38 && plan.mins <= 42 && plan.rest === 17 && plan.warm === 'warm', [plan.mins, plan.rest, plan.warm]);
   check('every one of its moves has a figure with true limb lengths, and none can turn up in a mix', plan.bad.length === 0 && plan.inMix === 0, plan.bad.slice(0, 6));
-  check('one dumbbell draws one, two draw two; the count of finishes is kept, and only for favorites that exist', plan.one === '1/2' && plan.keep === '{"addy":3}', [plan.one, plan.keep]);
+  check('one dumbbell draws one, two draw two; the count of finishes is kept, and only for favorites that exist', plan.one === '1/2' && plan.keep === '{"quads":3}', [plan.one, plan.keep]);
   const heel = await a.page.evaluate(() => { const C = window.SmoloCore, shoe = pose => { const h = document.createElement('div'); h.style.cssText = 'position:absolute;left:0;top:0;width:168px;height:132px'; h.innerHTML = C.figMarkup('calf', pose, null, '', null, {}); document.body.appendChild(h); const els = [...h.querySelectorAll('.live .c-shoe')], bb = els[els.length - 1].getBBox(); h.remove(); return { top: bb.y, bottom: bb.y + bb.height }; }; return { up: shoe(C.FIGS.calf.kf[1]), flat: shoe(C.FIGS.calf.kf[0]), ankle: C.FIGS.calf.kf[1].f1[1], keeps: !!C.flipPose(C.FIGS.calf.kf[1], false).tp, block: /class="prop blk"/.test(C.FIGS.hesq.props) }; });
   check('up on the toes the heel rises and the ball of the foot stays on the floor; heel-elevated squats stand on a block', heel.ankle < 70 && heel.up.bottom > 73 && heel.up.bottom < 75.3 && heel.flat.bottom > 73 && heel.flat.bottom < 75.3 && heel.up.top < heel.flat.top - 1.5 && heel.keeps && heel.block, heel);
   await a.page.locator('#nav [data-tab="you"]').click(); await run(a.page, 300);
   const card = await a.page.evaluate(() => { const f = document.querySelector('#you .fav'), r = f.getBoundingClientRect(); return { text: f.innerText.replace(/\n+/g, ' | '), fig: !!f.querySelector('.fav-fig svg'), inView: r.bottom < innerHeight - 60, h2: [...document.querySelectorAll('#you .h2')].map(h => h.textContent).slice(0, 2).join(',') }; });
-  check('the You page has Favorites, in the first screen, with the workout on a card', card.h2 === 'Favorites,Last four weeks' && /^Addy’s favorite \| Leg day, \d\d min$/.test(card.text) && card.fig && card.inView, card);
+  check('the You page has Favorites, in the first screen, with the workout on a card', card.h2 === 'Favorites,Last four weeks' && /^Quads and calves \| Leg day, \d\d min$/.test(card.text) && card.fig && card.inView, card);
   await a.page.locator('#you .fav').click(); await run(a.page, 300);
   const sheet = await a.page.evaluate(() => { const s = document.querySelector('.sheet'), go = s.querySelector('[data-a="go"]'), r = go.getBoundingClientRect(), src = s.querySelector('a.fv-src'); return { kind: document.getElementById('scrim').dataset.kind, h: s.querySelector('.h1').textContent, need: [...s.querySelectorAll('.fv-need span')].map(x => x.textContent).join('|'), go: go.textContent, goSeen: r.bottom < innerHeight, rows: s.querySelectorAll('.fv-list li').length, href: src.getAttribute('href'), by: src.innerText.replace(/\n+/g, ' | '), cap: s.querySelector('#fvCap b').textContent, fig: !!s.querySelector('#fvFig svg'), on: [...s.querySelectorAll('.fv-list li')].findIndex(l => l.classList.contains('on')) }; });
-  check('its sheet shows what to have at hand and Start without scrolling', sheet.kind === 'fav' && sheet.h === 'Addy’s favorite' && sheet.need === '2 dumbbells|A chair|A wall|A block or thick book' && sheet.go === 'Start workout' && sheet.goSeen, sheet);
+  check('its sheet shows what to have at hand and Start without scrolling', sheet.kind === 'fav' && sheet.h === 'Quads and calves' && sheet.need === '2 dumbbells|A chair|A wall|A block or thick book' && sheet.go === 'Start workout' && sheet.goSeen, sheet);
   check('and under that the nine pairs and the finisher, with the workout credited to its maker and linked to her video', sheet.rows === 10 && sheet.href === 'https://youtu.be/pNqJ3ZAU178' && /^By Caroline Girvan \| EPIC III, Day 11\. Watch her video$/.test(sheet.by), [sheet.rows, sheet.href, sheet.by]);
   await run(a.page, 2800 * 2 + 200);
   const cyc = await a.page.evaluate(() => ({ cap: document.querySelector('#fvCap b').textContent, on: [...document.querySelectorAll('.fv-list li')].findIndex(l => l.classList.contains('on')) }));
@@ -460,12 +460,12 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
   const q2 = await a.page.evaluate(() => document.querySelector('.sheet').innerText.replace(/\n+/g, ' | '));
   await a.page.locator('.sheet [data-a="finish"]').click(); await run(a.page, 400);
   const e1 = await at(), o1 = await ls(a.page);
-  check('past halfway it can be finished there: what was done counts, and no pebble drops', /You’re past halfway\. Finish here and what you did counts\./.test(q2) && e1.reward && o1.pebbles === 3 && o1.favs.addy === 1 && o1.streak === 3 && o1.sessions === 5, [q2, o1.pebbles, o1.favs, o1.streak]);
+  check('past halfway it can be finished there: what was done counts, and no pebble drops', /You’re past halfway\. Finish here and what you did counts\./.test(q2) && e1.reward && o1.pebbles === 3 && o1.favs.quads === 1 && o1.streak === 3 && o1.sessions === 5, [q2, o1.pebbles, o1.favs, o1.streak]);
   const rew = await a.page.evaluate(() => document.querySelector('#rHero').textContent);
   await a.page.locator('#session [data-a="close"]').click(); await run(a.page, 300);
   await a.page.locator('#nav [data-tab="you"]').click(); await run(a.page, 300);
   const card2 = await a.page.evaluate(() => document.querySelector('#you .fav').innerText.replace(/\n+/g, ' | '));
-  check('the end names the favorite, and its card counts the finish', rew === 'Addy’s favorite done' && /done 1 time$/.test(card2) && o1.hard && o1.hard.f === 'legs', [rew, card2, o1.hard]);
+  check('the end names the favorite, and its card counts the finish', rew === 'Quads and calves done' && /done 1 time$/.test(card2) && o1.hard && o1.hard.f === 'legs', [rew, card2, o1.hard]);
   await a.page.locator('#nav [data-tab="stats"]').click(); await run(a.page, 300);
   const stat = await a.page.evaluate(() => [...document.querySelectorAll('#stats .rows li span')].map(x => x.firstChild.textContent));
   check('all-time stats tell apart moves that share a name by what was held', stat.includes('Heel-elevated squat, 2 dumbbells') && stat.includes('Heel-elevated squat, 1 dumbbell') && stat.includes('Static lunge, 2 dumbbells') && new Set(stat).size === stat.length, stat);
@@ -482,7 +482,7 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
   for (let g = 0; g < 4000; g++) { const s = await atb(); if (s.closed || s.reward) break; if (s.start) { taps++; await b.page.locator('#session [data-a="start"]').click(); } if (!s.rest && s.name && s.name !== lastName) { names.push(s.name); lastName = s.name; } if (s.rest) lastName = ''; over = Math.max(over, s.tw, s.bw); maxParts = Math.max(maxParts, s.parts); await run(b.page, 1000); }
   const o2 = await ls(b.page);
   check('with rep counting off and on a small phone it still runs itself from the first tap to the end', seen && taps === 0 && names.length === 41 && names[1] === 'Heel-elevated squat' && names[names.length - 2] === 'Squat pulses' && over <= 0, [seen, taps, names.length, over, maxParts]);
-  check('finished whole it counts for the day and the streak, and the pile stays where it was', o2.pebbles === 3 && o2.streak === 3 && o2.favs.addy === 1 && o2.sessions === 5 && Math.round(o2.minutes) >= 39 && Math.round(o2.minutes) <= 41, [o2.pebbles, o2.streak, o2.favs, o2.minutes]);
+  check('finished whole it counts for the day and the streak, and the pile stays where it was', o2.pebbles === 3 && o2.streak === 3 && o2.favs.quads === 1 && o2.sessions === 5 && Math.round(o2.minutes) >= 39 && Math.round(o2.minutes) <= 41, [o2.pebbles, o2.streak, o2.favs, o2.minutes]);
   await b.ctx.close();
 }
 // ---------- 0.21.0: from Intermediate up a level sets effort: working amounts from the person's own results, max sets, Stop here ----------
@@ -585,7 +585,7 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
 }
 // ---------- 0.21.0: a backup code keeps a person's progress, and carries it to another phone ----------
 {
-  const a = await open(URL, { follow: true, prep: true, state: { v: 2, placed: true, based: true, pebbles: 12, streak: 9, best: 14, lastDone: '2026-12-07', sessions: 30, hue: 'blue', lv: L(2), work: { pike: 9 }, top: { pike: 13 }, favs: { addy: 2 }, pb: { pushup: 21 } } });
+  const a = await open(URL, { follow: true, prep: true, state: { v: 2, placed: true, based: true, pebbles: 12, streak: 9, best: 14, lastDone: '2026-12-07', sessions: 30, hue: 'blue', lv: L(2), work: { pike: 9 }, top: { pike: 13 }, favs: { quads: 2 }, pb: { pushup: 21 } } });
   await run(a.page, 200); await a.page.locator('#nav [data-tab="you"]').click(); await run(a.page, 300);
   await a.page.locator('#you [data-a="backup"]').scrollIntoViewIfNeeded(); await a.page.locator('#you [data-a="backup"]').click(); await run(a.page, 300);
   const code = await a.page.evaluate(() => { const s = document.querySelector('.sheet'); return { kind: document.getElementById('scrim').dataset.kind, h: s.querySelector('.h1').textContent, font: parseFloat(getComputedStyle(s.querySelector('#bkIn')).fontSize), code: (() => { let c = ''; const w = navigator.clipboard; return c; })() }; });
@@ -604,7 +604,7 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
   const o = await ls(b.page), shown = await b.page.evaluate(() => ({ sheet: !document.getElementById('scrim').hidden, streakChip: document.getElementById('streakN').textContent, tab: document.querySelector('#nav [aria-current="page"]').dataset.tab }));
   check('a code that does not read is refused and nothing changes', /didn’t work/.test(bad) && still1 === 1, [bad, still1]);
   check('a good code, pasted with stray spaces and a line break, says what it holds and asks before replacing', /^This code holds 12 pebbles and a 9-day streak\. Restoring replaces what is on this phone\.$/.test(ask.msg) && ask.btn === 'Replace my progress' && still2 === 1, [ask, still2]);
-  check('the second tap restores everything: pebbles, bests, working amounts and favorites', o.pebbles === 12 && o.best === 14 && o.work.pike === 9 && o.top.pike === 13 && o.favs.addy === 2 && o.pb.pushup === 21 && o.epoch >= 1 && !shown.sheet && shown.streakChip === '9' && shown.tab === 'today', [o.pebbles, o.work, o.favs, o.epoch, shown]);
+  check('the second tap restores everything: pebbles, bests, working amounts and favorites', o.pebbles === 12 && o.best === 14 && o.work.pike === 9 && o.top.pike === 13 && o.favs.quads === 2 && o.pb.pushup === 21 && o.epoch >= 1 && !shown.sheet && shown.streakChip === '9' && shown.tab === 'today', [o.pebbles, o.work, o.favs, o.epoch, shown]);
   await b.ctx.close();
 }
 console.log(errors.length ? 'PAGE ERRORS: ' + errors.join(' | ') : '');

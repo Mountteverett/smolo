@@ -1,6 +1,6 @@
 import { APP_URL } from './where.mjs';
 // 0.25.2: more reasons to be here and more than one can be picked; the length step shows six timekeepers and no XP.
-// Everett, Dec 10 17:43: "I should be able to choose more than one goal. There should be a few more goals ... Xp should not be displayed
+// The owner, Dec 10 17:43: "I should be able to choose more than one goal. There should be a few more goals ... Xp should not be displayed
 // here. They don't know what it is. Also, the times should be in a timekeeper shape."
 import { browser, open, run, still, ls, check, errors, finish, toQuestions } from './lib6.mjs';
 const URL = APP_URL;

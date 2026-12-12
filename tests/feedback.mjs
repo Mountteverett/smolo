@@ -1,7 +1,7 @@
 import { APP_URL } from './where.mjs';
 // 0.25.0: what an advanced user asked for on Dec 10. Back in a workout, rest that hands the screen to the next move, music as its own
 // screen, a push that is shown when a set gets hard, and pause on every screen with a tap anywhere.
-// 0.25.1, Everett's second round the same morning: music in front of every workout, REST for five seconds, no Pause button, and the
+// 0.25.1, the owner's second round the same morning: music in front of every workout, REST for five seconds, no Pause button, and the
 // staggered squat to squat drawn from the front.
 import { browser, open, run, still, ls, check, errors, finish, tapScreen } from './lib6.mjs';
 const URL = APP_URL;
