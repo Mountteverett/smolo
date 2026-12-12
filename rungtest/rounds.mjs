@@ -2,7 +2,7 @@
 import { browser, open, check, finish, run, ls, shot as rawShot, still, playThrough, errors, step, tapScreen } from './lib6.mjs';
 const URL = process.argv[2] || 'file:///home/claude/rung-web/dist-artifact/index.html';
 const shot = async (page, n) => { await still(page); await rawShot(page, n); };
-const base = { v: 2, placed: true, based: true, intensity: 1, rung: 0, xp: 0, streak: 0, sessions: 0, seenPlans: true, seenDials: true };
+const base = { v: 2, placed: true, based: true, intensity: 1, pebbles: 0, streak: 0, sessions: 0, seenDials: true };
 // Since 0.17.0 a rest shows REST and Skip only, so a test holds a rest the way leaving the app does.
 const hold = page => page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); document.dispatchEvent(new Event('visibilitychange')); });
 const snap = page => page.evaluate(() => { const q = s => document.querySelector('#session ' + s); return { top: q('#sCount').textContent, eye: q('.eyebrow') ? q('.eyebrow').textContent : '', name: q('.s-name') ? q('.s-name').textContent : '', n: q('#doseN') ? q('#doseN').textContent : '', u: q('.dose span') ? q('.dose span').textContent : '', acts: [...document.querySelectorAll('#sActions [data-a]')].map(b => b.dataset.a).join(','), segs: [...document.querySelectorAll('#sSegs i')].map(i => (i.classList.contains('rs') ? '|' : '') + (i.classList.contains('on') ? '#' : i.classList.contains('cur') ? 'o' : '.')).join(''), pips: [...document.querySelectorAll('.pips i')].map(i => i.className || '-').join(','), paused: document.getElementById('session').classList.contains('paused'), scroll: q('.s-body').scrollHeight - q('.s-body').clientHeight, stageH: q('.stage') ? q('.stage').offsetHeight : 0 }; });
@@ -15,12 +15,12 @@ const playRound = async page => { for (let g = 0; g < 60; g++) { const s = await
 {
   const { page, ctx } = await open(URL, { state: base });
   const r = await page.evaluate(() => {
-    const C = window.RungCore, bad = [], rows = [];
-    const plan = (rung, lv, I, tune) => C.buildPlan(C.normalize({ v: 2, placed: true, intensity: I, rung: rung - 1, lv: { push: lv, legs: lv, core: lv, cardio: lv }, tune }), rung, true);
+    const C = window.SmoloCore, bad = [], rows = [];
+    const plan = (rung, lv, I, tune) => C.buildPlan(C.normalize({ v: 2, placed: true, intensity: I, pebbles: rung - 1, lv: { push: lv, legs: lv, core: lv, cardio: lv }, tune }), rung);
     let n = 0, multi = 0, maxR = 0, maxSteps = 0;
-    for (let rung = 1; rung <= 20; rung++) { if (C.RUNGS[rung - 1].check) { if (plan(rung, 0, 1, { mins: 20 }).rounds !== 1) bad.push('check rung ' + rung + ' got rounds'); continue; }
+    for (let rung = 1; rung <= 20; rung++) { if (C.WRITTEN[rung - 1].check) { if (plan(rung, 0, 1, { mins: 20 }).rounds !== 1) bad.push('check rung ' + rung + ' got rounds'); continue; }
       for (const lv of [0, 2]) for (const I of [.6, 1, 1.6]) {
-        const written = C.RUNGS[rung - 1].m.map(m => C.variantOf(m[0], C.normalize({ lv: { push: lv, legs: lv, core: lv, cardio: lv } }))[0]), rest = C.restMins(C.RUNGS[rung - 1], I, C.normalize({ lv: { push: lv, legs: lv, core: lv, cardio: lv } }));
+        const written = C.WRITTEN[rung - 1].m.map(m => C.variantOf(m[0], C.normalize({ lv: { push: lv, legs: lv, core: lv, cardio: lv } }))[0]), rest = C.restMins(C.WRITTEN[rung - 1], I, C.normalize({ lv: { push: lv, legs: lv, core: lv, cardio: lv } }));
         let prev = 0;
         for (const mins of C.TIMES) { if (mins === rest) { prev = plan(rung, lv, I, { mins }).steps.length; continue; }
           const p = plan(rung, lv, I, { mins }); n++; if (p.rounds > 1) multi++; maxR = Math.max(maxR, p.rounds); maxSteps = Math.max(maxSteps, p.steps.length);
@@ -54,7 +54,7 @@ const playRound = async page => { for (let g = 0; g < 60; g++) { const s = await
   check('at rest: the coach’s single pass, and a pointer to rounds', await sum() === '5 moves, about 3 min' && (await note()) === 'Smolo’s pick. Turn Time up to add rounds.', [await sum(), await note()]);
   const cta0 = await page.evaluate(() => document.querySelector('.cta').offsetHeight);
   await step(page, 'time', 1);
-  check('one notch up: 2 rounds of 4 moves, 5 min', await sum() === '2 rounds of 4 moves, 5 min' && /^Rung’s moves, in rounds\. Back to Smolo’s pick$/.test(await note()), [await sum(), await note()]);
+  check('one notch up: 2 rounds of 4 moves, 5 min', await sum() === '2 rounds of 4 moves, 5 min' && /^Smolo’s moves, in rounds\. Back to Smolo’s pick$/.test(await note()), [await sum(), await note()]);
   await page.locator('#mixBtn').click(); await run(page, 150);
   let rows = await page.evaluate(() => [...document.querySelectorAll('#tList li')].map(li => li.classList.contains('rhead') ? '[' + li.textContent + ']' : li.querySelector('span').textContent + '=' + li.querySelector('b').textContent));
   check('See the moves: the warm-up once, then one round under "2 rounds of"', rows.join(' / ') === 'High-knee march=30 sec, once / [2 rounds of] / Squat=7 reps / Incline push-up=4 reps / Glute bridge=7 reps / Forearm plank=10 sec', rows);
@@ -78,7 +78,7 @@ const playRound = async page => { for (let g = 0; g < 60; g++) { const s = await
   await page.mouse.up(); await run(page, 900);
   if ((await ls(page)).tune.mins !== 10) await step(page, 'time', -1);   // letting go on the knob's right half counts as a tap: one notch up. Put it back.
   check('still on 10 minutes', (await ls(page)).tune.mins === 10 && await sum() === '3 rounds of 5 moves, 10 min');
-  await page.locator('#nav button[data-tab="ladder"]').click(); await run(page, 100);
+  await page.locator('#nav button[data-tab="trail"]').click(); await run(page, 100);
   check('the ladder row says so too', (await page.locator('.trw.now .s').textContent()) === 'Full body, 10 min', await page.locator('.trw.now .s').textContent());
   await page.locator('#nav button[data-tab="today"]').click(); await run(page, 100);
   await page.locator('#mixReset').click(); await run(page, 80);
@@ -103,7 +103,7 @@ const playRound = async page => { for (let g = 0; g < 60; g++) { const s = await
   check('between moves of a round: a 10 second rest', s.n === '10' && s.eye === 'Next up' && /Incline push-up/.test(s.name), s);
   s = await until(page, x => x.top === 'Checkpoint', 500);
   check('the end of round 1 is a checkpoint: "Round 1 done, 1 to go"', s.eye === 'Checkpoint' && s.name === 'Round 1 done 1 to go' && s.pips === 'on,next' && s.segs === '#|####|....', s);
-  const lg = await page.evaluate(() => window.RungCore.sfxLog().slice());
+  const lg = await page.evaluate(() => window.SmoloCore.sfxLog().slice());
   check('a finished round has its own sound, after the move’s finish', lg.filter(x => x === 'round').length === 1 && lg.lastIndexOf('done') < lg.lastIndexOf('round') && lg.lastIndexOf('done') > -1, lg.slice(-8));
   check('it gives 30 seconds, names what comes next, and offers Skip, Back and Finish here', s.n === '30' && s.u === 'seconds, then round 2' && s.acts === 'skiprest,backstep,how,finish' && s.scroll === 0, s);
   await shot(page, 'R03-checkpoint');
@@ -119,7 +119,7 @@ const playRound = async page => { for (let g = 0; g < 60; g++) { const s = await
   check('round 2 runs to the last question with no tap and no further checkpoint', end === 'feel' && taps === 0, { end, taps });
   await tap(page, 'feelsave'); await run(page, 900);
   const st = await ls(page);
-  check('all rounds done: the rung is climbed, every move but the skipped warm-up earns XP, and the reward says so', st.rung === 1 && st.xp === 45 && /min2 rounds$/.test(await page.locator('#rstats').textContent()), [st.rung, st.xp, await page.locator('#rstats').textContent()]);
+  check('all rounds done: the pebble drops, and the reward says the rounds', st.pebbles === 1 && /min2 rounds$/.test(await page.locator('#rstats').textContent()), [st.pebbles, await page.locator('#rstats').textContent()]);
   await shot(page, 'R04-reward');
   await ctx.close();
 }
@@ -144,29 +144,29 @@ const playRound = async page => { for (let g = 0; g < 60; g++) { const s = await
   check('Finish here goes to the last question, with the bar showing how far the climber got', /feelsave/.test(s.acts) && s.segs === '#|#####|.....|.....', s);
   await tap(page, 'feelsave'); await run(page, 900);
   let st = await ls(page);
-  check('the finished round counts: rung climbed, XP for the 6 moves done, "1 of 3 rounds done"', st.rung === 1 && st.sessions === 1 && st.xp === 40 && /min1 of 3 rounds$/.test(await page.locator('#rstats').textContent()), [st.rung, st.xp, await page.locator('#rstats').textContent()]);
+  check('the finished round counts: the pebble drops, "1 of 3 rounds done"', st.pebbles === 1 && st.sessions === 1 && /min1 of 3 rounds$/.test(await page.locator('#rstats').textContent()), [st.pebbles, await page.locator('#rstats').textContent()]);
   await page.locator('#session [data-a="close"]').click(); await run(page, 300);
   // from the checkpoint itself, two rounds in
-  await page.locator('#nav [data-tab="ladder"]').click(); await run(page, 100); await page.locator('.trw.now').click(); await run(page, 300);
+  await page.locator('#nav [data-tab="trail"]').click(); await run(page, 100); await page.locator('.trw.now').click(); await run(page, 300);
   await playRound(page); await tap(page, 'skiprest'); s = await playRound(page);
   check('rung 2: the second checkpoint reads "Round 2 done"', /^Round 2 done/.test(s.name) && /finish/.test(s.acts), s);
   await tap(page, 'finish');
   check('Finish here at a checkpoint ends the workout there', /feelsave/.test((await snap(page)).acts));
   await tap(page, 'feelsave'); await run(page, 900);
   st = await ls(page);
-  check('two rounds kept', st.rung === 2 && /min2 of \d rounds$/.test(await page.locator('#rstats').textContent()), await page.locator('#rstats').textContent());
+  check('two rounds kept', st.pebbles === 2 && /min2 of \d rounds$/.test(await page.locator('#rstats').textContent()), await page.locator('#rstats').textContent());
   await page.locator('#session [data-a="close"]').click(); await run(page, 300);
   // too little done
-  await page.locator('#nav [data-tab="ladder"]').click(); await run(page, 100); await page.locator('.trw.now').click(); await run(page, 300);
+  await page.locator('#nav [data-tab="trail"]').click(); await run(page, 100); await page.locator('.trw.now').click(); await run(page, 300);
   for (let g = 0; g < 30; g++) { const x = await snap(page); if (x.top === 'Checkpoint') break; if (/skiprest/.test(x.acts)) await tap(page, 'skiprest'); else await tap(page, 'skip'); }
   await tap(page, 'finish');
-  check('a round skipped all the way through does not count', await page.locator('#session').isHidden() && (await ls(page)).rung === 2 && /Finish at least half of one round/.test(await page.locator('#toast').textContent()), await page.locator('#toast').textContent());
+  check('a round skipped all the way through does not count', await page.locator('#session').isHidden() && (await ls(page)).pebbles === 2 && /Finish at least half of one round/.test(await page.locator('#toast').textContent()), await page.locator('#toast').textContent());
   // leave without saving
-  await page.locator('#nav button[data-tab="ladder"]').click(); await run(page, 100);
-  await page.locator('#nav [data-tab="ladder"]').click(); await run(page, 100); await page.locator('.trw.now').click(); await run(page, 300);
+  await page.locator('#nav button[data-tab="trail"]').click(); await run(page, 100);
+  await page.locator('#nav [data-tab="trail"]').click(); await run(page, 100); await page.locator('.trw.now').click(); await run(page, 300);
   await playRound(page);
   await page.locator('#sQuit').click(); await run(page, 150); await page.locator('#scrim [data-a="leave"]').click(); await run(page, 300);
-  check('Leave without saving drops the session', await page.locator('#session').isHidden() && (await ls(page)).rung === 2 && (await ls(page)).sessions === 2);
+  check('Leave without saving drops the session', await page.locator('#session').isHidden() && (await ls(page)).pebbles === 2 && (await ls(page)).sessions === 2);
   await ctx.close();
 }
 

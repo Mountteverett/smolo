@@ -2,7 +2,7 @@
 import { browser, open, check, finish, run, ls, shot as rawShot, still, errors } from './lib6.mjs';
 const URL = 'file:///home/claude/rung-web/dist-artifact/index.html';
 const shot = async (page, n) => { await still(page); await rawShot(page, n); };
-const base = { v: 2, placed: true, based: true, intensity: 1, rung: 0, xp: 0, streak: 0, sessions: 0, seenPlans: true, seenDials: true, lv: { push: 2, legs: 2, core: 2, cardio: 2 } };
+const base = { v: 2, placed: true, based: true, intensity: 1, pebbles: 0, streak: 0, sessions: 0, seenDials: true, lv: { push: 2, legs: 2, core: 2, cardio: 2 } };
 {
   const { page, ctx } = await open(URL, { state: base });
   await page.locator('#mixBtn').click(); await run(page, 150);
@@ -45,7 +45,7 @@ const base = { v: 2, placed: true, based: true, intensity: 1, rung: 0, xp: 0, st
   const abs = await page.locator('#tList li span').allTextContents();
   check('an abs mix is made of core moves', abs.length >= 3 && abs.every(n => /plank|leg raise|Dead bug|Bird dog|climbers|Hollow|High|Jump|Burpee|march|taps/i.test(n)), abs);
   await page.keyboard.press('Escape'); await run(page, 450);
-  const parts = await page.evaluate(() => { const C = window.RungCore, r = {}; for (const f of ['chest', 'shoulders', 'arms', 'glutes', 'abs']) for (const g of ['none', 'db']) { const st = Object.assign(C.fresh(), { placed: true, rung: 8 }); st.tune = { mins: 10, focus: f, gear: g, style: 'strength', seed: 0 }; r[f + '/' + g] = [...new Set(C.buildPlan(st, 9, true).steps.map(x => x.mv.name))].join(', '); } return r; });
+  const parts = await page.evaluate(() => { const C = window.SmoloCore, r = {}; for (const f of ['chest', 'shoulders', 'arms', 'glutes', 'abs']) for (const g of ['none', 'db']) { const st = Object.assign(C.fresh(), { placed: true, pebbles: 8 }); st.tune = { mins: 10, focus: f, gear: g, style: 'strength', seed: 0 }; r[f + '/' + g] = [...new Set(C.buildPlan(st, 9).steps.map(x => x.mv.name))].join(', '); } return r; });
   for (const k in parts) console.log(k.padEnd(14), parts[k]);
   await ctx.close();
 }

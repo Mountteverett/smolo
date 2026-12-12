@@ -9,12 +9,7 @@ const face = (fam, w, file) => `@font-face{font-family:"${fam}";font-style:norma
 const cssBig = [700, 900].map(w => face('Big Shoulders Display', w, path.join(fdir('big-shoulders-display'), `big-shoulders-display-latin-${w}-normal.woff2`))).join('\n');
 const cssBarlow = [400, 500, 600, 700].map(w => face('Barlow', w, path.join(fdir('barlow'), `barlow-latin-${w}-normal.woff2`))).join('\n');
 export const errors = [], results = [];
-// Since 0.26.0 (the rebrand): a check whose subject is gone is named in gone66.json with the reason. When such a check fails it is reported as
-// SKIP with that reason, never as a pass; a whole section whose subject is gone is skipped with gone(section, why). Both are counted at the end.
-const GONE66 = (() => { try { return JSON.parse(fs.readFileSync('/home/claude/rungtest/gone66.json', 'utf8')); } catch (e) { return {}; } })();
-const goneWhy = name => { for (const k in GONE66) { if (name.startsWith(k)) return GONE66[k]; } return ''; };
-export const check = (name, ok, extra) => { const why = ok ? '' : goneWhy(name); results.push((ok ? 'PASS ' : (why ? 'SKIP ' : 'FAIL ')) + name + (why ? '  (' + why + ')' : (ok || extra === undefined ? '' : '  -> ' + JSON.stringify(extra)))); return ok; };
-export const gone = (section, why) => { results.push('SKIP section: ' + section + '  (' + why + ')'); return true; };
+export const check = (name, ok, extra) => { results.push((ok ? 'PASS ' : 'FAIL ') + name + (ok || extra === undefined ? '' : '  -> ' + JSON.stringify(extra))); return ok; };
 export const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox'], proxy: process.env.RUNG_PROXY ? { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } : undefined });
 export async function open(url, opts = {}) {
   const ctx = opts.ctx || await browser.newContext({ viewport: opts.viewport || { width: 390, height: 760 }, deviceScaleFactor: 1.5, hasTouch: true, isMobile: true, colorScheme: opts.dark ? 'dark' : 'light', reducedMotion: opts.reduced ? 'reduce' : 'no-preference', userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36' });
@@ -108,8 +103,7 @@ process.on('uncaughtException', e => { if (stopped) process.exit(1); stopped = t
 export function finish() {
   console.log(results.join('\n'));
   console.log(errors.length ? 'ERRORS:\n' + errors.join('\n') : 'no page errors');
-  const sk = results.filter(r => r.startsWith('SKIP')).length;
-  console.log(results.filter(r => r.startsWith('PASS')).length + ' passed, ' + results.filter(r => r.startsWith('FAIL')).length + ' failed' + (sk ? ', ' + sk + ' skipped by name' : ''));
+  console.log(results.filter(r => r.startsWith('PASS')).length + ' passed, ' + results.filter(r => r.startsWith('FAIL')).length + ' failed');
 }
 // v2 helpers. CSS animations run on real time, not the page clock, so wait for them before a picture.
 export const still = (page, ms = 380) => page.waitForTimeout(ms);
@@ -118,17 +112,19 @@ export async function step(page, dial, dir, times = 1) {
   for (let i = 0; i < times; i++) { await page.locator('.tap[data-for="' + dial + '"][data-step="' + dir + '"]').click(); await page.clock.runFor(30); }
 }
 export const val = (page, dial) => page.locator('.dial[data-dial="' + dial + '"] .knob').getAttribute('aria-valuetext');
-// The first-open check-in: tap one answer per question, then accept. The default answers give level 0 everywhere and intensity level 5.
-export async function checkin(page, answers = [0, 0, 0, 1, 0], accept = true, who = 'ace', goal = 'strong') {
-  // Since 0.26.0 a first open is the promise and one question, and the answer starts the first workout; the rest of the questions come after the
-  // first pebble. The older suites expect setup to end on Today with the levels from `answers`. So here: answer "fresh", leave the workout that
-  // opens, and answer the questions from the level chip on Today (the questions are still owed, so they open with the strip, as after a reward).
-  if (await page.locator('#scrim .pr').count()) {
-    await page.locator('#scrim [data-a="next"]').click(); await page.clock.runFor(450);
-    await page.locator('#scrim [data-begin="fresh"]').click(); await page.clock.runFor(400);
-    await page.locator('#sQuit').click(); await page.clock.runFor(150); await page.locator('#scrim [data-a="leave"]').click(); await page.clock.runFor(400);
-    await page.locator('#lvChip').click(); await page.clock.runFor(500);
-  }
+// A first open is the promise and one question, and the answer starts the first workout; the rest of the questions come after the first pebble.
+// This walks a new person to those questions without the workout: answer "fresh", leave the workout that opens, and open the questions from the
+// level chip on Today (they are still owed, so they open with the strip, as they do from the reward).
+export async function toQuestions(page) {
+  if (!(await page.locator('#scrim .pr').count())) return;
+  await page.locator('#scrim [data-a="next"]').click(); await page.clock.runFor(450);
+  await page.locator('#scrim [data-begin="fresh"]').click(); await page.clock.runFor(400);
+  await page.locator('#sQuit').click(); await page.clock.runFor(150); await page.locator('#scrim [data-a="leave"]').click(); await page.clock.runFor(400);
+  await page.locator('#lvChip').click(); await page.clock.runFor(500);
+}
+// Setup, start to finish: the first open, then one answer per question. The default answers give level 0 everywhere and intensity level 5.
+export async function checkin(page, answers = [0, 0, 0, 1, 0], accept = true, goal = 'strong') {
+  await toQuestions(page);
   // then the goal. Since 0.25.2 any number of reasons can be picked, so a pick no longer moves on: Next does.
   if (await page.locator('#scrim [data-goal]').count()) { await page.locator('#scrim [data-goal="' + (goal || 'strong') + '"]').click(); await page.clock.runFor(40); await page.locator('#scrim [data-a="next"]').click(); await page.clock.runFor(40); }
   for (const a of answers) { await page.locator('#scrim .opt[data-v="' + a + '"]').click(); await page.clock.runFor(40); }

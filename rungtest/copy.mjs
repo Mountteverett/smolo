@@ -24,7 +24,7 @@ try {
   await tour(URL, acc, {});
   // ---------- two workouts, read as they run ----------
   const L = n => ({ push: n, legs: n, core: n, cardio: n });
-  const base = { v: 2, placed: true, based: true, pebbles: 8, xp: 400, sessions: 8, seenPlans: true, seenDials: true, goal: 'strong', char: 'rio', streak: 2, best: 2, lastDone: '2026-12-06', xpByDate: { '2026-12-06': 50 }, tapHints: 5 };
+  const base = { v: 2, placed: true, based: true, pebbles: 8, sessions: 8, seenDials: true, goal: 'strong', streak: 2, best: 2, lastDone: '2026-12-06', did: { '2026-12-06': 1 }, tapHints: 5 };
   const going = [];   // what was on a move screen while the move was going: [label words, cue shown, text]
   const said = new Set(), toasts = new Set(); let moves = 0;
   for (const [tag, st, opt] of [['beginner', Object.assign({}, base, { lv: L(1), pebbles: 3 }), {}], ['intermediate', Object.assign({}, base, { lv: L(2) }), {}], ['own count', Object.assign({}, base, { lv: L(2), pebbles: 18, mode: 'custom', tune: { mins: 10, focus: 'auto', gear: 'none', style: 'strength', seed: 0 } }), { follow: false }]]) {

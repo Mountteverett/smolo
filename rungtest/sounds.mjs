@@ -2,16 +2,18 @@
 import { browser, open, check, finish, run, ls, shot as rawShot, still, playThrough, errors, step } from './lib6.mjs';
 const URL = process.argv[2] || 'file:///home/claude/rung-web/dist-artifact/index.html';
 const shot = async (page, n) => { await still(page); await rawShot(page, n); };
-const base = { v: 2, placed: true, based: true, intensity: 1, rung: 0, xp: 0, streak: 0, sessions: 0, seenPlans: true, seenDials: true };
-const log = page => page.evaluate(() => { const l = window.RungCore.sfxLog(), n = l.slice(); l.length = 0; return n; });
+const base = { v: 2, placed: true, based: true, intensity: 1, pebbles: 0, streak: 0, sessions: 0, seenDials: true };
+const log = page => page.evaluate(() => { const l = window.SmoloCore.sfxLog(), n = l.slice(); l.length = 0; return n; });
 
 // ---------- what each sound is, measured ----------
 {
   const { page, ctx } = await open(URL, { state: base });
   const m = await page.evaluate(async () => {
-    const C = window.RungCore, sr = 44100, out = {};
+    // the strike of a note and the room it rings in are made from noise; a fixed seed makes every run measure the same sound
+    let z = 20261211; Math.random = () => (z = (z * 16807) % 2147483647) / 2147483647;
+    const C = window.SmoloCore, sr = 44100, out = {};
     const goertzel = (x, f, n0, n1) => { const w = 2 * Math.PI * f / sr, c = 2 * Math.cos(w); let s1 = 0, s2 = 0; for (let i = n0; i < n1; i++) { const s = x[i] + c * s1 - s2; s2 = s1; s1 = s; } return Math.sqrt(Math.max(0, s1 * s1 + s2 * s2 - c * s1 * s2)); };
-    for (const kit of Object.keys(C.KITS)) for (const name of ['count', 'go', 'rep', 'turn', 'switch', 'done', 'round', 'reward', 'tick', 'stop']) {
+    for (const kit of Object.keys(C.KITS)) for (const name of ['count', 'go', 'rep', 'turn', 'switch', 'done', 'round', 'tick', 'stop']) {
       const x = await C.renderSfx(kit, name, null, 3);
       let peak = 0, at = 0, clip = 0; for (let i = 0; i < x.length; i++) { const a = Math.abs(x[i]); if (a > peak) { peak = a; at = i; } if (a >= .999) clip++; }
       const on = x.findIndex(v => Math.abs(v) > peak * .05); let end = 0; const fl = peak * Math.pow(10, -50 / 20); for (let i = x.length - 1; i >= 0; i--) if (Math.abs(x[i]) > fl) { end = i; break; }
@@ -38,7 +40,7 @@ const log = page => page.evaluate(() => { const l = window.RungCore.sfxLog(), n 
   const want = { count: m.NOTE.Cs5, go: m.NOTE.A5, rep: m.NOTE.E5, turn: m.NOTE.A4, switch: m.NOTE.Fs5, tick: m.NOTE.E5 };
   const off = []; for (const k of all) { const [kit, name] = k.split('.'); if (!want[name]) continue; const f = want[name] * mult[kit]; if (Math.abs(R[k].hz - f) / f > .04) off.push(k + ' ' + Math.round(R[k].hz) + ' vs ' + Math.round(f)); }
   check('each sound is the note it is meant to be (C#, A, E, F# in the key of A; the chime an octave up, the blocks higher still)', off.length === 0, off);
-  check('lengths: a rep under 0.7 s, a finish under 1.2 s, the reward under 1.7 s, a block tick under 50 ms', ['marimba', 'chime', 'blocks'].every(k => R[k + '.rep'].lenMs < 700 && R[k + '.done'].lenMs < 1200 && R[k + '.reward'].lenMs < 1700) && R['blocks.tick'].lenMs < 50, all.map(k => k + ' ' + Math.round(R[k].lenMs)));
+  check('lengths: a rep under 0.7 s, a finish under 1.2 s, a block tick under 50 ms', ['marimba', 'chime', 'blocks'].every(k => R[k + '.rep'].lenMs < 700 && R[k + '.done'].lenMs < 1200) && R['blocks.tick'].lenMs < 50, all.map(k => k + ' ' + Math.round(R[k].lenMs)));
   check('the room is there but stays well under the note (15 to 40 dB down)', Object.keys(m.room).every(k => m.room[k] < -15 && m.room[k] > -40), m.room);
   const semis = a => a.map(f => Math.round(12 * Math.log2(f / 440)));
   check('an 11-stop dial plays the A major scale; a 6-stop dial plays five-note steps', semis(m.scale11).join() === '0,2,4,5,7,9,11,12,14,16,17' && semis(m.scale6).join() === '0,2,4,7,9,12', [semis(m.scale11), semis(m.scale6)]);
@@ -48,7 +50,7 @@ const log = page => page.evaluate(() => { const l = window.RungCore.sfxLog(), n 
 // ---------- the setting ----------
 {
   const { page, ctx } = await open(URL, { state: base });
-  const r = await page.evaluate(() => { const C = window.RungCore; return [C.fresh().kit, C.normalize({ kit: 'chime' }).kit, C.normalize({ kit: 'kazoo' }).kit, C.normalize({ sound: false }).sound, C.normalize({}).sound].join(); });
+  const r = await page.evaluate(() => { const C = window.SmoloCore; return [C.fresh().kit, C.normalize({ kit: 'chime' }).kit, C.normalize({ kit: 'kazoo' }).kit, C.normalize({ sound: false }).sound, C.normalize({}).sound].join(); });
   check('a new climber gets the marimba; a saved set is kept; an unknown one falls back; sounds off stays off', r === 'marimba,chime,marimba,false,true', r);
   await page.locator('#nav button[data-tab="you"]').click(); await run(page, 80);
   check('You tab: Sounds names the set', /Sounds\s*Marimba/.test(await page.locator('#you [data-a="sound"]').textContent()));
@@ -98,7 +100,7 @@ const log = page => page.evaluate(() => { const l = window.RungCore.sfxLog(), n 
   const end = await playThrough(page);
   await log(page);
   await page.locator('#session [data-a="feelsave"]').click(); await run(page, 600);
-  check('the reward plays once', end === 'feelsave' && (await log(page)).join() === 'reward');
+  check('the reward plays the clack of the pebble landing, once', end === 'feelsave' && (await log(page)).join() === 'clack');
   await ctx.close();
 }
 console.log(errors.length ? 'PAGE ERRORS: ' + errors.join(' | ') : '');

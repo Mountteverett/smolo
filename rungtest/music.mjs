@@ -4,7 +4,7 @@ import fs from 'node:fs';
 const FILE = '/home/claude/rung-web/dist-artifact/index.html';
 const URL = process.argv[2] || 'file://' + FILE;
 const shot = async (page, n) => { await still(page); await rawShot(page, n); };
-const base = { v: 2, placed: true, based: true, intensity: 1, rung: 0, xp: 0, streak: 0, sessions: 0, seenPlans: true, seenDials: true };
+const base = { v: 2, placed: true, based: true, intensity: 1, pebbles: 0, streak: 0, sessions: 0, seenDials: true };
 const L = n => ({ push: n, legs: n, core: n, cardio: n });
 const stub = ctx => ctx.route(/open\.spotify\.com|music\.apple\.com/, r => r.fulfill({ contentType: 'text/html', body: '<title>music app stand-in</title>ok' }));
 const sheet = page => page.evaluate(() => { const sc = document.getElementById('scrim'), s = sc.querySelector('.sheet'); if (sc.hidden || !s) return { open: false };
@@ -23,8 +23,8 @@ const TABLE = {
 {
   const { page, ctx } = await open(URL, { state: base });
   const r = await page.evaluate(() => {
-    const C = window.RungCore, T = 1000, lvs = n => ({ push: n, legs: n, core: n, cardio: n });
-    const fit = (rung, lv, I, more) => { const st = C.normalize(Object.assign({ v: 2, placed: true, intensity: I, rung: rung - 1, lv: lvs(lv) }, more || {})), p = C.buildPlan(st, rung, true, T); return C.moodFor(p, C.RUNGS[rung - 1], I).join('|'); };
+    const C = window.SmoloCore, T = 1000, lvs = n => ({ push: n, legs: n, core: n, cardio: n });
+    const fit = (rung, lv, I, more) => { const st = C.normalize(Object.assign({ v: 2, placed: true, intensity: I, pebbles: rung - 1, lv: lvs(lv) }, more || {})), p = C.buildPlan(st, rung, T); return C.moodFor(p, C.WRITTEN[rung - 1], I).join('|'); };
     const urls = []; for (const k in C.MUSIC) for (const m in C.MUSIC[k].lists) urls.push(C.MUSIC[k].url + C.MUSIC[k].lists[m][0]);
     // every default workout gets one of the four moods
     const tally = {}; let bad = 0;
@@ -46,7 +46,7 @@ const TABLE = {
 
 // ---------- the button and the sheet ----------
 {
-  const { page, ctx } = await open(URL, { state: Object.assign({}, base, { rung: 10, lv: L(2) }), setup: async c => { await stub(c); await c.addInitScript(() => { try { Object.defineProperty(navigator, 'audioSession', { value: { type: 'auto' }, configurable: true }); } catch (e) {} }); } });
+  const { page, ctx } = await open(URL, { state: Object.assign({}, base, { pebbles: 10, lv: L(2) }), setup: async c => { await stub(c); await c.addInitScript(() => { try { Object.defineProperty(navigator, 'audioSession', { value: { type: 'auto' }, configurable: true }); } catch (e) {} }); } });
   const b = await page.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(), s = r('#todayBtn'), m = r('#musicBtn'); return { sT: s.top, mT: m.top, sH: s.height, mH: m.height, mW: m.width, gap: m.left - s.right, right: m.right, appW: document.getElementById('app').offsetWidth, label: document.getElementById('musicBtn').getAttribute('aria-label'), startW: s.width }; });
   check('Today: the playlist button sits with Adjust and Moves, above Start workout', b.mT + b.mH <= b.sT && b.mW >= 80 && b.right <= b.appW - 13 && b.startW > 250 && b.label === 'Music for this workout', b);
   let s = await openMusic(page);
@@ -55,12 +55,12 @@ const TABLE = {
   check('two links: Spotify and Apple Music, each to the upbeat playlist, named', s.links.length === 2 && s.links[0].svc === 'spotify' && s.links[0].href === 'https://open.spotify.com/playlist/' + TABLE.spotify.upbeat[0] && s.links[0].line === '“Workout” playlist' && s.links[1].svc === 'apple' && s.links[1].href === 'https://music.apple.com/us/playlist/' + TABLE.apple.upbeat[0] && s.links[1].line === '“Pure Workout” playlist', s.links);
   check('a link opens a new tab; Done is the quiet button at the foot of the screen; nothing is wider than the screen (0.25.0: music is its own screen)', s.links.every(l => l.target === '_blank' && l.rel === 'noopener') && s.done === 'btn wide mu-done' && s.wide === 0, s);
   await shot(page, 'M01-sheet');
-  const before = await page.evaluate(() => [navigator.audioSession.type, window.RungCore.sfxLog().length]);
+  const before = await page.evaluate(() => [navigator.audioSession.type, window.SmoloCore.sfxLog().length]);
   await page.locator('#scrim .mood[data-mood="allout"]').click(); await run(page, 60);
   s = await sheet(page);
-  const after = await page.evaluate(() => [navigator.audioSession.type, window.RungCore.sfxLog().slice(-1)[0]]);
+  const after = await page.evaluate(() => [navigator.audioSession.type, window.SmoloCore.sfxLog().slice(-1)[0]]);
   check('picking Intense moves the choice, keeps the mark on the match, and re-points both links', s.moods === 'Calm Steady Upbeat* Intense+' && s.links[0].href.endsWith(TABLE.spotify.allout[0]) && s.links[0].line === '“Beast Mode” playlist' && s.links[1].href.endsWith(TABLE.apple.allout[0]) && s.links[1].line === '“Latest HIITs” playlist' && s.why === 'Upbeat fits a legs workout.', s);
-  check('the pick ticks, and Rung’s sounds are declared ambient so they mix with a music app', after[1] === 'tick' && before[0] === 'auto' && after[0] === 'ambient', [before, after]);
+  check('the pick ticks, and Smolo’s sounds are declared ambient so they mix with a music app', after[1] === 'tick' && before[0] === 'auto' && after[0] === 'ambient', [before, after]);
   await page.locator('#scrim .mood[data-mood="upbeat"]').click(); await run(page, 60);
   const [pop] = await Promise.all([ctx.waitForEvent('page'), page.locator('#scrim a[data-svc="apple"]').click()]);
   await pop.waitForLoadState();
@@ -86,15 +86,15 @@ const TABLE = {
 // ---------- other workouts, other moods ----------
 {
   const cases = [
-    ['a stretch', Object.assign({}, base, { rung: 2, tune: { style: 'stretch', mins: 10 } }), 'Calm fits a stretch.', 'calm'],
-    ['a bonus rung', Object.assign({}, base, { rung: 4 }), 'Upbeat fits a full body workout.', 'upbeat'],
-    ['a light day', Object.assign({}, base, { rung: 11, lv: L(2), hard: { d: 20794, f: 'legs' } }), null, 'steady'],
-    ['a core day', Object.assign({}, base, { rung: 15 }), 'Steady fits slow, controlled core work.', 'steady'],
-    ['the top of the ladder', Object.assign({}, base, { rung: 20 }), null, null]
+    ['a stretch', Object.assign({}, base, { pebbles: 2, tune: { style: 'stretch', mins: 10 } }), 'Calm fits a stretch.', 'calm'],
+    ['a bonus rung', Object.assign({}, base, { pebbles: 4 }), 'Upbeat fits a full body workout.', 'upbeat'],
+    ['a light day', Object.assign({}, base, { pebbles: 11, lv: L(2), hard: { d: 20794, f: 'legs' } }), null, 'steady'],
+    ['a core day', Object.assign({}, base, { pebbles: 15 }), 'Steady fits slow, controlled core work.', 'steady'],
+    ['the top of the ladder', Object.assign({}, base, { pebbles: 20 }), null, null]
   ];
   for (const [name, state, why, mood] of cases) {
     const { page, ctx } = await open(URL, { state, setup: stub });
-    if (name === 'a light day') { const dn = await page.evaluate(() => window.RungCore.dayNum(window.RungCore.ymd(new Date()))); await ctx.close(); const again = await open(URL, { state: Object.assign({}, state, { hard: { d: dn, f: 'legs' } }), setup: stub }); const s = await openMusic(again.page); check('a light day: "Steady fits a light day."', s.why === 'Steady fits a light day.' && s.links[0].href.endsWith(TABLE.spotify.steady[0]) && s.links[1].href.endsWith(TABLE.apple.steady[0]), s); await shot(again.page, 'M02-light'); await again.ctx.close(); continue; }
+    if (name === 'a light day') { const dn = await page.evaluate(() => window.SmoloCore.dayNum(window.SmoloCore.ymd(new Date()))); await ctx.close(); const again = await open(URL, { state: Object.assign({}, state, { hard: { d: dn, f: 'legs' } }), setup: stub }); const s = await openMusic(again.page); check('a light day: "Steady fits a light day."', s.why === 'Steady fits a light day.' && s.links[0].href.endsWith(TABLE.spotify.steady[0]) && s.links[1].href.endsWith(TABLE.apple.steady[0]), s); await shot(again.page, 'M02-light'); await again.ctx.close(); continue; }
     const s = await openMusic(page);
     if (why) check(name + ': "' + why + '"', s.open && s.why === why && s.links[0].href.endsWith(TABLE.spotify[mood][0]) && s.links[1].href.endsWith(TABLE.apple[mood][0]), s);
     else check(name + ': the sheet still opens with a mood', s.open && /fits/.test(s.why) && s.links.length === 2, s);
@@ -106,7 +106,7 @@ const TABLE = {
 {
   const wrap = '/home/claude/rungtest/frame-wrap.html';
   fs.writeFileSync(wrap, '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%}iframe{border:0;width:100%;height:100%}</style><iframe src="file://' + FILE + '"></iframe>');
-  const { page, ctx } = await open('file://' + wrap, { state: Object.assign({}, base, { rung: 10, lv: L(2) }), setup: stub });
+  const { page, ctx } = await open('file://' + wrap, { state: Object.assign({}, base, { pebbles: 10, lv: L(2) }), setup: stub });
   const f = page.frames().find(x => x.url().includes('dist-artifact'));
   await f.locator('#musicBtn').click(); await run(page, 80);
   const links = await f.evaluate(() => [...document.querySelectorAll('#scrim a[data-svc]')].map(a => ({ href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel'), tag: a.tagName })));
@@ -117,7 +117,7 @@ const TABLE = {
 // ---------- small screens, and before the check-in ----------
 {
   for (const [w, h] of [[320, 568], [375, 548], [393, 659]]) {
-    const { page, ctx } = await open(URL, { state: Object.assign({}, base, { rung: 2, lv: L(3) }), viewport: { width: w, height: h }, setup: stub });
+    const { page, ctx } = await open(URL, { state: Object.assign({}, base, { pebbles: 2, lv: L(3) }), viewport: { width: w, height: h }, setup: stub });
     const b = await page.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(), s = r('#todayBtn'), m = r('#musicBtn'), nav = r('#nav'); return { ok: m.right <= document.getElementById('app').getBoundingClientRect().right - 13 && m.bottom <= nav.top && s.width >= 220 && m.width >= 80 && m.bottom <= s.top, startW: s.width }; });
     const s = await openMusic(page);
     const chips = await page.evaluate(() => [...document.querySelectorAll('#scrim .mood')].every(b => b.scrollWidth <= b.clientWidth + 1));
@@ -129,7 +129,7 @@ const TABLE = {
   await run(page, 300);
   const first = await page.evaluate(() => document.getElementById('scrim').dataset.kind);
   check('a first open still starts with the check-in, not music', first === 'placement' || first === 'welcome', first);
-  const n = await page.evaluate(() => { const C = window.RungCore; return [C.normalize({ music: 'spotify' }).music, C.normalize({ music: 'apple' }).music, C.normalize({ music: 'tidal' }).music, C.fresh().music]; });
+  const n = await page.evaluate(() => { const C = window.SmoloCore; return [C.normalize({ music: 'spotify' }).music, C.normalize({ music: 'apple' }).music, C.normalize({ music: 'tidal' }).music, C.fresh().music]; });
   check('only Spotify or Apple Music is ever remembered', JSON.stringify(n) === JSON.stringify(['spotify', 'apple', null, null]), n);
   await ctx.close();
 }

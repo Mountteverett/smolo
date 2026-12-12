@@ -2,10 +2,10 @@
 import { browser, open, check, finish, run, ls, shot as rawShot, still, playThrough, errors, tapScreen } from './lib6.mjs';
 const URL = process.argv[2] || 'file:///home/claude/rung-web/dist-artifact/index.html';
 const shot = async (page, n) => { await still(page); await rawShot(page, n); };
-const base = { v: 2, placed: true, based: true, intensity: 1, rung: 0, xp: 0, streak: 0, sessions: 0, seenPlans: true, seenDials: true };
+const base = { v: 2, placed: true, based: true, intensity: 1, pebbles: 0, streak: 0, sessions: 0, seenDials: true };
 // The app keeps a short list of the sounds it has played (count, go, turn, rep, switch, done, reward, tick, stop); a test reads it and empties it.
 const audio = async () => {};
-const notes = page => page.evaluate(() => { const l = window.RungCore.sfxLog(), n = l.slice(); l.length = 0; return n; });
+const notes = page => page.evaluate(() => { const l = window.SmoloCore.sfxLog(), n = l.slice(); l.length = 0; return n; });
 const count = (arr, x) => arr.filter(v => v === x).length;
 // Since 0.17.0 a rest shows REST and Skip only, so a test holds a rest the way leaving the app does.
 const hold = page => page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); document.dispatchEvent(new Event('visibilitychange')); });
@@ -19,14 +19,14 @@ const snap = page => page.evaluate(() => {
 });
 const until = async (page, pred, slice = 50) => { for (let i = 0; i < 4000; i++) { const s = await snap(page); if (pred(s)) return s; await run(page, slice); } throw new Error('the screen never got there'); };
 const near = (a, b, tol) => { const x = a.split('|').map(parseFloat), y = b.split('|').map(parseFloat); return x.every((v, i) => isNaN(v) || Math.abs(v - y[i]) <= tol); };
-const start = async (page, n) => { if (n) { await page.locator('#nav button[data-tab="ladder"]').click(); await run(page, 60); await page.locator('.trw[data-n="' + n + '"]').click(); await run(page, 200); if (await page.locator('#scrim [data-a="go"],#scrim [data-a="start"]').count()) { await page.locator('#scrim [data-a="go"],#scrim [data-a="start"]').first().click(); await run(page, 200); } } else { await page.locator('#todayBtn').click(); await run(page, 200); } };
+const start = async (page, n) => { if (n) { await page.locator('#nav button[data-tab="trail"]').click(); await run(page, 60); await page.locator('.trw[data-n="' + n + '"]').click(); await run(page, 200); if (await page.locator('#scrim [data-a="go"],#scrim [data-a="start"]').count()) { await page.locator('#scrim [data-a="go"],#scrim [data-a="start"]').first().click(); await run(page, 200); } } else { await page.locator('#todayBtn').click(); await run(page, 200); } };
 // Skip the warm-up and its rest, landing on move 2 the way the app would arrive there (the rest runs out and the move starts itself).
 const toMove2 = async page => { await page.locator('#session [data-a="skip"]').click(); await run(page, 100); await run(page, 10100); };
 
 // ---------- the rules ----------
 {
   const { page, ctx } = await open(URL, { state: base });
-  const r = await page.evaluate(() => { const C = window.RungCore; return { f: C.fresh().follow, p: C.fresh().pace, old: C.normalize({ v: 2, placed: true }).follow, off: C.normalize({ follow: false }).follow, lo: C.normalize({ pace: .1 }).pace, hi: C.normalize({ pace: 9 }).pace, mid: C.normalize({ pace: 1.26 }).pace, bad: C.normalize({ pace: 'x' }).pace }; });
+  const r = await page.evaluate(() => { const C = window.SmoloCore; return { f: C.fresh().follow, p: C.fresh().pace, old: C.normalize({ v: 2, placed: true }).follow, off: C.normalize({ follow: false }).follow, lo: C.normalize({ pace: .1 }).pace, hi: C.normalize({ pace: 9 }).pace, mid: C.normalize({ pace: 1.26 }).pace, bad: C.normalize({ pace: 'x' }).pace }; });
   check('a new climber gets counting by the app at the natural pace', r.f === true && r.p === 1, r);
   check('an older save gets it too, and a save that turned it off keeps it off', r.old === true && r.off === false, r);
   check('a saved pace is kept between 0.6 and 1.6, in tenths', r.lo === .6 && r.hi === 1.6 && r.mid === 1.3 && r.bad === 1, r);
@@ -135,7 +135,7 @@ const toMove2 = async page => { await page.locator('#session [data-a="skip"]').c
   check('the rest of the rung runs to the last question without a tap', end === 'feelsave' && taps === 0, { end, taps });
   check('the climber went from fresh to worn out on the way', moods.has('1') && moods.has('2'), [...moods]);
   await page.locator('#session [data-a="feelsave"]').click(); await run(page, 1200);
-  check('reward: the pebble has dropped into its slot', (await ls(page)).rung === 1 && (await page.locator('#rwPile .pl.land').count()) === 1);   // 0.26.0: the reward shows the pile, not a figure
+  check('reward: the pebble has dropped into its slot', (await ls(page)).pebbles === 1 && (await page.locator('#rwPile .pl.land').count()) === 1);   // 0.26.0: the reward shows the pile, not a figure
   await shot(page, 'F03-reward');
   await ctx.close();
 }
@@ -181,7 +181,7 @@ const toMove2 = async page => { await page.locator('#session [data-a="skip"]').c
 // ---------- timed moves, sides, and checks ----------
 {
   // since 0.21.0 an Intermediate's amounts are their own working amounts: this climber's are the ones the checks below count out
-  const { page, ctx } = await open(URL, { follow: true, state: Object.assign({}, base, { rung: 3, lv: { push: 2, legs: 2, core: 2, cardio: 2 }, work: { jumpsquat: 12, bulgarian: 5, sgbridge: 6, wallsit: 30 } }), setup: audio });
+  const { page, ctx } = await open(URL, { follow: true, state: Object.assign({}, base, { pebbles: 3, lv: { push: 2, legs: 2, core: 2, cardio: 2 }, work: { jumpsquat: 12, bulgarian: 5, sgbridge: 6, wallsit: 30 } }), setup: audio });
   await start(page);
   let s = await snap(page);
   check('level 2, rung 4 starts with burpees, on a tap', s.name === 'Burpees' && s.acts === 'start,music,how,skip' && s.label === 'Start', s);
@@ -229,7 +229,7 @@ const toMove2 = async page => { await page.locator('#session [data-a="skip"]').c
 }
 {
   // a move that switches sides every rep: the figure shows one side, then the other, one rep each
-  const { page, ctx } = await open(URL, { follow: true, state: Object.assign({}, base, { rung: 3 }) });
+  const { page, ctx } = await open(URL, { follow: true, state: Object.assign({}, base, { pebbles: 3 }) });
   await start(page); await toMove2(page);
   let s = await snap(page);
   check('rung 4: squats first', s.name === 'Squat' && s.u === 'get set', s);
@@ -245,7 +245,7 @@ const toMove2 = async page => { await page.locator('#session [data-a="skip"]').c
 }
 {
   // a test, taken from Stats: the warm-up runs, then the test waits for the climber
-  const { page, ctx } = await open(URL, { follow: true, state: Object.assign({}, base, { rung: 4 }) });
+  const { page, ctx } = await open(URL, { follow: true, state: Object.assign({}, base, { pebbles: 4 }) });
   await page.locator('#nav [data-tab="stats"]').click(); await run(page, 80); await page.locator('#stats [data-test="kneepush"]').click(); await run(page, 200);
   await page.locator('#session [data-a="start"]').click(); await run(page, 3100 + 30100);
   let s = await snap(page);
@@ -270,7 +270,7 @@ const toMove2 = async page => { await page.locator('#session [data-a="skip"]').c
 
 // ---------- the screen fits while it counts ----------
 for (const vp of [{ width: 393, height: 659 }, { width: 375, height: 548 }, { width: 430, height: 739 }]) {
-  const { page, ctx } = await open(URL, { follow: true, viewport: vp, state: Object.assign({}, base, { rung: 3, lv: { push: 2, legs: 2, core: 2, cardio: 2 } }) });
+  const { page, ctx } = await open(URL, { follow: true, viewport: vp, state: Object.assign({}, base, { pebbles: 3, lv: { push: 2, legs: 2, core: 2, cardio: 2 } }) });
   await start(page); await toMove2(page);
   const a = await snap(page);                       // get set
   await run(page, 3050 + 2600); const b = await snap(page);   // counting
@@ -286,7 +286,7 @@ for (const vp of [{ width: 393, height: 659 }, { width: 375, height: 548 }, { wi
   const { page, ctx } = await open(URL, { follow: true, state: base });
   const rows = [];
   for (const [n, lv] of [[1, 0], [4, 0], [7, 1], [12, 2]]) {
-    const r = await page.evaluate(([n, lv]) => { const C = window.RungCore, st = C.normalize({ v: 2, placed: true, intensity: 1, rung: n - 1, lv: { push: lv, legs: lv, core: lv, cardio: lv } }), pl = C.buildPlan(st, n, true);
+    const r = await page.evaluate(([n, lv]) => { const C = window.SmoloCore, st = C.normalize({ v: 2, placed: true, intensity: 1, pebbles: n - 1, lv: { push: lv, legs: lv, core: lv, cardio: lv } }), pl = C.buildPlan(st, n);
       let secs = (pl.steps.length - 1) * pl.rest; pl.steps.forEach(s => { const fg = C.FIGS[s.mv.fig], rep = fg.ms / (fg.kf.length === 4 ? 2 : 1) / 1000; secs += 3 + (s.kind === 'reps' ? s.amt * rep * (s.mv.each ? 2 : 1) + (s.mv.each ? 4 : 0) : s.kind === 'time' ? s.amt : 40); });
       return { n, lv, shown: pl.mins, real: Math.round(secs / 6) / 10 }; }, [n, lv]);
     rows.push(r);

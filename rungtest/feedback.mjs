@@ -5,8 +5,8 @@
 import { browser, open, run, still, ls, check, errors, finish, tapScreen } from './lib6.mjs';
 const URL = 'file:///home/claude/rung-web/dist-artifact/index.html';
 const L = n => ({ push: n, legs: n, core: n, cardio: n });
-const base = { v: 2, placed: true, based: true, rung: 8, xp: 400, sessions: 8, seenPlans: true, seenDials: true, goal: 'strong', char: 'rio', streak: 2, best: 2, lastDone: '2026-12-06', xpByDate: { '2026-12-06': 50 } };
-const ui = page => page.evaluate(() => { const q = s => document.querySelector('#session ' + s); return { acts: [...document.querySelectorAll('#sActions [data-a]')].map(b => b.dataset.a).join(), name: (q('.s-name') || {}).textContent || '', count: (document.getElementById('sCount') || {}).textContent, n: (document.getElementById('doseN') || {}).textContent, u: (document.getElementById('doseU') || {}).textContent || '', nx: !!q('.resttake.nx'), rest: !!q('.resttake'), last: document.getElementById('sBody').classList.contains('last'), bestOn: !!q('#doseN.best') }; });
+const base = { v: 2, placed: true, based: true, pebbles: 8, sessions: 8, seenDials: true, goal: 'strong', streak: 2, best: 2, lastDone: '2026-12-06', did: { '2026-12-06': 1 } };
+const ui = page => page.evaluate(() => { const q = s => document.querySelector('#session ' + s); return { acts: [...document.querySelectorAll('#sActions [data-a]')].map(b => b.dataset.a).join(), name: (q('.s-name') || {}).textContent || '', count: (document.getElementById('sCount') || {}).textContent, n: (document.getElementById('doseN') || {}).textContent, u: (document.getElementById('doseU') || {}).textContent || '', nx: !!q('.resttake.nx'), rest: !!q('.resttake'), last: document.getElementById('sBody').classList.contains('last'), bestOn: !!q('#marks .mrk[data-k="best"].on') }; });
 const tapA = (page, a) => page.locator('#session [data-a="' + a + '"]').click();
 try {
   // ---------- Back ----------
@@ -28,7 +28,7 @@ try {
     for (let g = 0; g < 500; g++) { const a = (await ui(page)).acts.split(','); if (a.includes('feelsave')) break; if (a.includes('start')) { await tapA(page, 'start'); await run(page, 1500); } else if (a.includes('skiprest')) await tapA(page, 'skiprest'); else await run(page, 2500); await run(page, 60); }
     const total = await page.evaluate(() => 0); await tapA(page, 'feelsave'); await run(page, 2600); const st = await ls(page);
     const moved = Object.values(st.totals || {}).reduce((a, t) => a + t[2], 0);
-    check('going back does not count a move twice: five moves in the plan, five sets in the tally, one workout', st.sessions === 9 && moved === 5 && st.rung === 9, { sessions: st.sessions, moved, rung: st.rung });
+    check('going back does not count a move twice: five moves in the plan, five sets in the tally, one workout', st.sessions === 9 && moved === 5 && st.pebbles === 9, { sessions: st.sessions, moved, pebbles: st.pebbles });
     await ctx.close(); }
   // ---------- rest: the word, then the next move takes the screen ----------
   { const { ctx, page } = await open(URL, { kept: true, follow: true, prep: true, program: true, dials: false, viewport: { width: 390, height: 844 }, state: Object.assign({}, base, { lv: L(3) }) });
@@ -64,12 +64,12 @@ try {
       if (a.includes('feelsave')) break;
       if (/to go|last one/.test(s.u)) { if (!seen.togo.includes(s.u)) seen.togo.push(s.u); if (s.last) seen.last = true; }
       if (/seconds left/.test(s.u) && s.last) seen.timedLast = true;
-      if (a.includes('maxdone')) { const k = s.name + ': ' + s.u + (s.bestOn ? ' [best]' : ''); if (!seen.max.includes(k)) seen.max.push(k); if (/past Rio/.test(s.u)) { await tapA(page, 'maxdone'); await run(page, 300); continue; } }
-      if (a.includes('start')) { await tapA(page, 'start'); await run(page, 600); } else if (a.includes('skiprest')) await tapA(page, 'skiprest'); else if (a.includes('stophold')) { await run(page, 5000); if (/past Rio/.test((await ui(page)).u)) await tapA(page, 'stophold'); } else await run(page, 700); await run(page, 40); }
-    check('the last stretch of a set counts down in words and the bar turns hi-vis: "3 to go", "2 to go", "last one"', ['3 to go', '2 to go', 'last one'].every(t => seen.togo.includes(t)) && seen.last, seen.togo);
+      if (a.includes('maxdone')) { const k = s.name + ': ' + s.u + (s.bestOn ? ' [best]' : ''); if (!seen.max.includes(k)) seen.max.push(k); if (/past Smolo/.test(s.u)) { await tapA(page, 'maxdone'); await run(page, 300); continue; } }
+      if (a.includes('start')) { await tapA(page, 'start'); await run(page, 600); } else if (a.includes('skiprest')) await tapA(page, 'skiprest'); else if (a.includes('stophold')) { await run(page, 5000); if (/past Smolo/.test((await ui(page)).u)) await tapA(page, 'stophold'); } else await run(page, 700); await run(page, 40); }
+    check('the last stretch of a set counts down in words and the bar under the count is marked: "3 to go", "2 to go", "last one"', ['3 to go', '2 to go', 'last one'].every(t => seen.togo.includes(t)) && seen.last, seen.togo);
     check('a timed move marks its last five seconds the same way', seen.timedLast, seen);
     const pike = seen.max.filter(x => /^Pike/.test(x)).map(x => x.replace(/^[^:]+: /, ''));
-    check('an all-out set names the marks as they come, each in a number and three words or fewer (0.25.4): the best to beat, the partner a little ahead, then past the partner', pike.includes('your best: 8') && !pike.includes('all you have') && pike.includes('Rio does 10 [best]') && pike.includes('past Rio [best]') && pike.every(x => x.replace(/ \[best\]$/, '').split(/\s+/).filter(w => /[a-z]/i.test(w)).length <= 3), pike);
+    check('an all-out set names the marks as they come, each in a number and three words or fewer: the best to beat, Smolo a little ahead (the best pebble solid by then), then past Smolo', pike.includes('your best: 8') && !pike.includes('all you have') && pike.includes('Smolo does 10 [best]') && pike.includes('past Smolo [best]') && pike.every(x => x.replace(/ \[best\]$/, '').split(/\s+/).filter(w => /[a-z]/i.test(w)).length <= 3), pike);
     const hold = seen.max.length; const st = await ui(page);
     check('no page errors', errors.length === 0, errors.slice(0, 5));
     await ctx.close(); }
@@ -131,7 +131,7 @@ try {
     await ctx.close(); }
   { const { ctx, page } = await open(URL, { kept: true, follow: true, dials: false, viewport: { width: 390, height: 844 }, state: Object.assign({}, base, { lv: L(1) }) });
     await run(page, 500);
-    const fav = await page.evaluate(() => { const b = document.getElementById('buddy'); b.click(); return true; }); await run(page, 700);
+    await page.locator('#nav [data-tab="you"]').click(); await run(page, 700);
     const row = page.locator('#you [data-fav], #you [data-a="fav"], #you .favrow').first(); const has = await row.count();
     let acts = '';
     if (has) { await row.click(); await run(page, 700); const go = page.locator('.sheet [data-a="go"]'); if (await go.count()) { await go.click(); await run(page, 2600); acts = (await ui(page)).acts; } }
@@ -140,7 +140,7 @@ try {
   // ---------- the staggered squat to squat, from the front (0.25.1) ----------
   { const { ctx, page } = await open(URL, { kept: true, state: base });
     await run(page, 300);
-    const f = await page.evaluate(() => { const C = window.RungCore, g = C.FIGS.stagsq, k = g.kf, gap = p => Math.abs(p.f1[0] - p.f2[0]), fl = k.map(p => C.flipPose(p, g.front, g.mid));
+    const f = await page.evaluate(() => { const C = window.SmoloCore, g = C.FIGS.stagsq, k = g.kf, gap = p => Math.abs(p.f1[0] - p.f2[0]), fl = k.map(p => C.flipPose(p, g.front, g.mid));
       return { front: g.front === true, mid: g.mid, frames: k.length, stagger: +gap(k[0]).toFixed(1), wide: +gap(k[2]).toFixed(1), backUp: +(k[0].f2[1] - k[0].f1[1]).toFixed(1), level: +(k[2].f2[1] - k[2].f1[1]).toFixed(1), planted: [...new Set(k.map(p => p.f2.join()))].length, plantedFlip: [...new Set(fl.map(p => p.f1.join()))].length, squat: k[3].h[1] - k[2].h[1], side: C.FIGS.stag.front === true, cue: document.documentElement.innerHTML.includes('then step that foot out level for a regular squat') }; });
     check('"Staggered squat to squat" is drawn from the front: one foot back (higher on the floor), then stepped out wide and level, the other foot planted throughout', f.front && f.frames === 4 && f.backUp >= 4 && f.level === 0 && f.wide >= 2 * f.stagger && f.planted === 1 && f.squat > 6 && f.cue, f);
     check('mirrored for the other leg, the planted foot still stays put; the plain staggered squat keeps its side view', f.plantedFlip === 1 && f.mid === 50 && f.side === false, f);

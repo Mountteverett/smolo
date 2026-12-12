@@ -80,7 +80,7 @@ const shut = async page => { for (let i = 0; i < 4; i++) { if (await page.evalua
 const sheetUp = page => page.evaluate(() => !document.getElementById('scrim').hidden);
 const tap = async (page, sel, ms = 350) => { const l = page.locator(sel).first(); if (!(await l.count())) return false; try { await l.scrollIntoViewIfNeeded({ timeout: 1200 }); await l.click({ timeout: 1800 }); } catch (e) { return false; } await run(page, ms); return true; };
 const L = n => ({ push: n, legs: n, core: n, cardio: n });
-export const SEED = { v: 2, placed: true, based: true, intensity: 1, pebbles: 12, streak: 4, best: 6, saves: 1, lastDone: '2026-12-06', xpByDate: { '2026-12-01': 60, '2026-12-03': 90, '2026-12-04': 70, '2026-12-05': 70, '2026-12-06': 90 }, xp: 860, sessions: 12, seenPlans: true, seenDials: true, goal: 'strong', char: 'rio', lv: L(2), aim: 7, pb: { pushup: 14, plank: 50, wallsit: 60 }, base: { pushup: 9, plank: 35 } };
+export const SEED = { v: 2, placed: true, based: true, intensity: 1, pebbles: 12, streak: 4, best: 6, saves: 1, lastDone: '2026-12-06', did: { '2026-12-01': 1, '2026-12-03': 1, '2026-12-04': 1, '2026-12-05': 1, '2026-12-06': 1 }, sessions: 12, seenDials: true, goal: 'strong', lv: L(2), aim: 7, pb: { pushup: 14, plank: 50, wallsit: 60 }, base: { pushup: 9, plank: 35 } };
 
 // Open a sheet from each control in a container, measure it, close it.
 async function sheetsFrom(page, acc, theme, tag, container, skip) {
@@ -105,7 +105,7 @@ export async function tour(url, acc, opts = {}) {
     await tap(page, '#scrim [data-a="next"]', 700); await collect(page, 'setup: the one question', acc, theme);
     await ctx.close(); });
   // 1b. the rest of the questions, as they open once the first pebble has dropped (a save with one pebble, today done, the questions owed)
-  await safe('questions', async () => { const { ctx, page } = await open(url, Object.assign({ follow: true, dials: false, prep: true, program: true, state: Object.assign({}, SEED, { pebbles: 1, sessions: 1, based: false, setup: 2, soft: true, goals: [], goal: null, pb: {}, lastDone: '2026-12-07', xpByDate: { '2026-12-07': 30 } }) }, base));
+  await safe('questions', async () => { const { ctx, page } = await open(url, Object.assign({ follow: true, dials: false, prep: true, program: true, state: Object.assign({}, SEED, { pebbles: 1, sessions: 1, based: false, setup: 2, soft: true, goals: [], goal: null, pb: {}, lastDone: '2026-12-07', did: { '2026-12-07': 1 } }) }, base));
     await run(page, 600); await tap(page, '#lvChip', 800); await collect(page, 'setup: goal', acc, theme);
     await tap(page, '#scrim [data-goal="strong"]', 700); await tap(page, '#scrim [data-goal="stress"]', 400); await collect(page, 'setup: goals picked', acc, theme);
     await tap(page, '#scrim [data-a="next"]', 900); await collect(page, 'setup: question', acc, theme);
@@ -123,7 +123,7 @@ export async function tour(url, acc, opts = {}) {
     await tap(page, '#nav [data-tab="today"]');
     await page.evaluate(() => { const s = document.getElementById('todayScroll'); if (s) s.scrollTop = s.scrollHeight; }); await collect(page, 'today: program (lower)', acc, theme);
     await tap(page, '#nav [data-tab="trail"]', 500); await collect(page, 'trail', acc, theme);
-    if (await tap(page, '#trail .trw.done')) { if (await sheetUp(page)) { await collect(page, 'trail: workout sheet', acc, theme); await shut(page); } }
+    if (await tap(page, '#trailList .trw.done')) { if (await sheetUp(page)) { await collect(page, 'trail: workout sheet', acc, theme); await shut(page); } }
     await page.evaluate(() => { const s = document.getElementById('trailScroll'); if (s) s.scrollTop = 0; }); await collect(page, 'trail (top)', acc, theme);
     await tap(page, '#nav [data-tab="stats"]', 500); await collect(page, 'stats', acc, theme);
     if (await tap(page, '#stQ')) { if (await sheetUp(page)) { await collect(page, 'stats: sheet #stQ', acc, theme); await shut(page); } }

@@ -417,7 +417,6 @@ main{flex:1;min-height:0;position:relative}
   .tile{min-height:50px}
 }
 /* ---- ladder: the left bar is the Rung mark, repeated from the ground up. It is faint above you and bright as far as you have climbed. ---- */
-.trail{position:relative;display:flex;flex-direction:column-reverse;min-height:100%;padding:16px 20px 24px 84px}
 .climber .lfig{position:absolute;inset:0}
 .climber .c-shadow{display:none}
 .climber .lhit{position:absolute;left:18px;right:18px;top:0;bottom:0;pointer-events:auto;cursor:pointer}
@@ -994,7 +993,6 @@ button.chip:active{transform:scale(.96)}
 /* ---- the push (0.25.0): the last stretch and a new best are shown, not only said ---- */
 .s-body.last .meter i{background:var(--accent);box-shadow:inset 0 0 0 1.5px var(--ink)}
 .s-body.last .dose span{color:var(--ink);font-weight:700}
-.dose b.best{border-radius:14px;background:var(--accent);color:var(--on-accent);box-shadow:0 0 0 8px var(--accent)}
 
 /* 0.25.0: the pause mark. It sits over the dimmed stage and never takes a tap. */
 .s-pz{position:absolute;left:0;right:0;top:13%;z-index:3;display:none;justify-content:center;pointer-events:none}
@@ -1164,7 +1162,7 @@ button.chip:active{transform:scale(.96)}
 
 /* 0.26.0, after the first look at slice C */
                       /* the button says one thing; XP is counted on the reward */
-.trail{display:block;padding:8px 20px 24px}
+.trail-list{position:relative;min-height:100%;padding:8px 20px 24px}
 #tab-today .cta{box-shadow:none;padding-top:0}
 #tab-today[data-adj="0"] .plan{padding:0 0 0}
 #tab-today .t-row{margin-top:8px}
@@ -1192,8 +1190,10 @@ button.chip:active{transform:scale(.96)}
 .pg-fly i{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:999px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--ink);font:600 13px/1 var(--body);font-style:normal;white-space:nowrap;animation:flyy .46s cubic-bezier(.6,0,.2,1) forwards}
 @keyframes flyx{to{transform:translateX(var(--dx))}}
 @keyframes flyy{to{transform:translateY(var(--dy))}}
-.ci-num{position:relative;flex:1 1 0;min-height:0;container-type:size;pointer-events:none}
-.ci-num span{position:absolute;right:calc(min(132cqh,124cqw)*.5 + 10px);bottom:6px;font:500 13px/1 var(--body);color:var(--mute)}
+/* the step number stands inside its own box: a little under the box's height, so it never touches the answers above it, and nothing of it scrolls */
+.ci-num{position:relative;flex:1 1 0;min-height:0;container-type:size;overflow:hidden;pointer-events:none}
+.ci-num .bignum{font-size:min(124cqh,calc(124cqw/var(--d,1)))}
+.ci-num span{position:absolute;right:calc(min(124cqh,124cqw)*.5 + 10px);bottom:6px;font:500 13px/1 var(--body);color:var(--mute)}
 .ci-pane:has(.ci-num) .ci-tiles{flex:0 1 auto;grid-auto-rows:minmax(60px,auto)}
 .ci-pane:has(.ci-num) .ci-tiles.six{grid-auto-rows:auto}
 .ci-pane .h1{font:700 16px/1.3 var(--body);letter-spacing:0}
@@ -1255,7 +1255,6 @@ button.chip:active{transform:scale(.96)}
 .tp i.next{box-shadow:inset 0 0 0 1.5px var(--bg)}
 .stat.pin{box-shadow:inset 0 -4px 0 var(--ink)}
 .sides b.mx{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
-.dose b.best{background:var(--ink);color:var(--bg);box-shadow:0 0 0 8px var(--ink)}
 
 /* ---- 0.26.0: the opening on a first open ---- */
 .intro-tag{position:absolute;left:0;right:0;top:calc(50% + 32px);text-align:center;font:500 13px/1.3 var(--body);color:var(--mute);opacity:0}
@@ -1356,7 +1355,7 @@ button.chip:active{transform:scale(.96)}
     <button class="btn primary wide" id="todayBtn">Start workout</button>
   </div>
 </section>
-<section class="tab" id="tab-trail" aria-label="Trail" hidden><div class="scroll" id="trailScroll"><div class="trail" id="trail"></div></div></section>
+<section class="tab" id="tab-trail" aria-label="Trail" hidden><div class="scroll" id="trailScroll"><div class="trail-list" id="trailList"></div></div></section>
 <section class="tab" id="tab-stats" aria-label="All-time stats" hidden><div class="scroll"><div class="pad" id="stats"></div></div></section>
 <section class="tab" id="tab-you" aria-label="You" hidden><div class="scroll"><div class="pad" id="you"></div></div></section>
 </main>
@@ -3129,7 +3128,6 @@ function playSfx(P,kit,name,x,at){
   else if(name==='turn'){K.tick(P,t,NOTE.A4,.55);}                                      /* the turn of a rep */
   else if(name==='switch'){n(NOTE.Fs5,0,.9,.6);n(NOTE.Fs5,.15,.9,.8);}                  /* switch sides */
   else if(name==='done'){n(NOTE.E5,0,.85,.7);n(NOTE.A5,.1,.95,.9);n(NOTE.Cs6,.2,1,1.5);}   /* a move finished */
-  else if(name==='reward'){[NOTE.A4,NOTE.Cs5,NOTE.E5,NOTE.A5].forEach(function(f,i){n(f,i*.085,.75,.8);});n(NOTE.Cs6,.34,.7,2);n(NOTE.E6,.34,.5,2);}
   else if(name==='round'){n(NOTE.A5,0,.8,.9);n(NOTE.E6,.13,.9,1.6);}                    /* a round finished: the checkpoint */
   else if(name==='tick'){K.tick(P,t,x||NOTE.E5,.8);}                                    /* a dial notch, an answer, a pick */
   else if(name==='stop'){thud(P,t);}
@@ -3372,7 +3370,7 @@ function renderTrail(){
     h+='<p class="tr-sub">Finished stacks</p>';
     for(let k=fl-1;k>=0;k--){h+='<div class="tr-row"><div class="pilehost">'+pileMarkup(10,{cls:'mini',smolo:false})+'</div><b>'+stackName(k)+'</b><span>Pebbles '+(k*10+1)+' to '+(k*10+10)+'</span></div>';}
   }
-  $('trail').innerHTML=h;
+  $('trailList').innerHTML=h;
 }
 /* A gift drawn small: the color itself, an outfit as a two-tone tile, a streak save as a shield. */
 function giftChip(g){
@@ -4058,7 +4056,7 @@ function openBackup(src){
         const st=readBackup(inp.value);
         if(!st){msg.textContent='That code didn’t work. Paste all of it, starting with SMOLO1.';return;}
         armed=st;btn.textContent='Replace my progress';
-        msg.textContent='This code holds '+st.pebbles+(st.pebbles===1?' pebble, ':' pebbles, ')+'and a '+st.streak+'-day streak. Restoring replaces what is on this phone.';
+        msg.textContent='This code holds '+st.pebbles+(st.pebbles===1?' pebble ':' pebbles ')+'and a '+st.streak+'-day streak. Restoring replaces what is on this phone.';
       }
     });
   });
@@ -4381,7 +4379,7 @@ function pcPaint(){
     if(c===T+3&&!p.saidTap){p.saidTap=true;say('Stopped? Stop the count.',3200);}   /* for someone who has stopped and is watching the count run on */
     if(best&&c===best+1&&!p.saidBest){p.saidBest=true;say('New best.',2600);sfx('tick');haptic(20);}
   }else if(togo<=3&&(p.per||p.n)>=6){unit=togo===1?'last one':togo+' to go';}
-  $('sBody').classList.toggle('last',togo<=3&&(p.per||p.n)>=6);N.classList.toggle('best',!!(best&&c>best));
+  $('sBody').classList.toggle('last',togo<=3&&(p.per||p.n)>=6);
   sidesAt(p.per?((p.wait||k>=p.per)?2:1):0);
   if(N.textContent!==num){N.textContent=num;}
   if(U.textContent!==unit){U.textContent=unit;}
@@ -4723,7 +4721,6 @@ function startTimed(){
           if(SS.count===T+10&&!st.saidTap){st.saidTap=true;say('Stopped? Stop the clock.',3200);}
           if(SS.count===T&&!st.saidPast){st.saidPast=true;say('You outlasted me.',2600);}
           if(U.textContent!==u){U.textContent=u;}
-          N.classList.toggle('best',!!(best&&SS.count>best));
           if(SS.count===st.amt+1&&!st.saidSet){st.saidSet=true;say(st.amt+' sec done. Extra from here.',2600);}
           if(best&&SS.count===best+1&&!st.saidBest){st.saidBest=true;say('New best.',2600);sfx('tick');haptic(20);}
         }
@@ -5192,9 +5189,10 @@ let hudFor=null,hudT=0,hudX=0;
 function hudPlace(knob){
   const app=$('app'),hud=$('hud'),A=app.getBoundingClientRect(),K=knob.getBoundingClientRect(),sc=A.width/app.offsetWidth||1;
   const w=hud.offsetWidth,h=hud.offsetHeight,cx=(K.left+K.width/2-A.left)/sc,top=(K.top-A.top)/sc,bot=(K.bottom-A.top)/sc;
-  const left=Math.max(10,Math.min(app.offsetWidth-w-10,cx-w/2)),below=top-h-20<8;   /* above the knob and clear of the fingertip, or under it when there is no room */
+  /* above the knob and clear of the fingertip: 20 above it, closer when the screen's top is near (never under 8), and under the knob only when even that does not fit */
+  const left=Math.max(10,Math.min(app.offsetWidth-w-10,cx-w/2)),room=top-h-4,below=room<8,gap=Math.min(20,room);
   hud.classList.toggle('below',below);
-  hud.style.left=left.toFixed(1)+'px';hud.style.top=(below?bot+20:top-h-20).toFixed(1)+'px';
+  hud.style.left=left.toFixed(1)+'px';hud.style.top=(below?bot+20:top-h-gap).toFixed(1)+'px';
   hudX=Math.max(60,Math.min(w-60,cx-left));hud.style.setProperty('--tx',hudX.toFixed(1)+'px');
 }
 function hudPaint(name,tick){
@@ -5516,7 +5514,7 @@ function start(hot){
   $('nav').addEventListener('click',function(e){const b=e.target.closest('[data-tab]');if(b){goTab(b.dataset.tab);}});
   $('progBtn').addEventListener('click',function(){goTab('trail');});
   $('pileHost').addEventListener('click',function(e){if(e.target.closest('#smolo')){$('todayBtn').click();}});
-  $('trail').addEventListener('click',function(e){
+  $('trailList').addEventListener('click',function(e){
     const b=e.target.closest('.trw');if(b){openWorkout(+b.dataset.n,'trail');}
   });
   $('todayBtn').addEventListener('click',function(){const c=cur();if(panelOpen()){closeSheet();}startBuzz();if(c){openWorkout(c,'start_button');}else{goTab('trail');}});

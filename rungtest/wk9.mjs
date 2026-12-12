@@ -15,8 +15,8 @@ async function open(opts = {}) {
   const ctx = await browser.newContext(Object.assign({}, devices['iPhone 15'], { colorScheme: opts.dark ? 'dark' : 'light' }));
   await ctx.route(/fonts\.googleapis\.com/, r => r.fulfill({ contentType: 'text/css', body: r.request().url().includes('Big+Shoulders') ? cssBig : cssBarlow }));
   await ctx.route(/fonts\.gstatic\.com/, r => r.abort());
-  if (!opts.intro) await ctx.addInitScript(() => { window.__rungNoIntro = true; });   // since 0.15.0 the logo opens the app; these checks act at once
-  if (opts.state) await ctx.addInitScript(s => { try { if (!localStorage.getItem('rung.progress.v1')) localStorage.setItem('rung.progress.v1', JSON.stringify(s)); } catch (e) {} }, opts.state);
+  if (!opts.intro) await ctx.addInitScript(() => { window.__smoloNoIntro = true; });   // since 0.15.0 the logo opens the app; these checks act at once
+  if (opts.state) await ctx.addInitScript(s => { try { if (!localStorage.getItem('smolo.progress.v1')) localStorage.setItem('smolo.progress.v1', JSON.stringify(s)); } catch (e) {} }, opts.state);
   const page = await ctx.newPage();
   page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
@@ -27,9 +27,9 @@ async function open(opts = {}) {
 }
 const run = (page, ms) => page.clock.runFor(ms);
 const shot = async (page, n) => { await page.waitForTimeout(420); await page.screenshot({ path: path.join(OUT, n + '.png') }); };
-const ls = page => page.evaluate(() => JSON.parse(localStorage.getItem('rung.progress.v1')));
+const ls = page => page.evaluate(() => JSON.parse(localStorage.getItem('smolo.progress.v1')));
 // ---- 0.9.0 in WebKit: default rounds, a light day, and the music sheet ----
-const base = { v: 2, placed: true, based: true, intensity: 1, rung: 10, xp: 0, streak: 0, sessions: 0, seenPlans: true, seenDials: true, follow: false, prep: { warm: 30, cool: 0 }, lv: { push: 2, legs: 2, core: 2, cardio: 2 } };
+const base = { v: 2, placed: true, based: true, intensity: 1, pebbles: 10, streak: 0, sessions: 0, seenDials: true, follow: false, prep: { warm: 30, cool: 0 }, lv: { push: 2, legs: 2, core: 2, cardio: 2 } };
 const snap = page => page.evaluate(() => { const q = s => document.querySelector('#session ' + s); return { stats: q('#rstats') ? q('#rstats').textContent : '', top: q('#sCount').textContent, eye: q('.eyebrow') ? q('.eyebrow').textContent : '', n: q('#doseN') ? q('#doseN').textContent : '', cue: q('.cue') ? q('.cue').textContent : '', acts: [...document.querySelectorAll('#sActions [data-a]')].map(b => b.dataset.a).join(',') }; });
 const tap = async (page, a) => { await page.locator('#session [data-a="' + a + '"]').click(); await run(page, 120); };
 const playRound = async page => { for (let g = 0; g < 80; g++) { const s = await snap(page); if (s.top === 'Checkpoint' || /feelsave|close/.test(s.acts)) return s; if (/stophold/.test(s.acts)) await tap(page, 'stophold'); else if (/savecount/.test(s.acts)) { await tap(page, 'plus5'); await tap(page, 'savecount'); } else if (/counted/.test(s.acts)) await tap(page, 'counted'); else if (/maxdone/.test(s.acts)) { await run(page, 9000); await tap(page, 'maxdone'); } else if (/\bdone\b/.test(s.acts)) await tap(page, 'done'); else if (/start/.test(s.acts)) { await tap(page, 'start'); await run(page, 3200 + (parseInt(s.n, 10) || 30) * 1000 + 300); } else if (/skiprest/.test(s.acts)) await tap(page, 'skiprest'); else await run(page, 300); } throw new Error('round never ended'); };
@@ -60,7 +60,7 @@ const today = page => page.evaluate(() => ({ sum: document.getElementById('tSum'
   await shot(page, 'W9-checkpoint');
   await tap(page, 'skiprest'); await playRound(page); await tap(page, 'feelsave');
   s = await snap(page); const st = await ls(page);
-  check('WebKit: both rounds logged and the day marked hard', /min2 rounds$/.test(s.stats) && st.hard && st.hard.f === 'legs' && st.rung === 11, { stats: s.stats, hard: st.hard });
+  check('WebKit: both rounds logged and the day marked hard', /min2 rounds$/.test(s.stats) && st.hard && st.hard.f === 'legs' && st.pebbles === 11, { stats: s.stats, hard: st.hard });
   await tap(page, 'close'); await run(page, 200);
   await page.locator('#nav [data-tab="today"]').click(); await run(page, 80);
   t = await today(page);
@@ -69,28 +69,6 @@ const today = page => page.evaluate(() => ({ sum: document.getElementById('tSum'
   const why = await page.evaluate(() => document.querySelector('#scrim .mu-why').textContent + ' | ' + [...document.querySelectorAll('#scrim a[data-svc]')].map(a => a.dataset.svc).join());
   check('WebKit: and its music is steady, Spotify first', why === 'Steady fits a light day. | spotify,apple', why);
   await shot(page, 'W9-light-music');
-  await ctx.close();
-}
-console.log('SKIP section: wk9: the opening on WebKit and the Ladder tab bar  (the old opening and the ladder are gone in 0.26.0; v26.mjs checks the new opening in Chrome, WebKit not yet)');
-if (false) { // 0.15.0: the opening on WebKit, start to finish
-  const { page, ctx } = await open({ intro: true, state: { v: 2, placed: true, based: true, intensity: 1, rung: 6, streak: 2, best: 2, lastDone: '2026-12-06', xp: 460, sessions: 6, seenPlans: true, goal: 'strong', char: 'rio', lv: { push: 2, legs: 2, core: 2, cardio: 2 } } });
-  const cls = () => page.evaluate(() => { const m = document.getElementById('introM'); return m ? [...m.classList].filter(c => c !== 'intro-m').sort().join(' ') : 'gone'; });
-  const c0 = await cls();
-  await run(page, 700);
-  // the lengthening runs on real time: wait until it has stopped rather than for a fixed time, so a busy machine cannot catch it half way
-  for (let i = 0, last = -1; i < 40; i++) { await page.waitForTimeout(150); const h = await page.evaluate(() => { const r = [...document.querySelectorAll('#introM .lgc')].map(g => g.getBoundingClientRect()); return Math.round((r[3].bottom - r[0].top) * 10); }); if (h === last && i > 4) break; last = h; }
-  const tall = await page.evaluate(() => { const r = [...document.querySelectorAll('#introM .lgc')].map(g => g.getBoundingClientRect()); return [new Set(r.map(b => Math.round(b.left))).size, Math.round(r[3].bottom - r[0].top)]; });
-  const c1 = await cls();
-  await run(page, 700); await run(page, 400); const c2 = await cls();
-  await run(page, 450);
-  for (let i = 0, last = -1; i < 40; i++) { await page.waitForTimeout(150); const x = await page.evaluate(() => Math.round(document.querySelector('#introM .lgc.c3').getBoundingClientRect().left * 10)); if (x === last && i > 3) break; last = x; }
-  const land = await page.evaluate(() => { const f = sel => [...document.querySelectorAll(sel)].map(p => p.getBoundingClientRect()), m = f('#introM .lgc path'), b = f('#brand .lgc path:not(.lm0)'); return Math.max(...m.map((r, i) => Math.max(Math.abs(r.left - b[i].left), Math.abs(r.top - b[i].top), Math.abs(r.width - b[i].width)))); });
-  await run(page, 520); const c3 = await cls();
-  check('WebKit: the opening goes box, standing ladder, box, then lies down on the top bar logo and is gone', c0 === 'box' && c1 === 'up' && tall[0] === 1 && Math.abs(tall[1] - 217) <= 1 && c2 === 'box up' && land <= 0.6 && c3 === 'gone', { c0, c1, tall, c2, land, c3 });
-  await page.locator('#nav [data-tab="ladder"]').click(); await run(page, 200); await page.waitForTimeout(1500);
-  const lad = await page.evaluate(() => { const L = document.getElementById('ladder'), b = getComputedStyle(L, '::before'), a = getComputedStyle(L, '::after'), now = L.querySelector('.trw.now .rb').getBoundingClientRect(), lr = L.getBoundingClientRect(); return { img: /data:image\/svg\+xml/.test(b.backgroundImage), size: b.backgroundSize, fill: /inset\(/.test(a.clipPath) ? Math.round(Math.min(parseFloat(L.style.getPropertyValue('--climbed')), parseFloat(a.height))) : -1, want: Math.round(lr.bottom - 24 - (now.top + now.height / 2)) }; });
-  check('WebKit: the Ladder tab’s left bar is the mark, bright up to the current rung', lad.img && lad.size === '36px 144px' && Math.abs(lad.fill - lad.want) <= 1 && lad.fill > 300, lad);
-  await shot(page, 'W9-logo-ladder');
   await ctx.close();
 }
 console.log(results.join('\n'));

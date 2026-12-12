@@ -2,15 +2,15 @@
 import { browser, open, run, still, playThrough, ls, check, errors, finish } from './lib6.mjs';
 const URL = 'file:///home/claude/rung-web/dist-artifact/index.html';
 const L = n => ({ push: n, legs: n, core: n, cardio: n });
-const base = { v: 2, placed: true, based: true, rung: 8, xp: 400, sessions: 8, seenPlans: true, seenDials: true, goal: 'strong', char: 'rio' };
+const base = { v: 2, placed: true, based: true, pebbles: 8, sessions: 8, seenDials: true, goal: 'strong' };
 try {
   { const { ctx, page } = await open(URL, { kept: true, state: Object.assign({}, base, { lv: L(3) }) });
-    const r = await page.evaluate(() => { const C = window.RungCore, L = n => ({ push: n, legs: n, core: n, cardio: n }), mk = o => C.normalize(Object.assign({ v: 2, placed: true, based: true, rung: 8, goal: 'strong', lv: L(3) }, o)), ids = st => C.buildPlan(st, 9, true, 20794).steps.map(s => s.id), out = {};
-      out.ladder = Object.keys(C.LADDER).every(k => C.MOVES[k] && C.MOVES[C.LADDER[k]] && C.FIGS[C.MOVES[C.LADDER[k]].fig]) && Object.keys(C.LADDER).length;
+    const r = await page.evaluate(() => { const C = window.SmoloCore, L = n => ({ push: n, legs: n, core: n, cardio: n }), mk = o => C.normalize(Object.assign({ v: 2, placed: true, based: true, pebbles: 8, goal: 'strong', lv: L(3), allout: true }, o)), ids = st => C.buildPlan(st, 9, 20794).steps.map(s => s.id), out = {};
+      out.ladder = Object.keys(C.STEP_UP).every(k => C.MOVES[k] && C.MOVES[C.STEP_UP[k]] && C.FIGS[C.MOVES[C.STEP_UP[k]].fig]) && Object.keys(C.STEP_UP).length;
       out.slow = ['declineslow', 'pikeslow', 'bulgslow'].map(id => [C.MOVES[id].name, C.FIGS[id].ms > C.FIGS[{ declineslow: 'decline', pikeslow: 'pike', bulgslow: 'bulgarian' }[id]].ms, C.FIGS[id].kf.length, /three seconds/.test(C.MOVES[id].cue)].join());
       out.plain = ids(mk({})); out.up = ids(mk({ up: { decline: 'declineslow' } })); out.beg = ids(mk({ lv: L(1), up: { pushup: 'closepush', decline: 'declineslow' } })); out.begPlain = ids(mk({ lv: L(1) }));
       out.chain = ids(mk({ lv: L(2), up: { closepush: 'decline', decline: 'declineslow' } })); out.l2 = ids(mk({ lv: L(2) }));
-      const st = mk({ up: { decline: 'declineslow' } }), p = C.buildPlan(st, 9, true, 20794), sl = p.steps.filter(s => s.id === 'declineslow'); out.sets = { n: sl.length, eff: sl.every(s => s.eff), max: sl.filter(s => s.max).length, amt: sl[0] && sl[0].amt, mins: p.mins, plain: C.buildPlan(mk({}), 9, true, 20794).mins };
+      const st = mk({ up: { decline: 'declineslow' } }), p = C.buildPlan(st, 9, 20794), sl = p.steps.filter(s => s.id === 'declineslow'); out.sets = { n: sl.length, eff: sl.every(s => s.eff), max: sl.filter(s => s.max).length, amt: sl[0] && sl[0].amt, mins: p.mins, plain: C.buildPlan(mk({}), 9, 20794).mins };
       out.work = [C.workOf('declineslow', mk({})), C.workOf('declineslow', mk({ lv: L(2) })), C.workOf('declineslow', mk({ pb: { pushup: 40 } })), C.effortOn('bulgslow', mk({})), C.effortOn('bulgslow', mk({ lv: L(1) }))];
       const n = C.normalize({ v: 2, up: { decline: 'declineslow', pushup: 'pike', nonsense: 'x', bulgarian: 'bulgslow' } }); out.norm = Object.keys(n.up).sort().join(); out.fresh = JSON.stringify(C.fresh().up);
       return out; });
@@ -35,7 +35,7 @@ try {
     check('a max set far past 19 feet-up push-ups takes the working amount to the top, and the move steps up', r === 'feelsave' && st.work.decline === 20 && st.up.decline === 'declineslow' && st.top.decline >= 21, { r, acts, work: st.work, up: st.up, top: st.top });
     check('the reward says so in one line: "Next step: Slow decline push-up"', rew.next.includes('Next step: Slow decline push-up') && /Decline push-up/.test(rew.chips), rew);
     await page.locator('#session [data-a="close"]').click(); await run(page, 800);
-    const nextIds = await page.evaluate(() => { const C = window.RungCore, S = C.normalize(JSON.parse(localStorage.getItem('rung.progress.v1'))); return C.buildPlan(S, 9, true, 20795).steps.map(s => s.id); });
+    const nextIds = await page.evaluate(() => { const C = window.SmoloCore, S = C.normalize(JSON.parse(localStorage.getItem('smolo.progress.v1'))); return C.buildPlan(S, 9, 20795).steps.map(s => s.id); });
     check('the same rung built again uses the slow step', nextIds.includes('declineslow') && !nextIds.includes('decline'), nextIds);
     await ctx.close(); }
   check('no page errors', errors.length === 0, errors.slice(0, 5));

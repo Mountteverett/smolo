@@ -1,7 +1,7 @@
 // The readout above the finger: while a knob is held, a capsule above it shows the dial's stops on a tape, the current one under the lens.
 import { browser, open, check, finish, run, ls, step, val, shot as rawShot, still, knobBox, playThrough, errors } from './lib6.mjs';
 const URL = 'file:///home/claude/rung-web/dist-artifact/index.html';
-const base = { v: 2, placed: true, intensity: 1, rung: 0, xp: 0, streak: 0, sessions: 0, seenPlans: true, seenDials: true };
+const base = { v: 2, placed: true, intensity: 1, pebbles: 0, streak: 0, sessions: 0, seenDials: true };
 const shot = async (page, n) => { await still(page); await rawShot(page, n); };
 const geo = page => page.evaluate(() => {
   const h = document.getElementById('hud'), r = h.getBoundingClientRect(), on = h.querySelector('.hud-i.on'), o = on && on.getBoundingClientRect(), a = document.getElementById('app').getBoundingClientRect();

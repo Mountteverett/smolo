@@ -1,23 +1,14 @@
 #!/bin/bash
-# run every suite; write each one's output to out17/<name>.txt and print one line per suite
-cd /home/claude/rungtest
-run(){ n=$1; shift; "$@" node $n.mjs > out17/$n.txt 2>&1; p=$(grep -c '^PASS' out17/$n.txt); f=$(grep -c '^FAIL' out17/$n.txt); echo "$n pass=$p fail=$f $(tail -1 out17/$n.txt | cut -c1-90)"; }
-for n in test6a hud timefix levels; do run $n env & done; wait
-for n in levels2 extras buddy follow; do run $n env & done; wait
-for n in sounds rounds standard music; do run $n env & done; wait
-for n in stage10 wk6 wk9; do run $n env & done; wait
-# since 0.22.0: the design rules as tests (rung-design-rules, checks A). It walks every screen twice, so it runs alone.
-run design env
-# since 0.23.0: the kept-plan streak
-run kept env
-# since 0.24.0: step-ups
-run steps env
-# since 0.25.0: what an advanced user asked for (Back, rest hands over to the next move, music screen, the push)
-run feedback env
-# since 0.25.2: pop-ups pull down and away; more goals, any number of them; the length step as timekeepers
-for n in pull goals; do run $n env & done; wait
-# since 0.25.3: the all-out set (what to beat, the marks, the button that beats) and the jumping jack
-run allout env
-# since 0.25.4: the writing rules as tests (rung-writing-rules, checks A). It rides the design walk and plays three workouts, so it runs alone.
-run copy env
-if [ "$1" = "all" ]; then for n in test6b track7; do run $n env RUNG_PROXY=1 & done; wait; fi
+# Run every suite, two at a time. Each suite's output goes to out/<name>.txt; one line per suite is printed, then the total.
+# Usage: ./runall.sh            every suite
+#        ./runall.sh a b c      only these
+cd "$(dirname "$0")"; mkdir -p out
+ALL="v26 design copy test6a hud timefix levels levels2 extras follow sounds rounds standard music stage10 kept steps feedback pull goals allout wk6 wk9 test6b track7"
+LIST="${*:-$ALL}"
+run(){ n=$1; e=""; case $n in test6b|track7) e="RUNG_PROXY=1";; esac
+  env $e node $n.mjs > out/$n.txt 2>&1; p=$(grep -c '^PASS' out/$n.txt); f=$(grep -c '^FAIL' out/$n.txt)
+  last=$(tail -1 out/$n.txt | cut -c1-60); case "$last" in *passed*) ;; *) f=$((f+1)); last="DID NOT FINISH: $last";; esac
+  echo "$n pass=$p fail=$f  $last"; }
+set -- $LIST
+while [ $# -gt 0 ]; do run $1 & if [ $# -gt 1 ]; then run $2 & shift; fi; shift; wait; done | tee out/_summary.txt
+awk '{split($2,a,"=");split($3,b,"=");p+=a[2];f+=b[2]} END{print "TOTAL pass=" p " fail=" f; exit f>0}' out/_summary.txt

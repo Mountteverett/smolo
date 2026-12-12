@@ -151,6 +151,7 @@ for (const [name, extra, want] of [['12 workouts, setting untouched', { sessions
   const said = await page.locator('#scrim .sheet').innerText();
   await page.locator('#scrim [data-a="restore"]').click(); await run(page, 600);
   const s = await ls(page);
+  check('The look at pebble 150 was saved as "rung" before 0.26.0: an old code carrying it gets Spectrum', await page.evaluate(() => window.SmoloCore.normalize({ v: 2, placed: true, rung: 150, hue: 'rung' }).hue) === 'spectrum');
   check('An old RUNG1 code loads: pebbles, streak, bests, unlocks (its partner and XP are dropped)', s.pebbles === 31 && s.streak === 6 && s.best === 14 && s.pb.pushup === 21 && s.hue === 'pink' && s.fit === 'team' && s.char === undefined && s.xp === undefined && /31 pebbles/.test(said), { pebbles: s.pebbles, streak: s.streak, said: said.slice(0, 120) });
   await page.locator('#nav [data-tab="you"]').click(); await run(page, 400); await page.locator('#tab-you [data-a="backup"]').click(); await run(page, 500);
   await field.fill('RUNG1.notacode'); await page.locator('#scrim [data-a="restore"]').click(); await run(page, 200);

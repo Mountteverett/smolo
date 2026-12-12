@@ -12,15 +12,15 @@ const vib = page => page.evaluate(() => window.__vib.slice());
 {
   const { ctx, page } = await open(PAGE);
   const out = await page.evaluate(() => {
-    const C = window.RungCore, bad = [], seen = {}; let n = 0, worst = 0, exact = 0, mixes = 0, rounds = 0;
+    const C = window.SmoloCore, bad = [], seen = {}; let n = 0, worst = 0, exact = 0, mixes = 0, rounds = 0;
     for (const lvl of [0, 4, 6, 10, 19]) for (const I of [.6, 1, 1.6]) for (const mins of [0].concat(C.TIMES)) for (const f of C.FOCI) for (const g of C.GEARS) for (const s of C.STYLES) for (const rung of [1, 3, 7, 13, 19]) {
-      const st = Object.assign(C.fresh(), { rung: lvl, intensity: I, placed: true }); st.tune = { mins, focus: f[0], gear: g[0], style: s[0], seed: rung % 3 };
-      const p = C.buildPlan(st, rung, true), tag = [lvl, I, mins, f[0], g[0], s[0], rung].join('/'); n++;
-      const restAt = C.restMins(C.RUNGS[rung - 1], I), target = mins && mins !== restAt ? mins : restAt, coach = target === restAt && f[0] === 'auto' && g[0] === 'none' && s[0] === 'strength';
+      const st = Object.assign(C.fresh(), { pebbles: lvl, intensity: I, placed: true }); st.tune = { mins, focus: f[0], gear: g[0], style: s[0], seed: rung % 3 };
+      const p = C.buildPlan(st, rung), tag = [lvl, I, mins, f[0], g[0], s[0], rung].join('/'); n++;
+      const restAt = C.restMins(C.WRITTEN[rung - 1], I), target = mins && mins !== restAt ? mins : restAt, coach = target === restAt && f[0] === 'auto' && g[0] === 'none' && s[0] === 'strength';
       // 0.8.0: three kinds of plan. The coach's single pass; the rung's own moves in rounds when only the time dial is turned; a mix when another dial is.
-      const timeOnly = !coach && f[0] === 'auto' && g[0] === 'none' && s[0] === 'strength', kind = coach ? 'coach' : timeOnly ? 'rounds' : 'mix';
+      const timeOnly = !coach && f[0] === 'auto' && g[0] === 'none' && s[0] === 'strength', kind = coach ? 'pick' : timeOnly ? 'rounds' : 'mix';
       if (p.kind !== kind || p.mix !== (kind === 'mix')) bad.push(tag + ' kind ' + p.kind + ' mix ' + p.mix);
-      if (kind !== 'coach' && s[0] === 'strength') {
+      if (kind !== 'pick' && s[0] === 'strength') {
         if (p.steps.length !== p.warm + p.rounds * p.per) bad.push(tag + ' not whole rounds');
         if (Math.abs(p.secs - target * 60) > 45 || p.mins !== target) bad.push(tag + ' misses the minute ' + (p.secs / 60).toFixed(1));
         const one = p.steps.slice(p.warm, p.warm + p.per).map(x => x.id + x.amt).join();
@@ -41,20 +41,18 @@ const vib = page => page.evaluate(() => window.__vib.slice());
         seen[x.id] = 1;
       });
       if (p.mix) { const off = Math.abs(p.mins - target); worst = Math.max(worst, off); if (off > 1) bad.push(tag + ' minutes ' + p.mins + ' steps ' + p.steps.length); if (off === 0) exact++; mixes++; }
-      const again = C.buildPlan(st, rung, true);
+      const again = C.buildPlan(st, rung);
       if (again.steps.map(x => x.id + x.amt).join() !== p.steps.map(x => x.id + x.amt).join()) bad.push(tag + ' not repeatable');
-      const locked = C.buildPlan(st, rung, false);
-      if (locked.steps.some(x => C.STRETCH[x.id] || ((C.MIX[x.id] || {}).gear || 'none') !== 'none')) bad.push(tag + ' plus dial leaked when locked');
     }
     // the harder moves show up at the higher levels
-    for (let l = 1; l < 4; l++) for (const rung of [1, 3, 7, 9, 13, 14, 18, 19]) { const st = Object.assign(C.fresh(), { rung: rung - 1, placed: true }); st.lv = { push: l, legs: l, core: l, cardio: l }; C.buildPlan(st, rung, true).steps.forEach(x => { seen[x.id] = 1; }); st.tune = { mins: 10, focus: 'upper', gear: 'none', style: 'strength', seed: 0 }; C.buildPlan(st, rung, true).steps.forEach(x => { seen[x.id] = 1; }); }
+    for (let l = 1; l < 4; l++) for (const rung of [1, 3, 7, 9, 13, 14, 18, 19]) { const st = Object.assign(C.fresh(), { pebbles: rung - 1, placed: true }); st.lv = { push: l, legs: l, core: l, cardio: l }; C.buildPlan(st, rung).steps.forEach(x => { seen[x.id] = 1; }); st.tune = { mins: 10, focus: 'upper', gear: 'none', style: 'strength', seed: 0 }; C.buildPlan(st, rung).steps.forEach(x => { seen[x.id] = 1; }); }
     // since 0.20.0 some moves belong to favorite workouts only: a favorite's own plan reaches them
     C.ROUTINES.forEach(rt => C.routinePlan(rt, C.fresh()).steps.forEach(x => { seen[x.id] = 1; }));
-    Object.keys(C.LADDER).forEach(k => { if (seen[k]) seen[C.LADDER[k]] = 1; });   // since 0.24.0: a step above a reachable move is reached by stepping up (steps.mjs builds such plans)
+    Object.keys(C.STEP_UP).forEach(k => { if (seen[k]) seen[C.STEP_UP[k]] = 1; });   // since 0.24.0: a step above a reachable move is reached by stepping up (steps.mjs builds such plans)
     const unused = Object.keys(C.MOVES).filter(id => !seen[id]);
-    const st0 = Object.assign(C.fresh(), { placed: true }), p0 = C.buildPlan(st0, 1, true);
-    const asWritten = p0.steps.map(x => x.id + ':' + x.amt).join() === C.RUNGS[0].m.map(m => m[0] + ':' + C.dose(m[1], C.MOVES[m[0]].kind, 1)).join() && p0.mins === C.estMinutes(C.RUNGS[0], 1);
-    const old = C.normalize({ placed: true, rung: 3, sound: false }), off = C.normalize({ placed: true, haptics: false });
+    const st0 = Object.assign(C.fresh(), { placed: true }), p0 = C.buildPlan(st0, 1);
+    const asWritten = p0.steps.map(x => x.id + ':' + x.amt).join() === C.WRITTEN[0].m.map(m => m[0] + ':' + C.dose(m[1], C.MOVES[m[0]].kind, 1)).join() && p0.mins === C.estMinutes(C.WRITTEN[0], 1);
+    const old = C.normalize({ placed: true, pebbles: 3, sound: false }), off = C.normalize({ placed: true, haptics: false });
     return { n, bad: bad.slice(0, 12), badCount: bad.length, worst, unused, asWritten, hapticsDefault: old.haptics === true && old.sound === false && C.fresh().haptics === true && off.haptics === false };
   });
   check('plan builder: ' + out.n + ' dial combinations all valid', out.badCount === 0, out.bad);
@@ -71,12 +69,12 @@ const vib = page => page.evaluate(() => window.__vib.slice());
   check('first open asks the one starting question', await kind(page) === 'placement');
   await shot(page, 'a00-first-open');
   await checkin(page); await run(page, 50);
-  check('Today is the first screen, in the middle of five tabs', !(await page.locator('#tab-today').isHidden()) && await page.locator('#nav [data-tab]').count() === 5 && (await page.locator('#nav [data-tab]').nth(2).getAttribute('data-tab')) === 'today' && (await page.locator('#nav [aria-current="page"]').getAttribute('data-tab')) === 'today');
+  check('Today is the first screen, one of four tabs: Trail, Today, Stats, You', !(await page.locator('#tab-today').isHidden()) && (await page.locator('#nav [data-tab]').evaluateAll(b => b.map(x => x.dataset.tab).join())) === 'trail,today,stats,you' && (await page.locator('#nav [aria-current="page"]').getAttribute('data-tab')) === 'today');
   check('both free dials are on Today with their values', await page.locator('#dialsMain .knob').count() === 2 && await val(page, 'time') === '3 min' && await val(page, 'intensity') === '5 of 11', [await val(page, 'time'), await val(page, 'intensity')]);
   check('each dial shows its value, its name and minus and plus buttons', (await page.locator('.dial[data-dial="time"] .k-num').textContent()) === '3' && (await page.locator('.dial[data-dial="time"] .k-unit').textContent()) === 'min' && (await page.locator('.dial[data-dial="time"] .k-label').textContent()) === 'Time' && await page.locator('.dial[data-dial="time"] .k-step').count() === 2 && (await page.locator('.dial[data-dial="intensity"] .k-unit').textContent()) === 'of 11');
-  check('three Plus dials sit beside them as buttons', await page.locator('#tiles .tile').count() === 3 && await tile(page, 'focus') === 'Smolo’s pick' && await tile(page, 'gear') === 'No equipment' && await tile(page, 'style') === 'Strength', [await tile(page, 'focus'), await tile(page, 'gear'), await tile(page, 'style')]);
-  check('the plan line sits with Start', (await page.locator('.cta #tSum').textContent()) === '5 moves, about 3 min' && (await page.locator('.cta #todayBtn').textContent()) === 'Start workout' && /Rung’s (pick|moves)/.test(await page.locator('#tNote').textContent()), await page.locator('#tSum').textContent());
-  check('progress line names the rung and the section', (await page.locator('#todayEye').textContent()) === 'Rung 1' && (await page.locator('#todaySec').textContent()) === 'Ground floor' && await page.locator('#progBar i').count() === 10 && await page.locator('#progBar i.now').count() === 1);
+  check('three more dials sit beside them as buttons', await page.locator('#tiles .tile').count() === 3 && await tile(page, 'focus') === 'Smolo’s pick' && await tile(page, 'gear') === 'No equipment' && await tile(page, 'style') === 'Strength', [await tile(page, 'focus'), await tile(page, 'gear'), await tile(page, 'style')]);
+  check('the plan line sits with Start', (await page.locator('.cta #tSum').textContent()) === '5 moves, about 3 min' && (await page.locator('.cta #todayBtn').textContent()) === 'Start 3 min' && /Smolo’s (pick|moves)/.test(await page.locator('#tNote').textContent()), await page.locator('#tSum').textContent());
+  check('the progress line names the pebble and the stack', (await page.locator('#todayEye').textContent()) === 'Pebble 1' && (await page.locator('#todaySec').textContent()) === 'Stack 1');
   check('a new climber gets the one-time hint that the knob turns', await page.locator('.dial[data-dial="time"] .k-cap.hint').count() === 1);
   await shot(page, 'a01-today');
   // plus button: from the rest notch (the coach's 3 minutes) to 5
@@ -87,7 +85,7 @@ const vib = page => page.evaluate(() => window.__vib.slice());
   check('one tap is one notch and one short vibration', (await vib(page)).length === v0 + 1 && (await vib(page)).pop() === 12, await vib(page));
   check('plan line follows the time dial: two rounds of the rung’s moves', (await page.locator('#tSum').textContent()) === '2 rounds of 4 moves, 5 min', await page.locator('#tSum').textContent());
   check('turning a dial is remembered as having found the dials', s.seenDials === true);
-  check('the note now offers the way back to Smolo’s pick', /Rung’s moves, in rounds/.test(await page.locator('#tNote').textContent()) && await page.locator('#mixReset').count() === 1);
+  check('the note now offers the way back to Smolo’s pick', /Smolo’s moves, in rounds/.test(await page.locator('#tNote').textContent()) && await page.locator('#mixReset').count() === 1);
   // tap either side of the knob
   await nudge(page, 'time', -1);
   check('tap on the left of a knob: one notch down, back to the coach’s time', (await ls(page)).tune.mins === 0 && await val(page, 'time') === '3 min' && /Smolo’s pick/.test(await page.locator('#tNote').textContent()), [(await ls(page)).tune.mins, await val(page, 'time')]);
@@ -210,33 +208,32 @@ const vib = page => page.evaluate(() => window.__vib.slice());
   check('tap on the feel knob: a bit hard', await val(page, 'feel') === 'A bit hard');
   await page.locator('#session [data-a="feelsave"]').click(); await run(page, 900);
   s = await ls(page);
-  check('a bit hard: intensity one notch down, rung climbed', Math.abs(s.intensity - .9) < 1e-9 && s.rung === 1 && s.sessions === 1 && s.streak === 1, { i: s.intensity, r: s.rung });
-  check('xp follows the clock: ten for each of the 10 planned minutes', s.xp === 100, s.xp);
+  check('a bit hard: intensity one notch down, rung climbed', Math.abs(s.intensity - .9) < 1e-9 && s.pebbles === 1 && s.sessions === 1 && s.streak === 1, { i: s.intensity, r: s.pebbles });
   await shot(page, 'a10-reward');
   await page.locator('#session [data-a="close"]').click(); await run(page, 100);
   check('after a workout you land on Today, the main page', !(await page.locator('#tab-today').isHidden()) && (await page.locator('#nav [aria-current="page"]').getAttribute('data-tab')) === 'today');
-  await page.locator('#nav [data-tab="ladder"]').click(); await run(page, 100);
+  await page.locator('#nav [data-tab="trail"]').click(); await run(page, 100);
   check('the ladder has the rung ticked', await page.locator('.trw.done').count() === 1 && (await page.locator('.trw.now').getAttribute('data-n')) === '2');
   check('ladder rows use the mix label and its minutes', /^All legs, 10 min$/.test(await page.locator('.trw.now .s').textContent()), await page.locator('.trw.now .s').textContent());
-  check('the ladder shows this floor and the next: twenty rungs, a bonus rung at every fifth, nothing that is a test', await page.locator('.landing').count() === 2 && await page.locator('.rung').count() === 20 && await page.locator('.rung.bonus').count() === 4 && await page.locator('.rung.check').count() === 0);
+  check('the Trail lists this stack: ten workouts, one dropped, one next, eight locked', await page.locator('#trailList .trw').count() === 10 && await page.locator('#trailList .trw.locked').count() === 8 && await page.locator('#trailList .pile').count() === 1);
   await shot(page, 'a11-ladder-after');
   // repeat a climbed rung, start the next from the ladder
   await page.locator('.trw.done').click(); await run(page, 50);
-  check('a climbed rung offers a repeat', await kind(page) === 'rung' && /Repeat this rung/.test(await page.locator('#scrim').textContent()));
+  check('a dropped pebble offers a repeat', await kind(page) === 'workout' && /Repeat this workout/.test(await page.locator('#scrim').textContent()));
   await page.keyboard.press('Escape'); await run(page, 400);
   await page.locator('.trw.locked').first().click(); await run(page, 50);
-  check('a locked rung says what to climb first', /Climb rung 2 first/.test(await page.locator('#toast').textContent()));
+  check('a locked pebble says what to drop first', /Drop pebble 2 first/.test(await page.locator('#toast').textContent()));
   await page.locator('#nav [data-tab="today"]').click(); await run(page, 50);
-  check('Today moves on: next rung, dials kept, day done', (await page.locator('#todayEye').textContent()) === 'Rung 2' && await val(page, 'intensity') === '4 of 11' && await val(page, 'time') === '10 min' && await tile(page, 'gear') === 'Dumbbells' && (await page.locator('#todaySub').textContent()) === '' && (await page.locator('#todayBtn').textContent()) === 'Do the next rung', [await page.locator('#todayEye').textContent(), await val(page, 'intensity'), await page.locator('#todayBtn').textContent()]);
+  check('Today moves on: the next pebble, dials kept, day done', (await page.locator('#todayEye').textContent()) === 'Pebble 2' && await val(page, 'intensity') === '4 of 11' && await val(page, 'time') === '10 min' && await tile(page, 'gear') === 'Dumbbells' && (await page.locator('#todaySub').textContent()) === '' && (await page.locator('#todayBtn').textContent()) === 'Drop another pebble', [await page.locator('#todayEye').textContent(), await val(page, 'intensity'), await page.locator('#todayBtn').textContent()]);
   await shot(page, 'a12-today-after');
   await page.locator('#progBtn').click(); await run(page, 50);
-  check('the progress line opens the ladder', !(await page.locator('#tab-ladder').isHidden()));
+  check('the progress line opens the ladder', !(await page.locator('#tab-trail').isHidden()));
   await ctx.close();
 }
 
 // ---------- a stretch session, in the dark theme ----------
 {
-  const st = { v: 1, epoch: 0, updatedAt: 1000, placed: true, intensity: 1, rung: 2, xp: 140, streak: 2, best: 2, saves: 1, lastDone: '2026-12-06', joined: 20792, sessions: 2, seenPlans: true, seenDials: true, tune: { mins: 3, focus: 'legs', gear: 'none', style: 'stretch', seed: 0 } };
+  const st = { v: 1, epoch: 0, updatedAt: 1000, placed: true, intensity: 1, pebbles: 2, streak: 2, best: 2, saves: 1, lastDone: '2026-12-06', joined: 20792, sessions: 2, seenDials: true, tune: { mins: 3, focus: 'legs', gear: 'none', style: 'stretch', seed: 0 } };
   const { ctx, page } = await open(PAGE, { state: st, dark: true });
   check('stretch shows on Today', await tile(page, 'style') === 'Stretch' && await val(page, 'time') === '3 min' && /about 3 min/.test(await page.locator('#tSum').textContent()), await page.locator('#todaySub').textContent());
   check('no knob hint for someone who has used the dials', await page.locator('.k-cap.hint').count() === 0);
@@ -257,44 +254,28 @@ const vib = page => page.evaluate(() => window.__vib.slice());
   check('stretch session ends on the reward screen, no feel question', await page.locator('#session [data-a="close"]').count() === 1);
   check('per-side stretch calls the switch', sawSwitch, unit);
   const s = await ls(page);
-  check('stretch counts for the streak and the rung', s.streak === 3 && s.rung === 3 && s.intensity === 1, { st: s.streak, r: s.rung });
+  check('stretch counts for the streak and the rung', s.streak === 3 && s.pebbles === 3 && s.intensity === 1, { st: s.streak, r: s.pebbles });
   await ctx.close();
 }
 
-// ---------- outside the free season the Plus dials lock ----------
+// ---------- pebble 5, and past the written workouts ----------
 {
-  const st = { v: 1, epoch: 0, updatedAt: 1000, placed: true, intensity: 1, rung: 2, xp: 140, streak: 0, best: 2, saves: 1, lastDone: '2027-03-01', joined: 20792, sessions: 2, seenPlans: true, seenDials: true, tune: { mins: 10, focus: 'legs', gear: 'db', style: 'stretch', seed: 0 } };
-  const { ctx, page } = await open(PAGE, { state: st, time: '2027-03-20T10:00:00' });
-  check('locked: three tiles marked Plus, free dials still work', await page.locator('.tile.locked').count() === 3 && await tile(page, 'gear') === 'Plus' && await val(page, 'time') === '10 min' && !(await page.locator('.dial[data-dial="intensity"]').evaluate(e => e.classList.contains('off'))) && /Tap one to see the plans/.test(await page.locator('#plusCap').textContent()));
-  await page.locator('#mixBtn').click(); await run(page, 100);
-  const rows = await page.locator('#tList li span').allTextContents();
-  check('locked: the plan uses only the free dials', rows.length > 0 && !rows.some(r => /Dumbbell|Goblet|stretch|fold/i.test(r)), rows);
-  await page.keyboard.press('Escape'); await run(page, 400);
-  await shot(page, 'a15-today-locked');
-  await page.locator('.tile[data-open="gear"]').click(); await run(page, 100);
-  check('a locked tile opens the plans', await kind(page) === 'plans');
-  check('plans list the dials', /Three more dials/.test(await page.locator('#scrim').textContent()) && /intensity and time dials/.test(await page.locator('#scrim').textContent()));
-  await ctx.close();
-}
-
-// ---------- a check rung, and the top of the ladder ----------
-{
-  const st = { placed: true, intensity: 1, rung: 4, xp: 300, streak: 0, sessions: 4, seenPlans: true, seenDials: true, tune: { mins: 20, focus: 'legs', gear: 'none', style: 'strength', seed: 0 } };
+  const st = { placed: true, intensity: 1, pebbles: 4, streak: 0, sessions: 4, seenDials: true, tune: { mins: 20, focus: 'legs', gear: 'none', style: 'strength', seed: 0 } };
   const { ctx, page } = await open(PAGE, { state: st });
-  check('rung 5 is a bonus rung: the dials still apply, and the Start button shows double XP', (await page.locator('#todayTitle').textContent()) === 'Bonus rung' && (await page.locator('#tSum').textContent()) === '4 rounds of 7 moves, 20 min' && (await page.locator('#todayBtn').getAttribute('data-xp')) === '+400 XP' && await page.locator('#todayBtn.dbl').count() === 1, [await page.locator('#tSum').textContent(), await page.locator('#todayBtn').getAttribute('data-xp')]);
+  check('pebble 5 is a workout like any other: the dials apply and the button says only what it does', (await page.locator('#tSum').textContent()) === '4 rounds of 7 moves, 20 min' && (await page.locator('#todayBtn').textContent()) === 'Drop today’s pebble' && (await page.locator('#todayBtn').getAttribute('data-xp')) === null, [await page.locator('#tSum').textContent(), await page.locator('#todayBtn').textContent()]);
   await shot(page, 'a16-today-check');
   await ctx.close();
-  const top = await open(PAGE, { state: Object.assign({}, st, { rung: 20 }) });
-  check('the ladder has no top: after rung 20 comes rung 21, on the second floor', (await top.page.locator('#todayEye').textContent()) === 'Rung 21' && (await top.page.locator('#todaySec').textContent()) === 'Second floor' && (await top.page.locator('#todayTitle').textContent()) === 'Leg day' && (await top.page.locator('#todayBtn').textContent()) === 'Start workout' && await top.page.locator('#progBar i.now').count() === 1);
-  await top.page.locator('#nav [data-tab="ladder"]').click(); await run(top.page, 50);
-  check('and the Ladder tab shows the floors around it', await top.page.locator('.trw.done').count() === 20 && await top.page.locator('.rung').count() === 40 && (await top.page.locator('.trw.now').getAttribute('data-n')) === '21');
+  const top = await open(PAGE, { state: Object.assign({}, st, { pebbles: 20 }) });
+  check('the program has no end: after pebble 20 comes pebble 21, in stack 3', (await top.page.locator('#todayEye').textContent()) === 'Pebble 21' && (await top.page.locator('#todaySec').textContent()) === 'Stack 3' && (await top.page.locator('#todayTitle').textContent()) === 'Leg day' && (await top.page.locator('#todayBtn').textContent()) === 'Drop today’s pebble');
+  await top.page.locator('#nav [data-tab="trail"]').click(); await run(top.page, 50);
+  check('and the Trail shows the stack in hand with the two finished ones under it', await top.page.locator('#trailList .trw').count() === 10 && (await top.page.locator('.trw.now').getAttribute('data-n')) === '21' && await top.page.locator('#trailList .tr-row').count() === 2);
   await shot(top.page, 'a17-ladder-top');
   await top.ctx.close();
 }
 
 // ---------- the iPhone twist ticks, with the switch surface forced on (this browser has no switch control, so only the bookkeeping is checked) ----------
 {
-  const st = { placed: true, intensity: 1, rung: 6, xp: 420, streak: 3, best: 5, saves: 1, lastDone: '2026-12-06', sessions: 6, seenPlans: true, seenDials: true };
+  const st = { placed: true, intensity: 1, pebbles: 6, streak: 3, best: 5, saves: 1, lastDone: '2026-12-06', sessions: 6, seenDials: true };
   const off = await open(PAGE, { state: st });
   check('no switch surface where the phone can vibrate on request', await off.page.locator('.hd').count() === 0);
   await off.ctx.close();

@@ -2,11 +2,11 @@
 import { browser, open, run, still, playThrough, ls, check, errors, finish } from './lib6.mjs';
 const URL = 'file:///home/claude/rung-web/dist-artifact/index.html';
 const L = n => ({ push: n, legs: n, core: n, cardio: n });
-const base = { v: 2, placed: true, based: true, rung: 8, xp: 400, sessions: 8, seenPlans: true, seenDials: true, goal: 'strong', char: 'rio', lv: L(1) };
+const base = { v: 2, placed: true, based: true, pebbles: 8, sessions: 8, seenDials: true, goal: 'strong', lv: L(1) };
 try {
   // ---------- rules ----------
   { const { ctx, page } = await open(URL, { kept: true, state: base });
-    const r = await page.evaluate(() => { const C = window.RungCore, mk = o => C.normalize(Object.assign({ v: 2, placed: true, streak: 3, best: 3, saves: 2, lastDone: '2026-12-07', xpByDate: { '2026-12-07': 50 }, goal: 'strong' }, o)), out = {};
+    const r = await page.evaluate(() => { const C = window.SmoloCore, mk = o => C.normalize(Object.assign({ v: 2, placed: true, streak: 3, best: 3, saves: 2, lastDone: '2026-12-07', did: { '2026-12-07': 1 }, goal: 'strong' }, o)), out = {};
       out.plan = [C.planDays(mk({})), C.planDays(mk({ goal: 'habit' })), C.planDays(mk({ days: 5 })), C.planDays(mk({ goal: null })), C.planDays(mk({ days: 9 }))];
       let s = mk({ days: 3 }), e = C.settle(s, '2026-12-10'); out.rest = { e, streak: s.streak, saves: s.saves, rest: s.rest.length, last: s.lastDone };
       s = mk({ days: 6 }); e = C.settle(s, '2026-12-10'); out.save = { e, streak: s.streak, saves: s.saves, rest: s.rest.length };
@@ -14,12 +14,12 @@ try {
       s = mk({ days: 5, lastDone: '2026-12-11' }); e = C.settle(s, '2026-12-16'); out.weeks = { e, streak: s.streak, saves: s.saves };
       s = mk({ days: 7, saves: 0, lastDone: '2026-12-07' }); C.pauseStreak(s, '2026-12-08', 7); e = C.settle(s, '2026-12-15'); out.pause = { e, streak: s.streak, lost: !!s.lost, last: s.lastDone };
       s = mk({ days: 7, saves: 0, lastDone: '2026-12-07' }); C.pauseStreak(s, '2026-12-08', 3); e = C.settle(s, '2026-12-13'); out.pauseOver = { type: e && e.type, streak: s.streak };
-      s = mk({ days: 7, saves: 0, streak: 9, best: 9 }); C.settle(s, '2026-12-10'); const can0 = C.canRepair(s, '2026-12-10'), can1 = C.canRepair(s, '2026-12-11'), can2 = C.canRepair(s, '2026-12-12'); const o5 = C.complete(s, '2026-12-11', 50, 5); out.back = { can0, can1, can2, back: o5.back, streak: s.streak, lost: s.lost, best: s.best };
-      s = mk({ days: 7, saves: 0, streak: 9, best: 9 }); C.settle(s, '2026-12-10'); const o3 = C.complete(s, '2026-12-10', 30, 3); out.short = { back: o3.back, streak: s.streak, still: !!s.lost };
-      s = mk({ days: 3, saves: 2, streak: 0, lastDone: null, xpByDate: {} }); const w = ['2026-12-07', '2026-12-09', '2026-12-11', '2026-12-12'].map(d => { C.settle(s, d); return C.complete(s, d, 50, 5).earnedSave; }); out.perfect = { w, saves: s.saves, streak: s.streak };
-      s = mk({ days: 3, saves: 3, streak: 0, lastDone: null, xpByDate: {} }); ['2026-12-07', '2026-12-08', '2026-12-09'].forEach(d => C.complete(s, d, 50, 5)); out.max = s.saves;
-      s = mk({ xpByDate: { '2026-12-08': 550 }, xp: 550 }); const oc = C.complete(s, '2026-12-08', 100, 10), od = C.complete(s, '2026-12-08', 100, 10); out.cap = { a: oc.xp, ac: oc.capped, b: od.xp, day: s.xpByDate['2026-12-08'], cap: C.XP_DAY_CAP, sessions: s.sessions };
-      s = mk({}); C.pauseStreak(s, '2026-12-08', 7); C.complete(s, '2026-12-09', 50, 5); out.ends = s.pause;
+      s = mk({ days: 7, saves: 0, streak: 9, best: 9 }); C.settle(s, '2026-12-10'); const can0 = C.canRepair(s, '2026-12-10'), can1 = C.canRepair(s, '2026-12-11'), can2 = C.canRepair(s, '2026-12-12'); const o5 = C.complete(s, '2026-12-11', 5); out.back = { can0, can1, can2, back: o5.back, streak: s.streak, lost: s.lost, best: s.best };
+      s = mk({ days: 7, saves: 0, streak: 9, best: 9 }); C.settle(s, '2026-12-10'); const o3 = C.complete(s, '2026-12-10', 3); out.short = { back: o3.back, streak: s.streak, still: !!s.lost };
+      s = mk({ days: 3, saves: 2, streak: 0, lastDone: null, did: {} }); const w = ['2026-12-07', '2026-12-09', '2026-12-11', '2026-12-12'].map(d => { C.settle(s, d); return C.complete(s, d, 5).earnedSave; }); out.perfect = { w, saves: s.saves, streak: s.streak };
+      s = mk({ days: 3, saves: 3, streak: 0, lastDone: null, did: {} }); ['2026-12-07', '2026-12-08', '2026-12-09'].forEach(d => C.complete(s, d, 5)); out.max = s.saves;
+      s = mk({}); const oc = C.complete(s, '2026-12-08', 10), od = C.complete(s, '2026-12-08', 10); out.twice = { a: oc.streakUp, b: od.streakUp, streak: s.streak, day: s.did['2026-12-08'], sessions: s.sessions, xp: 'xp' in oc || 'xp' in s };
+      s = mk({}); C.pauseStreak(s, '2026-12-08', 7); C.complete(s, '2026-12-09', 5); out.ends = s.pause;
       const old = C.normalize({ v: 2, placed: true, streak: 4, saves: 1, lastDone: '2026-12-06', goal: 'habit' }); out.old = { days: old.days, rest: old.rest, pause: old.pause, saves: old.saves, plan: C.planDays(old) }; out.fresh = C.fresh().saves;
       return out; });
     check('the plan is so many workout days a week: 4 for stronger or in shape, 3 for feel better or habit, or the number chosen (2 to 7)', r.plan.join() === '4,3,5,3,4', r.plan);
@@ -32,18 +32,18 @@ try {
     check('the comeback: a 9-day streak that ended comes back whole after a 5-minute workout that day or the next, and not after that', r.back.can0 && r.back.can1 && !r.back.can2 && r.back.back === 9 && r.back.streak === 10 && r.back.lost === null && r.back.best === 10, r.back);
     check('a workout under 5 minutes does not bring it back', r.short.back === 0 && r.short.streak === 1 && r.short.still, r.short);
     check('a perfect week earns a streak save on the day the last planned workout is done, once', r.perfect.w.join() === 'false,false,true,false' && r.perfect.saves === 3 && r.max === 3, [r.perfect, r.max]);
-    check('one day’s XP stops at 600: the workout still counts, the extra is not paid', r.cap.cap === 600 && r.cap.a === 50 && r.cap.ac === true && r.cap.b === 0 && r.cap.day === 600 && r.cap.sessions === 2, r.cap);
+    check('two workouts in one day: both are counted, the streak grows once, and nothing is paid in XP', r.twice.a === true && r.twice.b === false && r.twice.streak === 4 && r.twice.day === 2 && r.twice.sessions === 2 && r.twice.xp === false, r.twice);
     check('a workout ends a pause; a save from before this version opens with its saves and the goal’s plan; a new person starts with two saves', r.ends === null && r.old.days === 0 && r.old.rest.length === 0 && r.old.pause === null && r.old.saves === 1 && r.old.plan === 3 && r.fresh === 2, [r.ends, r.old, r.fresh]);
     await ctx.close(); }
 
   // ---------- screens: rest days kept, the plan, a pause ----------
-  { const { ctx, page } = await open(URL, { kept: true, program: true, dials: false, time: '2026-12-10T19:05:00', state: Object.assign({}, base, { streak: 3, best: 3, saves: 2, lastDone: '2026-12-07', xpByDate: { '2026-12-07': 50 } }) });
+  { const { ctx, page } = await open(URL, { kept: true, program: true, dials: false, time: '2026-12-10T19:05:00', state: Object.assign({}, base, { streak: 3, best: 3, saves: 2, lastDone: '2026-12-07', did: { '2026-12-07': 1 } }) });
     await run(page, 400); const st = await ls(page);
     const top = await page.evaluate(() => ({ n: document.getElementById('streakN').textContent, risk: document.getElementById('chipStreak').classList.contains('risk') }));
     check('back on Thursday after two rest days: the streak reads 5 and is not marked at risk', st.streak === 5 && st.rest.length === 2 && top.n === '5' && top.risk === false, { streak: st.streak, top });
     await page.locator('#chipStreak').click(); await run(page, 900); await still(page, 500);
-    const sw = await page.evaluate(() => { const q = s => document.querySelector('#scrim ' + s); return { line: q('.sw-line').textContent, pips: [...document.querySelectorAll('#scrim .sw-week i')].map(i => i.className || '-').join(' '), days: q('#swDays').textContent, facts: q('.sw-facts').textContent, pause: !!q('[data-a="pause"]'), text: q('.sw').innerText }; });
-    check('the streak sheet says rest is allowed and shows the rest days kept in the week row', /Work out today to make it 6\. Or rest: 1 rest day left this week\./.test(sw.line) && sw.pips === 'on rest rest due - - -' && !/goes out|hours left/.test(sw.text), sw);
+    const sw = await page.evaluate(() => { const q = s => document.querySelector('#scrim ' + s); return { line: q('.sw-line').textContent, pips: [...document.querySelectorAll('#scrim .sw-week span')].map(d => d.querySelector('.wk-rest') ? 'rest' : (d.querySelector('.pb').getAttribute('class').replace('pb pb-', ''))).join(' '), days: q('#swDays').textContent, facts: q('.sw-facts').textContent, pause: !!q('[data-a="pause"]'), text: q('.sw').innerText }; });
+    check('the streak sheet says rest is allowed and shows the week as seven pebbles: Monday’s dropped, two rest days kept, today due', /Work out today to make it 6\. Or rest: 1 rest day left this week\./.test(sw.line) && sw.pips === 'stone rest rest due none none none' && !/goes out|hours left/.test(sw.text), sw);
     check('the plan is in view: 4 workout days a week for this goal, and two saves', sw.days === '4' && /2 streak saves/.test(sw.facts) && sw.pause, sw);
     await page.locator('#scrim .sw-plan [data-d="1"]').click(); await run(page, 100); await page.locator('#scrim .sw-plan [data-d="1"]').click(); await run(page, 100);
     const after = await page.evaluate(() => ({ days: document.getElementById('swDays').textContent, line: document.querySelector('#scrim .sw-line').textContent, open: !document.getElementById('scrim').hidden })); const st2 = await ls(page);
@@ -64,7 +64,7 @@ try {
     await ctx.close(); }
 
   // ---------- the comeback ----------
-  { const { ctx, page } = await open(URL, { kept: true, program: true, dials: false, state: Object.assign({}, base, { days: 7, streak: 6, best: 6, saves: 0, lastDone: '2026-12-04', xpByDate: { '2026-12-04': 50 } }) });
+  { const { ctx, page } = await open(URL, { kept: true, program: true, dials: false, state: Object.assign({}, base, { days: 7, streak: 6, best: 6, saves: 0, lastDone: '2026-12-04', did: { '2026-12-04': 1 } }) });
     await run(page, 600); await still(page, 500);
     let sh = await page.evaluate(() => document.getElementById('scrim').hidden ? null : { kind: document.getElementById('scrim').dataset.kind, text: document.querySelector('#scrim .sheet').innerText.replace(/\n+/g, ' | ') });
     if (!sh) { await page.locator('#nav [data-tab="you"]').click(); await run(page, 400); await page.locator('#you [data-a="repair"]').click(); await run(page, 700); await still(page, 400); sh = await page.evaluate(() => ({ kind: document.getElementById('scrim').dataset.kind, text: document.querySelector('#scrim .sheet').innerText.replace(/\n+/g, ' | ') })); }
