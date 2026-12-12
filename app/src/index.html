@@ -3009,7 +3009,7 @@ function playSfx(P,name,x,n,at){
   else if(name==='allout'){stone(P,t,1900,.5,{room:.1});stone(P,t+.24,2132,.55,{room:.1});stone(P,t+.48,2393,.6,{room:.1});}
   else if(name==='stop'){thud(P,t);}
 }
-const SFX_LOG=[];   /* the last few sounds played, for the tests */
+const SFX_LOG=[],SFX_ASKED=[];   /* the last few sounds played, and every sound asked for even with no sound awake yet, for the tests */
 function primeAudio(){
   if(!S.sound){return;}
   try{
@@ -3035,10 +3035,12 @@ function clackAt(P,t,f,v){
   o.connect(og);og.connect(P.out);o.start(t);o.stop(t+.08);
 }
 function clack(at,step){
+  SFX_ASKED.push('clack');
   if(!S.sound||!SND){return;}
   try{const t=SND.ctx.currentTime+.004+(at||0),k=Math.pow(1.122,step||0);clackAt(SND,t,1900*k,.9);clackAt(SND,t+.07,2500*k,.7);SFX_LOG.push('clack');if(SFX_LOG.length>400){SFX_LOG.shift();}}catch(e){}
 }
 function sfx(name,x,n,at){
+  SFX_ASKED.push(name);
   if(!S.sound||!SND){return;}
   try{playSfx(SND,name,x,n,at);SFX_LOG.push(name);if(SFX_LOG.length>400){SFX_LOG.shift();}}catch(e){}
 }
@@ -3050,7 +3052,7 @@ function renderSfx(name,x,n,secs,mode){
   if(name==='clack'){clackAt(P,.004,1900,.9);clackAt(P,.074,2500,.7);}else{playSfx(P,name,x,n);}
   return c.startRendering().then(function(buf){return buf.getChannelData(0);});
 }
-Object.assign(window.SmoloCore,{renderSfx:renderSfx,sfxLog:function(){return SFX_LOG;},blendPose:blendPose,lerpPose:lerpPose});
+Object.assign(window.SmoloCore,{renderSfx:renderSfx,sfxLog:function(){return SFX_LOG;},sfxAsked:function(){return SFX_ASKED.slice(0,50);},blendPose:blendPose,lerpPose:lerpPose});
 /* A short vibration. Android browsers take the request directly. iPhones have no such call: there, a knob being twisted asks its unseen switch for a tick (see "iPhone ticks"). */
 function haptic(ms){
   if(S.haptics===false){return;}

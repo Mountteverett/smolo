@@ -45,7 +45,18 @@ const LOOPS = /^\.ga-(lift|a|b|beat|day)$|^\.tp i\.next$|c-sweat/;
 const loops = rules.filter(r => /animation:[^;]*infinite/.test(r.body) && !LOOPS.test(r.sel));
 check('nothing loops but the demos, the pip of the move that is coming, and the sweat', loops.length === 0, loops.map(r => r.sel));
 check('the drop clacks as the pebble lands (360 ms), and a stack\'s second clack as the pile settles (620 ms)', /clack\(REDUCED\?0:\.36,0\);if\(full\)\{clack\(REDUCED\?\.2:\.62,-2\);\}/.test(html));
-check('the opening makes no sound: it runs before any tap, and a page has no sound until it is tapped', !/box\.classList\.add\('first'[^;]*\);clack/.test(html) && !/clack\(1\.24/.test(html));
+check('the opening calls no sound in the code (brand system 1.1: no clack(1.04), no clack at all)', !/box\.classList\.add\('first'[^;]*\);clack/.test(html) && !/clack\(1\.(04|24)/.test(html));
+// Brand system 1.1, check 15: nothing plays before the first tap. Every sound asked for is logged, awake or not, so an empty log is real.
+for (const reduced of [false, true]) {
+  const { ctx, page } = await open(URL, { follow: true, intro: true, reduced });
+  await page.waitForTimeout(400); await run(page, 3000); await page.waitForTimeout(1600); await run(page, 3000);
+  const r = await page.evaluate(() => ({ asked: window.SmoloCore.sfxAsked(), played: window.SmoloCore.sfxLog().length, intro: !!document.querySelector('.intro.first'), shown: !document.getElementById('scrim').hidden }));
+  check('a first open' + (reduced ? ' with reduced motion' : '') + ': the opening runs and nothing plays or is asked to play before the first tap', r.asked.length === 0 && r.played === 0 && r.shown, r);
+  await page.locator('#scrim [data-a="next"]').click(); await run(page, 400);
+  await page.locator('#scrim [data-begin="fresh"]').click(); await run(page, 4000);
+  check('and the first sound comes after a tap' + (reduced ? ' (reduced motion)' : ''), (await page.evaluate(() => window.SmoloCore.sfxAsked().length)) > 0);
+  await ctx.close();
+}
 
 // ---------- on screen: sizes, one big thing per screen, no sentence at 13 px ----------
 const L = n => ({ push: n, legs: n, core: n, cardio: n });
