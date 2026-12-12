@@ -23,7 +23,7 @@ window.SMOLO_ENV={POSTHOG_PROJECT_TOKEN:"%POSTHOG_PROJECT_TOKEN%",POSTHOG_HOST:"
 </script>
 <style>
 /*%FONTS%*/
-/* Rung v2. Plan: the settings are the screen. Today shows the next workout with its dials in plain sight, and one hi-vis action per view.
+/* Smolo. Today shows the next workout, and there is one hi-vis action per view.
    Palette: concrete (page), chalk (raised surfaces), asphalt (ink and knobs), graphite (quiet text), hi-vis yellow (the one accent).
    Type: Barlow (500, 600, 700) for words in sentence case, Big Shoulders Display (700, 900) for numerals. Both ship inside this file, cut down to
    the characters the app shows; the numerals carry fixed-width figures (tnum) so a count never shifts. No third family. Fills and space do the grouping, not outlines.
@@ -64,21 +64,16 @@ b,strong{font-weight:700}
   .app{width:420px;height:min(calc(100% - 40px),880px);margin:0;border-radius:36px;box-shadow:0 40px 80px -40px rgba(0,0,0,.5)}
 }
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px 6px}
-/* The mark: a ladder and R, U, N, G, drawn with one stroke width and the same gap between every pair, each in a color of its own */
+/* The wordmark in the top bar */
 .brand{display:flex;align-items:center;flex:none;padding:4px 0}
 .brand svg{display:block;width:96px;height:24px;overflow:visible}
-/* The logo is the ladder mark: R, U, N, G drawn in square cells that touch. Standing (.up) the cells stack into a ladder; lying down they read as the word. Each cell swings on an arc about the top-left corner and stays upright. */
-
-/* Opening. The logo is the first thing on screen: R, U, N and G in one box, their colors running through each other. The box slowly lengthens into the
-   standing ladder. Going from standing to lying always passes back through the box: it closes up, then opens to the right. A tap skips it. */
+/* Opening. The wordmark is the first thing on screen and the app builds in under it. A tap skips it. */
 .intro{position:absolute;inset:0;z-index:60;animation:introsafe .4s 7s both}
 .intro-bg{position:absolute;inset:0;background:var(--bg);transition:opacity .5s ease-out}
 .intro-m{position:absolute;left:calc(50% - 28px);top:calc(50% - 112px);width:224px;height:56px;overflow:visible;transform-origin:0 0;animation:introcell .3s ease-out backwards;transition:transform .8s cubic-bezier(.6,0,.2,1)}
-.intro-m.box{transform:translateY(84px)}
 .intro.go .intro-bg{opacity:0}
 .intro.go .intro-m{transition-duration:.46s}
 @keyframes introcell{from{opacity:0}to{opacity:1}}
-@keyframes introweave{to{stroke-dashoffset:-40}}
 @keyframes introsafe{to{opacity:0;visibility:hidden}}
 @keyframes buildin{from{opacity:0}to{opacity:1}}
 .app.build .chips,.app.build .home>*,.app.build .cta,.app.build .nav,.app.build .sheet>*{animation:buildin .45s ease-out both}
@@ -88,7 +83,6 @@ b,strong{font-weight:700}
 .app.build .home>:nth-child(3),.app.build .sheet>:nth-child(3){animation-delay:.2s}
 .app.build .home>:nth-child(4),.app.build .sheet>:nth-child(4){animation-delay:.25s}
 .app.build .home>:nth-child(5),.app.build .sheet>:nth-child(5){animation-delay:.3s}
-.app.build .home>:nth-child(n+6),.app.build .sheet>:nth-child(n+6){animation-delay:.35s}
 .app.build .cta{animation-delay:.4s}
 .app.build .nav{animation-delay:.45s}
 @media (prefers-reduced-motion:reduce){.intro{display:none}}
@@ -122,11 +116,6 @@ main{flex:1;min-height:0;position:relative}
 .prog{display:block;width:100%;padding:8px 0 2px;text-align:left}
 .prog-txt{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font:600 14px/1.2 var(--body);color:var(--mute)}
 .prog-txt b{font-weight:700;color:var(--ink)}
-.prog-bar{display:flex;gap:3px;margin-top:9px}
-.prog-bar i{flex:1;height:6px;border-radius:3px;background:var(--rail);opacity:.5}
-.prog-bar i.gap{margin-left:5px}
-.prog-bar i.on{background:var(--ink);opacity:1}
-.prog-bar i.now{background:var(--accent);opacity:1;box-shadow:0 0 0 1.5px var(--ink)}
 .t-title{margin-top:16px;font:700 30px/1.1 var(--body);letter-spacing:-.01em;text-wrap:balance}
 .t-sub{margin-top:4px;font:500 15px/1.4 var(--body);color:var(--mute)}
 .t-row{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
@@ -145,21 +134,13 @@ main{flex:1;min-height:0;position:relative}
 .lvstep b{min-width:98px;font:700 15px/1.2 var(--body);text-align:center}
 .lvstep .k-step{width:40px;height:40px}
 .k-step:disabled{opacity:.32}
-.ci-dots{display:flex;gap:5px;margin-bottom:16px}
-.ci-dots i{flex:1;height:5px;border-radius:3px;background:var(--rail);opacity:.5}
-.ci-dots i.on{background:var(--ink);opacity:1}
 .ci-foot{flex:none;display:flex;justify-content:space-between;gap:12px;margin-top:6px}
 .ci-foot .link{min-width:var(--hit);margin-top:-6px;padding-top:16px}
 .ci-foot .link::after{display:none}
 .ci-foot [data-a="back"]{text-align:left}
 .ci-foot [data-a="skip"]{text-align:right}
-/* setup fills the screen: a track with the partner on it, then one question whose answers take all the room */
+/* the questions fill the screen: one at a time, with answers that take all the room */
 .scrim[data-kind="placement"] .sheet{display:flex;flex-direction:column;height:100%;max-height:100%;padding:16px 20px 14px;border-radius:0;overflow:hidden}
-.ci-track{position:relative;flex:none;height:54px}
-.ci-track .ci-dots{position:absolute;left:0;right:0;bottom:0;margin:0}
-.ci-run{position:absolute;bottom:5px;left:0;width:64px;height:48px;margin-left:-32px;pointer-events:none;transition:translate .62s cubic-bezier(.45,0,.25,1)}
-.ci-run.back{transform:scaleX(-1)}
-.ci-run .gnd,.ci-run .c-shadow{display:none}
 .ci-stage{position:relative;flex:1;min-height:0;margin-top:16px}
 .ci-pane{position:absolute;inset:0;display:flex;flex-direction:column;overflow-y:auto}
 .ci-pane.in-r{animation:ciInR .36s var(--ease) both}
@@ -181,8 +162,7 @@ main{flex:1;min-height:0;position:relative}
 .ci-tiles.six{gap:8px}
 .ci-tiles.six .opt.tile{gap:8px;padding:10px}
 .ci-tiles.six .qring{width:min(124px,100%)}
-.ci-tiles.six .opt.tile b{font-size:17px}
-@media (max-height:640px){.ci-tiles.six .qring{width:min(84px,100%)}.ci-tiles.six .opt.tile{gap:4px;padding:6px}.ci-tiles.six .opt.tile b{font-size:15px}}
+@media (max-height:640px){.ci-tiles.six .qring{width:min(84px,100%)}.ci-tiles.six .opt.tile{gap:4px;padding:6px}}
 .qring .crown{stroke:var(--rail);stroke-width:3.4;stroke-linecap:round}
 .qring text{stroke:none;fill:var(--ink)}
 .qring .qtx{font:900 12.5px/1 var(--display)}
@@ -190,9 +170,7 @@ main{flex:1;min-height:0;position:relative}
 .qring .qtu{font:700 5.6px/1 var(--body);fill:var(--mute);letter-spacing:.04em}
 .opt.tile .tpic:has(.qfig){flex:0 1 120px}
 .opt.tile[aria-pressed="true"]{box-shadow:inset 0 0 0 2.5px var(--ink)}
-.gart{width:72px;height:72px;fill:none;stroke:var(--ink);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
-.gart .ga-fill{fill:var(--accent)}
-.ga-lift{animation:galift 1.5s ease-in-out infinite}
+.gart{width:72px;height:72px;fill:none;stroke:var(--ink);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}.ga-lift{animation:galift 1.5s ease-in-out infinite}
 .ga-a{animation:gaa .9s steps(1) infinite}
 .ga-b{animation:gab .9s steps(1) infinite}
 .ga-beat{transform-origin:24px 27px;animation:gabeat 1.3s ease-in-out infinite}
@@ -211,32 +189,18 @@ main{flex:1;min-height:0;position:relative}
 .qdots i{width:var(--d,9px);height:var(--d,9px);border-radius:50%;background:var(--rail);opacity:.45}
 .qdots i.on{background:var(--accent);opacity:1}
 .qring{width:min(112px,100%);height:auto;max-height:100%;fill:none;stroke:var(--rail);stroke-width:5}
-.qring .on{stroke:var(--accent);stroke-linecap:round}
+.qring .on{stroke-linecap:round}
 .tpic .qweek{display:flex;gap:5px;margin:0}
 .qweek i{width:15px;height:44px;border-radius:6px;background:var(--rail);opacity:.45}
 .qweek i.on{background:var(--accent);opacity:1}
 .qfig,.tpic .qfig{display:block;width:100%;height:100%;min-height:0;margin:0}
 .opt.tile .qfig{max-height:150px}
-.ci-pane .chargrid{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr)}
-.ci-pane .charcard{min-height:0;justify-content:flex-end}
-.ci-pane .charcard .cc-fig{flex:1;min-height:0;aspect-ratio:auto}
-.ci-pane .charcard{overflow:hidden}
-.ci-pane .charcard .fig{transform:scale(1.55);pointer-events:none}
 .rows.lvgrid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:10px;margin-top:14px;padding:0;background:none;border-radius:0;box-shadow:none;list-style:none}
 .rows.lvgrid li{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;min-height:0;padding:12px 14px;border-radius:18px;background:var(--surface);box-shadow:none;font:700 16px/1.2 var(--body)}
 .rows.lvgrid li .qfig{flex:0 1 96px}
 .ci-jump{flex:none;display:flex;justify-content:space-between;margin-top:10px;padding:12px 14px;border-radius:14px;background:var(--surface);font:500 15px/1.2 var(--body)}
 .ci-jump b{font-weight:700}
 @media (max-height:640px){.rows.lvgrid li{flex-direction:row;align-items:center;justify-content:space-between;padding:10px 12px}.rows.lvgrid li .qfig{display:none}.ci-jump{margin-top:8px;padding:10px 12px}}
-.chargrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
-.charcard{display:flex;flex-direction:column;align-items:center;padding:8px 4px 10px;border-radius:18px;background:var(--surface);transition:transform .12s var(--ease)}
-.charcard:active{transform:scale(.97)}
-.charcard .cc-fig{display:block;width:100%;aspect-ratio:1/1}
-.charcard .fig{transform:scale(1.3);transform-origin:50% 100%}
-.charcard .gnd{display:none}
-.charcard b{margin-top:4px;font:700 15px/1.2 var(--body)}
-.charcard[aria-pressed="true"]{box-shadow:inset 0 0 0 2.5px var(--ink)}
-.chargrid + .ci-foot{margin-top:12px}
 .ci-head{display:grid;grid-template-columns:minmax(0,1fr) 116px;align-items:center;gap:8px}
 .ci-fig{height:92px}
 @media (max-height:600px){.ci-head{display:block}.ci-fig{display:none}}
@@ -289,7 +253,6 @@ main{flex:1;min-height:0;position:relative}
 .stepper button{transition:transform var(--t-press) var(--ease),background var(--t-press)}
 .knob:active .k-grip{opacity:.62}
 .dial.off{opacity:.38}
-.dial.locked .knob{opacity:.5}
 /* ---- the readout above the finger ----
    A finger on a knob hides the number in its middle. While a knob is held, its stops run on a tape in a capsule above it,
    and the stop it is on sits under the lens. The capsule grows out of the knob and goes back when the finger has gone. */
@@ -325,45 +288,19 @@ main{flex:1;min-height:0;position:relative}
 .tile-l svg{flex:none;width:10px;height:10px}
 .tile-v{font:700 14.5px/1.18 var(--body);text-wrap:balance}
 .tile.off{opacity:.42}
-.tile.locked .tile-v{color:var(--mute)}
-.tc-txt{flex:1 1 0;min-width:0}
-.tc-line{margin-top:6px;font:500 15px/1.35 var(--body);color:var(--mute)}
-.tc-line b{font-weight:700;color:var(--ink)}
-.tc-txt .week{margin-top:14px}
-.tc-txt .aimbar{margin-top:8px}
-.segbar{display:flex;gap:4px;margin-top:8px}
-.segbar i{flex:1;height:6px;border-radius:3px;background:var(--rail)}
-.segbar i.on{background:var(--accent)}
-.segbar{align-items:center}
-.segbar i.bn{height:10px;border-radius:3px}
-.segbar i.gf{flex:none;width:auto;height:auto;background:none;line-height:0}
-.segbar i.gf .gchip{width:16px;height:16px;margin:0;vertical-align:0;box-shadow:0 0 0 1.5px var(--line)}
-.segbar i.gf.on .gchip{box-shadow:0 0 0 1.5px var(--ink)}
-.week i.due{background:none;box-shadow:inset 0 0 0 2px var(--accent)}
-.week i.done{position:relative;height:16px;margin-top:-3px;border-radius:8px;background:var(--go);animation:stamp .5s cubic-bezier(.2,1.6,.4,1) .25s backwards}
-.week i.done::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:4px;margin:-4px 0 0 -4px;border:solid var(--bg);border-width:0 0 2px 2px;transform:rotate(-45deg)}
-.tc-txt .week{align-items:flex-end}
-.tune-row svg{flex:none;width:22px;height:22px;color:var(--mute)}
-.tune-row{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:52px;margin-top:10px;padding:0 18px;border-radius:18px;background:var(--surface);box-shadow:var(--shadow);font:500 15px/1.2 var(--body);color:var(--mute);text-align:left}
-.tune-row b{font-weight:700;color:var(--ink)}
 .dials-cap .tune-hide{display:inline-block;min-height:0;margin:-14px 0 -14px 4px;padding:14px 4px;font:inherit;color:inherit;text-decoration:underline}
 .dials-cap .tune-hide::after{display:none}
-.tune-row[hidden],.tune-hide[hidden]{display:none}
-@media (max-height:600px){.tc-txt .eyebrow{display:none}.tc-txt .tc-line:first-of-type{margin-top:0}.tc-txt .week{margin-top:8px}.tc-txt .aimbar{margin-top:6px}.tune-row{min-height:44px;margin-top:6px}}
+.tune-hide[hidden]{display:none}
 .dials-cap{margin-top:10px;padding-bottom:6px;font:500 13px/1.3 var(--body);color:var(--mute);text-align:center}
-.plan{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 4px}
+.plan{align-items:baseline;justify-content:space-between;gap:12px}
 .plan .link{flex:none;white-space:nowrap}
 .plan-sum{font:600 16px/1.3 var(--body)}
 #todayBtn{position:relative}
 .plan-sum.pop{animation:kpop .2s ease-out;transform-origin:left center}
-.plan-note{min-height:19px;margin:-4px 4px 10px;font:500 13.5px/1.4 var(--body);color:var(--mute)}
+.plan-note{font:500 13.5px/1.4 var(--body);color:var(--mute)}
 .plan-note .link{padding:0;font-size:13.5px;color:inherit}
 .cta{padding:4px 20px 12px;box-shadow:inset 0 1px 0 var(--line)}
-.cta .btn{min-height:60px;font-size:19px}
-.cta-row{display:flex;gap:10px}
-.cta-row .btn.wide{flex:1;width:auto;min-width:0}
-.cta .btn.icon{flex:none;width:60px;padding:0}
-.btn.icon svg{width:26px;height:26px}
+.cta .btn{min-height:60px}
 
 @media (max-width:350px){
   .home{padding-left:14px;padding-right:14px}
@@ -385,8 +322,7 @@ main{flex:1;min-height:0;position:relative}
   .tile{min-height:58px}
   .dials-cap{margin-top:8px}
   .cta .btn{min-height:54px}
-  .cta .btn.icon{width:54px}
-}
+  }
 @media (max-height:640px){
   .top{padding-top:8px}
   .prog{padding-top:4px}
@@ -401,8 +337,7 @@ main{flex:1;min-height:0;position:relative}
   .cta{padding-bottom:8px}
   .plan-note{margin-bottom:6px}
   .cta .btn{min-height:52px}
-  .cta .btn.icon{width:52px}
-  .nav{padding-top:4px;padding-bottom:6px}
+    .nav{padding-top:4px;padding-bottom:6px}
 }
 @media (max-height:590px){
   .dials-cap,.plan-note{display:none}
@@ -412,29 +347,11 @@ main{flex:1;min-height:0;position:relative}
   .k-unit{font-size:13px}
   .tile{min-height:50px}
 }
-/* ---- ladder: the left bar is the Rung mark, repeated from the ground up. It is faint above you and bright as far as you have climbed. ---- */
-.climber .lfig{position:absolute;inset:0}
-.climber .c-shadow{display:none}
-.climber .lhit{position:absolute;left:18px;right:18px;top:0;bottom:0;pointer-events:auto;cursor:pointer}
-.climber .lsay{position:absolute;z-index:3;left:54px;bottom:calc(100% - 16px);width:max-content;max-width:200px;padding:7px 11px;border-radius:14px 14px 14px 4px;background:var(--ink);color:var(--bg);font:700 13px/1.25 var(--body);text-align:left;white-space:normal;pointer-events:none}
+/* ---- trail ---- */
 .here{display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:999px;background:var(--accent);color:var(--on-accent);font:700 14px/1 var(--body);box-shadow:inset 0 -2px 0 rgba(21,23,28,.16);white-space:nowrap}
-.landing{position:relative;margin-top:8px;padding:12px 0 6px}
-.landing::before{content:"";position:absolute;z-index:1;left:-66px;top:19px;width:52px;height:4px;border-radius:2px;background:var(--ink)}
-.landing b{display:block;font:700 15px/1.2 var(--body)}
-.landing span{display:block;margin-top:2px;font:500 13.5px/1.35 var(--body);color:var(--mute)}
-.landing .gflag{display:inline-block;width:14px;height:14px;margin:0 5px -2px 0}
 .gchip{display:inline-block;flex:none;width:16px;height:16px;border-radius:5px;vertical-align:-3px;margin-right:6px}
 .gchip.sv{border-radius:0;fill:var(--accent);stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round}
-.landing.below b{color:var(--mute);font-weight:600}
-.landing.below::before{display:none}
-.summit{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:4px 0 18px 2px}
-.summit i{width:5px;height:5px;border-radius:50%;background:var(--rail)}
-.summit i:nth-child(1){opacity:.35}.summit i:nth-child(2){opacity:.6}
-.summit b{display:block;font:700 15px/1.2 var(--body)}
-.summit p{margin-top:2px;font:500 13.5px/1.4 var(--body);color:var(--mute)}
-.summit .link{padding-left:0}
-
-/* ---- league and you ---- */
+/* ---- you ---- */
 .pad{padding:12px 20px 32px}
 .h1{font:700 28px/1.12 var(--body);letter-spacing:-.01em;text-wrap:balance}
 .eyebrow + .h1{margin-top:4px}
@@ -457,9 +374,7 @@ main{flex:1;min-height:0;position:relative}
 .mood.locked svg{width:14px;height:14px}
 .stq{display:block;width:100%;height:48px;margin:0 0 10px;padding:0 16px;border:0;border-radius:16px;background:var(--surface);box-shadow:var(--shadow),inset 0 0 0 1px var(--line);color:var(--ink);font:500 16px/1 var(--body);-webkit-appearance:none;appearance:none}
 .stq::placeholder{color:var(--mute)}
-#stList small{display:block;margin-top:2px;font:500 13px/1.2 var(--body);color:var(--mute)}
-.stat.pin{box-shadow:inset 0 -4px 0 var(--accent)}
-.pbrow span{display:flex;align-items:center;gap:10px}
+#stList small{display:block;margin-top:2px;font:500 13px/1.2 var(--body);color:var(--mute)}.pbrow span{display:flex;align-items:center;gap:10px}
 div.pbrow{gap:8px;padding-left:6px}
 .pbpin{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px}
 .pbpin .pbstar{fill:none;stroke:var(--mute);stroke-width:1.8;stroke-linejoin:round}
@@ -468,7 +383,6 @@ div.pbrow{gap:8px;padding-left:6px}
 .pbrow .pbn small{display:block;margin-top:2px;font:500 13px/1.2 var(--body);color:var(--mute)}
 .pbrow b.none{font-weight:500;color:var(--mute)}
 .pbrow .none{display:flex;align-items:center;gap:6px}
-.pbrow .none svg{width:15px;height:15px}
 .saves{display:flex;gap:8px;margin-top:10px}
 .saves svg{width:30px;height:30px;fill:none;stroke:var(--rail);stroke-width:2;stroke-linejoin:round}
 .saves svg.on{fill:var(--accent);stroke:var(--ink)}
@@ -477,7 +391,6 @@ div.pbrow{gap:8px;padding-left:6px}
 .rowbtn .sw.on{background:var(--accent)}
 .rowbtn .sw.on i{transform:translateX(16px);background:var(--on-accent)}
 .pbstar{flex:none;fill:none;stroke:var(--rail);stroke-width:2;stroke-linejoin:round}
-.pbrow[aria-pressed="true"] .pbstar{fill:var(--accent);stroke:var(--ink);stroke-width:1.6}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:340px}
 .cal em{padding-bottom:2px;font:600 13px/1 var(--body);font-style:normal;text-align:center;color:var(--mute)}
 .cal i{height:26px;border-radius:8px;background:var(--sunk)}
@@ -501,11 +414,8 @@ div.pbrow{gap:8px;padding-left:6px}
 .nav svg{width:22px;height:22px}
 .nav button[aria-current="page"]{color:var(--ink)}
 .nav button[aria-current="page"] .ico{background:var(--sunk)}
-/* Today is home: in the middle, and a diamond like the test marks on the ladder */
-.nav button.home .ico{width:38px;height:38px;margin:-8px 0 0;border-radius:12px;background:var(--surface);box-shadow:0 0 0 4px var(--bg),inset 0 0 0 2px var(--accent);color:var(--ink);transform:rotate(45deg)}
-.nav button.home .ico svg{width:22px;height:22px;transform:rotate(-45deg)}
-.nav button.home[aria-current="page"] .ico{background:var(--accent);color:var(--on-accent);box-shadow:0 0 0 4px var(--bg)}
-
+/* Today is home: in the middle */
+.nav button.home .ico svg{width:22px;height:22px}
 /* ---- session ---- */
 .session{--hole:var(--bg);position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--bg);animation:rise .26s var(--ease)}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}}
@@ -522,7 +432,6 @@ div.pbrow{gap:8px;padding-left:6px}
 .segs i.rs{margin-left:5px}
 .segs.many i.rs{margin-left:4px}
 .pips{display:flex;gap:6px;margin-top:12px}
-.pips + .dose{margin-top:22px}
 .pips i{flex:0 1 34px;height:8px;border-radius:4px;background:var(--rail);opacity:.55}
 .pips i.on{background:var(--ink);opacity:1}
 .pips i.next{background:var(--accent);opacity:1;box-shadow:0 0 0 1.5px var(--ink)}
@@ -538,8 +447,8 @@ div.pbrow{gap:8px;padding-left:6px}
 .tp i{flex:none;width:7px;height:7px;border-radius:4px;background:rgba(255,255,255,.3)}
 .tp i.on{background:var(--on-knob)}
 .tp i.cur{width:26px;overflow:hidden}
-.tp i.cur u{display:block;min-width:7px;width:0;height:100%;border-radius:4px;background:var(--accent);text-decoration:none}
-.tp i.next{background:none;box-shadow:inset 0 0 0 1.5px var(--accent);animation:pipWait 1.1s ease-in-out infinite alternate}
+.tp i.cur u{display:block;min-width:7px;width:0;height:100%;border-radius:4px;text-decoration:none}
+.tp i.next{background:none;animation:pipWait 1.1s ease-in-out infinite alternate}
 .tp.many{gap:3px}
 .tp.many i{width:5px;height:5px}
 .tp.many i.cur{width:18px}
@@ -554,43 +463,18 @@ div.pbrow{gap:8px;padding-left:6px}
 .s-name{margin-top:4px;font:700 clamp(30px,8.8vw,38px)/1.08 var(--body);letter-spacing:-.01em;text-wrap:balance}
 .s-name span{font-weight:600;color:var(--mute)}
 .stage{flex:1 1 0;min-height:120px;margin:0 0 14px}
-.stage.short{flex:0 0 170px}
 .fig{display:block;width:100%;height:100%;overflow:visible;color:var(--ink)}
 .fig line{stroke:currentColor;stroke-width:3.3;stroke-linecap:round}
 .fig .c-skin,.fig .c-head .c-hd{fill:var(--c-skin)}
-.fig .c-top,.fig .c-topf{fill:var(--c-top)}
+.fig .c-top{fill:var(--c-top)}
 .fig .c-bot{fill:var(--c-bot)}
 .fig .c-shoe{fill:var(--c-shoe)}
 .fig .c-sole{fill:#F4F5F2}
 .fig .c-neck{fill:color-mix(in srgb,var(--c-skin) 86%,#3A2218)}
-.fig .c-far .c-skin{fill:color-mix(in srgb,var(--c-skin) 80%,#2A1A14)}
-.fig .c-far .c-top{fill:color-mix(in srgb,var(--c-top) 78%,#10131A)}
-.fig .c-far .c-bot{fill:color-mix(in srgb,var(--c-bot) 76%,#10131A)}
-.fig .c-far .c-shoe{fill:color-mix(in srgb,var(--c-shoe) 80%,#10131A)}
-.fig .c-far .c-sole{fill:#C9CBC6}
+.fig .c-far .c-skin{fill:color-mix(in srgb,var(--c-skin) 80%,#2A1A14)}.fig .c-far .c-sole{fill:#C9CBC6}
 .fig .c-shadow{fill:rgba(21,23,28,.14)}
 .fig .c-hair{fill:var(--c-hair)}
-.fig .c-cap{fill:var(--c-cap,var(--c-top))}
-.fig .c-brim{fill:color-mix(in srgb,var(--c-cap,var(--c-top)) 78%,#10131A)}
-.fig .c-ear{fill:color-mix(in srgb,var(--c-skin) 84%,#4A2A1C)}
-.fig .c-brow{fill:none;stroke:color-mix(in srgb,var(--c-hair) 65%,#1B1D22);stroke-width:.4;stroke-linecap:round}
-.fig .c-nose{fill:none;stroke:color-mix(in srgb,var(--c-skin) 68%,#4A2A1C);stroke-width:.42;stroke-linecap:round}
-.fig .c-eye{fill:#1B1D22}
-.fig .c-visor{fill:#18202E}
-.fig .c-ant{fill:none;stroke:var(--c-hair);stroke-width:.7;stroke-linecap:round}
-.fig .c-antb{fill:var(--c-shoe)}
-.fig .c-vent{fill:none;stroke:var(--c-hair);stroke-width:.45;stroke-linecap:round}
-.fig .c-bot .c-eye,.fig .c-bot .c-mouth-t{fill:#7DF3FF}
-.fig .c-bot .c-squint,.fig .c-bot .c-glad,.fig .c-bot .c-mouth,.fig .c-bot .c-mouth-g{stroke:#7DF3FF}
-.fig .c-squint,.fig .c-glad{display:none;fill:none;stroke:#1B1D22;stroke-width:.46;stroke-linecap:round}
-.fig .c-mouth,.fig .c-mouth-g{fill:none;stroke:#7A3B34;stroke-width:.5;stroke-linecap:round}
-.fig .c-mouth-g,.fig .c-mouth-t{display:none}
-.fig .c-mouth-t{fill:#5E2A26}
-.fig[data-mood="2"] .c-eye,.fig[data-mood="glad"] .c-eye{display:none}
-.fig[data-mood="2"] .c-squint,.fig[data-mood="glad"] .c-glad{display:inline}
-.fig[data-mood="2"] .c-mouth,.fig[data-mood="glad"] .c-mouth{display:none}
-.fig[data-mood="2"] .c-mouth-t,.fig[data-mood="glad"] .c-mouth-g{display:inline}
-.fig .c-sweat path{fill:#4FA3F7;opacity:0}
+.fig .c-sweat path{opacity:0}
 .fig[data-mood="1"] .c-sweat .d1,.fig[data-mood="2"] .c-sweat path{opacity:1;animation:sweat 1.5s ease-in infinite}
 .fig[data-mood="2"] .c-sweat .d2{animation-delay:.5s}
 .fig[data-mood="2"] .c-sweat .d3{animation-delay:1s}
@@ -604,7 +488,6 @@ div.pbrow{gap:8px;padding-left:6px}
 .fig line.bar{stroke-width:2.2}
 .fig line.bar.end{stroke-width:4.6;stroke-linecap:butt}
 .dose{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px}
-.eyebrow + .dose{margin-top:14px}
 .s-name + .dose{margin-top:10px}
 .dose b{font:900 clamp(76px,23vw,108px)/.84 var(--display);font-variant-numeric:tabular-nums;text-transform:uppercase}
 .dose span{font:600 18px/1.1 var(--body);color:var(--mute)}
@@ -613,8 +496,8 @@ div.pbrow{gap:8px;padding-left:6px}
 .resttake{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .rt-word{width:100%}
 .rt-wd{display:block;width:100%;height:auto;overflow:visible}
-.rt-wd .rtc{transform:translateX(calc(var(--k)*24px));transition:transform .5s cubic-bezier(.2,.9,.25,1)}
-.rt-wd.box .rtc{transform:translateX(36px);transition:none}
+.rt-wd .rtc{transition:transform .5s cubic-bezier(.2,.9,.25,1)}
+.rt-wd.box .rtc{transition:none}
 .rt-wd path{stroke-linecap:butt;stroke-linejoin:miter}
 .resttake .dose{justify-content:center;margin-top:22px}
 .resttake .dose b{font-size:clamp(88px,27vw,128px)}
@@ -625,7 +508,6 @@ div.pbrow{gap:8px;padding-left:6px}
 .mchips{display:flex;flex-wrap:wrap;gap:8px}
 .mchip{min-height:44px;padding:0 16px;border-radius:999px;background:var(--surface);box-shadow:var(--shadow);font:600 15px/1 var(--body)}
 .mchip[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-.sheet .mchips + .btn{margin-top:20px}
 .mlink{display:block;margin:10px auto 0;color:var(--mute)}
 .s-actions .btn + .btn{margin-top:8px}
 .s-card{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:0 26px;background:var(--bg);pointer-events:none;opacity:0;transition:opacity .28s ease}
@@ -642,15 +524,9 @@ div.pbrow{gap:8px;padding-left:6px}
 .tchip2[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .plan{position:relative}
 #modeBack{position:absolute;right:2px;top:6px;font-size:13.5px}
-.pgrows{margin-top:14px}
-.pgrows li{display:flex;justify-content:space-between;align-items:baseline;gap:14px}
-.pgrows li b{text-align:right}
-.pgnote{margin-top:12px;font:500 14px/1.4 var(--body);color:var(--mute)}
 .rt-praise{margin-bottom:16px;font:700 clamp(28px,8.4vw,38px)/1.08 var(--body)}
 .rt-next{display:none}
 .resttake .pips + .rt-note{margin-top:6px}
-@keyframes rtnext{from{opacity:0;transform:translateY(10px)}}
-@media (prefers-reduced-motion:reduce){.rt-next{animation:none}}
 @media (max-height:640px){.rt-praise{margin-bottom:8px}}
 .huepg{display:block;margin:12px auto 0}
 .hue.look i{box-shadow:inset 0 0 0 1.5px rgba(21,23,28,.18),inset 0 8px 10px -6px rgba(255,255,255,.7)}
@@ -678,8 +554,6 @@ div.pbrow{gap:8px;padding-left:6px}
 .session.paused .stage{opacity:.4}
 .feelhead{flex:none}
 .feelface{float:right;width:60px;height:60px;margin:0 0 4px 10px;border-radius:50%;overflow:hidden;background:var(--surface)}
-.feelface .fig{width:100%;height:100%}
-@media (max-width:340px),(max-height:600px){.feelface{display:none}}
 @media (max-height:600px){.trail{margin-top:-5px}.trail + .s-name{margin-top:4px}.sides{margin-top:4px}.sides b{padding:3px 9px;font-size:13px}.sides + .dose{margin-top:6px}.s-body.counting:has(.sides) .trail,.s-body.running:has(.sides) .trail{display:none}}
 @media (max-height:600px){.s-body.running .cue{display:none}.pace{margin-bottom:4px}.pace .btn{min-height:40px}}
 .stepper{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 6px}
@@ -689,56 +563,27 @@ div.pbrow{gap:8px;padding-left:6px}
 .week{display:flex;gap:6px;margin-top:8px}
 .week span{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;font:600 13px/1 var(--body);color:var(--mute)}
 .week i{width:100%;height:10px;border-radius:5px;background:var(--sunk)}
-.week i.on{background:var(--ink)}
-.week i.today{background:var(--accent);box-shadow:0 0 0 1.5px var(--ink);animation:stamp .45s cubic-bezier(.2,1.6,.4,1) backwards}
 @keyframes stamp{from{transform:scale(1.35)}}
-.streakline{margin-top:14px;font:600 17px/1.2 var(--body)}
 .aimof{color:var(--mute)}
 .aimbar{height:6px;margin-top:8px;border-radius:3px;background:var(--rail);overflow:hidden}
 .aimbar i{display:block;height:100%;border-radius:3px;background:var(--accent)}
-.aims{margin-top:16px;padding:14px 12px 12px;border-radius:22px;background:var(--surface);box-shadow:0 0 0 2px var(--accent);animation:rise .4s var(--ease) .15s backwards}
-.aims-h{padding:0 4px;font:700 17px/1.2 var(--body)}
-.aims .pills{margin:10px 0 0}
-.aims .mood{background:var(--sunk);font-weight:700;font-size:16px}
-.aims .mood.rec{background:var(--accent);color:var(--on-accent)}
-.aimbar i{transform-origin:left;animation:grow .7s var(--ease) backwards}
+.aims{margin-top:16px;border-radius:22px;animation:rise .4s var(--ease) .15s backwards}.aims .pills{margin:10px 0 0}
+.aims .mood{background:var(--sunk);font-weight:700;font-size:16px}.aimbar i{transform-origin:left;animation:grow .7s var(--ease) backwards}
 @keyframes grow{from{transform:scaleX(0)}}
-.gift{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 14px;border-radius:20px;background:var(--surface);box-shadow:0 0 0 2px var(--accent);animation:rise .4s var(--ease) .1s backwards}
+.gift{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 14px;border-radius:20px;background:var(--surface);animation:rise .4s var(--ease) .1s backwards}
 .gift .gsw{flex:none;width:40px;height:40px;border-radius:12px}
-.gift .gsv{flex:none;width:40px;height:40px;fill:var(--accent);stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
+.gift .gsv{flex:none;width:40px;height:40px;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
 .gift div{flex:1;min-width:0}
 .gift b{display:block;font:700 16px/1.2 var(--body)}
 .gift span{display:block;margin-top:2px;font:500 13.5px/1.3 var(--body);color:var(--mute)}
-.btn.mini{min-height:38px;padding:0 16px;border-radius:999px;background:var(--accent);color:var(--on-accent);font:700 14px/1 var(--body);white-space:nowrap}
+.btn.mini{min-height:38px;padding:0 16px;border-radius:999px;font:700 14px/1 var(--body);white-space:nowrap}
 .btn.mini:disabled{background:var(--sunk);color:var(--mute)}
 .rstats{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:12px;font:500 14px/1.3 var(--body);color:var(--mute);animation:rise .5s var(--ease) .7s backwards}
 .rstats b{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
-.dose .streakline{margin:0;font:inherit}
-.did{font:500 16px/1.45 var(--body);max-width:40ch}
-.did b{font-weight:700}
-.rewtop{display:flex;align-items:flex-end;gap:8px;margin-bottom:10px}
-.rewtop>div:first-child{flex:1 1 0;min-width:0}
-.rewtop .stage.short{flex:0 0 132px;height:132px;min-height:0;margin:0}
 .aims .mood{min-height:50px}
 .lvp{display:inline-flex;gap:5px;vertical-align:middle}
 .lvp i{width:10px;height:10px;border-radius:50%;background:var(--rail);opacity:.6}
 .lvp i.on{background:var(--ink);opacity:1}
-.ci-road{display:flex;align-items:center;gap:5px;margin-top:16px;font:600 14px/1 var(--body);color:var(--mute)}
-.ci-road i{flex:none;width:22px;height:6px;border-radius:3px;background:var(--rail)}
-.ci-road .gchip{width:18px;height:18px;margin:0 8px 0 4px}
-.ci-road i.tst{width:11px;height:11px;border-radius:2px;margin:0 8px 0 4px;background:var(--accent);box-shadow:0 0 0 1.5px var(--ink);transform:rotate(45deg)}
-.ci-pick{margin-top:14px;font:500 15px/1.3 var(--body);color:var(--mute)}
-.ci-pick b{font-weight:700;color:var(--ink)}
-.ci-strip{display:flex;gap:3px;margin-top:12px}
-.ci-strip i{flex:1;height:8px;border-radius:2px;background:var(--rail);opacity:.5;transition:background .2s,opacity .2s,transform .2s var(--ease)}
-.ci-strip i.on{background:var(--accent);opacity:1;transform:scaleY(1.5)}
-.ci-strip + .ci-lede{margin-top:8px}
-.ci-hello{display:flex;align-items:center;gap:12px}
-.ci-hello .lmark{flex:none;width:14px;height:56px}
-@media (max-height:600px){.ci-hello .lmark{display:none}}
-@media (max-height:600px){.ci-lede{font-size:14px}.ci-strip{display:none}.ci-pick{margin-top:2px;font-size:14px}.ci-pick + .chargrid{margin-top:8px;gap:6px}.ci-pick + .chargrid .charcard{padding:2px 4px 6px}}
-.streakline b{margin-right:4px;font:900 34px/1 var(--display)}
-.burst{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .dials.feel{margin-top:auto}
 .dials.feel .knob{width:min(214px,56vw)}
 .dials.feel .k-read.word .k-num{font-size:18px}
@@ -808,11 +653,9 @@ a.opt{color:inherit;text-decoration:none}
 .mvbtn i svg{width:9px;height:9px;transform:rotate(-90deg)}
 .mvbtn span{flex:1;min-width:0}
 .mvstage{height:176px;max-width:280px;margin:2px auto 10px}
-.mvcard .dose{margin-top:10px}
 .ask{margin-top:16px;font:700 15px/1.3 var(--body)}
 .choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .choice{flex:1 1 auto;min-height:46px;padding:6px 14px;border-radius:999px;background:var(--sunk);color:var(--ink);font:600 15px/1.1 var(--body)}
-.choice[aria-pressed="true"],.sheet .btn[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .copybox,.field{display:block;width:100%;margin-top:12px;padding:12px 14px;border:0;border-radius:14px;background:var(--surface);color:var(--ink);font:500 16px/1.4 var(--body);box-shadow:inset 0 0 0 1.5px var(--line)}
 .copybox{resize:none}
 .field{min-height:52px}
@@ -831,9 +674,7 @@ button.chip:active{transform:scale(.96)}
 .scrim.panel .sheet::before{display:none}
 .scrim.panel .sheet .h1{font-size:22px}
 .scrim.panel .sheet .eyebrow{display:none}
-@keyframes panelin{from{opacity:0}}
-.nwo[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--ink)}
-.weekbtn{display:block;width:100%;margin-top:10px;padding:4px 2px 2px;border-radius:12px}
+@keyframes panelin{from{opacity:0}}.weekbtn{display:block;width:100%;margin-top:10px;padding:4px 2px 2px;border-radius:12px}
 .weekbtn .week{margin-top:0;align-items:flex-end}
 .plan{display:block;padding:8px 4px 0}
 .plan-k{display:block;font:600 13px/1.2 var(--body);color:var(--mute)}
@@ -850,10 +691,6 @@ button.chip:active{transform:scale(.96)}
 /* tabs v2: the dials open over the tile and the week, in the same box, so nothing on the page moves */
 #todayScroll>.home{position:relative}
 #tab-today .console{position:absolute;left:20px;right:20px;z-index:3;margin:0;border:3px solid var(--rail);border-radius:26px;overflow-y:auto;overscroll-behavior:contain}
-.prog-bar{align-items:center}
-.prog-bar i.gf{height:10px;border-radius:5px;opacity:1;background:transparent;box-shadow:inset 0 0 0 2px var(--gc)}
-.prog-bar i.gf.on{background:var(--gc)}
-.prog-bar i.gf.now{background:var(--accent);box-shadow:0 0 0 2px var(--gc)}
 @media (max-height:640px){.weekbtn{margin-top:6px}.nw-opts{margin:8px 0}.nwo{min-height:50px;padding:7px 10px}.plan{padding-top:6px}}
 /* the streak world */
 .scrim[data-kind="streak"] .sheet{display:flex;flex-direction:column;height:100%;max-height:100%;padding:16px 20px 14px;border-radius:0;overflow:hidden}
@@ -895,11 +732,7 @@ button.chip:active{transform:scale(.96)}
 .sw-facts{margin-top:16px;font:500 13.5px/1.4 var(--body);color:var(--mute);text-wrap:balance}
 .sw .btn{width:100%;max-width:340px;margin-top:18px}
 @media (max-height:640px){.sw-hero{height:120px}.sw-week{margin-top:12px}.sw-goal{margin-top:12px}.sw-facts{margin-top:10px}.sw .btn{margin-top:12px}}
-/* what XP means */
 
-@keyframes xwfill{0%{stroke-dasharray:0 100}55%,100%{stroke-dasharray:var(--f) 100}}
-@keyframes xwpop{0%,60%,100%{transform:rotate(0) scale(1)}75%{transform:rotate(0) scale(1.14)}}
-@keyframes xwbar{from{transform:scaleY(.05)}}
 @media (prefers-reduced-motion:reduce){.sw-flame .fl,.sw-flame .sp,.sw-flame .ember,.sw-bar i{animation:none}}
 /* ---- favorites (0.20.0) ---- */
 .favs{display:grid;gap:10px}
@@ -957,7 +790,6 @@ button.chip:active{transform:scale(.96)}
 .brand,.chip,.link,.tchip,.lvchip,.weekbtn,.btn.mini,.k-step,.pbpin{position:relative}
 .brand::after,.chip::after,.link::after,.tchip::after,.lvchip::after,.weekbtn::after,.btn.mini::after,.k-step::after,.pbpin::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,var(--hit));height:max(100%,var(--hit));transform:translate(-50%,-50%)}
 /* ---- the kept-plan streak (0.23.0) ---- */
-.week i.rest{background:var(--rail)}
 .sw-plan{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:340px;margin-top:14px;padding:4px 4px 4px 16px;border-radius:18px;background:var(--surface);font:600 15px/1.2 var(--body);text-align:left}
 .sw-plan .lvstep b{min-width:30px;font:900 21px/1 var(--display)}
 .sw .sw-pause{margin-top:2px;font-size:14px;color:var(--mute)}
@@ -1026,21 +858,17 @@ button.chip:active{transform:scale(.96)}
 /* setup and the first-open question are not pulled away, so they show no grab bar */
 .scrim[data-kind="placement"] .sheet::before,.scrim[data-kind="welcome"] .sheet::before{display:none}
 /* ---- the all-out set. It is rare and it ends when the person says so. The back plane says ALL OUT; under the count a ground line carries
-   stone pebbles (the usual set, the best, Smolo's mark), each solid once passed; the only yellow is the button that ends it. ---- */
-.sides b.mx{background:var(--accent-bg,var(--accent));color:var(--on-accent)}
-.dose.mx span{color:var(--ink);font-weight:700}
-.marks{position:relative;flex:none;margin-top:14px;padding-bottom:24px}
-.marks .meter{height:10px;margin-top:0;border-radius:5px;overflow:hidden}
-.marks .meter i{border-radius:5px;background:var(--accent);box-shadow:inset 0 0 0 1.5px var(--ink)}
-.mrk{position:absolute;left:var(--at);top:-4px;display:flex;flex-direction:column;align-items:center;width:0;pointer-events:none}
+   stone pebbles (the usual set, the best, Smolo's mark), each solid once passed; the only yellow is the button that ends it. ---- */.dose.mx span{color:var(--ink);font-weight:700}
+.marks{position:relative;flex:none;padding-bottom:24px}
+.marks .meter{margin-top:0}.mrk{position:absolute;left:var(--at);display:flex;flex-direction:column;align-items:center;width:0;pointer-events:none}
 .mrk::before{content:"";flex:none;width:3px;height:18px;border-radius:2px;background:var(--mute)}
-.mrk b{margin-top:5px;font:700 14px/1 var(--body);font-variant-numeric:tabular-nums;color:var(--mute)}
+.mrk b{font:700 14px/1 var(--body);font-variant-numeric:tabular-nums;color:var(--mute)}
 .mrk.on::before{background:var(--ink)}
 .mrk.on b{color:var(--ink);animation:stamp .3s var(--ease)}
 .mrk.hid b{visibility:hidden}
 .sides + .dose.mx{margin-top:16px}   /* clear of the block the number stands on once a best falls */
 @media (prefers-reduced-motion:reduce){.mrk.on b{animation:none}}
-/* a short phone keeps the rungs and gives up their numbers: the words beside the count still name the one to beat */
+/* a short phone keeps the marks and gives up their numbers: the words beside the count still name the one to beat */
 @media (max-height:600px){.marks{margin-top:8px;padding-bottom:8px}.mrk b{display:none}.sides + .dose.mx{margin-top:12px}.dose.mx b{font-size:72px}}
 /* 0.25.4: once a move is going its words leave the screen, at any height: a glance takes in the figure, the name and the number */
 .s-body.running .cue{display:none}
@@ -1050,18 +878,13 @@ button.chip:active{transform:scale(.96)}
 .peb{display:block;overflow:visible}
 .pb-b{fill:none;stroke:var(--ink);stroke-width:3}
 .pb-today .pb-b{fill:var(--accent)}
-.pb-ink .pb-b{fill:var(--ink)}
 .pb-stone .pb-b{fill:var(--surface)}
 .pb-slot .pb-b{stroke:var(--rail);stroke-width:1.5;stroke-dasharray:2.6 2.6}
 .pb-e{fill:var(--ink);stroke:none}
-.pb-ink .pb-e{fill:var(--pb-hole,var(--bg))}
-.wm-l{stroke:var(--ink)}
-.brand svg.wm{width:99px;height:18px}
-.intro-m.wm{left:calc(50% - 99px);top:calc(50% - 18px);width:198px;height:36px;transform:none;transition:opacity .3s ease-out}
+.wm-l{stroke:var(--ink)}.intro-m.wm{transform:none;transition:opacity .3s ease-out}
 .intro.go .intro-m.wm{opacity:0}
 .rt-wd .rtc{transform:translateX(calc(var(--k)*27px))}
 .rt-wd.box .rtc{transform:translateX(40.5px)}
-.ci-hello .lmark{width:56px;height:56px}
 .nav button.home .ico{width:56px;height:30px;margin:0;border-radius:999px;background:none;box-shadow:none;color:inherit;transform:none}
 .nav button.home .ico svg{transform:none}
 .nav button.home[aria-current="page"] .ico{background:var(--sunk);color:var(--ink);box-shadow:none}
@@ -1071,7 +894,7 @@ button.chip:active{transform:scale(.96)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fig-fill:var(--ink);--fig-line:var(--bg)}}
 :root[data-theme="dark"]{--fig-fill:var(--ink);--fig-line:var(--bg)}
 .fig .co{fill:var(--fig-line);stroke:var(--fig-line);stroke-width:1.24px;stroke-linejoin:round;stroke-linecap:round}
-.fig .c-neck,.fig .c-ear,.fig .c-far .c-skin{fill:var(--c-skin)}
+.fig .c-neck,.fig .c-far .c-skin{fill:var(--c-skin)}
 .fig .c-far .c-top{fill:var(--c-top)}
 .fig .c-far .c-bot{fill:var(--c-bot)}
 .fig .c-far .c-shoe{fill:var(--c-shoe)}
@@ -1081,36 +904,27 @@ button.chip:active{transform:scale(.96)}
 .fit-fig{height:min(34vh,240px);margin-top:12px}
 .say{margin-left:34px}
 .say::before{content:"";position:absolute;left:-30px;bottom:-2px;width:24px;height:24px;background:var(--ink);-webkit-mask:var(--peb-mask) center/contain no-repeat;mask:var(--peb-mask) center/contain no-repeat}
-:root{--peb-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M0 13.27A5.5 5.5 0 0 1 4.57 7.85L17.57 5.62A5.5 5.5 0 0 1 24 11.04V20A4 4 0 0 1 20 24H4A4 4 0 0 1 0 20ZM10.1 14a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0ZM16.1 13a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0Z'/%3E%3C/svg%3E")}
-
 /* ---- 0.26.0: the pile, Today, the reward, the Trail ---- */
 .bignum{position:absolute;right:-.03em;bottom:0;z-index:0;font:900 220px/.74 var(--display);font-size:min(132cqh,calc(124cqw/var(--d,1)));letter-spacing:-.02em;color:var(--rail);pointer-events:none;user-select:none}
 .pile{display:block;width:100%;height:100%;overflow:visible}
 .pilehost{position:relative;z-index:1;aspect-ratio:108/105}
 .pl-gnd{stroke:var(--rail);stroke-width:1.5;stroke-linecap:round}
 .pl.now .pb-slot .pb-b{stroke:var(--ink);stroke-width:1.8}
-.pl-flag{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
 .pb-solid .pb-b{fill:var(--ink)}
 .pb-due .pb-b{stroke-width:2.4;stroke-dasharray:3 3}
 .pb-none .pb-b{stroke:var(--rail);stroke-width:2.4}
-.pb-mark .pb-b{fill:var(--bg)}
 .pl-bob,.pl-smolo .pb-e,.pl.land .pb{transform-box:fill-box;transform-origin:50% 100%}
 .pl-smolo .pb-e{transform-origin:50% 50%;animation:plblink 3.4s infinite}
-@keyframes plblink{0%,94%,100%{transform:none}97%{transform:scaleY(.12)}}
-.pl-bob{transform:rotate(-6deg)}
-.pilebox{position:relative;flex:1 1 150px;min-height:150px;max-height:min(300px,78vw);margin-top:6px;container-type:size}
-.pilebox[hidden]{display:none}
+@keyframes plblink{0%,94%,100%{transform:none}97%{transform:scaleY(.12)}}.pilebox{position:relative;flex:1 1 150px;min-height:150px;max-height:min(300px,78vw);margin-top:6px;container-type:size}
 .pilebox .pilehost{position:absolute;left:0;bottom:0;height:calc(100% - 26px)}
 .pilebox .prog{position:relative;z-index:2;width:auto;padding:4px 0}
 .pilebox .prog-txt{justify-content:flex-start;gap:8px;font-size:13px}
 .smolo{position:absolute;z-index:2;width:22.22%;height:22.86%;border-radius:12px}
 .smolo::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,var(--hit));height:max(100%,var(--hit));transform:translate(-50%,-50%)}
-.smolo:active{scale:1}
-.pilehost:has(.smolo:active) .pl-bob{transform:rotate(-6deg) scale(1.08,.86)}
-.week .wk-p{display:block;width:22px;height:22px;overflow:visible}
+.smolo:active{scale:1}.week .wk-p{display:block;width:22px;height:22px;overflow:visible}
 .week .wk-rest{display:block;width:6px;height:6px;margin:8px 0;border-radius:50%;background:var(--rail)}
 .week span.td{color:var(--ink);font-weight:700}
-#tab-today .t-row{margin-top:10px;align-items:center}
+#tab-today .t-row{align-items:center}
 #tab-today .t-title{margin-top:0;font:700 16px/1.25 var(--body);letter-spacing:0}
 #tab-today[data-adj="0"] .plan-k{display:none}
 #tab-today[data-adj="0"] .plan{padding-top:6px}
@@ -1128,7 +942,6 @@ button.chip:active{transform:scale(.96)}
 .rw-pile.full.skip .pile{transform:scale(.42)}
 .rw-line{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:14px;font:500 13px/1.3 var(--body);color:var(--mute)}
 .rw-line>b{font:700 16px/1.25 var(--body);color:var(--ink)}
-.rw-line span b{font-weight:600}
 .rw-streak{margin-top:12px;font:500 13px/1.3 var(--body);color:var(--mute)}
 .rw-streak b{font:700 16px/1.25 var(--body);color:var(--ink)}
 .aims .mood.rec{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
@@ -1157,7 +970,6 @@ button.chip:active{transform:scale(.96)}
 @media (prefers-reduced-motion:reduce){.pl-smolo .pb-e,.pl.land .pb,.rw-pile.full .pile{animation:none}.rw-pile.full .pile{transform:scale(.42)}}
 
 /* 0.26.0, after the first look at slice C */
-                      /* the button says one thing; XP is counted on the reward */
 .trail-list{position:relative;min-height:100%;padding:8px 20px 24px}
 #tab-today .cta{box-shadow:none;padding-top:0}
 #tab-today[data-adj="0"] .plan{padding:0 0 0}
@@ -1174,7 +986,6 @@ button.chip:active{transform:scale(.96)}
 
 /* ---- 0.26.0: setup ---- */
 .pg-strip{flex:none}
-.pg-strip[hidden]{display:none}
 .pg-t{font:500 13px/1.3 var(--body);color:var(--mute)}
 .pg-chips{display:flex;flex-wrap:wrap;gap:6px;min-height:32px;margin-top:6px}
 .pg-chip{display:inline-flex;align-items:center;height:32px;min-width:48px;padding:0 11px;border-radius:999px;font:600 13px/1 var(--body);color:transparent;box-shadow:inset 0 0 0 1.5px var(--rail);white-space:nowrap}
@@ -1196,13 +1007,12 @@ button.chip:active{transform:scale(.96)}
 .ci-pane .sub{font-size:13px}
 .ci-pane .opt.tile b{font-size:16px}
 .pr{flex:1;min-height:0;display:flex;flex-direction:column}
-.pr-top .wm{width:132px;height:24px;overflow:visible}
+.pr-top .wm{overflow:visible}
 .pr-top p{margin-top:8px;font:500 13px/1.3 var(--body);color:var(--mute)}
 .pr-mid{position:relative;flex:1;min-height:120px;container-type:size}
-.pr-smolo{position:absolute;left:4%;bottom:0;z-index:1;width:36%;height:auto;aspect-ratio:1;--pb-hole:var(--bg)}
+.pr-smolo{position:absolute;left:4%;bottom:0;z-index:1;width:36%;height:auto;aspect-ratio:1}
 .pr-gnd{position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:var(--rail)}
 .pr-line{margin-top:18px;font:700 16px/1.3 var(--body)}
-.pr-sub{margin:4px 0 18px;font:500 13px/1.4 var(--body);color:var(--mute)}
 .pg-pile{position:relative;flex:1 1 0;min-height:120px;margin-top:10px;container-type:size}
 .pg-pile .pilehost{position:absolute;left:0;bottom:0;height:min(100%,96cqw)}
 .pg-k{margin-top:14px;font:500 13px/1.3 var(--body);color:var(--mute)}
@@ -1235,9 +1045,7 @@ button.chip:active{transform:scale(.96)}
 .mrk::before{display:none}
 .mrk-p{flex:none;width:22px;height:22px;overflow:visible}
 .mrk .pb-b{fill:var(--bg)}
-.mrk .pb-mark .pb-e{fill:var(--ink)}
 .mrk.on .pb-b{fill:var(--ink)}
-.mrk.on .pb-mark .pb-e{fill:var(--bg)}
 .mrk b{margin-top:8px;font-size:13px}
 /* ---- 0.26.0: yellow means one thing, this is yours to do now. It stays on a screen's main button and on today's pebble.
    Every other mark that was yellow is ink. ---- */
@@ -1246,7 +1054,7 @@ button.chip:active{transform:scale(.96)}
 .chip.flame.lit svg,.k-tick.on,.gchip.sv,.pbpin[aria-pressed="true"] .pbstar,.saves svg.on,.pbrow[aria-pressed="true"] .pbstar{fill:var(--ink)}
 .k-fill,.k-ptr{stroke:var(--ink)}
 .chip.risk,.lvchip.unset,.tchip,.fv-list li.on::before,.here{background:var(--ink);color:var(--bg)}
-.hud-i.rest::after,.hud-tip,.segbar i.on,.rowbtn .sw.on,.cal i.on.today,.segs i.cur,.pips i.next,.aimbar i,.ci-road i.tst,.ci-strip i.on,.mood.match::after,.sw-bar i,.meter i,.s-body.last .meter i{background:var(--ink);box-shadow:none}
+.hud-i.rest::after,.hud-tip,.rowbtn .sw.on,.cal i.on.today,.segs i.cur,.pips i.next,.aimbar i,.mood.match::after,.sw-bar i,.meter i,.s-body.last .meter i{background:var(--ink);box-shadow:none}
 .tp i.cur u{background:var(--bg)}
 .tp i.next{box-shadow:inset 0 0 0 1.5px var(--bg)}
 .stat.pin{box-shadow:inset 0 -4px 0 var(--ink)}
@@ -1265,9 +1073,7 @@ button.chip:active{transform:scale(.96)}
 .pr-top .wm{width:165px;height:24px}
 .pl-bob{transform:none}                                             /* today's pebble keeps its eyes level */
 .pilehost:has(.smolo:active) .pl-bob{transform:scale(1.09,.84)}
-.mrk[data-k="top"] .mrk-p{transform-origin:50% 92%;transition:transform .2s var(--ease)}
-.mrk[data-k="top"].on .mrk-p{transform:rotate(-9deg)}
-:root{--peb-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M0 14.82A8 8 0 0 1 6.65 6.94L18.74 4.86A4.5 4.5 0 0 1 24 9.3V20A4 4 0 0 1 20 24H5A5 5 0 0 1 0 19ZM9.2 13.3A2.1 2.1 0 1 0 13.4 13.3A2.1 2.1 0 1 0 9.2 13.3ZM15.2 13.3A2.1 2.1 0 1 0 19.4 13.3A2.1 2.1 0 1 0 15.2 13.3Z'/%3E%3C/svg%3E")}
+.mrk[data-k="top"] .mrk-p{transform-origin:50% 92%;transition:transform .2s var(--ease)}:root{--peb-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M0 14.82A8 8 0 0 1 6.65 6.94L18.74 4.86A4.5 4.5 0 0 1 24 9.3V20A4 4 0 0 1 20 24H5A5 5 0 0 1 0 19ZM9.2 13.3A2.1 2.1 0 1 0 13.4 13.3A2.1 2.1 0 1 0 9.2 13.3ZM15.2 13.3A2.1 2.1 0 1 0 19.4 13.3A2.1 2.1 0 1 0 15.2 13.3Z'/%3E%3C/svg%3E")}
 .intro.first .wm-l{stroke-dasharray:100;animation:wmdraw .3s var(--ease) .06s backwards}
 .intro.first .wm-l:nth-of-type(2){animation-delay:.16s}
 .intro.first .wm-l:nth-of-type(3){animation-delay:.26s}
@@ -1293,7 +1099,7 @@ button.chip:active{transform:scale(.96)}
 /* ---- 0.26.0: one huge thing, everything else 16 or 13 px. The sizes the new suite found between them, brought onto the two. ---- */
 .h1,.h2,.sheet .h1,.btn,.link,.sub,#modeBtn,.chip b,.tchip2,.aims-h,.plan-sum.big{font-size:16px}
 .h1,.h2{line-height:1.3;letter-spacing:0}
-.lvchip,#tNote,#mixReset,#sCount,#saveLine,.sides b,.effort b,.rmax span,.fine,.pgnote,.eyebrow,.chip span,.mrk b,.rowbtn b,.stat span,.plan-note{font-size:13px}
+.lvchip,#tNote,#mixReset,#sCount,#saveLine,.sides b,.effort b,.rmax span,.fine,.eyebrow,.chip span,.mrk b,.rowbtn b,.stat span,.plan-note{font-size:13px}
 .tn.just{animation:none}
 .rstats span,.rstats b,.rowbtn .btn,.fav-t i{font-size:13px}
 .glead,.nwo b,.pace .btn,#paceTxt,.fav-t b{font-size:16px}
@@ -1466,7 +1272,7 @@ const MOVES={
   cobra:{name:'Cobra',fig:'cobra',kind:'time',unit:'second hold',cue:'Face down, hands under your shoulders. Press your chest up with your hips on the floor and your shoulders away from your ears.'},
   downdog:{name:'Downward dog',fig:'downdog',kind:'time',unit:'second hold',cue:'Hands and feet on the floor, hips high. Press your chest toward your thighs and your heels toward the floor.'}
 };
-/* What the dials draw from. grp is the job a move does, gear is the equipment it needs, base is its starting amount, and min and max are the rungs climbed between which it is offered.
+/* What the dials draw from. grp is the job a move does, gear is the equipment it needs, base is its starting amount, and min and max are the pebbles dropped between which it is offered.
    g says where a weight is drawn on the figure: at the wrists, or at the shoulder (@s) or hip (@h). */
 /* Moves that only favorite workouts use. load is what is in the hands, shown as a pill; g is the gear the figure carries. */
 Object.assign(MOVES,{
@@ -1507,7 +1313,7 @@ const MIX={
 /* Stretches, with the parts of the body each one reaches. */
 const STRETCH={fold:['lower','spine'],quadst:['lower'],calfst:['lower'],hipfl:['lower'],kneehug:['lower','spine'],seatfold:['lower'],deepsquat:['lower'],
   chestopen:['upper'],sidebend:['upper','spine'],crossarm:['upper'],child:['spine','upper'],catcow:['spine'],cobra:['spine'],downdog:['upper','lower']};
-/* The five dials. Intensity and time are in Basic. Body part, equipment and style are Plus dials. */
+/* The five dials. Intensity and time are on Today. Body part, equipment and style open in sheets. */
 const LEVELS=[.6,.7,.8,.9,1,1.1,1.2,1.3,1.4,1.5,1.6];
 const TIMES=[3,5,10,15,20,30];
 const FOCI=[['auto',BRAND+'’s pick'],['full','Full body'],['upper','Upper body'],['legs','All legs'],['quads','Front legs'],['glutes','Back legs'],['core','Core'],['back','Back'],['chest','Chest'],['shoulders','Shoulders'],['arms','Arms'],['abs','Abs'],['push','Push'],['pull','Pull']];
@@ -1532,34 +1338,34 @@ const TEMPLATES={
 };
 const ZONES={full:['lower','spine','upper'],upper:['upper','spine'],legs:['lower'],core:['spine','lower'],back:['spine','upper'],chest:['upper','spine'],shoulders:['upper'],arms:['upper'],push:['upper','spine'],pull:['spine','upper'],quads:['lower'],glutes:['lower','spine'],abs:['spine','lower']};
 const WRITTEN=[
-  {t:'First shapes',f:'Full body',m:[['march',30],['squat',8],['incline',6],['bridge',10],['plank',15]]},
-  {t:'Hips and balance',f:'Hips and core',m:[['jacks',20],['bridge',12],['birddog',8],['squat',10],['wallsit',15]]},
-  {t:'Push day one',f:'Push',m:[['march',30],['incline',8],['deadbug',8],['incline',6],['plank',20]]},
-  {t:'Legs awake',f:'Legs',m:[['jacks',30],['squat',12],['lunge',8],['bridge',12],['wallsit',20]]},
-  {t:'Bonus pebble',f:'Full body',m:[['jacks',30],['squat',10],['incline',8],['bridge',12],['plank',20]]},
-  {t:'Lower the bench',tt:['Off your knees','Hands closer','Feet up'],f:'Push',m:[['march',30],['incline',10],['superman',8],['kneepush',5],['plank',20]]},
-  {t:'Knees down',tt:['Full reps','Narrow reps','Feet up, more'],f:'Push',m:[['jacks',30],['kneepush',6],['deadbug',10],['incline',8],['plank',25]]},
-  {t:'Pull day',f:'Pull',m:[['march',30],['superman',10],['birddog',10],['bridge',12],['superman',8]]},
-  {t:'First full reps',tt:['First narrow reps','First feet-up reps','First pike reps'],f:'Push',m:[['jacks',30],['pushup',3],['kneepush',6],['superman',10],['plank',30]]},
-  {t:'Last pebble of the stack',f:'Full body',m:[['march',30],['kneepush',8],['squat',14],['deadbug',10],['plank',30]]},
-  {t:'Sit deep',f:'Legs',m:[['march',30],['squat',15],['lunge',10],['bridge',15],['wallsit',25]]},
-  {t:'One leg at a time',f:'Legs',m:[['jacks',30],['lunge',12],['squat',15],['birddog',10],['wallsit',30]]},
-  {t:'Legs under load',f:'Legs',m:[['climbers',20],['squat',18],['bridge',15],['lunge',12],['plank',30]]},
-  {t:'Twenty squats',f:'Legs',m:[['jacks',40],['squat',20],['lunge',14],['superman',10],['wallsit',35]]},
-  {t:'Bonus pebble',f:'Full body',m:[['climbers',20],['squat',18],['kneepush',8],['bridge',15],['wallsit',30]]},
-  {t:'Brace',f:'Core',m:[['march',30],['deadbug',12],['plank',30],['birddog',12],['superman',12]]},
-  {t:'Long lines',f:'Core',m:[['climbers',20],['plank',35],['deadbug',14],['bridge',15],['plank',25]]},
-  {t:'Moving plank',f:'Core',m:[['jacks',40],['climbers',25],['birddog',14],['plank',40],['superman',12]]},
-  {t:'Everything together',f:'Full body',m:[['climbers',30],['pushup',5],['deadbug',16],['plank',45],['squat',15]]},
-  {t:'Last pebble of the stack',f:'Full body',m:[['jacks',40],['pushup',5],['lunge',14],['plank',45],['squat',18]]}
+  {f:'Full body',m:[['march',30],['squat',8],['incline',6],['bridge',10],['plank',15]]},
+  {f:'Hips and core',m:[['jacks',20],['bridge',12],['birddog',8],['squat',10],['wallsit',15]]},
+  {f:'Push',m:[['march',30],['incline',8],['deadbug',8],['incline',6],['plank',20]]},
+  {f:'Legs',m:[['jacks',30],['squat',12],['lunge',8],['bridge',12],['wallsit',20]]},
+  {f:'Full body',m:[['jacks',30],['squat',10],['incline',8],['bridge',12],['plank',20]]},
+  {f:'Push',m:[['march',30],['incline',10],['superman',8],['kneepush',5],['plank',20]]},
+  {f:'Push',m:[['jacks',30],['kneepush',6],['deadbug',10],['incline',8],['plank',25]]},
+  {f:'Pull',m:[['march',30],['superman',10],['birddog',10],['bridge',12],['superman',8]]},
+  {f:'Push',m:[['jacks',30],['pushup',3],['kneepush',6],['superman',10],['plank',30]]},
+  {f:'Full body',m:[['march',30],['kneepush',8],['squat',14],['deadbug',10],['plank',30]]},
+  {f:'Legs',m:[['march',30],['squat',15],['lunge',10],['bridge',15],['wallsit',25]]},
+  {f:'Legs',m:[['jacks',30],['lunge',12],['squat',15],['birddog',10],['wallsit',30]]},
+  {f:'Legs',m:[['climbers',20],['squat',18],['bridge',15],['lunge',12],['plank',30]]},
+  {f:'Legs',m:[['jacks',40],['squat',20],['lunge',14],['superman',10],['wallsit',35]]},
+  {f:'Full body',m:[['climbers',20],['squat',18],['kneepush',8],['bridge',15],['wallsit',30]]},
+  {f:'Core',m:[['march',30],['deadbug',12],['plank',30],['birddog',12],['superman',12]]},
+  {f:'Core',m:[['climbers',20],['plank',35],['deadbug',14],['bridge',15],['plank',25]]},
+  {f:'Core',m:[['jacks',40],['climbers',25],['birddog',14],['plank',40],['superman',12]]},
+  {f:'Full body',m:[['climbers',30],['pushup',5],['deadbug',16],['plank',45],['squat',15]]},
+  {f:'Full body',m:[['jacks',40],['pushup',5],['lunge',14],['plank',45],['squat',18]]}
 ];
-/* The ladder has no top (0.16.0). A rung is one workout, counted for life. The first twenty are written out above; after them every floor of ten
-   takes the harder ones in turn. Every fifth rung is a bonus rung (double XP) and every tenth is the last of its floor. */
+/* The trail has no end. A pebble is one workout, counted for life. The first twenty are written out above; after them every stack of ten
+   takes the harder ones in turn. Every tenth is the last of its stack. */
 const LAP=[18,8,13,17,14,7,12,16,6,19];
 function workoutAt(n){n=Math.max(1,Math.floor(n)||1);return n<=WRITTEN.length?WRITTEN[n-1]:WRITTEN[LAP[(n-WRITTEN.length-1)%LAP.length]];}
 function stackOf(n){return Math.floor((Math.max(1,n)-1)/10);}
 function stackName(k){return 'Stack '+(k+1);}
-/* The four tests. They used to be rungs; now they are challenges in Stats, taken whenever the climber likes. */
+/* The four tests, taken from Stats whenever the person likes. */
 const CHECKS=[{move:'kneepush',kind:'reps',key:'kneepush',noun:'knee push-ups'},{move:'pushup',kind:'reps',key:'pushup',noun:'push-ups'},{move:'wallsit',kind:'hold',key:'wallsit',noun:'wall sit'},{move:'plank',kind:'hold',key:'plank',noun:'plank'}];
 function testWorkout(key){for(let i=0;i<CHECKS.length;i++){if(CHECKS[i].key===key){return {t:PB_KEYS[i][1],f:'Check',m:[['march',30]],check:CHECKS[i]};}}return null;}
 /* One-sided moves. each: every rep on one side, then the other. alt: sides switch rep by rep. sides: a hold on one side, then the other.
@@ -1574,17 +1380,15 @@ for(const k in TIPS){if(MOVES[k]){MOVES[k].tip=TIPS[k];}}
 
 (function(){const part={lunge:'leg',deadbug:'side',birddog:'side',taps:'arm',sgbridge:'leg',bulgarian:'leg',dblunge:'leg',dbbug:'side',quadst:'leg',calfst:'leg',hipfl:'side',sidebend:'side',crossarm:'arm'};for(const k in part){MOVES[k].side=part[k];}})();
 function sideNoun(mv){return mv.side||'side';}
-/* What the climber is here for: id, the choice, a line under it, and the words that finish "You came here to ...". */
-/* Why someone is here: id, name, what it means, how the partner says it, and the kind of workout it makes. The kind is one of the first
+/* What the person is here for: id, the choice, a line under it, and the words that finish "You came here to ...". */
+/* Why someone is here: id, name, what it means, how the figure says it, and the kind of workout it makes. The kind is one of the first
    four ids, which is all the engine knows (rest, effort and the usual days a week). Since 0.25.2 more than one can be chosen (S.goals, in
-   the order picked): the first one leads, so its kind is S.goal; the rest are what the partner brings up, turn by turn, and the usual
+   the order picked): the first one leads, so its kind is S.goal; the rest are what the figure brings up, turn by turn, and the usual
    days a week follow the gentlest of them. */
 const GOALS=[['strong','Get stronger','More push-ups, a longer plank','get stronger','strong'],['lean','Get in shape','Move more, most days','get in shape','lean'],
   ['feel','Feel better','More energy, less stiffness','feel better','feel'],['habit','Build a habit','A few minutes, every day','build a habit','habit'],
   ['weight','Lose weight','Keep moving, short rests','lose weight','lean'],['stress','Stress less','A clear head after a hard day','stress less','feel'],
   ['health','Stay healthy','For the long run','stay healthy','feel'],['back','Get back into it','Start again, gently','get back into it','habit']];
-/* The ladder mark: the strokes of R, U, N, G, stacked, make a ladder. 24 wide, a rung every 12, one stroke width, all right angles. The only
-   gray is the rungs that sit inside a letter; nothing gray reaches past the letters (Everett, 23:53). It stands on the welcome screen and at the opening, repeats as the rails of the Ladder tab, and lies down as the wordmark in the top bar: the same letters, still touching. */
 /* Smolo, the pebble (0.26.0): pebble 2 of the brand sheet, as drawn. One 24-unit cell, the lettering's own line, a flat base.
    kind: today (yellow fill, ink line: the one to tap), ink (solid, eyes knocked out: Smolo everywhere else), stone (a pebble that has
    dropped: surface fill, no eyes), slot (an empty place in the pile). Smolo is never white inside an outline. */
@@ -1597,14 +1401,14 @@ function pebIn(kind,small){
 }
 /* The pile. A stack is ten slots in rows of 4, 3, 2 and 1, filled from the bottom row, left to right; the tenth crowns it.
    n is how many have dropped. o.today is the slot waiting for today's pebble (Smolo, yellow, hangs over it unless o.smolo is false),
-   o.test marks a slot whose workout holds a test, o.land is the one that just landed. */
+   o.land is the one that just landed. */
 const PILE_AT=(function(){const out=[];[4,3,2,1].forEach(function(n,r){for(let i=0;i<n;i++){out.push([r*13+i*26,51-r*17]);}});return out;})();
 function pileMarkup(n,o){
   o=o||{};
-  const today=o.today==null?-1:o.today,test=o.test==null?-1:o.test,land=o.land==null?-1:o.land;let h='';
+  const today=o.today==null?-1:o.today,land=o.land==null?-1:o.land;let h='';
   for(let k=0;k<10;k++){
     const p=PILE_AT[k];
-    h+='<g class="pl'+(k===today?' now':'')+(k===land?' land':'')+'" transform="translate('+p[0]+' '+p[1]+')">'+pebIn(k<n?'stone':'slot')+(o.gifts&&o.gifts.indexOf(k)>-1&&k>=n&&k!==test?'<circle class="pl-gift" cx="12" cy="15" r="2.6"/>':'')+(k===test&&k>=n?'<path class="pl-flag" d="M10 17.5V8h6.6l-1.9 2.3 1.9 2.3H10"/>':'')+'</g>';
+    h+='<g class="pl'+(k===today?' now':'')+(k===land?' land':'')+'" transform="translate('+p[0]+' '+p[1]+')">'+pebIn(k<n?'stone':'slot')+(o.gifts&&o.gifts.indexOf(k)>-1&&k>=n?'<circle class="pl-gift" cx="12" cy="15" r="2.6"/>':'')+'</g>';
   }
   return '<svg class="pile'+(o.cls?' '+o.cls:'')+'" viewBox="-3 -27 108 105" aria-hidden="true"><line class="pl-gnd" x1="-3" y1="76.5" x2="105" y2="76.5"/>'+h+
     (today>-1&&o.smolo!==false?'<g class="pl-smolo" transform="translate('+(PILE_AT[today][0]+1.5)+' '+(PILE_AT[today][1]-22)+')"><g class="pl-bob">'+pebIn('today')+'</g></g>':'')+'</svg>';
@@ -1647,14 +1451,14 @@ const HUES=[['yellow','Yellow','#FFD60A'],['red','Red','#FF5A4D'],['pink','Pink'
   ['spectrum','Spectrum','#9B6DFF','linear-gradient(90deg,#FF4F9A,#9B6DFF 36%,#2BE36A 68%,#FFD60A)'],
   ['platinum','Platinum','#E7E5E0','linear-gradient(135deg,#FFFFFF 0%,#D6D3CB 28%,#F7F5F0 48%,#B9B5AB 70%,#ECEAE4 100%)'],
   ['aurora','Aurora','#3FE0C5','linear-gradient(120deg,#3B9DFF,#3FE0C5 42%,#B6F36B 74%,#FFD60A)']];
-const BASE_HUES=6;   /* the first page of colors; the rest are the summit looks, opened at rungs 100, 150, 200 and 300 */
+const BASE_HUES=6;   /* the first page of colors; the rest are the later looks, opened at pebbles 100, 150, 200 and 300 */
 function hueOf(id){for(let i=0;i<HUES.length;i++){if(HUES[i][0]===id){return HUES[i];}}return null;}
-/* Outfits: a kit every partner can wear. 'team' takes the app's own color. */
+/* Outfits: a kit the figure can wear. 'team' takes the app's own color. */
 const FITS=[['own','Plain',null],['ember','Ember',{top:'#FF7A2F',bot:'#F4F5F2',shoe:'#FF7A2F'}],['team','Team',{top:'accent',bot:'#3A404B',shoe:'accent'}],['mint','Mint',{top:'#6FDDB2',bot:'#F4F5F2',shoe:'#2D4A44'}],
-  ['royal','Royal',{top:'#6A6AF0',bot:'#FFD60A',shoe:'#F4F5F2'}],['gold','Gold',{top:'#E5B000',bot:'#FFF3C4',shoe:'#E5B000'}]];   /* light shorts or matching shoes, so an outfit never looks like a partner's own kit */
+  ['royal','Royal',{top:'#6A6AF0',bot:'#FFD60A',shoe:'#F4F5F2'}],['gold','Gold',{top:'#E5B000',bot:'#FFF3C4',shoe:'#E5B000'}]];   /* light shorts or matching shoes, so an outfit never looks like the figure's own kit */
 function fitOf(id){for(let i=0;i<FITS.length;i++){if(FITS[i][0]===id){return FITS[i];}}return null;}
-/* What climbing gives: a color at the first bonus rung, then something at the top of every floor, colors and outfits in turn while they last.
-   After that each floor gives a streak save. The rung it opens at is the only record: nothing is stored, so it cannot be lost or bought. */
+/* What the trail gives: a color at pebble 5, then something at the top of every stack, colors and outfits in turn while they last.
+   After that each stack gives a streak save. The pebble it opens at is the only record: nothing is stored, so it cannot be lost or bought. */
 const GIFTS={5:['hue','red'],10:['fit','ember'],20:['hue','pink'],30:['fit','team'],40:['hue','violet'],50:['fit','mint'],60:['hue','blue'],70:['fit','royal'],80:['hue','green'],90:['fit','gold'],100:['hue','chrome'],150:['hue','spectrum'],200:['hue','platinum'],300:['hue','aurora']};
 function giftAt(n){return GIFTS[n]||(n>0&&n%10===0?['save','']:null);}
 function giftPebble(kind,id){for(const k in GIFTS){if(GIFTS[k][0]===kind&&GIFTS[k][1]===id){return +k;}}return 0;}
@@ -1662,10 +1466,10 @@ function giftName(g){return g[0]==='hue'?hueOf(g[1])[1]:(g[0]==='fit'?fitOf(g[1]
 function giftPhrase(g){return g[0]==='hue'?hueOf(g[1])[1]:(g[0]==='fit'?'the '+fitOf(g[1])[1]+' outfit':'a streak save');}
 function nextGift(n){for(let k=n;k<n+11;k++){const g=giftAt(k);if(g){return [k,g];}}return null;}
 function applyHue(){const h=hueOf(S.hue)||HUES[0];document.documentElement.style.setProperty('--accent',h[2]);if(h[3]){document.documentElement.style.setProperty('--accent-bg',h[3]);}else{document.documentElement.style.removeProperty('--accent-bg');}document.documentElement.dataset.hue=h[0];}
-/* Streak lengths a climber can say they are going for. */
+/* Streak lengths a person can say they are going for. */
 const AIMS=[3,7,14,30,50,100,200,300,400];
 function goalOf(id){for(let i=0;i<GOALS.length;i++){if(GOALS[i][0]===id){return GOALS[i];}}return null;}
-/* Things the partner says during a workout. Short on purpose: they are read at a glance, mid-move. Since 0.25.4 each one is a mark
+/* Things the figure says during a workout. Short on purpose: they are read at a glance, mid-move. Since 0.25.4 each one is a mark
    (halfway, last move, last round), a recovery cue at rest, or the person's own reason, and a mark has one wording, so it is recognized
    and not read. Cheers that any app could say ("Nice work", "Every round counts") are gone. */
 const CHEER={half:['Halfway.'],last:['Last one.'],ten:['10 seconds.'],rest:['Breathe.','Shake it out.','Slow your breath.'],lastmove:['Last move.'],
@@ -1675,7 +1479,7 @@ const ENDS=[0,30,60,120,180,300];
 const END_BLOCKS={30:[30],60:[30,30],120:[40,40,40],180:[60,60,60],300:[60,60,60,60,60]};
 const WARM_MORE=['catcow','jacks','deepsquat','march','downdog'];
 function endText(secs){return !secs?'None':(secs<60?secs+' sec':(secs/60)+' min');}
-/* Levels. Each of four areas has a level from 0 to 3. Level 0 is the ladder as written; at levels 1 to 3 a harder move stands in the same slot,
+/* Levels. Each of four areas has a level from 0 to 3. Level 0 is the program as written; at levels 1 to 3 a harder move stands in the same slot,
    with a factor on the written amount. A check-in on first open sets the levels, checks raise them, and so does "too easy" at the top of the dial. */
 const AREAS=[['push','Push'],['legs','Legs'],['core','Core'],['cardio','Cardio']];
 const LV_NAMES=['Starter','Beginner','Intermediate','Advanced'];
@@ -2265,7 +2069,7 @@ function normalize(o){
   if(o.tune&&typeof o.tune==='object'){
     const tn=o.tune;
     if(TIMES.indexOf(Number(tn.mins))>-1){b.tune.mins=Number(tn.mins);}
-    if(!(Number(o.v)>=2)&&b.tune.mins===5){b.tune.mins=0;}   /* before version 2 the time dial rested on 5, which meant the coach's pick */
+    if(!(Number(o.v)>=2)&&b.tune.mins===5){b.tune.mins=0;}   /* before version 2 the time dial rested on 5, which meant the program's pick */
     if(FOCI.some(f=>f[0]===tn.focus)){b.tune.focus=tn.focus;}
     if(GEARS.some(g=>g[0]===tn.gear)){b.tune.gear=tn.gear;}
     if(STYLES.some(s=>s[0]===tn.style)){b.tune.style=tn.style;}
@@ -2369,7 +2173,7 @@ function merge(local,remote){
   return (remote.updatedAt||0)>(local.updatedAt||0)?'remote':'local';
 }
 function dose(base,kind,I){return kind==='reps'?Math.max(3,Math.round(base*I)):Math.max(10,Math.round(base*I/5)*5);}
-/* The level a climber holds in an area, the move that stands in a written slot at that level, and the check a rung asks for. */
+/* The level a person holds in an area, and the move that stands in a written slot at that level. */
 function lvOf(st,area){const l=st&&st.lv?st.lv[area]:0;return l>0&&l<4?Math.floor(l):0;}
 /* ---- step-ups (0.24.0) ----
    Each move's next step. A person is moved up a step when their working amount on a move reaches the top of its range: by then the move is
@@ -2443,9 +2247,9 @@ function raiseFromBests(st){
   return ups;
 }
 /* ---- warm-up and cool-down ----
-   st.prep says how long each runs, in seconds: 0 none, 30 short, then 60, 120, 180 or 300. The short warm-up is the rung's own first move, as written;
+   st.prep says how long each runs, in seconds: 0 none, 30 short, then 60, 120, 180 or 300. The short warm-up is the workout's own first move, as written;
    a longer one adds easy moves after it. A cool-down is stretches for the muscles just worked. Both sit inside the minutes on the time dial.
-   Steps a setting adds are marked with part ('warm' or 'cool'); the rung's own warm-up is left as it always was. */
+   Steps a setting adds are marked with part ('warm' or 'cool'); the workout's own warm-up is left as it always was. */
 function prepOf(st){const p=(st&&st.prep)||{};return {warm:ENDS.indexOf(p.warm)>-1?p.warm:30,cool:ENDS.indexOf(p.cool)>-1?p.cool:0};}
 function warmBlock(own,secs,st){
   if(!secs){return [];}
@@ -2467,8 +2271,8 @@ function coolBlock(secs,focus,n){
   return out;
 }
 /* ---- the exercise standard ----
-   The coach's pick follows the American College of Sports Medicine's guidance for resistance exercise: one set is enough for someone new to it,
-   two to four sets suit most adults, and a muscle group wants about 48 hours between sessions. So the rung's moves go round once for Starter and
+   The program's pick follows the American College of Sports Medicine's guidance for resistance exercise: one set is enough for someone new to it,
+   two to four sets suit most adults, and a muscle group wants about 48 hours between sessions. So the workout's moves go round once for Starter and
    Beginner, twice for Intermediate and three times for Advanced, and the day after a workout of two or more rounds on the same muscles is a
    light day: one round. The time dial still overrides all of it. */
 const PICK_ROUNDS=[1,1,2,3];
@@ -2481,14 +2285,14 @@ function lightDay(st,focus,today){
   const gap=(today==null?dayNum(ymd(new Date())):today)-h.d,a=FOCUS_AREA[h.f]||'full',b=FOCUS_AREA[focus]||'full';
   return gap>=0&&gap<2&&(a==='full'||b==='full'||a===b);
 }
-/* How many times the coach's pick goes round today: n. want is what the level asks for before a light day trims it. */
+/* How many times the program's pick goes round today: n. want is what the level asks for before a light day trims it. */
 function pickTimes(r,I,st,today){
   let want=r.check?1:(PICK_ROUNDS[overallLv(st)]||1);
   while(want>2&&passSecs(pickPass(r,I,st,want,true))>PICK_CAP){want--;}   /* the cap looks at the work, not at a long warm-up or cool-down */
   const light=want>1&&lightDay(st,FOCUS_OF[r.f]||'full',today);
   return {n:light?1:want,want:want,light:light};
 }
-/* The rung as written, R times round. Once is the plain list of its moves. More than once, its warm-up is done once and the rest goes round. */
+/* The workout as written, R times round. Once is the plain list of its moves. More than once, its warm-up is done once and the rest goes round. */
 function pickPass(r,I,st,R,bare){
   const steps=r.m.map(m=>{const v=variantOf(m[0],st),e=r.check?0:effortAmt(v[0],st,I),x=stepOf(v[0],e||dose(m[1]*v[1],MOVES[v[0]].kind,I));if(e){x.eff=true;}return x;});
   const pr=prepOf(st),ends=!bare&&!r.check,custom=ends&&pr.warm!==30,circ=R>=2;   /* a check is never changed */
@@ -2509,12 +2313,11 @@ function estMinutes(r,I,st,today){
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
 function levelIndex(I){let b=0;for(let i=1;i<LEVELS.length;i++){if(Math.abs(LEVELS[i]-I)<Math.abs(LEVELS[b]-I)-1e-9){b=i;}}return b;}
 function strHash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
-/* The time dial rests on the notch nearest the rung as written, and there it follows the coach.
-   tune.mins is 0 until the climber sets a time; a setting that lands on the rest notch counts as the coach's too. */
+/* The time dial rests on the notch nearest the workout as written, and there it follows the program.
+   tune.mins is 0 until the person sets a time; a setting that lands on the rest notch counts as the program's too. */
 function restMins(r,I,st,today){const e=estMinutes(r,I,st,today);let b=TIMES[0];TIMES.forEach(t=>{if(Math.abs(t-e)<Math.abs(b-e)){b=t;}});return b;}
 function ownMins(t,r,I,st,today){return !!t.mins&&t.mins!==restMins(r,I,st,today);}
 function isPickTune(t,r,I,st,today){return !ownMins(t,r,I,st,today)&&t.focus==='auto'&&t.gear==='none'&&t.style==='strength';}
-/* The Plus dials only apply while Plus is open to the climber. */
 /* The goal sets the rests: shorter to keep someone moving, longer for a gentler day. */
 function restFor(st){return st.goal==='lean'?8:(st.goal==='feel'?15:10);}
 let forceMins=0;   /* set only while a comeback workout is being built: its length, whatever the dials or the program say */
@@ -2527,7 +2330,7 @@ function gearRank(need,have){
   return need===have?2:(need==='none'?1:0);
 }
 /* ---- rounds ----
-   A strength workout that is not the coach's single pass is a circuit: an optional warm-up, then the same few moves for a whole number of rounds,
+   A strength workout that is not the program's single pass is a circuit: an optional warm-up, then the same few moves for a whole number of rounds,
    with a longer breather (a checkpoint) between rounds. The minutes on the time dial decide how many moves a round holds and how many rounds there are. */
 const ROUND_REST=30;                              /* seconds at a checkpoint */
 const ROUND_K={3:3,5:4,10:5,15:6,20:7,30:8};      /* moves in a round, by the minutes asked for */
@@ -2619,7 +2422,7 @@ function roundsOf(warm,pool,mins,I,rest,cool){
   cool.forEach(function(c){c.round=0;steps.push(c);});
   return {steps:steps,rounds:f.r,per:f.k,warm:warm.length,cool:cool.length};
 }
-/* The rung's own moves as a circuit: its warm-up once, then its moves in order for every round. A longer workout adds moves of the same kind to the round. */
+/* The workout's own moves as a circuit: its warm-up once, then its moves in order for every round. A longer workout adds moves of the same kind to the round. */
 function pickRounds(r,mins,I,st,rnd,focus,n){
   const pool=r.m.map(function(x){const v=variantOf(x[0],st),e=effortAmt(v[0],st,I);return {id:v[0],base:e?e/I:x[1]*v[1],eff:e};}),used={},pr=prepOf(st);
   let first=null;
@@ -2658,8 +2461,8 @@ function stretchSteps(focus,t,rnd){
   }
   return steps;
 }
-/* The workout for a rung. With every dial at rest it is the coach's pick: the rung as written, as many times round as the climber's level asks
-   (see "the exercise standard"). Turn only the time dial and the rung's own moves become a circuit: whole rounds that fill the minutes.
+/* The workout for a pebble. With every dial at rest it is the program's pick: the workout as written, as many times round as the person's level asks
+   (see "the exercise standard"). Turn only the time dial and the workout's own moves become a circuit: whole rounds that fill the minutes.
    Turn another dial and the moves are drawn to fit the dials, also as a circuit. Checks are never changed, and a stretch is one pass. */
 function buildPlan(st,n,today,r0){
   const r=r0||workoutAt(n),I=st.intensity,t=tuneOf(st);
@@ -2668,7 +2471,7 @@ function buildPlan(st,n,today,r0){
     if(ck){c.steps.push({id:ck.move,mv:MOVES[ck.move],kind:'test',test:ck,done:false,val:0,g:''});c.per=c.steps.length;}
     return markMax({steps:c.steps,mix:false,kind:'pick',rounds:c.rounds,per:c.per,warm:c.warm,cool:c.cool||0,prep:r.check?{warm:30,cool:0}:prepOf(st),light:ct.light,want:ct.want,roundRest:ROUND_REST,style:'strength',focus:FOCUS_OF[r.f]||'full',label:r.f,rest:restFor(st),gear:'none',mins:estMinutes(r,I,st,today),tune:t},st);
   }
-  /* Built to the minutes on the dial: the climber's own, or the rest notch while only another dial is turned. */
+  /* Built to the minutes on the dial: the person's own, or the rest notch while only another dial is turned. */
   const m=Object.assign({},t,{mins:ownMins(t,r,I,st,today)?t.mins:restMins(r,I,st,today)});
   const focus=t.focus==='auto'?(FOCUS_OF[r.f]||'full'):t.focus,stretch=t.style==='stretch';
   const rnd=mulberry(seed3(n*131+t.seed*7919,strHash(focus+t.gear+t.style),m.mins));
@@ -2683,7 +2486,7 @@ function buildPlan(st,n,today,r0){
   return markMax({steps:c.steps,mix:!own,kind:own?'rounds':'mix',extra:!!c.extra,rounds:c.rounds,per:c.per,warm:c.warm,cool:c.cool||0,prep:prepOf(st),roundRest:ROUND_REST,style:'strength',focus:focus,label:own?r.f:FOCUS_LABEL[focus],rest:restFor(st),gear:t.gear,mins:label(secs),secs:secs,tune:t},st);
 }
 /* ---- favorites ----
-   A favorite is a set workout, run the way it was made, outside the ladder: it never moves a rung, and it counts for the day, the streak and XP.
+   A favorite is a set workout, run the way it was made, outside the trail: it never drops a pebble, and it counts for the day and the streak.
    A pair is two moves back to back with no rest between them, done for two sets; a pair that works one leg takes the left in the first set and the
    right in the second. work is the seconds on each move, rest the seconds after a pair; the last three seconds of a rest are the count in. */
 const ROUTINES=[{id:'addy',name:'Addy’s favorite',day:'Leg day',focus:'legs',f:'Legs',work:50,rest:20,
@@ -2715,8 +2518,8 @@ function seed3(a,b,c){let h=2166136261;[a,b,c].forEach(v=>{h^=v;h=Math.imul(h,16
 function fmtHold(s){return s<60?s+' sec':Math.floor(s/60)+':'+pad2(s%60);}
 /* the slow steps are their base move at a slower pace: one figure, drawn once */
 FIGS.declineslow=Object.assign({},FIGS.decline,{ms:4800});FIGS.pikeslow=Object.assign({},FIGS.pike,{ms:5000});FIGS.bulgslow=Object.assign({},FIGS.bulgarian,{ms:5200});
-window.SmoloCore={MOVES:MOVES,STEP_UP:STEP_UP,fresh:fresh,normalize:normalize,settle:settle,complete:complete,canRepair:canRepair,repair:repair,merge:merge,dose:dose,estMinutes:estMinutes,ymd:ymd,dayNum:dayNum,fromDayNum:fromDayNum,FIGS:FIGS,figMarkup:figMarkup,bodyParts:bodyParts,flipPose:flipPose,WRITTEN:WRITTEN,workoutAt:workoutAt,planDays:planDays,restLeft:restLeft,paused:paused,pauseStreak:pauseStreak,wkStart:wkStart,SAVES_MAX:SAVES_MAX,testWorkout:testWorkout,buildPlan:buildPlan,stackOf:stackOf,stackName:stackName,giftAt:giftAt,GIFTS:GIFTS,CHECKS:CHECKS,MOVES:MOVES,
-  MIX:MIX,STRETCH:STRETCH,LEVELS:LEVELS,TIMES:TIMES,FOCI:FOCI,GEARS:GEARS,STYLES:STYLES,buildPlan:buildPlan,restMins:restMins,variantOf:variantOf,raiseFromBests:raiseFromBests,lvOf:lvOf,VARIANTS:VARIANTS,AREAS:AREAS,LV_NAMES:LV_NAMES,BARS:BARS,SOFT:SOFT,levelIndex:levelIndex,gearShapes:gearShapes,fitRounds:fitRounds,stepSeconds:stepSeconds,ROUND_REST:ROUND_REST,PICK_ROUNDS:PICK_ROUNDS,FOCUS_AREA:FOCUS_AREA,lightDay:lightDay,pickTimes:pickTimes,overallLv:overallLv,GOALS:GOALS,goalOf:goalOf,ENDS:ENDS,END_BLOCKS:END_BLOCKS,prepOf:prepOf,endText:endText,CHEER:CHEER,sideNoun:sideNoun,ROUTINES:ROUTINES,routineOf:routineOf,routinePlan:routinePlan,WORK0:WORK0,workOf:workOf,effortOn:effortOn,effortAmt:effortAmt,markMax:markMax,backupCode:function(){return backupCode();},readBackup:function(c){return readBackup(c);}};
+window.SmoloCore={MOVES:MOVES,STEP_UP:STEP_UP,fresh:fresh,normalize:normalize,settle:settle,complete:complete,canRepair:canRepair,dose:dose,estMinutes:estMinutes,ymd:ymd,dayNum:dayNum,FIGS:FIGS,figMarkup:figMarkup,flipPose:flipPose,WRITTEN:WRITTEN,planDays:planDays,pauseStreak:pauseStreak,testWorkout:testWorkout,buildPlan:buildPlan,giftAt:giftAt,MIX:MIX,STRETCH:STRETCH,LEVELS:LEVELS,TIMES:TIMES,
+  FOCI:FOCI,GEARS:GEARS,STYLES:STYLES,restMins:restMins,variantOf:variantOf,raiseFromBests:raiseFromBests,gearShapes:gearShapes,fitRounds:fitRounds,stepSeconds:stepSeconds,ENDS:ENDS,END_BLOCKS:END_BLOCKS,CHEER:CHEER,ROUTINES:ROUTINES,routinePlan:routinePlan,workOf:workOf,effortOn:effortOn,effortAmt:effortAmt,backupCode:function(){return backupCode();}};
 
 /* ---------- usage analytics (PostHog) ----------
    Off unless this build was given a project token (see build.mjs and .env), and off for each tester until they agree on the welcome sheet.
@@ -2811,7 +2614,7 @@ function trackStreak(ev){
 /* A workout in progress is noted on the device, so one that is cut off by closing the app can still be counted the next time it opens. */
 function workoutProps(){
   const p=SS.plan;
-  return {pebble:SS.n,workout_title:SS.n?titleAt(SS.n):titleOf(SS.r),is_challenge:!!SS.challenge,stack:SS.n?stackOf(SS.n):null,level:overallLv(S),focus:p.label,is_practice:!!SS.practice,is_check:!!SS.r.check,moves_total:SS.steps.length,planned_minutes:p.mins,
+  return {pebble:SS.n,workout_title:SS.n?titleAt(SS.n):SS.r.t,is_challenge:!!SS.challenge,stack:SS.n?stackOf(SS.n):null,level:overallLv(S),focus:p.label,is_practice:!!SS.practice,is_check:!!SS.r.check,moves_total:SS.steps.length,planned_minutes:p.mins,
     goal:S.goal||'none',warmup_seconds:p.prep?p.prep.warm:30,cooldown_seconds:p.prep?p.prep.cool:0,counting:S.follow?'app':'self',mix:p.kind==='routine'?'favorite':(p.kind==='mix'?'custom':(p.kind==='rounds'?'pick_rounds':'pick')),favorite:SS.routine||null,rounds:p.rounds,moves_per_round:p.rounds>1?p.per:null,light_day:!!p.light,style:p.style,equipment:p.gear,intensity_level:levelIndex(SS.I)+1,minutes_setting:p.tune.mins,focus_setting:p.tune.focus};
 }
 function markWorkout(){
@@ -2844,14 +2647,14 @@ const Remote={ref:null,ready:false,busy:false,dirty:false,dead:false,pending:nul
 let remoteReadyDone=function(){};
 const remoteReady=new Promise(r=>{remoteReadyDone=r;});
 function clone(o){return JSON.parse(JSON.stringify(o));}
-let prepKnown=false;   /* true once the climber's save says how long the warm-up and cool-down run */
+let prepKnown=false;   /* true once the person's save says how long the warm-up and cool-down run */
 function loadLocal(){
   try{
     const raw=localStorage.getItem(LS);
     if(raw){
       const o=JSON.parse(raw);S=normalize(o);
       prepKnown=!!(o&&o.prep!=null);
-      if(o&&o.placed&&!prepKnown){S.prep.cool=30;prepKnown=true;}   /* someone who climbed before cool-downs existed gets the short one, like a new climber */
+      if(o&&o.placed&&!prepKnown){S.prep.cool=30;prepKnown=true;}   /* a save from before cool-downs existed gets the short one, like a new person */
     }
   }catch(e){reportError(e,'load_progress');}
 }
@@ -3205,21 +3008,20 @@ let wake=null;
 function wakeOn(){try{if(navigator.wakeLock&&navigator.wakeLock.request){navigator.wakeLock.request('screen').then(function(l){wake=l;}).catch(function(){});}}catch(e){}}
 function wakeOff(){try{if(wake){wake.release();wake=null;}}catch(e){}}
 
-/* ---------- today and the ladder ---------- */
+/* ---------- today and the trail ---------- */
 function cur(){return S.pebbles+1;}
-/* A rung's name. The written rungs keep theirs; a bonus rung and the last rung of a floor say what they are; the rest are named for their work. */
+/* A pebble's name: the last of a stack says so, and the rest are named for their work. */
 const DAY_NAME={'Legs':'Leg','All legs':'Leg','Front legs':'Front leg','Back legs':'Back leg','Arms':'Arm','Shoulders':'Shoulder','Abs':'Ab','Glutes':'Glute','Hips and core':'Hip and core','Check':'Test'};
 function dayName(label){return (DAY_NAME[label]||label)+' day';}
 function titleAt(n){
   if(n%10===0){return 'Stack '+(n/10)+', last pebble';}
   const p=planFor(n);return p.style==='stretch'?p.label:dayName(p.label);   /* the written names ("First shapes") said nothing about the workout, so they are gone (Everett, 10:20) */
 }
-/* What is open to this climber. A color or an outfit opens at its rung; the one in use always counts, so nobody loses what they already had. */
+/* What is open to this person. A color or an outfit opens at its workout; the one in use always counts, so nobody loses what they already had. */
 function hueOpen(id){const n=giftPebble('hue',id);return id==='yellow'||id===S.hue||!n||S.pebbles>=n;}
 function fitOpen(id){const n=giftPebble('fit',id);return id==='own'||!n||S.pebbles>=n;}
 function wear(ch){const f=fitOf(S.fit),k=f&&f[2]&&fitOpen(S.fit)?f[2]:null;if(!k){return ch;}const h=hueOf(S.hue)||HUES[0];return Object.assign({},ch,{top:k.top==='accent'?h[2]:k.top,bot:k.bot,shoe:k.shoe==='accent'?h[2]:k.shoe});}
-/* A rung's title and a section's name and goal, as they read at the climber's level. */
-function titleOf(r){const l=r.tt?lvOf(S,'push'):0;return l?r.tt[l-1]:r.t;}
+/* An area's name. */
 function areaName(a){const x=AREAS.find(q=>q[0]===a);return x?x[1]:a;}
 function doneToday(){return S.lastDone===ymd(new Date());}
 function planFor(n){return buildPlan(S,n);}
@@ -3230,7 +3032,7 @@ function renderTop(){
   /* at risk only when a day without a workout would cost something: no rest day left this week, no pause */
   const tn=dayNum(ymd(new Date()));$('chipStreak').classList.toggle('risk',S.streak>0&&!doneToday()&&!paused(S,tn)&&restLeft(S,tn)===0);
 }
-/* The dials fold away until a climber has used them: a newcomer sees today's workout and where it leads, not five controls. */
+/* The dials fold away until a person has used them: a newcomer sees today's workout and where it leads, not five controls. */
 function dialsOpen(){const t=S.tune;if(S.mode!=='custom'){return false;}return S.dials===true||(S.dials==null&&(S.seenDials||t.mins>0||t.focus!=='auto'||t.gear!=='none'||t.style!=='strength'));}
 function weekPeb(kind){return kind==='rest'?'<i class="wk-rest"></i>':'<svg class="wk-p" viewBox="0 0 24 24"><g class="pb pb-'+kind+'"><path class="pb-b" d="'+PEB_D+'"/></g></svg>';}
 function weekPips(){
@@ -3258,7 +3060,7 @@ function paintToday(c){
   if(open||!c){return;}
   const fl=stackOf(c),n=Math.max(0,Math.min(10,S.pebbles-fl*10)),slot=(c-1)%10,x=PILE_AT[slot][0]+1.5,y=PILE_AT[slot][1]-22;
   $('todayNumHost').innerHTML=bigNum(c,'todayNum');
-  $('pileHost').innerHTML=pileMarkup(n,{today:slot,test:nextTestSlot(c),gifts:giftSlots(fl),smolo:!done})+
+  $('pileHost').innerHTML=pileMarkup(n,{today:slot,gifts:giftSlots(fl),smolo:!done})+
     (done?'':'<button class="smolo" id="smolo" aria-label="'+todayLabel()+'" style="left:'+((x+3)/108*100).toFixed(2)+'%;top:'+((y+27)/105*100).toFixed(2)+'%"></button>');
 }
 /* Moves and Playlist are tabs: their sheet opens in the tile's own place, and the same tab closes it again. */
@@ -3325,12 +3127,6 @@ function setDials(open,src){
   renderAll();if(open){hintDials();}
 }
 function btnLabel(){const b=$('todayBtn');b.setAttribute('aria-label',b.textContent);}
-/* The first pebble of the current stack that holds a test, at or after the one to drop now: it is flagged in the pile. */
-function nextTestSlot(c){
-  const fl=stackOf(c);
-  for(let n=c;n<=fl*10+10;n++){try{if(planFor(n).steps.some(function(st){return st.kind==='test';})){return (n-1)%10;}}catch(e){return -1;}}
-  return -1;
-}
 function todayLabel(){
   if(doneToday()){return 'Drop another pebble';}
   if(!S.pebbles){let m=3;try{m=planFor(cur()).mins;}catch(e){}return 'Start '+m+' min';}
@@ -3349,11 +3145,11 @@ function renderToday(){
   btn.textContent=todayLabel();btnLabel();   /* the label is what an iPhone answers with a tick */
   btn.classList.toggle('primary',!doneToday());
 }
-/* The Trail (0.26.0; it was the ladder). The current pile, large, at the top; under it the current stack's ten workouts as a list;
-   under that, every finished stack as a small pile. No rail and no winding path. */
+/* The Trail. The current pile, large, at the top; under it the current stack's ten workouts as a list;
+   under that, every finished stack as a small pile. */
 function renderTrail(){
   const c=cur(),fl=stackOf(c),lo=fl*10+1,hi=fl*10+10,n=Math.max(0,Math.min(10,S.pebbles-fl*10)),top=giftAt(hi);
-  let h='<div class="tr-top">'+bigNum(fl+1)+'<div class="pilehost">'+pileMarkup(n,{today:doneToday()?-1:(c-1)%10,test:nextTestSlot(c),gifts:giftSlots(fl),smolo:false})+'</div></div>'+
+  let h='<div class="tr-top">'+bigNum(fl+1)+'<div class="pilehost">'+pileMarkup(n,{today:doneToday()?-1:(c-1)%10,gifts:giftSlots(fl),smolo:false})+'</div></div>'+
     '<div class="tr-h"><b>'+stackName(fl)+'</b><span>'+n+' of 10 dropped</span>'+(top?'<span class="tr-gift">'+giftChip(top)+'At the top: '+giftPhrase(top)+'</span>':'')+'</div>';
   for(let k=lo;k<=hi;k++){
     const st=k<=S.pebbles?'done':(k===c?'now':'locked'),plan=planFor(k),g=giftAt(k);
@@ -3475,7 +3271,7 @@ const GOAL_ART={
   back:'<g class="ga-a"><path d="M38 24a14 14 0 1 1-4.100-9.900M38 8.500v8h-8"/></g><g class="ga-b" transform="rotate(90 24 24)"><path d="M38 24a14 14 0 1 1-4.100-9.900M38 8.500v8h-8"/></g>'
 };
 const GOAL_HOW='Pick all that fit. Your first pick sets your workouts.',GOAL_WAIT='Pick one to go on';
-/* the reason the partner brings up now: they take turns, one a workout */
+/* the reason the figure brings up now: they take turns, one a workout */
 function goalNow(){return S.goals.length?goalOf(S.goals[S.sessions%S.goals.length]):null;}
 function goalLead(){return S.goals.length?goalOf(S.goals[0]):null;}
 function goalOpts(tile){
@@ -3508,7 +3304,7 @@ function openGoal(src){
   });
 }
 /* ---- music ----
-   Rung plays no music of its own. It names a mood that fits the workout and links to a playlist in that mood in the climber's own Spotify or
+   Smolo plays no music of its own. It names a mood that fits the workout and links to a playlist in that mood in the person's own Spotify or
    Apple Music. The playlists are each service's own editorial lists; every id below was opened and checked against its name on 2026-12-08.
    The links are plain links: inside Claude the viewer opens them outside the page, and on a phone the music app takes them. */
 const MOODS=[['calm','Calm'],['steady','Steady'],['upbeat','Upbeat'],['allout','Intense']];
@@ -3529,14 +3325,15 @@ function moodFor(plan,r,I){
   return ['upbeat','a'+(/^[aeiou]/.test(what)?'n ':' ')+what+' workout','default'];
 }
 Object.assign(window.SmoloCore,{MOODS:MOODS,MUSIC:MUSIC,moodFor:moodFor});
-function openMusic(src){
-  if(!$('scrim').hidden||(SS&&!musicFirst())){return;}
+function openMusic(src){if(!$('scrim').hidden||(SS&&!musicFirst())){return;}
   if(!S.placed){openPlacement();return;}
-  /* before the first move of a workout it fits that workout (a favorite too); from Today, the next rung */
-  const c=SS?SS.n:cur(),n=c,r=SS?SS.r:workoutAt(n),plan=SS?SS.plan:planFor(n),fit=moodFor(plan,r,SS?SS.I:S.intensity);let mood=fit[0];
+  /* before the first move of a workout it fits that workout (a favorite too); from Today, the next pebble */
+  const c=SS?SS.n:cur(),n=c,r=SS?SS.r:workoutAt(n),plan=SS?SS.plan:planFor(n),
+  fit=moodFor(plan,r,SS?SS.I:S.intensity);let mood=fit[0];
   const nameOf=function(id){return MOODS.find(function(m){return m[0]===id;})[1];};
   const order=S.music==='apple'?['apple','spotify']:['spotify','apple'];
-  /* Framed (as inside Claude) the link is left plain for the viewer to open. On its own page it opens a new tab, so Rung stays where it is. */
+  /* Framed (as inside Claude) the link is left plain for the viewer to open. On its own page it opens a new tab,
+  so Smolo stays where it is. */
   let framed=true;try{framed=window.self!==window.top;}catch(e){}
   track('music_opened',{source:src||'today',mood:mood,reason:fit[2],pebble:c||null,style:plan.style,focus:plan.focus,rounds:plan.rounds,planned_minutes:plan.mins,light_day:!!plan.light,saved_service:S.music||'none'});
   openSheet('<h2 class="h1">Music for this workout</h2><p class="sub mu-why vh"><b>'+nameOf(mood)+'</b> fits '+fit[1]+'.</p>'+
@@ -3566,7 +3363,7 @@ function openMusic(src){
         return;
       }
       if(a){
-        /* The link does the opening. Rung only remembers which app it was, and gets its sheet out of the way for the walk back. */
+        /* The link does the opening. Smolo only remembers which app it was, and gets its sheet out of the way for the walk back. */
         const svc=a.dataset.svc,first=S.music!==svc;
         S.music=svc;save();
         track('music_link_opened',{service:svc,mood:mood,fitting_mood:fit[0],matched:mood===fit[0],playlist:MUSIC[svc].lists[mood][1],source:src||'today'});
@@ -3576,8 +3373,7 @@ function openMusic(src){
       }
       if(e.target.closest('[data-a="x"]')){closeSheet();}
     });
-  });
-}
+  });}
 function openOutfit(src){
   if(SS){return;}
   if(!$('scrim').hidden){closeSheet();}
@@ -3603,7 +3399,7 @@ function openOutfit(src){
 }
 /* ---- the check-in ----
    Five tap questions on first open. The answers set a level for each area, where the intensity dial starts, and whether moves may leave the floor.
-   The bars come from published push-up, squat and plank norms; the checks on the ladder then measure the climber for real. */
+   The bars come from published push-up, squat and plank norms; the tests in Stats then measure the person for real. */
 const CHECKIN=[
   {fig:'pushup',pic:'dots',cols:5,n:[3,7,16,25],q:'How many push\u2011ups can you do in a row?',s:'Full push-ups, chest close to the floor.',o:[['0 to 4'],['5 to 9'],['10 to 24'],['25 or more']]},
   {fig:'squat',pic:'dots',cols:10,n:[6,16,36,50],q:'How many squats can you do in a row?',s:'Thighs down to level with the floor.',o:[['Fewer than 10'],['10 to 24'],['25 to 49'],['50 or more']]},
@@ -3612,9 +3408,8 @@ const CHECKIN=[
   {fig:'jumpsquat',pic:'figs',n:['jumpsquat','squat'],q:'Is jumping OK for you?',s:'',o:[['Jumping is fine'],['Keep it low impact']]}
 ];
 const ACT=[[0,.8],[0,1],[2,1.1],[3,1.2]];   /* how active: the cardio level and the intensity to start from */
-/* Setup, as one climb in. It fills the screen: a track across the top with the partner on it, and under it one page at a time whose answers are
-   tiles, centered and moving: a count that ticks up, a clock that fills, a week that lights. An answer sends the partner running to the next mark
-   while the page slides away. After the questions comes "Here's where you are right now", where each best can be tested on the spot (the first
+/* The questions. They fill the screen, one page at a time, and the answers are tiles, centered and moving: a count that ticks up, a clock
+   that fills, a week that lights. An answer slides the page away. After the questions comes "Here's where you are right now", where each best can be tested on the spot (the first
    result is kept as a baseline), and then how long to work out today and what is coming. */
 /* a ring that fills: with a crown it is a stopwatch, with words in the middle it carries a reward */
 function ringPic(f,watch,mid,unit){
@@ -3639,7 +3434,7 @@ function openCheckin(src,opt){
   const levels=function(){return committed?Object.assign({},S.lv):{push:ans[0],legs:ans[1],core:ans[2],cardio:ACT[ans[3]][0]};};
   const foot=function(back,right){return '<div class="ci-foot">'+(back?'<button class="link" data-a="back">Back</button>':'<span></span>')+(right||'')+'</div>';};
   const skip='<button class="link" data-a="skip">'+(first?'Skip':'Cancel')+'</button>';
-  /* the answers become the climber's levels as soon as the questions end, so a test taken from the next page already knows them */
+  /* the answers become the person's levels as soon as the questions end, so a test taken from the next page already knows them */
   const commit=function(){
     const lv=levels();
     S.lv=lv;S.soft=ans[4]===1;S.based=true;S.placed=true;S.setup=1;S.intensity=ACT[ans[3]][1];if(!prepKnown){S.prep.cool=30;prepKnown=true;}
@@ -3680,7 +3475,7 @@ function openCheckin(src,opt){
       const f=[1,2,3,4].map(function(k){return workoutAt(k).f;});
       return '<div class="ci-top"><h2 class="h1">How long is a usual workout?</h2><p class="sub">Today: '+f[0].toLowerCase()+'. Next: '+f[1].toLowerCase()+', then '+f[2].toLowerCase()+', then '+f[3].toLowerCase()+'.</p></div>'+
         '<div class="ci-tiles two six">'+SETUP_MINS.map(function(m){
-          /* a stopwatch with a 30-minute face: the sweep is the length, the number is inside it. No XP here: a new person has not met it yet. */
+          /* a stopwatch with a 30-minute face: the sweep is the length, the number is inside it. */
           return '<button class="opt tile" data-mins="'+m+'" aria-label="'+m+' minutes"><span class="tpic" aria-hidden="true">'+ringPic(Math.round(m/30*100),true,''+m,'min')+'</span></button>';}).join('')+'</div>'+big(steps)+
         '<div class="ci-foot three"><button class="link" data-a="back">Back</button><button class="link" data-a="later">Later</button><button class="link" data-a="own">I have my own plan</button></div>';
     }
@@ -3705,7 +3500,7 @@ function openCheckin(src,opt){
       '<div class="ci-tiles '+(c.o.length>2?'two':'one')+'">'+c.o.map(function(o,k){return '<button class="opt tile" data-v="'+k+'"'+(ans[q]===k?' aria-pressed="true"':'')+'><span class="tpic" aria-hidden="true">'+qPic(c,k)+'</span><b>'+o[0]+'</b></button>';}).join('')+'</div>'+big(q+2)+
       foot(i>0,skip);
   };
-  const strip=first?'<div class="pg-strip" id="pgStrip" hidden><h2 class="pg-t">Your program</h2><div class="pg-chips">'+['goal','days','level','soft','mins'].map(function(k){return '<span class="pg-chip" data-k="'+k+'"></span>';}).join('')+'</div></div>':'';
+  const strip=first?'<div class="pg-strip" id="pgStrip"><h2 class="pg-t">Your program</h2><div class="pg-chips">'+['goal','days','level','soft','mins'].map(function(k){return '<span class="pg-chip" data-k="'+k+'"></span>';}).join('')+'</div></div>':'';
   openSheet(strip+'<div class="ci-stage"><div class="ci-pane">'+html()+'</div></div>','placement',function(el){
     /* The strip: what the program is built from, as chips. A chip exists only for something the program uses today: the lead reason, the
        days a week, the level, low impact if chosen, the length. A new chip travels from the answer that made it, on a short arc. */
@@ -3734,7 +3529,7 @@ function openCheckin(src,opt){
         if(!was&&from&&!REDUCED&&st.offsetHeight){fly(from,c);}else{c.classList.add('on');}
       });
     };
-    const mark=function(){const st=$('pgStrip');if(st){st.hidden=false;paintStrip(null);}};
+    const mark=function(){paintStrip(null);};
     /* the pictures in the tiles: counts tick up dot by dot, clocks fill, weeks light a day at a time; then they all begin again together */
     const live=function(){
       const cnt=[].slice.call(el.querySelectorAll('.ci-pane .qdots,.ci-pane .qweek')),rings=[].slice.call(el.querySelectorAll('.ci-pane .qring .on'));
@@ -3808,7 +3603,7 @@ function openCheckin(src,opt){
       else if(a==='begin'){end('workout',S.tune.mins);primeAudio();startBuzz();leave();renderAll();startSession(cur(),false,'first_workout');}
       else if(a==='own'){
         /* someone with a plan of their own: the dials are opened for them, so each day's workout can be set to match it */
-        S.dials=true;end('own_plan',0);leave();renderAll();hintDials();toast('Set the dials to match your plan.');
+        S.mode='custom';S.dials=true;end('own_plan',0);setPerson({mode:'custom'});leave();renderAll();hintDials();toast('Set the dials to match your plan.');
       }
       else if(a==='skip'){
         leave();
@@ -4241,7 +4036,7 @@ function finishEarly(src){
   if(SS.practice||!enoughDone()){finishSession(null);return;}
   SS.i=SS.steps.length;SS.phase='feel';SS.feel=2;renderSession();
 }
-/* The climber tires as the session goes on: fresh for the first third, sweating through the second, worn out for the last. */
+/* The person tires as the session goes on: fresh for the first third, sweating through the second, worn out for the last. */
 function moodNow(){const p=SS?SS.i/Math.max(1,SS.steps.length):0;return p<1/3?0:(p<2/3?1:2);}
 function clearTick(){if(SS&&SS.tick){clearInterval(SS.tick);SS.tick=null;}}
 function stopFig(){if(SS&&SS.stop){SS.stop();SS.stop=null;}}
@@ -4264,7 +4059,7 @@ function countdown(sec,onSecond,onProgress,onDone){
 /* ---- follow-along counting ----
    On a reps move the app counts with you: three beeps to get set, then the figure does each rep at a steady pace and a note sounds as the rep ends.
    The figure is the metronome. A low tick marks the turn of the rep, the higher note its end. Slower and Faster stretch or shrink every rep, and the
-   pace is kept for next time. Each move after the first starts by itself when the rest runs out, so a rung can be climbed without touching the phone. */
+   pace is kept for next time. Each move after the first starts by itself when the rest runs out, so a workout can be done without touching the phone. */
 /* How an amount reads wherever it is listed: "8 reps", "5 reps each leg", "10 reps, alternating", "30 sec", "15 sec a side". */
 function amtText(st){
   if(st.kind==='test'){return 'Max';}
@@ -4279,7 +4074,7 @@ function effortMarkup(st){
   return '<div class="sides effort" id="effort">'+(st.max?'<b class="on mx">All out</b>':'<b class="alt">Leave '+(areaLv(st.id,S)>=3?'1':'2')+' in the tank</b>')+'</div>';
 }
 /* 0.25.3: an all-out set always names a number to beat. "Do your best" with nothing to aim at is the weakest goal there is; a set told to beat
-   a number does more (goal setting, Locke and Latham). First the person's usual set, then their best, then the partner a fifth ahead. */
+   a number does more (goal setting, Locke and Latham). First the person's usual set, then their best, then the figure a fifth ahead. */
 function maxUnit(st){const best=S.top[st.id]||0,reps=st.kind==='reps';return best>st.amt?'your best: '+(reps?best:fmtHold(best)):'aim past '+(reps?st.amt:fmtHold(st.amt));}
 function maxMarks(st){
   const best=S.top[st.id]||0,reps=st.kind==='reps',top=Math.max(st.amt,best),T=top+(reps?Math.max(2,Math.round(top*.2)):Math.max(5,Math.round(top*.2/5)*5));
@@ -4297,7 +4092,7 @@ function barMarkup(st){
 function marksAt(done){
   document.querySelectorAll('#marks .mrk').forEach(function(m){const on=done>=+m.dataset.v;if(on!==m.classList.contains('on')){m.classList.toggle('on',on);}});
 }
-/* two marks too close for both numbers to be read: the lower one keeps its rung and gives up its number */
+/* two marks too close for both numbers to be read: the lower one keeps its mark and gives up its number */
 function marksFit(){
   const ms=Array.prototype.slice.call(document.querySelectorAll('#marks .mrk'));
   for(let i=0;i<ms.length-1;i++){const a=ms[i].lastChild.getBoundingClientRect(),b=ms[i+1].lastChild.getBoundingClientRect();ms[i].classList.toggle('hid',a.width>0&&a.right>b.left-4);}
@@ -4327,7 +4122,7 @@ function paceRow(mv){
   return '<div class="pace"><button class="btn" data-a="slower"'+(S.pace>=1.6?' disabled':'')+'>Slower</button><span id="paceTxt">'+paceText(mv)+'</span>'+
     '<button class="btn" data-a="faster"'+(S.pace<=.6?' disabled':'')+'>Faster</button></div>';
 }
-/* The climber says something: a bubble by the figure that goes away by itself. */
+/* The figure says something: a bubble beside it that goes away by itself. */
 const SAID=[];let sayTimer=0;
 function say(text,ms){
   const el=$('say');
@@ -4482,7 +4277,7 @@ function setPace(d,mv,id){
   track('pace_changed',{pace:S.pace,seconds_per_rep:m?Math.round(repMs(m)/100)/10:null,move:at?at.id:(id||null),where:SS?(SS.pc?'count':'before_count'):'move_card'});
   setPerson({pace:S.pace});
 }
-/* Who counts the reps: the app (follow along) or the climber (tap Done). */
+/* Who counts the reps: the app (follow along) or the person (tap Done). */
 function setFollow(on,src){
   S.follow=!!on;save();
   track('counting_set',{mode:S.follow?'app':'self',source:src});
@@ -4793,7 +4588,7 @@ function learnWork(){
     else{return;}
     S.work[id]=workClamp(id,to);
     track('working_amount_changed',{move:id,from:was,to:S.work[id],by:st.max?'max_set':'stopped_early',got:st.got});
-    /* the top of the range: the next step of the ladder takes this move's place from the next workout on */
+    /* the top of the range: the next step up takes this move's place from the next workout on */
     if(st.max&&STEP_UP[id]&&!S.up[id]&&S.work[id]>=(reps?WORK_TOP:HOLD_TOP)){S.up[id]=STEP_UP[id];out[out.length-1].up=STEP_UP[id];track('move_stepped_up',{from:id,to:STEP_UP[id],working_amount:S.work[id]});}
   });
   return out;
@@ -4832,7 +4627,7 @@ function finishSession(feel){
   res.levels=ups.map(function(a){return [a,lvWas[a]||0,S.lv[a]];});
   res.maxes=maxes;
   if(!SS.practice&&SS.n===S.pebbles+1){
-    S.pebbles=SS.n;res.gift=giftAt(SS.n);if(SS.n%10===0){res.floor='Stack '+(SS.n/10);}
+    S.pebbles=SS.n;res.gift=giftAt(SS.n);if(SS.n%10===0){res.stack='Stack '+(SS.n/10);}
     if(res.gift&&res.gift[0]==='save'){if(S.saves<SAVES_MAX){S.saves++;}else{res.giftFull=true;}}
   }
   const out=complete(S,today,P.mins||0);
@@ -4873,12 +4668,12 @@ function renderReward(body,act){
   if(r.levels&&r.levels.length){note+=' Level up: '+r.levels.map(function(x){return areaName(x[0]).toLowerCase()+' moves are now '+LV_NAMES[x[2]];}).join(', ')+'.';}
   if(!share&&r.streakUp&&SHARE_DAYS.indexOf(S.streak)>-1){const per=S.sessions?Math.max(1,Math.min(60,Math.round(S.minutes/S.sessions))):0;share=S.streak+'-day streak on '+BRAND+'.'+(per?' About '+(per===1?'a minute':per+' minutes')+' a day.':'');}
   SS.share=share;
-  /* The day count leads (XP means little on day one), then the week, then the streak goal. The numbers come in last, as one quiet line. */
+  /* The day count leads, then the week, then the streak goal. The numbers come in last, as one quiet line. */
   const days=S.streak>0;
   /* 0.26.0: the pebble drops into its slot, with its number huge behind it. A full stack settles, then shrinks beside its name. */
   const drop=!SS.practice&&!SS.routine&&!SS.challenge,slot=drop?(SS.n-1)%10:-1,fl=stackOf(drop?SS.n:Math.max(1,S.pebbles)),full=drop&&slot===9;
   body.innerHTML='<div class="rw-pile'+(full?' full':'')+'" id="rwPile">'+bigNum(drop?SS.n:Math.max(1,S.pebbles))+'<div class="pilehost">'+pileMarkup(drop?slot+1:Math.max(0,Math.min(10,S.pebbles-fl*10)),{land:slot,smolo:false})+'</div></div>'+
-    '<p class="rw-line" id="rHero"><b>'+(SS.challenge?titleOf(SS.r):(SS.routine?SS.rt.name+' done':(SS.practice?'Practice logged':'Pebble '+SS.n+' dropped'+(r.floor?'. '+r.floor+' done':''))))+'</b>'+
+    '<p class="rw-line" id="rHero"><b>'+(SS.challenge?SS.r.t:(SS.routine?SS.rt.name+' done':(SS.practice?'Practice logged':'Pebble '+SS.n+' dropped'+(r.stack?'. '+r.stack+' done':''))))+'</b>'+
     '</p>'+
     (days?'<p class="rw-streak"><b>'+S.streak+'-day streak</b>'+aimOf()+'</p>':'')+
     '<div class="week">'+weekDots()+'</div>'+maxBlock(r)+giftBlock(r)+aimBlock()+'<p class="cue">'+note+'</p>'+workLine(r,false);
@@ -4915,7 +4710,7 @@ function maxBlock(r){
     return '<span role="listitem"><b>'+v+'</b>'+MOVES[x.id].name+(up?'<i aria-label="up '+(x.hold?up+' seconds':up)+'">+'+(x.hold?up+' s':up)+'</i>':'')+'</span>';}).join('')+'</div>'+
     m.filter(function(x){return x.up;}).map(function(x){return '<p class="rnext">Next step: <b>'+MOVES[x.up].name+'</b></p>';}).join('');
 }
-/* What the rung just climbed gave: a color, an outfit or a streak save, shown as the thing itself with one button to use it now. */
+/* What the pebble just dropped gave: a color, an outfit or a streak save, shown as the thing itself with one button to use it now. */
 function giftBlock(r){
   const g=r.gift;if(!g){return '';}
   const hue=g[0]==='hue'?hueOf(g[1]):null,fit=g[0]==='fit'?fitOf(g[1]):null,inUse=(hue&&S.hue===g[1])||(fit&&S.fit===g[1]);
@@ -4925,7 +4720,7 @@ function giftBlock(r){
   return '<div class="gift" id="rGift">'+pic+'<div><b>'+giftName(g)+' unlocked</b><span>'+line+'</span></div>'+
     (hue||fit?'<button class="btn mini" data-a="usegift"'+(inUse?' disabled':'')+'>'+(inUse?'In use':(hue?'Use it':'Wear it'))+'</button>':'')+'</div>';
 }
-/* What the workout came to, as one quiet line of numbers that comes in after the rest: XP, reps, seconds on the clock, minutes, rounds. */
+/* What the workout came to, as one quiet line of numbers that comes in after the rest: reps, seconds on the clock, minutes, rounds. */
 function workLine(r,days){
   if(!SS){return '';}
   if(SS.work==null){
@@ -4958,9 +4753,9 @@ function setAim(n){
   if(AIMS.indexOf(n)<0){return;}
   const was=S.aim;S.aim=n;save();sfx('tick');haptic(12);
   track('streak_aim_set',{days:n,was:was,streak:S.streak,source:'reward'});setPerson({streak_aim:n});syncPerson();
-  const el=$('aims'),sl=document.querySelector('#sBody .streakline');
+  const el=$('aims'),sl=document.querySelector('#sBody .rw-streak');
   if(el){el.outerHTML=aimBlock();}
-  if(sl){sl.innerHTML='day streak'+aimOf();}
+  if(sl){sl.innerHTML='<b>'+S.streak+'-day streak</b>'+aimOf();}
 }
 /* A tap on the workout screen that lands on no control holds the session, and the next one lets it go.
    A max set and a check are never held, so a tap there does nothing. */
@@ -5041,12 +4836,12 @@ function quitSession(){
 }
 
 /* ---------- the dials ----------
-   One knob engine drives the two dials on Today, the three Plus dials in their sheets and the "How did that feel?" dial.
+   One knob engine drives the two dials on Today, the three dials in their sheets and the "How did that feel?" dial.
    Every dial can be twisted, tapped on either side, stepped with its buttons or chips, or moved with the arrow keys.
    Each notch clicks, the pitch climbs as the dial goes up, and the phone gives a short tick where it can. */
 const FEELS=[['too_easy','Too easy',2],['easy','A bit easy',1],['right','Just right',0],['hard','A bit hard',-1],['too_hard','Too hard',-2]];
 const TUNE_DIALS=['time','intensity','focus','gear','style'];
-/* The rung the dials on Today speak for, the notch its time dial rests on, and the minutes a notch reads:
+/* The workout the dials on Today speak for, the notch its time dial rests on, and the minutes a notch reads:
    its own number, except the rest notch, which reads what the workout there really takes. */
 function dialPebble(){return cur();}
 function timeRest(){return restMins(workoutAt(dialPebble()),S.intensity,S);}
@@ -5071,7 +4866,7 @@ const DIALS={
   style:{label:'Style',help:'Strength builds you up. Stretch loosens you up, and skips the intensity and equipment dials.',n:STYLES.length,sweep:90,tune:true,word:true,get:function(){return Math.max(0,STYLES.findIndex(x=>x[0]===S.tune.style));},set:function(i){S.tune.style=STYLES[i][0];},
     text:function(i){return STYLES[i][1];},read:function(i){return [STYLES[i][1],''];},val:function(i){return STYLES[i][0];}},
   feel:{label:'How it felt, from easy to hard',n:FEELS.length,sweep:200,word:true,get:function(){return SS?SS.feel:2;},set:function(i){if(SS){SS.feel=i;}},
-    text:function(i){return FEELS[i][1];},read:function(i){return [FEELS[i][1],''];},val:function(i){return FEELS[i][0];}}
+    text:function(i){return FEELS[i][1];},read:function(i){return [FEELS[i][1],''];}}
 };
 function dialAngle(d,i){return -d.sweep/2+d.sweep*i/(d.n-1);}
 /* 'on', or 'off' when this style does not use the dial. */
@@ -5405,7 +5200,7 @@ function openMoves(src){
     });
   });
 }
-/* Puts the time, body part, equipment and style dials back where the coach's pick has them. Intensity is the climber's own and stays. */
+/* Puts the time, body part, equipment and style dials back where the program's pick has them. Intensity is the person's own and stays. */
 function resetMix(){
   TUNE_DIALS.forEach(flushDial);
   S.tune.mins=0;S.tune.focus='auto';S.tune.gear='none';S.tune.style='strength';save();
@@ -5413,7 +5208,7 @@ function resetMix(){
   track('mix_reset',{pebble:cur()||null});syncPerson();
   paintConsole();renderPlan();
 }
-/* A Plus dial opens in a sheet: the knob, and every option as a chip. */
+/* A sheet dial: the knob, and every option as a chip. */
 function openDial(name){
   const d=DIALS[name];
   if(!d||SS||!$('scrim').hidden){return;}
@@ -5465,9 +5260,8 @@ function setSharing(on){
     saveTester();analyticsStop();toast('Sharing is off. Nothing more is recorded.');
   }
 }
-/* Opening. The boxed logo is already on screen (it is in the page, so it shows before this script runs). The box lengthens into the standing ladder,
-   which then goes to its place: the mark on the welcome sheet for a newcomer; for everyone else the top bar, by closing back into the box and opening
-   to the right. The screen comes in behind it. A tap skips the rest. */
+/* Opening. The wordmark is already on screen (it is in the page, so it shows before this script runs). The screen comes in behind it.
+   A tap skips the rest. */
 function introRun(){
   const box=$('intro');if(!box){return;}
   if(REDUCED||window.__smoloNoIntro){box.remove();return;}
@@ -5477,7 +5271,7 @@ function introRun(){
     box.remove();setTimeout(function(){app.classList.remove('build');},900);
   };
   box.addEventListener('click',done);   /* on the click, not the press: the mark is still under the finger when it lifts, so the tap cannot fall through to the screen behind */
-  /* 0.26.0: someone returning gets the still wordmark, then the app builds in under it. A first open gets the opening: the letters come in,
+  /* Someone returning gets the still wordmark, then the app builds in under it. A first open gets the opening: the letters come in,
      the pebble drops into place as the last of them (the clack plays if sound is already awake), and "Small counts." fades in. */
   const first=!(S&&S.placed);
   if(first){box.classList.add('first');clack(1.04,0);}
@@ -5571,7 +5365,7 @@ function start(hot){
   $('scrim').addEventListener('click',function(e){if(e.target===$('scrim')&&$('scrim').dataset.kind!=='welcome'){closeSheet();}});
   wirePull();
   $('you').addEventListener('click',function(e){
-    const b=e.target.closest('[data-a],[data-pb]');if(!b){return;}
+    const b=e.target.closest('[data-a]');if(!b){return;}
     if(b.dataset.a==='repair'){openRepair('you_tab');}
     else if(b.dataset.a==='numbers'){track('share_copied',{kind:'tester_numbers',streak:S.streak,shares_total:S.shares});copyText(testerLine(),'Copied. Paste it into a message.');}
     else if(b.dataset.a==='reset'){openReset();}
@@ -5584,14 +5378,6 @@ function start(hot){
     else if(b.dataset.a==='sound'){openSounds('you');}
     else if(b.dataset.a==='goal'){openGoal('you');}
     else if(b.dataset.a==='fav'){openFav(b.dataset.id,'you_tab');}
-    else if(b.dataset.pb){
-      const k=b.dataset.pb,at=S.pins.indexOf(k);
-      if(at>-1){S.pins.splice(at,1);}else{S.pins.push(k);}
-      save();primeAudio();sfx('tick',at>-1?NOTE.A4:NOTE.E5);haptic(12);
-      track('best_highlighted',{best:k,on:at<0,highlighted_total:S.pins.length,tested:S.pb[k]!=null});setPerson({highlighted_bests:S.pins.join(',')||'none'});
-      renderYou();
-      try{$('you').querySelector('[data-pb="'+k+'"]').focus({preventScroll:true});}catch(err){}
-    }
     else if(b.dataset.a==='ends'){openEnds('you');}
     else if(b.dataset.a==='allout'){S.allout=!allOutOn(S);save();track('allout_set',{on:S.allout,workouts:S.sessions});renderAll();haptic(12);}
     else if(b.dataset.a==='cheer'){S.cheer=S.cheer===false;save();track('encouragement_set',{on:S.cheer});setPerson({encouragement:S.cheer});renderYou();haptic(12);}

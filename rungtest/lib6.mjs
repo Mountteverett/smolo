@@ -1,6 +1,7 @@
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 export const OUT = '/home/claude/rungtest/shots6';
 fs.mkdirSync(OUT, { recursive: true });
 const b64 = p => fs.readFileSync(p).toString('base64');
@@ -11,6 +12,41 @@ const cssBarlow = [400, 500, 600, 700].map(w => face('Barlow', w, path.join(fdir
 export const errors = [], results = [];
 export const check = (name, ok, extra) => { results.push((ok ? 'PASS ' : 'FAIL ') + name + (ok || extra === undefined ? '' : '  -> ' + JSON.stringify(extra))); return ok; };
 export const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox'], proxy: process.env.RUNG_PROXY ? { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } : undefined });
+// Coverage (the clean cut, step 4): with COVER=<folder> every page records which script ran and which style rules matched. Each suite writes one
+// file there: for the app's script, a count for every function and a map of the characters that ran; for its stylesheet, a map of the rules used.
+const COVER = process.env.COVER || '';
+const cov = { js: {}, css: {} };
+const hashOf = s => crypto.createHash('md5').update(s).digest('hex').slice(0, 12);
+async function coverStart(page) { if (!COVER) return; try { await page.coverage.startJSCoverage({ resetOnNavigation: false }); await page.coverage.startCSSCoverage({ resetOnNavigation: false }); page.__cover = true; } catch (e) {} }
+async function coverDump(page) {
+  if (!COVER || !page.__cover) return; page.__cover = false;
+  let js = [], css = [];
+  try { js = await page.coverage.stopJSCoverage(); css = await page.coverage.stopCSSCoverage(); } catch (e) { return; }
+  for (const e of js) {
+    const src = e.source || ''; if (src.length < 50000) continue;   // the app's own script; the small ones are the theme and the environment
+    const h = hashOf(src), a = cov.js[h] || (cov.js[h] = { len: src.length, bits: new Uint8Array(src.length), fns: {} });
+    const all = [];
+    for (const f of e.functions) { const r0 = f.ranges[0], key = f.functionName + '@' + r0.startOffset + '-' + r0.endOffset; a.fns[key] = (a.fns[key] || 0) + r0.count; for (const r of f.ranges) all.push(r); }
+    // the innermost range that covers a character says whether it ran: paint outer ranges first, inner ones over them
+    all.sort((x, y) => x.startOffset - y.startOffset || y.endOffset - x.endOffset);
+    const st = new Uint8Array(src.length); for (const r of all) st.fill(r.count > 0 ? 1 : 0, r.startOffset, r.endOffset);
+    for (let i = 0; i < st.length; i++) if (st[i]) a.bits[i] = 1;
+  }
+  for (const e of css) {
+    const txt = e.text || ''; if (txt.length < 2000) continue;
+    const h = hashOf(txt), a = cov.css[h] || (cov.css[h] = { len: txt.length, bits: new Uint8Array(txt.length) });
+    for (const r of e.ranges) a.bits.fill(1, r.start, r.end);
+  }
+}
+function coverWrite() {
+  if (!COVER) return;
+  fs.mkdirSync(COVER, { recursive: true });
+  const out = { js: {}, css: {} }, b64 = u => Buffer.from(u).toString('base64');
+  for (const h in cov.js) out.js[h] = { len: cov.js[h].len, bits: b64(cov.js[h].bits), fns: cov.js[h].fns };
+  for (const h in cov.css) out.css[h] = { len: cov.css[h].len, bits: b64(cov.css[h].bits) };
+  fs.writeFileSync(path.join(COVER, path.basename(process.argv[1], '.mjs') + '.json'), JSON.stringify(out));
+}
+if (COVER) { const bclose = browser.close.bind(browser); browser.close = async () => { for (const c of browser.contexts()) for (const p of c.pages()) await coverDump(p); coverWrite(); return bclose(); }; }
 export async function open(url, opts = {}) {
   const ctx = opts.ctx || await browser.newContext({ viewport: opts.viewport || { width: 390, height: 760 }, deviceScaleFactor: 1.5, hasTouch: true, isMobile: true, colorScheme: opts.dark ? 'dark' : 'light', reducedMotion: opts.reduced ? 'reduce' : 'no-preference', userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36' });
   if (!opts.ctx) {
@@ -43,6 +79,8 @@ export async function open(url, opts = {}) {
     if (seed) await ctx.addInitScript(s => { try { if (!localStorage.getItem('smolo.progress.v1')) localStorage.setItem('smolo.progress.v1', JSON.stringify(s)); } catch (e) {} }, seed);
   }
   const page = await ctx.newPage();
+  await coverStart(page);
+  if (COVER && !ctx.__cover) { ctx.__cover = true; const close = ctx.close.bind(ctx); ctx.close = async () => { for (const p of ctx.pages()) await coverDump(p); return close(); }; }
   page.on('console', m => { if (m.type() === 'error' && !/variable required by PostHog is missing/.test(m.text())) errors.push('console: ' + m.text()); });
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
   await page.clock.install({ time: new Date(opts.time || '2026-12-07T19:05:00') });

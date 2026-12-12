@@ -62,7 +62,7 @@ for nm,kind in sorted(names.items()):
     rest=[h for h in outside if h not in in_core]
     if not rest:
         if in_core:
-            used=re.search(r'(?:RungCore|SmoloCore|\bC)\.'+re.escape(nm)+r'\b',tests) is not None
+            used=re.search(r'(?:SmoloCore|\bC)\.'+re.escape(nm)+r'\b',tests) is not None
             exp_only.append((nm,kind,used))
         else: dead.append((nm,kind))
 print('NO REFERENCE (%d):'%len(dead)); print('  '+' '.join(n for n,k in dead))
@@ -72,5 +72,5 @@ print('  not used by any suite: '+' '.join(n for n,k,u in exp_only if not u))
 # keys the export lists, and whether a suite reads them
 if core:
     keys=re.findall(r'(?:^|,)\s*([A-Za-z_$][\w$]*)\s*:',core.group(1))
-    unused=[k for k in keys if not re.search(r'(?:RungCore|SmoloCore|\bC)\.'+re.escape(k)+r'\b',tests)]
+    unused=[k for k in keys if not re.search(r'(?:SmoloCore|\bC)\.'+re.escape(k)+r'\b',tests)]
     print('EXPORT KEYS NO SUITE READS (%d of %d):'%(len(unused),len(keys))); print('  '+' '.join(unused))
