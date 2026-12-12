@@ -78,6 +78,9 @@ export async function open(url, opts = {}) {
     const ends = Object.assign(opts.prep ? {} : { prep: { warm: 30, cool: 0 } }, opts.dials === false ? {} : { dials: true }, opts.program ? {} : { mode: 'custom' }, opts.kept ? {} : { days: 7 }, { allout: true });
     const seed = opts.follow ? (opts.state ? Object.assign({}, ends, opts.state) : opts.state) : Object.assign({ follow: false }, ends, opts.state || {});
     if (seed) await ctx.addInitScript(s => { try { if (!localStorage.getItem('smolo.progress.v1')) localStorage.setItem('smolo.progress.v1', JSON.stringify(s)); } catch (e) {} }, seed);
+    // Since 0.28.0 a first workout shows the tap zones once before its count-in. The suites' seeded saves were written without it, so they
+    // skip it; a true first open (no state) gets it.
+    if (seed) await ctx.addInitScript(() => { window.__smoloNoZoneHint = true; });
   }
   const page = await ctx.newPage();
   await coverStart(page);

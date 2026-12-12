@@ -7,14 +7,14 @@ import { browser, open, run, still, ls, check, errors, finish, tapScreen } from 
 const URL = APP_URL;
 const L = n => ({ push: n, legs: n, core: n, cardio: n });
 const base = { v: 2, placed: true, based: true, pebbles: 8, sessions: 8, seenDials: true, goal: 'strong', streak: 2, best: 2, lastDone: '2026-12-06', did: { '2026-12-06': 1 } };
-const ui = page => page.evaluate(() => { const q = s => document.querySelector('#session ' + s); return { acts: [...document.querySelectorAll('#sActions [data-a]')].map(b => b.dataset.a).join(), name: (q('.s-name') || {}).textContent || '', count: (document.getElementById('sCount') || {}).textContent, n: (document.getElementById('doseN') || {}).textContent, u: (document.getElementById('doseU') || {}).textContent || '', nx: !!q('.resttake.nx'), rest: !!q('.resttake'), last: document.getElementById('sBody').classList.contains('last'), bestOn: !!q('#marks .mrk[data-k="best"].on') }; });
+const ui = page => page.evaluate(() => { const q = s => document.querySelector('#session ' + s); return { acts: [...document.querySelectorAll('#sActions [data-a],#sZones:not([hidden]) [data-a]:not([disabled])')].map(b => b.dataset.a).join(), name: (q('.s-name') || {}).textContent || '', count: (document.getElementById('sCount') || {}).textContent, n: (document.getElementById('doseN') || {}).textContent, u: (document.getElementById('doseU') || {}).textContent || '', nx: !!q('.resttake.nx'), rest: !!q('.resttake'), last: document.getElementById('sBody').classList.contains('last'), bestOn: !!q('#marks .mrk[data-k="best"].on') }; });
 const tapA = (page, a) => page.locator('#session [data-a="' + a + '"]').click();
 try {
   // ---------- Back ----------
   { const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, state: Object.assign({}, base, { lv: L(1) }) });
     await run(page, 400); await page.locator('#todayBtn').click(); await run(page, 700);
     const first = await ui(page); await tapA(page, 'start'); await run(page, 3200 + 2000); const early = await ui(page);
-    check('the first move has no Back until it is going; then Back sits beside Skip, with no Pause button', !/backstep/.test(first.acts) && early.acts === 'backstep,how,skip', { first: first.acts, early: early.acts });
+    check('the first move has no Back until it is going; then Back sits beside Skip, with no Pause button', !/backstep/.test(first.acts) && early.acts === 'how,backstep,zpause,skip', { first: first.acts, early: early.acts });
     await run(page, 6000); const before = await ui(page); await tapA(page, 'backstep'); await run(page, 3200 + 1200); const again = await ui(page);
     check('Back in a move that has been going five seconds starts that move again from the top', again.name === before.name && again.count === before.count && Number(again.n) > Number(before.n), { before, again });
     for (let g = 0; g < 60; g++) { if ((await ui(page)).rest) break; await run(page, 2000); }
@@ -63,11 +63,11 @@ try {
     const seen = { togo: [], last: false, timedLast: false, max: [] };
     for (let g = 0; g < 1500; g++) { const s = await ui(page); const a = s.acts.split(',');
       if (a.includes('feelsave')) break;
-      if (/to go|last one/.test(s.u)) { if (!seen.togo.includes(s.u)) seen.togo.push(s.u); if (s.last) seen.last = true; }
+      if (/to go|last one/i.test(s.u)) { if (!seen.togo.includes(s.u)) seen.togo.push(s.u); if (s.last) seen.last = true; }
       if (/seconds left/.test(s.u) && s.last) seen.timedLast = true;
       if (a.includes('maxdone')) { const k = s.name + ': ' + s.u + (s.bestOn ? ' [best]' : ''); if (!seen.max.includes(k)) seen.max.push(k); if (/past Smolo/.test(s.u)) { await tapA(page, 'maxdone'); await run(page, 300); continue; } }
       if (a.includes('start')) { await tapA(page, 'start'); await run(page, 600); } else if (a.includes('skiprest')) await tapA(page, 'skiprest'); else if (a.includes('stophold')) { await run(page, 5000); if (/past Smolo/.test((await ui(page)).u)) await tapA(page, 'stophold'); } else await run(page, 700); await run(page, 40); }
-    check('the last stretch of a set counts down in words and the bar under the count is marked: "3 to go", "2 to go", "last one"', ['3 to go', '2 to go', 'last one'].every(t => seen.togo.includes(t)) && seen.last, seen.togo);
+    check('the last stretch of a set: the bar under the count is marked, and only the last rep gets a word, "Last one" (0.28.0: the goal is as big as the rep)', seen.togo.join() === 'Last one' && seen.last, seen.togo);
     check('a timed move marks its last five seconds the same way', seen.timedLast, seen);
     const pike = seen.max.filter(x => /^Pike/.test(x)).map(x => x.replace(/^[^:]+: /, ''));
     check('an all-out set names the marks as they come, each in a number and three words or fewer: the best to beat, Smolo a little ahead (the best pebble solid by then), then past Smolo', pike.includes('your best: 8') && !pike.includes('all you have') && pike.includes('Smolo’s mark: 10 [best]') && pike.includes('past Smolo’s mark [best]') && pike.every(x => x.replace(/ \[best\]$/, '').split(/\s+/).filter(w => /[a-z]/i.test(w)).length <= 3), pike);
@@ -81,10 +81,10 @@ try {
     const hint1 = await held(), st1 = await ls(page); await run(page, 3000); const hint2 = await held();
     check('with no Pause button, the first move says once that a tap holds it, for about three seconds', !h0.hint && hint1.hint && hint1.hintWords === 'Tap the screen to pause' && !hint1.mark && hint1.taps === 'none' && st1.tapHints === 1 && !hint2.hint, { hint1, tapHints: st1.tapHints, after: hint2.hint });
     const m0 = await ui(page); await tapScreen(page); await run(page, 500); const m1 = await ui(page), h1 = await held(); await run(page, 6000); const m2 = await ui(page);
-    check('a tap on the workout, away from any button, holds a timed move: the clock stops, and no Pause or Resume button exists', m0.acts === 'backstep,how,skip' && h1.paused && !h1.btn && m1.acts === 'backstep,how,skip' && m1.u === 'paused' && m2.n === m1.n, { m0: m0.acts, m1, m2: m2.n });
+    check('a tap on the workout, away from any button, holds a timed move: the clock stops, and no Pause or Resume button exists', m0.acts === 'how,backstep,zpause,skip' && h1.paused && !h1.btn && m1.acts === 'how,backstep,zpause,skip' && m1.u === 'paused' && m2.n === m1.n, { m0: m0.acts, m1, m2: m2.n });
     check('the held screen says what a tap does now, in the one hi-vis mark, and the mark never takes a tap', h1.mark && !h1.hint && h1.taps === 'none' && h1.words === 'Tap anywhere to resume', h1);
     await tapScreen(page); await run(page, 2500); const m3 = await ui(page), h3 = await held();
-    check('the next tap lets it go, and the clock picks up where it stopped', !h3.paused && !h3.mark && m3.acts === 'backstep,how,skip' && Number(m3.n) < Number(m2.n) && Number(m3.n) >= Number(m2.n) - 3, { before: m2.n, after: m3.n });
+    check('the next tap lets it go, and the clock picks up where it stopped', !h3.paused && !h3.mark && m3.acts === 'how,backstep,zpause,skip' && Number(m3.n) < Number(m2.n) && Number(m3.n) >= Number(m2.n) - 3, { before: m2.n, after: m3.n });
     await tapScreen(page); await run(page, 100); await tapScreen(page); await run(page, 600); const dbl = await held();
     check('a double tap is one tap: the second, inside a third of a second, is ignored', dbl.paused, dbl);
     await tapScreen(page); await run(page, 600);
@@ -93,9 +93,9 @@ try {
     await tapA(page, 'skip'); await run(page, 600); const viaBtn = await held();
     check('a tap on a button is that button only: Skip skips and does not hold the workout', !viaBtn.paused && (await ui(page)).rest, viaBtn);
     await run(page, 1500); const r0 = await ui(page);
-    check('the rest screen has Skip and Back, and no Pause link', r0.rest && r0.acts === 'skiprest,backstep,how', r0.acts);
+    check('the rest screen has Skip and Back, and no Pause link', r0.rest && r0.acts === 'how,backstep,zpause,skiprest', r0.acts);
     await tapScreen(page); await run(page, 500); const r1 = await ui(page), hr = await held(); await run(page, 20000); const r2 = await ui(page);
-    check('a tap holds a rest for as long as it is needed: twenty seconds on it is the same rest at the same second', hr.paused && hr.mark && r1.acts === 'skiprest,backstep,how' && r2.rest && r2.n === r1.n, { r1: [r1.acts, r1.n], r2: [r2.rest, r2.n] });
+    check('a tap holds a rest for as long as it is needed: twenty seconds on it is the same rest at the same second', hr.paused && hr.mark && r1.acts === 'how,backstep,zpause,skiprest' && r2.rest && r2.n === r1.n, { r1: [r1.acts, r1.n], r2: [r2.rest, r2.n] });
     await tapScreen(page); await run(page, 1600); const r3 = await ui(page);
     check('a tap resumes the rest, and it counts on', !(await held()).paused && r3.rest && Number(r3.n) < Number(r2.n), { before: r2.n, after: r3.n });
     const used = await ls(page);
@@ -122,13 +122,13 @@ try {
     check('it opens the music screen from the program too', m.open && m.kind === 'music' && !m.panel && m.links === 2, m);
     await page.locator('#scrim [data-a="x"]').click(); await run(page, 600);
     await page.locator('#todayBtn').click(); await run(page, 2600); const first = await ui(page);
-    check('the first screen of a workout offers Music beside Skip', first.acts === 'start,music,how,skip', first.acts);
+    check('the first screen of a workout offers Music beside Skip', first.acts === 'start,music,how,zpause,skip', first.acts);
     await tapA(page, 'music'); await run(page, 600); await still(page, 400);
     const m2 = await page.evaluate(() => { const sc = document.getElementById('scrim'); return { open: !sc.hidden, kind: sc.dataset.kind, session: !document.getElementById('session').hidden, why: (sc.querySelector('.mu-why') || {}).textContent || '' }; });
     check('Music opens over the workout, and Done goes back to the same first screen', m2.open && m2.kind === 'music' && m2.session && m2.why.length > 5, m2);
     await page.locator('#scrim [data-a="x"]').click(); await run(page, 600); const back = await ui(page);
     await tapA(page, 'start'); await run(page, 3200 + 1500); const going = await ui(page);
-    check('once the workout is going the Music link is gone', back.acts === 'start,music,how,skip' && !/music/.test(going.acts), { back: back.acts, going: going.acts });
+    check('once the workout is going the Music link is gone', back.acts === 'start,music,how,zpause,skip' && !/music/.test(going.acts), { back: back.acts, going: going.acts });
     await ctx.close(); }
   { const { ctx, page } = await open(URL, { kept: true, follow: true, dials: false, viewport: { width: 390, height: 844 }, state: Object.assign({}, base, { lv: L(1) }) });
     await run(page, 500);
@@ -136,7 +136,7 @@ try {
     const row = page.locator('#you [data-fav], #you [data-a="fav"], #you .favrow').first(); const has = await row.count();
     let acts = '';
     if (has) { await row.click(); await run(page, 700); const go = page.locator('.sheet [data-a="go"]'); if (await go.count()) { await go.click(); await run(page, 2600); acts = (await ui(page)).acts; } }
-    check('a favorite, started from You, offers Music on its first screen too', acts === 'start,music,how,skip', { has, acts });
+    check('a favorite, started from You, offers Music on its first screen too', acts === 'start,music,how,zpause,skip', { has, acts });
     await ctx.close(); }
   // ---------- the staggered squat to squat, from the front (0.25.1) ----------
   { const { ctx, page } = await open(URL, { kept: true, state: base });

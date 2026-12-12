@@ -87,7 +87,7 @@ try {
     // the clock jumps a minute (a locked phone): the workout is where the clock says, with no negative or stuck number
     const before = await page.evaluate(() => ({ n: document.getElementById('doseN').textContent, at: document.querySelector('#sCount') ? document.querySelector('#sCount').textContent : '' }));
     await page.clock.fastForward(60000); await run(page, 400);
-    const after = await page.evaluate(() => { const s = document.getElementById('session'); return { open: !s.hidden, n: (document.getElementById('doseN') || {}).textContent || '', at: document.querySelector('#sCount') ? document.querySelector('#sCount').textContent : '', acts: [...s.querySelectorAll('#sActions [data-a]')].map(b => b.dataset.a).join() }; });
+    const after = await page.evaluate(() => { const s = document.getElementById('session'); return { open: !s.hidden, n: (document.getElementById('doseN') || {}).textContent || '', at: document.querySelector('#sCount') ? document.querySelector('#sCount').textContent : '', acts: [...s.querySelectorAll('#sActions [data-a],#sZones:not([hidden]) [data-a]:not([disabled])')].map(b => b.dataset.a).join() }; });
     check('after the clock jumps forward 60 seconds the workout has moved on with it: no negative number, nothing stuck', after.open && !/-/.test(after.n) && (after.at !== before.at || after.n !== before.n) && after.acts.length > 0, { before, after });
     await ctx.close(); }
 

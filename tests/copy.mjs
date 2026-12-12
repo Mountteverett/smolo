@@ -34,7 +34,7 @@ try {
     const tapA = a => page.locator('#session [data-a="' + a + '"]').click();
     for (let g = 0; g < 4000; g++) {
       const s = await page.evaluate(() => { const q = x => document.querySelector('#session ' + x), b = document.getElementById('sBody'), cue = q('#sBody .cue'), say = document.getElementById('say'), toast = document.querySelector('.toast');
-        return { acts: [...document.querySelectorAll('#sActions [data-a]')].map(x => x.dataset.a), running: !!b && b.classList.contains('running'), counting: !!b && b.classList.contains('counting'), u: (document.getElementById('doseU') || {}).textContent || '', n: (document.getElementById('doseN') || {}).textContent || '',
+        return { acts: [...document.querySelectorAll('#sActions [data-a],#sZones:not([hidden]) [data-a]:not([disabled])')].map(x => x.dataset.a), running: !!b && b.classList.contains('running'), counting: !!b && b.classList.contains('counting'), u: (document.getElementById('doseU') || {}).textContent || '', n: (document.getElementById('doseN') || {}).textContent || '',
           cue: !!cue && getComputedStyle(cue).display !== 'none' && cue.textContent.trim() !== '', say: say && !say.hidden ? say.textContent : '', toast: toast ? toast.textContent : '', rest: !!q('.resttake'), name: (q('.s-name:not(.vh)') || {}).textContent || '' }; });
       if (s.say) said.add(s.say); if (s.toast) toasts.add(s.toast);
       if (s.acts.includes('feelsave') || s.acts.includes('close')) break;

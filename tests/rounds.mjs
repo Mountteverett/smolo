@@ -6,7 +6,7 @@ const shot = async (page, n) => { await still(page); await rawShot(page, n); };
 const base = { v: 2, placed: true, based: true, intensity: 1, pebbles: 0, streak: 0, sessions: 0, seenDials: true };
 // Since 0.17.0 a rest shows REST and Skip only, so a test holds a rest the way leaving the app does.
 const hold = page => page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); document.dispatchEvent(new Event('visibilitychange')); });
-const snap = page => page.evaluate(() => { const q = s => document.querySelector('#session ' + s); return { top: q('#sCount').textContent, eye: q('.eyebrow') ? q('.eyebrow').textContent : '', name: q('.s-name') ? q('.s-name').textContent : '', n: q('#doseN') ? q('#doseN').textContent : '', u: q('.dose span') ? q('.dose span').textContent : '', acts: [...document.querySelectorAll('#sActions [data-a]')].map(b => b.dataset.a).join(','), segs: [...document.querySelectorAll('#sSegs i')].map(i => (i.classList.contains('rs') ? '|' : '') + (i.classList.contains('on') ? '#' : i.classList.contains('cur') ? 'o' : '.')).join(''), pips: [...document.querySelectorAll('.pips i')].map(i => i.className || '-').join(','), paused: document.getElementById('session').classList.contains('paused'), scroll: q('.s-body').scrollHeight - q('.s-body').clientHeight, stageH: q('.stage') ? q('.stage').offsetHeight : 0 }; });
+const snap = page => page.evaluate(() => { const q = s => document.querySelector('#session ' + s); return { top: q('#sCount').textContent, eye: q('.eyebrow') ? q('.eyebrow').textContent : '', name: q('.s-name') ? q('.s-name').textContent : '', n: q('#doseN') ? q('#doseN').textContent : '', u: q('.dose span') ? q('.dose span').textContent : '', acts: [...document.querySelectorAll('#sActions [data-a],#sZones:not([hidden]) [data-a]:not([disabled])')].map(b => b.dataset.a).join(','), segs: [...document.querySelectorAll('#sSegs i')].map(i => (i.classList.contains('rs') ? '|' : '') + (i.classList.contains('on') ? '#' : i.classList.contains('cur') ? 'o' : '.')).join(''), pips: [...document.querySelectorAll('.pips i')].map(i => i.className || '-').join(','), paused: document.getElementById('session').classList.contains('paused'), scroll: q('.s-body').scrollHeight - q('.s-body').clientHeight, stageH: q('.stage') ? q('.stage').offsetHeight : 0 }; });
 const until = async (page, pred, slice = 100) => { for (let i = 0; i < 6000; i++) { const s = await snap(page); if (pred(s)) return s; await run(page, slice); } throw new Error('the screen never got there'); };
 const tap = async (page, a) => { await page.locator('#session [data-a="' + a + '"]').click(); await run(page, 120); };
 // In tap-when-done mode: finish every move of the round in hand, skipping the 10-second rests, and stop at the checkpoint (or the last question).
@@ -106,12 +106,12 @@ const playRound = async page => { for (let g = 0; g < 60; g++) { const s = await
   check('the end of round 1 is a checkpoint: "Round 1 done, 1 to go"', s.eye === 'Checkpoint' && s.name === 'Round 1 done 1 to go' && s.pips === 'on,next' && s.segs === '#|####|....', s);
   const lg = await page.evaluate(() => window.SmoloCore.sfxLog().slice());
   check('a finished round is marked by a second set stone, after the move’s own (brand system: the round plays set, half a second on)', lg.slice(-2).join() === 'set,set', lg.slice(-8));
-  check('it gives 30 seconds, names what comes next, and offers Skip, Back and Finish here', s.n === '30' && s.u === 'seconds, then round 2' && s.acts === 'skiprest,backstep,how,finish' && s.scroll === 0, s);
+  check('it gives 30 seconds, names what comes next, and offers Skip, Back and Finish here', s.n === '30' && s.u === 'seconds, then round 2' && s.acts === 'how,finish,backstep,zpause,skiprest' && s.scroll === 0, s);
   await shot(page, 'R03-checkpoint');
   await run(page, 12000); await hold(page); await run(page, 120);
   s = await snap(page); const held = s.n;
   await run(page, 40000); s = await snap(page);
-  check('a checkpoint can be held', s.paused && s.n === held && s.top === 'Checkpoint' && s.acts === 'skiprest,backstep,how,finish', s);
+  check('a checkpoint can be held', s.paused && s.n === held && s.top === 'Checkpoint' && s.acts === 'how,finish,backstep,zpause,skiprest', s);
   await tapScreen(page); await run(page, 120);
   s = await until(page, x => x.u === 'get set');
   check('when it runs out, round 2 starts by itself', s.eye === 'Round 2 of 2, move 1 of 4' && s.name === 'Squat' && s.segs === '#|####|o...', s);
@@ -133,7 +133,7 @@ const playRound = async page => { for (let g = 0; g < 60; g++) { const s = await
   check('before any round is finished, leaving saves nothing', /Leaving loses this workout/.test(await page.locator('#scrim').textContent()) && await page.locator('#scrim [data-a="finish"]').count() === 0);
   await page.locator('#scrim [data-a="x"]').click(); await run(page, 400);
   let s = await playRound(page);
-  check('tap-when-done mode reaches the checkpoint the same way', s.top === 'Checkpoint' && s.name === 'Round 1 done 2 to go' && s.acts === 'skiprest,backstep,how,finish' && s.pips === 'on,next,-', s);
+  check('tap-when-done mode reaches the checkpoint the same way', s.top === 'Checkpoint' && s.name === 'Round 1 done 2 to go' && s.acts === 'how,finish,backstep,zpause,skiprest' && s.pips === 'on,next,-', s);
   await run(page, 31000); s = await snap(page);
   check('and after the breather the next round waits for a tap', s.eye === 'Round 2 of 3, move 1 of 5' && /done/.test(s.acts), s);
   await page.locator('#sQuit').click(); await run(page, 150);

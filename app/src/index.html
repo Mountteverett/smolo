@@ -4431,12 +4431,14 @@ function zonesOn(){
   if(!SS){return false;}
   if(SS.phase==='rest'){return true;}
   const st=SS.steps[Math.min(SS.i,SS.steps.length-1)];
-  return SS.phase==='move'&&SS.sub!=='enter'&&st.kind!=='test';
+  return SS.phase==='move'&&SS.sub!=='enter'&&st.kind!=='test'&&!(st.max&&st.kind==='time'&&SS.sub!=='idle');   /* a running all-out hold has only its Stop */
 }
 function placeZones(){
-  const z=$('sZones'),on=zonesOn();
-  z.hidden=!on;if(!on){z.classList.remove('hint');return;}
-  const top=document.querySelector('#session .s-top'),a=$('sActions'),rest=SS.phase==='rest',zs=$('zSkip');
+  const z=$('sZones'),on=zonesOn(),zs=$('zSkip');
+  z.hidden=!on;
+  if(!on){z.classList.remove('hint');[$('zBack'),$('zMid'),zs].forEach(function(x){x.removeAttribute('data-a');});return;}   /* hidden zones do nothing */
+  const top=document.querySelector('#session .s-top'),a=$('sActions'),rest=SS.phase==='rest';
+  $('zBack').dataset.a='backstep';$('zMid').dataset.a='zpause';
   z.style.top=(top.offsetTop+top.offsetHeight)+'px';z.style.bottom=Math.max(0,$('session').clientHeight-a.offsetTop)+'px';
   $('zBack').disabled=!canBack();
   zs.dataset.a=rest?'skiprest':'skip';zs.setAttribute('aria-label',rest?'Skip rest':'Skip move');
@@ -4444,7 +4446,7 @@ function placeZones(){
 }
 /* The first workout shows the three zones once, named, before its first count-in. A tap goes straight on. */
 const ZONE_HINT_MS=1500;
-function zoneHintDue(){return !!SS&&S.sessions===0&&SS.i===0&&!SS.zoned&&zonesOn();}
+function zoneHintDue(){return !!SS&&S.sessions===0&&SS.i===0&&!SS.zoned&&zonesOn()&&!window.__smoloNoZoneHint;}   /* the test suites' seeded saves skip it, as they skip the opening */
 function zoneHint(go){
   const z=$('sZones');SS.zoned=true;SS.sub='hint';z.classList.add('hint');
   SS.hintEnd=function(){clearTimeout(SS.hintT);SS.hintT=0;SS.hintEnd=null;z.classList.remove('hint');if(SS.sub==='hint'){SS.sub='idle';go();}};
@@ -4622,7 +4624,7 @@ function renderSession(){
 function startTimed(){
   const st=SS.steps[SS.i],N=$('doseN'),U=$('doseU'),bar=$('bar'),hold=st.kind==='test'||!!st.max,chained=!!SS.chained;
   SS.chained=false;primeAudio();SS.sub='ready';
-  if(hold){$('sActions').innerHTML=skipRow(st.max?'Skip':'Skip the test');}else{paintActions();}
+  if(hold){$('sActions').innerHTML=skipRow(st.max?'Skip':'Skip the test');placeZones();}else{paintActions();}
   U.textContent='get set';
   countdown(GET_SET,function(c){N.textContent=c;if(!(chained&&c===GET_SET)){sfx('count');}},null,function(){   /* running straight on, the first beep is the switch sound already playing */
     SS.sub='run';sfx('go');tapHint();

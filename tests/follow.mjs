@@ -12,8 +12,9 @@ const count = (arr, x) => arr.filter(v => v === x).length;
 const hold = page => page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); document.dispatchEvent(new Event('visibilitychange')); });
 const snap = page => page.evaluate(() => {
   const q = s => document.querySelector('#session ' + s), fig = q('.stage svg'), arm = fig ? fig.querySelector('.live .cj') : null;
-  return { name: q('.s-name') ? q('.s-name').textContent : '', n: q('#doseN') ? q('#doseN').textContent : '', u: q('#doseU') ? q('#doseU').textContent : '',
-    acts: [...document.querySelectorAll('#sActions [data-a]')].map(b => b.dataset.a + (b.disabled ? '!' : '')).join(','), label: document.querySelector('#sActions .btn') ? document.querySelector('#sActions .btn').textContent : '',
+  return { name: q('.s-name') ? q('.s-name').textContent : '', n: q('#doseN') ? q('#doseN').textContent : '', u: (() => { const u = q('#doseU') ? q('#doseU').textContent : '', g = q('#doseG'); return g && !g.hidden && g.textContent && u !== 'paused' && u !== 'get set' ? 'of ' + g.textContent.slice(2) + (u ? ', ' + u : '') : u; })(),   // 0.28.0: "1 / 8" is read as "of 8", as before
+    g: (() => { const g = q('#doseG'); return g && !g.hidden ? g.textContent : ''; })(),
+    acts: [...document.querySelectorAll('#sActions [data-a],#sZones:not([hidden]) [data-a]:not([disabled])')].map(b => b.dataset.a + (b.disabled ? '!' : '')).join(','), label: document.querySelector('#sActions .btn') ? document.querySelector('#sActions .btn').textContent : '',
     pace: q('#paceTxt') ? q('#paceTxt').textContent : '', bar: q('#bar') && !q('#bar').hidden ? parseFloat(q('#bar i').style.width) || 0 : -1, mood: fig ? fig.dataset.mood : '', top: q('#sCount').textContent,
     paused: document.getElementById('session').classList.contains('paused'), pose: fig ? [...fig.querySelectorAll('.live .cj')].slice(8, 12).map(e => { const d = e.getAttribute('d'); if (d) return d.slice(1, d.indexOf('L')).replace(' ', '|'); const t = (e.getAttribute('transform') || '').match(/translate\(([-\d.]+) ([-\d.]+)\)/); return t ? t[1] + '|' + t[2] : ''; }).join('|') : '',
     scroll: q('.s-body').scrollHeight - q('.s-body').clientHeight, stageH: q('.stage') ? q('.stage').offsetHeight : 0 };
@@ -39,16 +40,16 @@ const toMove2 = async page => { await page.locator('#session [data-a="skip"]').c
   const { page, ctx } = await open(URL, { follow: true, state: base, setup: audio });
   await start(page);
   let s = await snap(page);
-  check('the first move waits for a tap', s.name === 'High-knee march' && s.acts === 'start,music,how,skip' && s.top === '1/5', s);
+  check('the first move waits for a tap', s.name === 'High-knee march' && s.acts === 'start,music,how,zpause,skip' && s.top === '1/5', s);
   await page.locator('#session [data-a="skip"]').click(); await run(page, 100);
   s = await snap(page);
-  check('a rest offers Skip, with Back as a quiet link; a tap on the screen holds it (0.25.1)', s.top === 'Rest' && s.acts === 'skiprest,backstep,how', s.acts);
+  check('a rest offers skip and back as the zones (0.28.0); a tap on the screen holds it', s.top === 'Rest' && s.acts === 'how,backstep,zpause,skiprest', s.acts);
   await run(page, 9800); s = await snap(page);
   check('the rest is still running just before ten seconds', s.top === 'Rest', s.top);
   await notes(page);
   await run(page, 400); s = await snap(page);
   check('when the rest runs out the next move starts itself: get set', s.name === 'Squat' && s.u === 'get set' && s.n === '3' && s.top === '2/5', s);
-  check('while it counts: Slower, Faster, Stop here, Back and Skip, with the pace shown, and no Pause button (0.25.1)', s.acts === 'slower,faster,stop,backstep,how,skip' && s.pace === '2.6 s a rep', s);
+  check('while it counts: Slower, Faster, Stop here and How, back, pause and skip as the zones, with the pace shown (0.28.0)', s.acts === 'slower,faster,stop,how,backstep,zpause,skip' && s.pace === '2.6 s a rep', s);
   const pose0 = s.pose;
   await run(page, 1500); s = await snap(page);
   check('three beeps to get set, and the figure waits at the start of the move', s.n === '2' && s.pose === pose0 && s.bar === 0, s);
@@ -66,7 +67,7 @@ const toMove2 = async page => { await page.locator('#session [data-a="skip"]').c
   check('one stone for the finished rep, and no sound at its turn (the figure shows the turn)', nt.join() === 'rep', nt);
   await shot(page, 'F01-counting');
   await run(page, 2600 * 5); s = await snap(page);
-  check('five reps later it reads 7, and the last stretch counts down: 2 to go (0.25.0)', s.n === '7' && s.u === '2 to go', s);
+  check('five reps later it reads 7 / 8, with no words: the goal says it (0.28.0)', s.n === '7' && s.u === 'of 8', s);
   await run(page, 2600); s = await snap(page);
   check('and then 8, the last rep', s.n === '8' && s.top === '2/5', s);
   await run(page, 2400); s = await snap(page);
@@ -99,13 +100,13 @@ const toMove2 = async page => { await page.locator('#session [data-a="skip"]').c
   s = await snap(page); const before = s;
   await tapScreen(page); await run(page, 30);
   s = await snap(page);
-  check('a tap on the screen holds the move: Count it myself, Back, Skip, and no Resume button', s.paused && s.u === 'paused' && s.acts === 'self,backstep,how,skip' && s.n === before.n, s);
+  check('a tap on the screen holds the move: Count it myself, Back, Skip, and no Resume button', s.paused && s.u === 'paused' && s.acts === 'self,how,backstep,zpause,skip' && s.n === before.n, s);
   const held = s; await shot(page, 'F02-paused');
   await run(page, 45000); s = await snap(page);
   check('nothing moves while it is held, however long', s.n === held.n && s.bar === held.bar && s.pose === held.pose && s.top === '3/5', s);
   await tapScreen(page); await run(page, 30);
   s = await snap(page);
-  check('the next tap picks up where it stopped', !s.paused && s.u === 'of 6' && s.n === held.n && s.acts === 'slower,faster,stop,backstep,how,skip', s);
+  check('the next tap picks up where it stopped', !s.paused && s.u === 'of 6' && s.n === held.n && s.acts === 'slower,faster,stop,how,backstep,zpause,skip', s);
   // the X sheet holds the session too
   await page.locator('#sQuit').click(); await run(page, 100);
   const h2 = await snap(page);
@@ -113,12 +114,12 @@ const toMove2 = async page => { await page.locator('#session [data-a="skip"]').c
   check('the Leave sheet holds the session behind it', (await snap(page)).bar === h2.bar && h2.paused);
   await page.locator('#scrim [data-a="x"]').click(); await run(page, 400);
   s = await snap(page);
-  check('Keep going resumes it', !s.paused && s.acts === 'slower,faster,stop,backstep,how,skip', s);
+  check('Keep going resumes it', !s.paused && s.acts === 'slower,faster,stop,how,backstep,zpause,skip', s);
   // leaving the app holds it
   await page.evaluate(() => { Object.defineProperty(document, 'hidden', { get: () => true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
   await run(page, 30000);
   s = await snap(page);
-  check('switching away from the app holds the session', s.paused && s.acts === 'self,backstep,how,skip', s);
+  check('switching away from the app holds the session', s.paused && s.acts === 'self,how,backstep,zpause,skip', s);
   await page.evaluate(() => { Object.defineProperty(document, 'hidden', { get: () => false, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
   await run(page, 100);
   check('coming back leaves it held until the screen is tapped', (await snap(page)).paused);
@@ -150,17 +151,17 @@ const toMove2 = async page => { await page.locator('#session [data-a="skip"]').c
   await tapScreen(page); await run(page, 30);
   await page.locator('#session [data-a="self"]').click(); await run(page, 60);
   s = await snap(page);
-  check('Count it myself: the move shows its full number and a Done button', s.n === '8' && s.u === 'reps' && s.acts === 'done,follow,backstep,how,skip' && s.label === 'Done' && !s.paused && (await ls(page)).follow === false, s);
+  check('Count it myself: the move shows its full number and a Done button', s.n === '8' && s.u === 'reps' && s.acts === 'done,follow,how,backstep,zpause,skip' && s.label === 'Done' && !s.paused && (await ls(page)).follow === false, s);
   await run(page, 30000);
-  check('and it waits for the tap', (await snap(page)).acts === 'done,follow,backstep,how,skip');
+  check('and it waits for the tap', (await snap(page)).acts === 'done,follow,how,backstep,zpause,skip');
   await page.locator('#session [data-a="done"]').click(); await run(page, 100);
   s = await snap(page);
-  check('a rest in this mode shows the same: Skip and Back', s.top === 'Rest' && s.acts === 'skiprest,backstep,how', s.acts);
+  check('a rest in this mode shows the same: Skip and Back', s.top === 'Rest' && s.acts === 'how,backstep,zpause,skiprest', s.acts);
   await run(page, 10200); s = await snap(page);
-  check('after the rest the next move waits, with Done', s.name === 'Incline push-up' && s.acts === 'done,follow,backstep,how,skip' && s.u === 'reps', s);
+  check('after the rest the next move waits, with Done', s.name === 'Incline push-up' && s.acts === 'done,follow,how,backstep,zpause,skip' && s.u === 'reps', s);
   await page.locator('#session [data-a="follow"]').click(); await run(page, 60);
   s = await snap(page);
-  check('Count for me brings the count back, starting on a tap', s.acts === 'slower,faster,start,self,backstep,how,skip' && (await ls(page)).follow === true, s);
+  check('Count for me brings the count back, starting on a tap', s.acts === 'slower,faster,start,self,how,backstep,zpause,skip' && (await ls(page)).follow === true, s);
   await page.locator('#session [data-a="start"]').click(); await run(page, 3100);
   s = await snap(page);
   check('Start the count: three beeps, then rep 1', s.n === '1' && s.u === 'of 6', s);
@@ -185,13 +186,13 @@ const toMove2 = async page => { await page.locator('#session [data-a="skip"]').c
   const { page, ctx } = await open(URL, { follow: true, state: Object.assign({}, base, { pebbles: 3, lv: { push: 2, legs: 2, core: 2, cardio: 2 }, work: { jumpsquat: 12, bulgarian: 5, sgbridge: 6, wallsit: 30 } }), setup: audio });
   await start(page);
   let s = await snap(page);
-  check('level 2, rung 4 starts with burpees, on a tap', s.name === 'Burpees' && s.acts === 'start,music,how,skip' && s.label === 'Start', s);
+  check('level 2, rung 4 starts with burpees, on a tap', s.name === 'Burpees' && s.acts === 'start,music,how,zpause,skip' && s.label === 'Start', s);
   await page.locator('#session [data-a="start"]').click(); await run(page, 3100 + 5000);
   s = await snap(page);
-  check('a timed move runs with Back and Skip only', s.u === 'seconds left' && s.acts === 'backstep,how,skip' && s.n === '20', s);
+  check('a timed move runs with Back and Skip only', s.u === 'seconds left' && s.acts === 'how,backstep,zpause,skip' && s.n === '20', s);
   await tapScreen(page); await run(page, 20000);
   s = await snap(page);
-  check('a tap holds a timed move', s.n === '20' && s.paused && s.acts === 'backstep,how,skip', s);
+  check('a tap holds a timed move', s.n === '20' && s.paused && s.acts === 'how,backstep,zpause,skip', s);
   await tapScreen(page); await run(page, 20100);
   s = await snap(page);
   check('and it finishes on time after Resume', s.top === 'Rest' && /Jump squat/.test(s.name), s);
@@ -199,7 +200,7 @@ const toMove2 = async page => { await page.locator('#session [data-a="skip"]').c
   await run(page, 4000); await hold(page); await run(page, 30);
   s = await snap(page); const restN = s.n;
   await run(page, 30000); s = await snap(page);
-  check('a rest can be held as well', s.top === 'Rest' && s.n === restN && s.acts === 'skiprest,backstep,how', s);
+  check('a rest can be held as well', s.top === 'Rest' && s.n === restN && s.acts === 'how,backstep,zpause,skiprest', s);
   await tapScreen(page); await run(page, 6100);
   s = await snap(page);
   check('and runs out after Resume', s.name === 'Jump squat' && s.u === 'get set', s);

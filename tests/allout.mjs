@@ -8,7 +8,7 @@ const URL = APP_URL;
 const L = n => ({ push: n, legs: n, core: n, cardio: n });
 const base = { v: 2, placed: true, based: true, pebbles: 8, sessions: 8, seenDials: true, goal: 'strong', streak: 2, best: 2, lastDone: '2026-12-06', did: { '2026-12-06': 1 }, tapHints: 5 };
 const ui = page => page.evaluate(() => { const q = s => document.querySelector('#session ' + s), c = document.getElementById('sCard'), btn = q('#sActions .btn.primary'), cs = e => e ? getComputedStyle(e) : {};
-  return { acts: [...document.querySelectorAll('#sActions [data-a]')].map(b => b.dataset.a).join(), name: (q('.s-name') || {}).textContent || '', n: (document.getElementById('doseN') || {}).textContent, u: (document.getElementById('doseU') || {}).textContent || '',
+  return { acts: [...document.querySelectorAll('#sActions [data-a],#sZones:not([hidden]) [data-a]:not([disabled])')].map(b => b.dataset.a).join(), name: (q('.s-name') || {}).textContent || '', n: (document.getElementById('doseN') || {}).textContent, u: (document.getElementById('doseU') || {}).textContent || '',
     rest: !!q('.resttake'), nx: (q('.rt-amt') || {}).textContent || '', card: c.hidden ? '' : c.dataset.word, btn: btn ? btn.textContent : '', ring: !!q('#sActions .ring') || !!q('#sActions .beat'), back: document.querySelectorAll('#mvBack.ao .wd').length, pebs: document.querySelectorAll('#marks .mrk .mrk-p').length,
     pill: (q('#effort') || {}).textContent || '', pillBg: cs(q('#effort b')).backgroundColor || '', btnBg: cs(btn).backgroundColor || '', best: !!q('#doseN.best'), mood: (q('.stage svg') || { dataset: {} }).dataset.mood || '',
     marks: [...document.querySelectorAll('#marks .mrk')].map(m => m.dataset.k + ':' + m.dataset.v + (m.classList.contains('on') ? '*' : '') + (m.classList.contains('hid') ? '~' : '')).join(' '), aria: (q('#marks') || { getAttribute() { return ''; } }).getAttribute('aria-label') || '',
@@ -43,7 +43,7 @@ try {
     const g = await ui(page);
     check('the back plane says ALL OUT in the drawn lettering; the "All out" pill is quiet, so the only yellow is the button; the figure is at full effort', g.back === 2 && g.pill === 'All out' && g.pillBg !== g.btnBg && g.btnBg === 'rgb(255, 214, 10)' && g.mood === '2', [g.back, g.pill, g.pillBg, g.btnBg, g.mood]);
     check('the marks to beat are stone pebbles on a ground line, each with its number: your set, your best, and Smolo a fifth ahead at nine tenths of the way', g.marks === 'set:10 best:12 top:14' && g.at === '64.3,77.1,90' && g.pebs === 3 && g.aria === 'Marks to beat: your set 10, your best 12, Smolo 14', [g.marks, g.at, g.pebs, g.aria]);
-    check('one button ends the set and names what a tap does: "Stop the count". Nothing rings or beats around it. No How link while it runs: the set cannot be held', g.acts === 'slower,faster,maxdone,backstep,skip' && g.btn === 'Stop the count' && !g.ring, [g.acts, g.btn, g.ring]);
+    check('one button ends the set and names what a tap does: "Stop the count". Nothing rings or beats around it. No How link while it runs: the set cannot be held', g.acts === 'slower,faster,maxdone,backstep,zpause,skip' && g.btn === 'Stop the count' && !g.ring, [g.acts, g.btn, g.ring]);
     await run(page, 1500); await still(page, 400); const cardGone = (await ui(page)).card;
     let s = await until(page, x => x.u !== 'get set' && x.n === '1', 50);
     check('the count opens on the number to beat, not on "all you have": "your best: 12"', s.n === '1' && s.u === 'your best: 12' && cardGone === '' && s.fill <= 5, [s, cardGone]);
