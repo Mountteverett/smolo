@@ -1,11 +1,82 @@
 # Smolo
 
-A daily workout app in one self-contained web page. Three minutes is the whole workout; each one drops a pebble on your pile.
+A daily workout app that makes the start too small to fail: three minutes, one tap, and a streak that forgives a missed day. One workout drops one pebble, and ten pebbles make a stack.
 
-This repository is the Builder's workspace, saved as it stood on 2026-12-11 before "the clean cut" (build order 1, version 4). It still holds old code, backups and patch scripts; later commits delete them. History is the archive.
+The whole app is one HTML file. It is published as a Claude artifact: https://claude.ai/artifact/2TSMnewK3V3WRVDY5zxzmq
 
-- `rung-web/` the app: `src/index.html` is the source, `node build.mjs` writes `dist/index.html` (with usage analytics, if a `.env` gives a PostHog project token) and `node build.mjs --target=artifact` writes `dist-artifact/index.html` (without). `icons/` holds the icon files cut from the locked mark.
-- `rungtest/` the test suites (Playwright with Chrome). `npm install` there first. Paths inside the scripts still point at `/home/claude/...`.
-- `sheet67/`, `shelf68/` the brand sheet and shelf test generators (the App Store screenshots they read are not in the repository).
+## Layout
 
-The old names (Rung, rung-web, rungtest) are renamed in a later step. Nothing here is published as a site yet.
+```
+app/src/index.html    the app: markup, styles and script in one file
+app/build.mjs         puts the fonts inside the page and writes the two builds
+app/fonts/            the two families, cut down to the characters the app shows
+app/icons/            the app icon at each size
+app/tools/            cover.py (coverage report), dead.py (names nothing uses), fonts.py (recuts fonts/)
+tests/                the suites, one file each, and runall.sh
+```
+
+## Build
+
+```
+cd app
+node build.mjs --target=artifact   # dist-artifact/index.html: the published file, usage analytics off
+node build.mjs                     # dist/index.html: usage analytics on, if .env is set
+```
+
+Build both every time; two suites test the analytics build. The build is repeatable: the same source gives the same bytes.
+
+The analytics build reads `POSTHOG_PROJECT_TOKEN` and `POSTHOG_HOST` from the environment or from `app/.env`, which is never committed (`app/.env.example` shows the shape). The token is the public project token of PostHog project 799566 (`app/posthog.json`); the PostHog connector's `project-get` returns it as `api_token`. Without it, `dist/` builds with analytics off and the two analytics suites fail.
+
+## Test
+
+```
+cd tests
+npm install --ignore-scripts
+./runall.sh               # every suite, two at a time, about 15 minutes; prints one line per suite, then TOTAL, and exits 1 on any failure
+./runall.sh v26 paths     # only these
+```
+
+The suites drive Chrome at `/usr/bin/google-chrome`. `wk6` and `wk9` drive WebKit: `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers npx playwright-core install webkit`. Each suite's output goes to `tests/out/<name>.txt`. `tests/where.mjs` says where the suites find the app; `SMOLO_URL`, `SMOLO_SRC` and `SMOLO_DIST` point them elsewhere.
+
+Done means the whole suite is green in one run on the exact file to be published. No skipped suite, no known failure.
+
+## Coverage
+
+```
+cd tests && COVER=/tmp/cov ./runall.sh
+cd ../app && python3 tools/cover.py /tmp/cov      # functions that never ran, blocks that never ran, style rules that never matched
+python3 tools/dead.py                             # names nothing refers to, and test hooks no suite reads
+```
+
+`cover.py` only merges coverage recorded on the current source. Everything it lists is either deleted or listed below with the reason it stays.
+
+## What coverage never reaches, and why it stays
+
+The full run on Dec 12 (27 suites, 919 checks) left 15 small functions, 2 blocks and 1 style rule unreached, about 1.4 KB. Each stays for the reason given. None can run in a desktop test browser that works normally.
+
+- **Only on an iPhone**: the haptic tick through a hidden switch (the block that builds the switch, and the timer that taps it), and `.fitrow::-webkit-scrollbar`, a pseudo-element that coverage never counts as matched.
+- **Only when the browser or the Claude host says no**: the empty catch handlers on the screen wake lock and on `navigator.storage.persist`; the Claude host refusing the account save's listener (`Remote.dead`) or its database; `pointercancel` ending a pull; and the copy sheet's Done when the clipboard is blocked.
+- **Only when something goes wrong in the analytics build**: the PostHog missing-setting message, `reportError`, and `newId`'s fallback for a browser with no `crypto.randomUUID`.
+- **Placeholders replaced before use**: `remoteReadyDone`, and the no-op `runFig` returns when there is no figure or nowhere to draw it.
+- **Rare input or timing**: Enter in the tester name field (the suite taps Join), a question's sliding copy removed when a second answer lands before the first slide ends, and the window losing focus mid-drag.
+- **The Claude host's hot reload** (`hotApi.snapshot`): only when Claude reloads the page in place.
+
+## The December bridge
+
+Progress from the old app (Rung) loads through December. The first January release deletes all of it:
+
+- `RUNG1` in the backup code pattern in `readBackup`
+- `o.rung`, `o.xpByDate` and the `'rung'` color id in `normalize`
+
+## Rules
+
+- Nothing is published until Everett says "Publish" in the Builder chat.
+- No dead code: a feature that is gone is deleted, not hidden or commented out. Git is the archive.
+- The copy chat decides every word a person sees. New lines wait in the project doc `claude/rung-copy-queue.md`.
+- Never commit `.env`, anything that names people outside this project, or keys. App Store signing uses a key Everett puts in the repository's secrets himself.
+
+## Publishing
+
+With the artifact tools, publish `app/dist-artifact/index.html` as `index.html` to slug `0bca1ab6-9701-421e-9bff-adc1ac6d2494` (public, title "Smolo"). Read the live version first and pass it as the base version, then compare the live file's sha256 with the local file.
+
+Where decisions live: the claude.ai project "SMOLO", starting with `claude/rung-build-order.md`.

@@ -1,11 +1,7 @@
-# never committed: secrets, installed packages, test output, people
+# never committed: secrets, installed packages, build output, test output
 .env
 node_modules/
-rungtest/out*/
-rungtest/shots*/
-outreach/
-docs/
-parked/
-*.png
-!rung-web/icons/*.png
+app/dist/
+app/dist-artifact/
+tests/out/
 __pycache__/

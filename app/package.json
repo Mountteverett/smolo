@@ -1,0 +1,11 @@
+{
+  "name": "smolo",
+  "version": "0.26.0",
+  "private": true,
+  "description": "Smolo: a three-minute daily workout app, as one HTML file",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:artifact": "node build.mjs --target=artifact"
+  }
+}
