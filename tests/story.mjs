@@ -101,19 +101,18 @@ for (const reduced of [false, true]) {
 for (const reduced of [false, true]) {
   const { ctx, page } = await open(URL, { follow: true, reduced }); await run(page, 600);
   await page.locator('#scrim [data-a="next"]').click(); await run(page, 450);
-  await page.locator('#scrim [data-begin="fresh"]').click(); await run(page, 400);
+  await page.locator('#scrim [data-begin="fresh"]').click(); await run(page, 700);
   const go = await page.evaluate(() => { const b = document.querySelector('#sActions .btn.primary[data-a="start"]'); return { go: b.classList.contains('go'), own: b.getAnimations().map(a => a.animationName), layer: getComputedStyle(b, '::before').animationName, iter: getComputedStyle(b, '::before').animationIterationCount }; });
-  check((reduced ? 'reduced motion: ' : '') + 'at the start of a workout the Start button drops in' + (reduced ? ' as a fade, and does not breathe' : ' once, then breathes until tapped (a layer behind it, so the button holds still)'),
-    go.go && go.own.includes('stdrop') && (reduced ? go.layer === 'none' : go.layer === 'stbreathe' && go.iter === 'infinite'), go);
+  check((reduced ? 'reduced motion: ' : '') + 'at the start of a workout the Start button drops in' + (reduced ? ' as a fade' : ' once') + ', and does not breathe (0.28.1: Smolo nudges it instead)', go.go && go.own.includes('stdrop') && go.layer === 'none', go);
   await still(page, 700);
   await page.locator('#sActions [data-a="start"]').click(); await run(page, 200);
   const h = await page.evaluate(() => ({ hint: document.getElementById('sZones').classList.contains('hint'), labels: [...document.querySelectorAll('#sZones .zl')].map(l => getComputedStyle(l).opacity === '1' ? l.textContent : '').join(), sub: window.SmoloCore.session().sub }));
-  await run(page, 1400); const h2 = await page.evaluate(() => ({ hint: document.getElementById('sZones').classList.contains('hint'), sub: window.SmoloCore.session().sub }));
-  if (!reduced) check('first workout only: the three zones show once, named Back, Pause, Skip, for about 1.5 s, then the count-in starts', h.hint && h.sub === 'hint' && !h2.hint && h2.sub === 'ready', { h, h2 });
+  await run(page, 1900); const h2 = await page.evaluate(() => ({ hint: document.getElementById('sZones').classList.contains('hint'), sub: window.SmoloCore.session().sub }));
+  if (!reduced) check('first workout only: the three zones are shown once (0.28.1: Smolo points at them for 2 s), then the count-in starts', h.hint && h.sub === 'hint' && !h2.hint && h2.sub === 'ready', { h, h2 });
   await ctx.close();
 }
 { const { ctx, page } = await open(URL, { follow: true }); await run(page, 600);
-  await page.locator('#scrim [data-a="next"]').click(); await run(page, 450); await page.locator('#scrim [data-begin="fresh"]').click(); await run(page, 400);
+  await page.locator('#scrim [data-a="next"]').click(); await run(page, 450); await page.locator('#scrim [data-begin="fresh"]').click(); await run(page, 700);
   await page.locator('#sActions [data-a="start"]').click(); await run(page, 300); await zone(page, 'pause'); await run(page, 50);
   const s = await ui(page); check('a tap during the zones\' first showing goes straight to the count-in and pauses nothing', s.sub === 'ready' && !s.paused, s);
   await ctx.close(); }

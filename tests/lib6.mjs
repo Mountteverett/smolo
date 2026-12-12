@@ -160,7 +160,7 @@ export const val = (page, dial) => page.locator('.dial[data-dial="' + dial + '"]
 export async function toQuestions(page) {
   if (!(await page.locator('#scrim .pr').count())) return;
   await page.locator('#scrim [data-a="next"]').click(); await page.clock.runFor(450);
-  await page.locator('#scrim [data-begin="fresh"]').click(); await page.clock.runFor(400);
+  await page.locator('#scrim [data-begin="fresh"]').click(); await page.clock.runFor(700);   // 0.28.1: the workout opens once Smolo has hopped onto the answer
   await page.locator('#sQuit').click(); await page.clock.runFor(150); await page.locator('#scrim [data-a="leave"]').click(); await page.clock.runFor(400);
   await page.locator('#lvChip').click(); await page.clock.runFor(500);
 }

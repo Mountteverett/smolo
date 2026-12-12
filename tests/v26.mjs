@@ -41,10 +41,10 @@ for (const pick of ['fresh', 'again']) {
   await run(page, 700);
   if (pick === 'fresh') await audit(page, 'Promise');
   const promise = await page.locator('.ci-pane').innerText();
-  if (pick === 'fresh') { check('The promise has one button and its one line', (await page.locator('.ci-pane button').count()) === 1 && /Three minutes\. That’s the whole workout\./.test(promise) && !/A few questions/.test(promise), promise); }
+  if (pick === 'fresh') { check('The promise has one button and its one line', (await page.locator('.ci-pane button').count()) === 1 && /You’re 3 minutes from your first pebble\./.test(promise) && !/A few questions/.test(promise), promise); }
   await page.locator('.ci-pane [data-a="next"]').click(); await run(page, 450);
   if (pick === 'fresh') { await audit(page, 'The one question'); check('The one question has two answers and no strip', (await page.locator('.ci-pane [data-begin]').count()) === 2 && (await page.locator('#pgStrip').count()) === 0); }
-  await page.locator('.ci-pane [data-begin="' + pick + '"]').click(); await run(page, 400);
+  await page.locator('.ci-pane [data-begin="' + pick + '"]').click(); await run(page, 700);
   const s = await ls(page), lv = pick === 'again' ? 1 : 0;
   check('Starting ' + pick + ': the first workout is ' + (lv ? 'Beginner' : 'Starter') + ', low impact, with the questions still owed', s.placed && s.setup === 2 && s.soft === true && s.based === false && ['push', 'legs', 'core', 'cardio'].every(a => s.lv[a] === lv), { lv: s.lv, soft: s.soft, setup: s.setup });
   check('Starting ' + pick + ': the workout opens straight after the answer', !(await page.evaluate(() => document.getElementById('session').hidden)) && (await page.locator('#session [data-a="start"]').count()) === 1);
@@ -132,7 +132,7 @@ for (const [name, extra, want] of [['12 workouts, setting untouched', { sessions
   for (const [tab, name] of [['trail', 'Trail'], ['stats', 'Stats'], ['you', 'You']]) { await page.locator('#nav [data-tab="' + tab + '"]').click(); await run(page, 500); await audit(page, name); }
   check('There is no League tab and no league screen', await page.evaluate(() => !document.querySelector('#nav [data-tab="league"]') && !document.getElementById('tab-league')));
   check('No XP in Stats either (build order version 4: no XP anywhere)', !/XP/.test(await page.locator('#tab-stats').innerText()));
-  await page.locator('#nav [data-tab="today"]').click(); await run(page, 400);
+  await page.locator('#nav [data-tab="today"]').click(); await run(page, 700);
   await page.locator('#smolo').click(); await run(page, 600); await page.locator('#session [data-a="start"]').click(); await run(page, 6000);
   await audit(page, 'A move in progress');
   check('The move’s name stands behind the figure', (await page.locator('#mvBack').count()) === 1 && (await page.evaluate(() => { const n = document.querySelector('#sBody .s-name'); return n.classList.contains('vh') || n.classList.contains('sm'); })));
@@ -144,7 +144,7 @@ for (const [name, extra, want] of [['12 workouts, setting untouched', { sessions
   const code = 'RUNG1.' + Buffer.from(JSON.stringify(old), 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, viewport: { width: 390, height: 844 }, state: mk(2) });
   await ctx.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
-  await run(page, 500); await page.locator('#nav [data-tab="you"]').click(); await run(page, 400);
+  await run(page, 500); await page.locator('#nav [data-tab="you"]').click(); await run(page, 700);
   await page.locator('#tab-you [data-a="backup"]').click(); await run(page, 500);
   const field = page.locator('#scrim textarea, #scrim input').first();
   await field.fill(code); await run(page, 100);

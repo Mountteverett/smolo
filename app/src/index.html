@@ -493,8 +493,8 @@ div.pbrow{gap:8px;padding-left:6px}
 .meter{flex:none;height:8px;margin-top:14px;border-radius:4px;overflow:hidden;background:var(--sunk)}
 .meter i{display:block;width:0;height:100%;border-radius:4px;background:var(--lit)}
 .resttake{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.rt-word{width:100%}
-.rt-wd{display:block;width:100%;height:auto;overflow:visible}
+.rt-word{width:auto}
+.rt-wd{display:block;width:auto;height:24px;overflow:visible}   /* 0.28.1: REST is one row at wordmark size, never screen-wide */
 .rt-wd .rtc{transition:transform var(--t-moment) var(--ease)}
 .rt-wd.box .rtc{transition:none}
 .rt-wd path{stroke-linecap:butt;stroke-linejoin:miter}
@@ -533,7 +533,7 @@ div.pbrow{gap:8px;padding-left:6px}
 .session.paused .resttake .rt-word{opacity:.4}   /* 0.25.0: a held rest dims the word and the figure, never the seconds or the next move's name */
 
 @media (max-height:600px){:root{--fs-hero:88px}}   /* a short phone: the hero at its smallest, so the move still fits */
-@media (max-height:600px){.rt-word{width:78%}.resttake .dose{margin-top:12px}}
+@media (max-height:600px){.resttake .dose{margin-top:12px}}
 .cue{margin-top:12px;font:500 var(--fs-body)/1.45 var(--body);max-width:40ch}
 .s-actions{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 24px 16px}
 .s-actions .link{color:var(--mute)}
@@ -1113,11 +1113,6 @@ button.chip:active{scale:.96}
 .zn:disabled{cursor:default}
 .zn.zs::before{content:"";position:absolute;top:0;right:0;bottom:0;width:36px;background:var(--ink);opacity:.06;border-radius:12px 0 0 12px}
 .zn .za{position:absolute;top:50%;right:6px;width:24px;height:24px;margin-top:-12px;opacity:.55}
-.zn .zl{position:absolute;left:0;right:0;top:50%;margin-top:-12px;font:700 var(--fs-body)/1.25 var(--body);font-style:normal;text-align:center;opacity:0;transition:opacity var(--t-quick) var(--ease)}
-.zones.hint .zn{background:color-mix(in srgb,var(--ink) 8%,transparent)}
-.zones.hint .zn + .zn{box-shadow:inset 1px 0 0 color-mix(in srgb,var(--ink) 18%,transparent)}
-.zones.hint .zl{opacity:1}
-.zones.hint .zs .za{display:none}
 /* the count shows the goal as big as the rep: "1 / 12", the slash and the goal in mute so the rep still leads */
 .dose b.gl{color:var(--mute)}
 .dose b.gl[hidden]{display:none}
@@ -1125,12 +1120,67 @@ button.chip:active{scale:.96}
 /* rest comes in from the move; the next move later grows into the move screen (script, on the same tokens) */
 .resttake{animation:rsin var(--t-move) var(--ease) both}
 @keyframes rsin{from{opacity:.3;translate:24px 0}}
-/* the Start button at the start of a workout: it drops in once, then breathes until tapped */
-/* the breath is a layer of the button's own color behind its label, so the button's box holds still while it seems to grow */
-.btn.go{position:relative;animation:stdrop var(--t-moment) linear backwards;isolation:isolate}
-.btn.go::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:inherit;box-shadow:inherit;animation:stbreathe var(--t-breathe) var(--ease-loop) var(--t-moment) infinite alternate}
+/* the Start button at the start of a workout drops in once; Smolo then stands on it (0.28.1) */
+.btn.go{animation:stdrop var(--t-moment) linear backwards}
 @keyframes stdrop{0%{translate:0 -28px;opacity:0;animation-timing-function:var(--ease-fall)}6%{opacity:1}60%{translate:0 0;animation-timing-function:var(--ease)}73%{scale:1.04 .9;animation-timing-function:var(--ease)}100%{scale:1}}
-@keyframes stbreathe{to{scale:1.03}}
+/* ---- 0.28.1: Smolo comes along (claude/smolo-guided-look.md) ----
+   One Smolo, the yellow pebble, drawn once over everything and never tapped. It moves between places by hopping; the script measures the
+   places. Three layers: the outer one carries the height, the middle one the left-right place and the size, the inner one the squash, tilt
+   and breath, about the middle of its base. */
+:root{--sm-s:40px;--sm-m:56px;--sm-l:96px}
+.sma{position:absolute;left:-28px;top:-44.8px;z-index:40;width:56px;height:44.8px;pointer-events:none}
+.sma[hidden]{display:none}
+.sma i{display:block;width:100%;height:100%;transform-origin:50% 100%}
+.sma svg{position:absolute;left:-20.83%;top:0;width:141.67%;height:100%;overflow:visible}
+.sma .pb-bl,.pr-smolo .pb-bl{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;opacity:0}
+.sma.shut .pb-e,.pr-smolo.blink .pb-e{opacity:0}
+.sma.shut .pb-bl,.pr-smolo.blink .pb-bl{opacity:1}
+.sma .sm-arm{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;opacity:0}
+.sma.arm-l .sm-al,.sma.arm-r .sm-ar{opacity:1}
+.sma.breathe .smq{animation:smbreathe calc(var(--t-breathe) * 2) var(--ease-loop) infinite alternate}
+.sma.held .smq{animation-play-state:paused}
+@keyframes smbreathe{to{transform:scale(1,.97)}}
+/* the promise builds in under the opening as it leaves (first open) */
+.prin .pr-gnd{transform-origin:0 50%;animation:prgnd var(--t-move) var(--ease) .15s backwards}
+.prin .pr-mid .bignum{animation:prrise var(--t-move) var(--ease) .2s backwards}
+.prin .pr-smolo{transform-origin:50% 100%;animation:pldrop var(--t-moment) linear .3s backwards}
+.prin .pr-line{animation:riseN var(--t-move) var(--ease) .74s backwards}
+.prin [data-a="next"]{animation:riseN var(--t-move) var(--ease) .8s backwards}
+.prin .pr-fine{animation:riseN var(--t-move) var(--ease) .86s backwards}
+@keyframes prgnd{from{transform:scaleX(0)}}
+@keyframes prrise{from{opacity:0;translate:0 24px}}
+/* the one question: centered, the answers side by side, Smolo standing above them */
+.ci-pane:has(.q-sm){justify-content:center}
+.q-top{text-align:center}
+.q-top .h1{max-width:320px;margin:0 auto;font:700 var(--fs-head)/1.08 var(--body)}
+.q-sm{height:calc(var(--sm-m) * .8 + 6px);margin-top:32px}
+.ci-tiles.pair{flex:none;display:flex;justify-content:center;gap:12px;margin-top:0}
+.ci-tiles.pair .opt.tile{flex:0 0 min(168px,calc((100% - 12px) / 2));height:112px;min-height:0;justify-content:center;text-align:center}
+.ci-tiles.pair .opt.tile b{font:700 var(--fs-body)/1.25 var(--body)}
+/* the begin card: Smolo on a short ground line, and the workout as a row of segments that fly up to become the progress bar */
+.s-card .bc{display:flex;flex-direction:column;align-items:center;margin-top:-12%}
+.bc-sm{display:block;width:var(--sm-l);height:calc(var(--sm-l) * .8)}
+.bc-gnd{display:block;width:120px;height:2px;border-radius:2px;background:var(--rail)}
+.bc-segs{display:flex;justify-content:center;gap:6px;margin-top:24px;max-width:100%}
+.bc-segs i{flex:none;width:var(--sw,24px);height:6px;border-radius:3px;background:var(--rail);transform-origin:0 50%;animation:bcseg var(--t-quick) var(--ease) backwards;animation-delay:calc(.3s + var(--t-step) * var(--k))}
+.bc-segs i:first-child{background:var(--accent)}
+.s-card.go .bc-gnd{opacity:0;transition:opacity var(--t-move) var(--ease)}
+.s-card.go{background:transparent;transition:background var(--t-move) var(--ease)}
+@keyframes bcseg{from{opacity:0;transform:scaleX(0)}}
+/* a word card is one row of the lettering at wordmark size, never screen-wide */
+.s-card .bw{height:24px;width:auto}
+/* Smolo on the Start button: the cue keeps clear of it */
+.s-body.smon .cue{padding-right:56px}
+.s-body.zhint .cue,.s-body.zhint .dose span{opacity:0;transition:opacity var(--t-quick) var(--ease)}
+/* the zones' marks, shown one at a time while Smolo points (first workout) */
+.zn .zm{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;opacity:0;transition:opacity var(--t-quick) var(--ease)}
+.zones.h-l #zBack,.zones.h-m #zMid,.zones.h-r #zSkip,.zones.h-all .zn{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.zones.h-l #zBack .zm,.zones.h-m #zMid .zm,.zones.h-r #zSkip .zm,.zones.h-all .zm{opacity:1}
+.zones.h-r #zSkip::before,.zones.h-all #zSkip::before{opacity:.14}
+.zones.h-r .za,.zones.h-all .za{display:none}
+/* the small pebble before Smolo's bubble never shows in a workout: Smolo is on screen in person, or the move has the screen */
+#session .say::before{display:none}
+#session .say{margin-left:0}
 @media (prefers-reduced-motion:reduce){
   :root{--t-quick:120ms;--t-move:150ms;--t-moment:150ms;--spring:var(--ease);--ease-fall:var(--ease)}
   @keyframes rise{from{opacity:0}} @keyframes riseN{from{opacity:0}}
@@ -1149,8 +1199,9 @@ button.chip:active{scale:.96}
   /* the opening's last frame, faded in */
   .intro.still .wm-l,.intro.still .wm-box,.intro.still .pb{animation:none}
   .intro.still .intro-m,.intro.still .intro-tag{opacity:1;animation:fade var(--t-move) var(--ease) both}
-  @keyframes rsin{from{opacity:0}} @keyframes stdrop{from{opacity:0}}
-  .btn.go{animation:stdrop var(--t-moment) var(--ease) backwards}.btn.go::before{animation:none}
+  @keyframes rsin{from{opacity:0}} @keyframes stdrop{from{opacity:0}} @keyframes prgnd{from{opacity:0}} @keyframes prrise{from{opacity:0}} @keyframes bcseg{from{opacity:0}}
+  .sma.breathe .smq{animation:none}
+  .btn.go{animation:stdrop var(--t-moment) var(--ease) backwards}
 }
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="kgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="kg0"/><stop offset="1" class="kg1"/></linearGradient></defs></svg>
@@ -1212,7 +1263,7 @@ button.chip:active{scale:.96}
   </div>
   <div class="s-body" id="sBody"></div>
   <div class="s-actions" id="sActions"></div>
-  <div class="zones" id="sZones" hidden><button class="zn" id="zBack" data-a="backstep" aria-label="Back"><i class="zl" aria-hidden="true">Back</i></button><button class="zn" id="zMid" data-a="zpause" aria-label="Pause"><i class="zl" aria-hidden="true">Pause</i></button><button class="zn zs" id="zSkip" data-a="skip" aria-label="Skip move"><svg class="za" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6l7 6-7 6M13 6l7 6-7 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><i class="zl" aria-hidden="true">Skip</i></button></div>
+  <div class="zones" id="sZones" hidden><button class="zn" id="zBack" data-a="backstep" aria-label="Back"><svg class="zm" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6l-7 6 7 6M11 6l-7 6 7 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="zn" id="zMid" data-a="zpause" aria-label="Pause"><svg class="zm" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></button><button class="zn zs" id="zSkip" data-a="skip" aria-label="Skip move"><svg class="za" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6l7 6-7 6M13 6l7 6-7 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="zm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6l7 6-7 6M13 6l7 6-7 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   <div class="s-pz" id="sPz" aria-hidden="true"><b class="pz-go"><svg viewBox="0 0 48 48"><path d="M17 10.5v27l22-13.500z" fill="currentColor" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/></svg>Tap anywhere to resume</b><b class="pz-hint"><svg viewBox="0 0 48 48"><path d="M16 10v28M32 10v28" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></svg>Tap the screen to pause</b></div>
   <div class="s-card" id="sCard" hidden aria-hidden="true"></div>
 </div>
@@ -2617,7 +2668,7 @@ window.SmoloCore={runSecs:runSecs,MOVES:MOVES,STEP_UP:STEP_UP,fresh:fresh,normal
 /* ---------- usage analytics (PostHog) ----------
    Off unless this build was given a project token (see build.mjs and .env), and off for each tester until they agree on the welcome sheet.
    Every call is fire-and-forget inside try/catch, so analytics can never stop or slow the app. */
-const APP_VERSION='0.28.0';
+const APP_VERSION='0.28.1';
 const ENV=window.SMOLO_ENV||{};
 function envVal(k){const v=String(ENV[k]==null?'':ENV[k]).trim();return /^%[A-Z_]+%$/.test(v)?'':v;}
 const PH_TOKEN=envVal('POSTHOG_PROJECT_TOKEN'),PH_HOST=envVal('POSTHOG_HOST'),ANALYTICS_OFF=envVal('SMOLO_ANALYTICS')==='off';
@@ -3523,13 +3574,13 @@ function openCheckin(src,opt){
     if(intro){
       /* the promise: one line, one button, nothing else to tap */
       if(i===0){
-        return '<div class="pr"><div class="pr-top">'+WORDMARK+'<p>Small counts.</p></div><div class="pr-mid">'+bigNum(3)+pebSvg('ink','pr-smolo')+'<i class="pr-gnd"></i></div>'+
-          '<h2 class="pr-line">Three minutes. That’s the whole workout.</h2></div>'+
+        return '<div class="pr"><div class="pr-top">'+WORDMARK+'<p>Small counts.</p></div><div class="pr-mid">'+bigNum(3)+pebSvg('today','pr-smolo')+'<i class="pr-gnd"></i></div>'+
+          '<h2 class="pr-line">You’re 3 minutes from your first pebble.</h2></div>'+
           '<button class="btn primary wide" data-a="next">Start 3 min</button><p class="fine pr-fine">Not medical advice. Stop if anything hurts.</p>';
       }
       /* the one question before the first workout: it sets that workout's level, and nothing else */
-      return '<div class="ci-top"><h2 class="h1">New to this, or starting again?</h2></div>'+
-        '<div class="ci-tiles one">'+[['fresh','New to this'],['again','Starting again']].map(function(o){return '<button class="opt tile" data-begin="'+o[0]+'"><b>'+o[1]+'</b></button>';}).join('')+'</div>'+big(1,true)+foot(true,'');
+      return '<div class="ci-top q-top"><h2 class="h1">Are you new to working out, or starting again?</h2></div><div class="q-sm" aria-hidden="true"></div>'+
+        '<div class="ci-tiles pair">'+[['fresh','New to this'],['again','Starting again']].map(function(o){return '<button class="opt tile" data-begin="'+o[0]+'"><b>'+o[1]+'</b></button>';}).join('')+'</div>'+foot(true,'');
     }
     if(first&&i===W+1){
       /* the program: the strip above, the first week, the next workout, and the pile with what has dropped so far */
@@ -3634,7 +3685,7 @@ function openCheckin(src,opt){
         g.className='ci-ghost '+(dir>0?'out-l':'out-r');g.setAttribute('aria-hidden','true');g.inert=true;
         g.style.cssText='left:'+(r.left-ar.left).toFixed(1)+'px;top:'+(r.top-ar.top).toFixed(1)+'px;width:'+r.width.toFixed(1)+'px;height:'+r.height.toFixed(1)+'px';
         if(sheetStop){sheetStop();sheetStop=null;}
-        g.innerHTML=old.innerHTML;
+        g.innerHTML=old.innerHTML;g.querySelectorAll('.pr-smolo').forEach(function(x){x.style.visibility='hidden';});
         g.querySelectorAll('*').forEach(function(x){x.removeAttribute('id');[].slice.call(x.attributes).forEach(function(at){if(at.name.indexOf('data-')===0){x.removeAttribute(at.name);}});});
         $('app').appendChild(g);g.addEventListener('animationend',function(){g.remove();});
       }
@@ -3647,11 +3698,12 @@ function openCheckin(src,opt){
       const o=e.target.closest('[data-v]'),b=e.target.closest('[data-a]'),gl=e.target.closest('[data-goal]'),ts=e.target.closest('[data-test]'),mn=e.target.closest('[data-mins]');
       const bg=e.target.closest('[data-begin]');
       if(bg){
-        /* fresh is Starter, again is Beginner. The first workout is low impact, because jumping has not been asked about yet. */
+        if(SM.busy){return;}   /* the answer counts at the tap; a second tap during Smolo's hop does nothing */
         const l=bg.dataset.begin==='again'?1:0,name=LV_NAMES[l].toLowerCase();
         S.lv={push:l,legs:l,core:l,cardio:l};S.soft=true;S.based=false;S.placed=true;S.setup=2;if(!S.program){S.program={mins:0};}if(!prepKnown){S.prep.cool=30;prepKnown=true;}
         save();track('placement_chosen',{level:name,start:bg.dataset.begin,first_time:true,after_reset:S.epoch>0,low_impact:true});setPerson({starting_level:name});syncPerson();
-        primeAudio();sfx('notch',0,n);startBuzz();leave();renderAll();startSession(cur(),false,'first_workout');return;
+        primeAudio();sfx('notch',0,n);startBuzz();
+        SM.busy=true;smOnAnswer(bg,function(){SM.busy=false;leave();renderAll();startSession(cur(),false,'first_workout');});return;
       }
       if(gl){toggleGoal(gl.dataset.goal,'checkin');primeAudio();sfx('notch',i,n);haptic(12);goalMarks(el);paintStrip(gl);return;}
       if(o){ans[i-off]=+o.dataset.v;i++;primeAudio();sfx('notch',i,n);haptic(12);if(first&&i===W){committed=false;commit();}paintStrip(o);paint(1);return;}
@@ -3666,10 +3718,10 @@ function openCheckin(src,opt){
       }
       if(!b){return;}
       const a=b.dataset.a;
-      if(a==='back'){i=Math.max(0,i-1);paint(-1);}
+      if(a==='back'){if(SM.busy){return;}i=Math.max(0,i-1);smHide(false);paint(-1);}
       else if(a==='x'){leave();renderAll();}
       else if(a==='fin'){end('done',S.tune.mins);leave();renderAll();offerTests();}
-      else if(a==='next'){if(b.classList.contains('wait')){return;}i++;primeAudio();haptic(12);paint(1);}
+      else if(a==='next'){if(b.classList.contains('wait')){return;}const ps=intro&&i===0?el.querySelector('.pr-smolo'):null,from=ps?ps.getBoundingClientRect():null;i++;primeAudio();haptic(12);paint(1);if(from){smQuestion(el,from);}}
       else if(a==='later'){if(!S.program){S.program={mins:S.tune.mins};}end('later',0);leave();renderAll();hintDials();}
       else if(a==='begin'){end('workout',S.tune.mins);primeAudio();startBuzz();leave();renderAll();startSession(cur(),false,'first_workout');}
       else if(a==='own'){
@@ -4033,23 +4085,22 @@ const GLYPH={R:'M1.5 24V1.5H16.5V12.75M1.5 12.75H22.5V24',U:'M1.5 0V22.5H22.5V0'
   O:'M1.5 1.5H22.5V22.5H1.5Z',P:'M1.5 24V1.5H22.5V12.75H1.5',W:'M1.5 0V22.5H22.5V0M12 22.5V10.5',"'":'M4.5 0V8'};
 /* the cells stand one stroke (3) apart */
 function wordUnits(w){let n=0;for(let i=0;i<w.length;i++){n+=(w.charAt(i)==="'"?9:24)+(i?3:0);}return n;}
-function brandWord(w,mx){
+function brandWord(w){
   const W=wordUnits(w);let x=0,k=0,h='';
   for(let i=0;i<w.length;i++){const c=w.charAt(i),tick=c==="'";if(GLYPH[c]){h+='<g class="rtc" style="--x:'+x+'px"><path class="wm-l" d="'+GLYPH[c]+'"/></g>';}if(!tick){k++;}x+=(tick?9:24)+3;}
-  return '<svg class="bw box" viewBox="0 0 '+W+' 24" fill="none" stroke-width="3" style="--c:'+((W-24)/2)+'px;width:'+(W/mx*100).toFixed(1)+'%">'+h+'</svg>';
+  return '<svg class="bw box" viewBox="0 0 '+W+' 24" fill="none" stroke-width="3" style="--c:'+((W-24)/2)+'px">'+h+'</svg>';
 }
 let CARD_T=[];
 function hideCard(now){
   const c=$('sCard');CARD_T.forEach(clearTimeout);CARD_T=[];c.classList.remove('on');
   if(now){c.hidden=true;c.innerHTML='';}else{CARD_T.push(setTimeout(function(){c.hidden=true;c.innerHTML='';},320));}
 }
-function showCards(list){
+function showCards(list){   /* each card is one row of the lettering at wordmark size (0.28.1) */
   const c=$('sCard'),hold=REDUCED?900:1350;
   CARD_T.forEach(clearTimeout);CARD_T=[];
   list.forEach(function(rows,i){
     CARD_T.push(setTimeout(function(){
-      const mx=Math.max.apply(null,rows.map(wordUnits));
-      c.innerHTML=rows.map(function(w){return brandWord(w,mx);}).join('');c.dataset.word=rows.join(' ');c.hidden=false;
+      c.innerHTML=brandWord(rows.join(' '));c.dataset.word=rows.join(' ');c.hidden=false;
       void c.offsetWidth;c.classList.add('on');
       const open=function(){c.querySelectorAll('.bw').forEach(function(v){v.classList.remove('box');});};
       if(REDUCED){open();}else{CARD_T.push(setTimeout(open,200));}
@@ -4074,7 +4125,7 @@ function restTake(rs,sr,extra,unit,praise,nx){
 const REST_WORD_MS=3000;
 /* how long the rest holds the screen before the next move comes in (0.28.0): three seconds; a rest under six shows the next move from the start */
 function restWordMs(rs){return rs<6?0:REST_WORD_MS;}
-function restNext(){const el=document.querySelector('#sBody .resttake');if(el&&el.querySelector('.rt-next')){el.classList.add('nx');}}
+function restNext(){const el=document.querySelector('#sBody .resttake');if(el&&el.querySelector('.rt-next')&&!el.classList.contains('nx')){el.classList.add('nx');smRestNext();}}
 /* the word starts as one box, every letter in the same cell, and opens out into REST */
 function restOpen(){
   const w=document.querySelector('#sBody .rt-wd');
@@ -4219,7 +4270,7 @@ function leftText(){
   const m=Math.max(1,Math.round(t/60));
   return m+' min to go.';
 }
-Object.assign(window.SmoloCore,{amtText:amtText,CHEER:CHEER,said:function(){return SAID;},session:function(){return SS;}});
+Object.assign(window.SmoloCore,{amtText:amtText,CHEER:CHEER,said:function(){return SAID;},session:function(){return SS;},smolo:function(){return {on:SM.on,at:SM.at};}});
 function repsPerLoop(fg){return fg.kf.length===4?2:1;}   /* a four-frame figure shows one rep on each side */
 function repMs(mv){const fg=FIGS[mv.fig];return fg.ms/repsPerLoop(fg)*S.pace;}
 function paceText(mv){return (repMs(mv)/1000).toFixed(1)+' s a rep';}
@@ -4323,7 +4374,7 @@ function pauseSession(why){
   const st=SS.steps[Math.min(SS.i,SS.steps.length-1)];
   if(!(SS.phase==='rest'||(SS.phase==='move'&&(SS.sub==='ready'||SS.sub==='run')&&st.kind!=='test'&&!st.max))){return false;}
   if(SS.pc){SS.pc.pos=pcPos();SS.pc.last=Date.now();}
-  SS.paused=true;tapHintOff();
+  SS.paused=true;tapHintOff();if(SM.at==='rest'){smEl().classList.add('held','shut');}
   const U=$('doseU');
   SS.unitWas=U?U.textContent:null;if(U){U.textContent='paused';}
   $('session').classList.add('paused');paintActions();
@@ -4333,6 +4384,7 @@ function pauseSession(why){
 function resumeSession(){
   if(!SS||!SS.paused){return;}
   SS.paused=false;
+  if(SM.at==='rest'){const a=smEl();a.classList.remove('held');if(!a.dataset.rest){a.classList.remove('shut');}}
   primeAudio();wakeOn();   /* a phone lets go of both when the app is left */
   if(SS.pc){SS.pc.last=Date.now();}
   const U=$('doseU');
@@ -4362,13 +4414,13 @@ function startSession(n,practice,src,key,rt){
   const r=rt?{t:rt.name,f:rt.f,m:[]}:(key?testWorkout(key):workoutAt(n)),plan=rt?routinePlan(rt,S):(key?buildPlan(S,1,undefined,r):planFor(n));
   if(key||rt){n=0;practice=true;}
   hudHide(0);
-  SS={n:n,r:r,practice:practice,challenge:!!key,routine:rt?rt.id:null,rt:rt||null,from:src||'',plan:plan,steps:plan.steps,I:S.intensity,i:0,phase:'move',sub:'idle',t0:Date.now(),stepT0:Date.now(),tick:null,stop:null,count:0,result:null,paused:false,pc:null,early:false,cut:0};
+  SS={n:n,r:r,practice:practice,challenge:!!key,routine:rt?rt.id:null,rt:rt||null,from:src||'',plan:plan,steps:plan.steps,I:S.intensity,i:0,phase:'move',sub:'idle',t0:Date.now(),stepT0:Date.now(),tick:null,stop:null,count:0,result:null,paused:false,pc:null,early:false,cut:0,carding:true};   /* the begin card comes up first, and hands Smolo to Start */
   primeAudio();wakeOn();
   track('workout_started',Object.assign(workoutProps(),{source:src||'trail',streak_before:S.streak,workouts_before:S.sessions,done_today_already:doneToday()}));
   $('sSegs').classList.toggle('many',plan.steps.length>16);$('sSegs').classList.toggle('lots',plan.steps.length>40);
   favCardStop();
   $('session').hidden=false;renderSession();
-  showCards(plan.steps[0]&&plan.steps[0].part==='warm'?[["LET'S",'BEGIN'],['WARM','UP']]:[["LET'S",'BEGIN']]);
+  beginCard();
   say(goalNow()?'Here to '+goalNow()[3]+'.':startLine(),3400);
 }
 /* Rest into move (0.28.0): the next move's card on the rest grows into the move screen. Its figure and name start where the card had them and
@@ -4445,12 +4497,13 @@ function placeZones(){
   $('zMid').setAttribute('aria-label',SS.paused?'Resume':'Pause');
 }
 /* The first workout shows the three zones once, named, before its first count-in. A tap goes straight on. */
-const ZONE_HINT_MS=1500;
+/* 0.28.1: Smolo points at them, one at a time (smZones); the names stay on the buttons for screen readers */
 function zoneHintDue(){return !!SS&&S.sessions===0&&SS.i===0&&!SS.zoned&&zonesOn()&&!window.__smoloNoZoneHint;}   /* the test suites' seeded saves skip it, as they skip the opening */
 function zoneHint(go){
   const z=$('sZones');SS.zoned=true;SS.sub='hint';z.classList.add('hint');
-  SS.hintEnd=function(){clearTimeout(SS.hintT);SS.hintT=0;SS.hintEnd=null;z.classList.remove('hint');if(SS.sub==='hint'){SS.sub='idle';go();}};
-  SS.hintT=setTimeout(SS.hintEnd,ZONE_HINT_MS);
+  const stop=smZones(z,function(){if(SS&&SS.hintEnd){SS.hintEnd();}});
+  SS.hintStop=function(){stop();z.classList.remove('hint');SS.hintStop=null;SS.hintEnd=null;};
+  SS.hintEnd=function(){SS.hintStop();if(SM.at==='zones'){smHide(true);}if(SS.sub==='hint'){SS.sub='idle';go();}};
 }
 function zoneTap(){
   const now=Date.now();
@@ -4523,7 +4576,7 @@ function addMore(focus,mins){
 function closeSession(quiet){
   const finished=!!(SS&&SS.result),toSetup=!!(SS&&SS.challenge&&SS.from==='setup');
   hudHide(0);
-  clearTick();stopFig();wakeOff();SS=null;clearWorkoutMark();hideCard(true);
+  clearTick();stopFig();wakeOff();SS=null;clearWorkoutMark();hideCard(true);smHide(false);
   $('session').classList.remove('paused');
   $('session').hidden=true;$('sBody').innerHTML='';$('sActions').innerHTML='';$('sZones').hidden=true;$('sZones').classList.remove('hint');
   if(Remote.pending){const r=Remote.pending;Remote.pending=null;if(merge(S,r)==='remote'){adopt(r);return;}}
@@ -4538,7 +4591,7 @@ function thenMarkup(i){
 function renderSession(){
   if(!SS){return;}
   clearTick();stopFig();
-  if(SS.hintEnd){clearTimeout(SS.hintT);SS.hintT=0;SS.hintEnd=null;$('sZones').classList.remove('hint');}
+  if(SS.hintStop){SS.hintStop();}
   SS.paused=false;SS.pc=null;SS.side2=false;clearTimeout(sayTimer);$('session').classList.remove('paused');$('sBody').classList.remove('counting','running','last');
   const body=$('sBody'),act=$('sActions'),n=SS.steps.length,after=SS.phase==='feel'||SS.phase==='reward';
   const circ=SS.plan.rounds>1,upto=SS.early?SS.cut:(after?n:SS.i);
@@ -4605,7 +4658,7 @@ function renderSession(){
     say(cp?cheer(roundOf(SS.i)===SS.plan.rounds?'lastround':'round'):restLine(),3800);
     const N=$('doseN'),B=$('bar').firstChild;
     /* the hand-over runs on the rest's own clock, so a held rest holds the word too */
-    countdown(rs,function(c){N.textContent=c;},function(p){B.style.width=(p*100).toFixed(1)+'%';if(!handed&&p*rs*1000>=wordMs){handed=true;restNext();}},beginMove);
+    countdown(rs,function(c){N.textContent=c;if(c<=3&&SM.at==='rest'){smNudge();}},function(p){B.style.width=(p*100).toFixed(1)+'%';if(!handed&&p*rs*1000>=wordMs){handed=true;restNext();}},beginMove);
   }else if(SS.phase==='feel'){
     body.innerHTML='<div class="feelhead"><span class="feelface" id="feelFace" aria-hidden="true"></span><h2 class="s-name">How did that feel?</h2></div>'+
       '<div class="dials feel">'+knobHTML('feel')+'</div>'+
@@ -4618,7 +4671,7 @@ function renderSession(){
     renderReward(body,act);
   }
   if(SS.phase==='move'&&SS.i===0&&SS.sub==='idle'&&!SS.went){const go=act.querySelector('.btn.primary[data-a="start"]');if(go){go.classList.add('go');SS.went=true;}}
-  placeZones();
+  placeZones();smoloScreen();
   markWorkout();
 }
 function startTimed(){
@@ -4924,7 +4977,7 @@ function sessionClick(e){
   else if(a==='backstep'){goBack();}
   else if(a==='music'){openMusic('workout');}
   else if(a==='how'){openHow();}
-  else if(a==='start'){const go=function(){if(SS.steps[SS.i].kind==='reps'){startPaced();}else{startTimed();}};if(zoneHintDue()){zoneHint(go);}else{go();}}
+  else if(a==='start'){const go=function(){if(SS.steps[SS.i].kind==='reps'){startPaced();}else{startTimed();}};$('sBody').classList.remove('smon');if(zoneHintDue()){zoneHint(go);}else{smLeave();go();}}
   else if(a==='pause'){pauseSession('button');}
   else if(a==='finish'){finishEarly('checkpoint');}
   else if(a==='resume'){resumeSession();}
@@ -5413,7 +5466,9 @@ function introRun(ready){   /* ready: settles once the first card is up, so a fi
   /* silent: the opening runs only on a first open, before any tap, and a browser gives a page no sound until it is tapped (0.27.0) */
   if(first&&REDUCED){box.classList.add('first','still');}
   else if(first){box.classList.add('first');}
-  timers.push(setTimeout(function(){ready.then(function(){if(over){return;}app.classList.add('build');box.classList.add('go');timers.push(setTimeout(done,first?140:460));});},first?1500:420));
+  timers.push(setTimeout(function(){ready.then(function(){if(over){return;}app.classList.add('build');
+    if(first){prIn($('introM').getBoundingClientRect());done();return;}   /* 0.28.1: the promise builds in under the wordmark as the opening leaves */
+    box.classList.add('go');timers.push(setTimeout(done,460));});},first?1500:420));
 }
 function firstRun(){
   if(A.configured&&!A.tester){if(!SS&&$('scrim').hidden){openWelcome();}return Promise.resolve();}
@@ -5421,6 +5476,208 @@ function firstRun(){
   const host=!!(window.claude&&typeof window.claude.use==='function');
   /* in Claude, the first card waits for the saved progress; the opening then stays until the card has come in (a sheet's --t-move) */
   return (host?Promise.race([remoteReady,new Promise(r=>setTimeout(r,2500))]):Promise.resolve()).then(function(){if(!S.placed&&!SS&&$('scrim').hidden){openPlacement();if(host){return new Promise(r=>setTimeout(r,300));}}});
+}
+
+
+/* ---------- Smolo comes along (0.28.1, claude/smolo-guided-look.md) ----------
+   One Smolo, drawn once over everything and never tapped. It goes from place to place by hopping: up on --ease, down on --ease-fall, a
+   squash on landing, a settle. Places are base points (the middle of its base) in the app's own coordinates. It is silent, it is never on
+   screen while a move runs, and with reduced motion it simply appears where it ends up. */
+const SM={on:false,x:0,y:0,w:56,at:'',T:[],blinkT:0,busy:false};
+function smVar(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+function smMs(n){return parseFloat(smVar(n))||0;}
+function smEl(){
+  let a=$('smA');if(a){return a;}
+  a=document.createElement('div');a.className='sma';a.id='smA';a.hidden=true;a.setAttribute('aria-hidden','true');
+  a.innerHTML='<i class="smx"><i class="smq"><svg viewBox="-5 4.8 34 19.2"><path class="sm-arm sm-al" d="M1.5 16l-4.6 -3.4"/><path class="sm-arm sm-ar" d="M22.5 15l4.6 -4.2"/>'+pebIn('today')+'</svg></i></i>';
+  $('app').appendChild(a);return a;
+}
+/* where an element is laid out, in the app's coordinates: from layout offsets, so a screen still sliding or rising in is measured where it
+   will settle (a bounding box would catch it mid-way) */
+function smBox(el){
+  const app=$('app');let x=0,y=0,e=el;
+  while(e&&e!==app){
+    x+=e.offsetLeft;y+=e.offsetTop;const p=e.offsetParent;
+    for(let q=e.parentElement;q&&q!==p;q=q.parentElement){x-=q.scrollLeft;y-=q.scrollTop;}
+    if(p&&p!==app){x-=p.scrollLeft;y-=p.scrollTop;}
+    e=p;
+  }
+  const w=el.offsetWidth,h=el.offsetHeight;
+  return {l:x,t:y,r:x+w,b:y+h,w:w,h:h,cx:x+w/2};
+}
+function smPaint(){const a=smEl();a.style.transform='translateY('+SM.y+'px)';a.firstChild.style.transform='translateX('+SM.x+'px) scale('+(SM.w/56)+')';}
+function smStop(){const a=smEl();a.getAnimations({subtree:true}).forEach(function(k){if(!k.animationName){k.cancel();}});SM.T.forEach(clearTimeout);SM.T=[];clearTimeout(SM.blinkT);}
+function smSet(x,y,w,at){
+  smStop();const a=smEl(),was=!a.hidden&&SM.on;
+  SM.x=x;SM.y=y;SM.w=w;SM.on=true;SM.at=at||SM.at;a.hidden=false;smPaint();
+  if(!was&&a.animate){a.animate([{opacity:0},{opacity:1}],{duration:REDUCED?150:smMs('--t-quick'),easing:smVar('--ease')});}
+}
+function smHide(fade){
+  const a=smEl();if(!SM.on){return;}
+  SM.on=false;SM.at='';smStop();a.classList.remove('breathe','shut','arm-l','arm-r','held');
+  if(fade&&a.animate){a.animate([{opacity:1},{opacity:0}],{duration:smMs('--t-quick'),easing:smVar('--ease')}).onfinish=function(){if(!SM.on){a.hidden=true;}};}else{a.hidden=true;}
+}
+function smSquash(delay){smEl().firstChild.firstChild.animate([{transform:'none',easing:smVar('--ease')},{transform:'scale(1.09,.84)',offset:1/3,easing:smVar('--ease')},{transform:'none'}],{duration:240,delay:delay});}
+/* the hop: 140 ms up to 28 px over the higher point, 200 ms down, 80 ms squash, 160 ms settle (580 ms). o.lift, o.land (at touchdown), o.then (settled) */
+function smHop(x,y,w,o){
+  o=o||{};
+  if(!SM.on||REDUCED){smSet(x,y,w,o.at);if(o.land){o.land();}if(o.then){SM.T.push(setTimeout(o.then,REDUCED?150:0));}return;}
+  const a=smEl(),x0=SM.x,y0=SM.y,s0=SM.w/56,top=Math.min(y0,y)-(o.lift==null?28:o.lift);
+  smStop();SM.x=x;SM.y=y;SM.w=w;SM.at=o.at||SM.at;smPaint();
+  a.animate([{transform:'translateY('+y0+'px)',easing:smVar('--ease')},{transform:'translateY('+top+'px)',offset:140/340,easing:smVar('--ease-fall')},{transform:'translateY('+y+'px)'}],{duration:340});
+  a.firstChild.animate([{transform:'translateX('+x0+'px) scale('+s0+')'},{transform:'translateX('+x+'px) scale('+(w/56)+')'}],{duration:340,easing:smVar('--ease')});
+  smSquash(340);
+  if(o.land){SM.T.push(setTimeout(o.land,340));}
+  if(o.then){SM.T.push(setTimeout(o.then,580));}
+}
+/* the drop, as the pebble's: it falls from o.from px above for 360 ms, squashes and settles (600 ms) */
+function smDrop(x,y,w,o){
+  o=o||{};smSet(x,y,w,o.at);
+  if(REDUCED){if(o.land){o.land();}if(o.then){SM.T.push(setTimeout(o.then,150));}return;}
+  const a=smEl();
+  a.animate([{transform:'translateY('+(y-(o.from||110))+'px)',easing:smVar('--ease-fall')},{transform:'translateY('+y+'px)'}],{duration:360});
+  smSquash(360);
+  if(o.land){SM.T.push(setTimeout(o.land,360));}
+  if(o.then){SM.T.push(setTimeout(o.then,600));}
+}
+/* a hop in place: 10 px up in 120 ms, down in 160, squash and settle (520 ms); land is called at touchdown */
+function smNudge(land){
+  if(!SM.on||REDUCED){return;}
+  const a=smEl(),y=SM.y;
+  a.animate([{transform:'translateY('+y+'px)',easing:smVar('--ease')},{transform:'translateY('+(y-10)+'px)',offset:120/280,easing:smVar('--ease-fall')},{transform:'translateY('+y+'px)'}],{duration:280});
+  smSquash(280);if(land){SM.T.push(setTimeout(land,280));}
+}
+function smTilt(hold){
+  if(!SM.on||REDUCED){return;}
+  const t=400+hold;
+  smEl().firstChild.firstChild.animate([{transform:'none',easing:smVar('--ease')},{transform:'rotate(-9deg)',offset:200/t},{transform:'rotate(-9deg)',offset:(200+hold)/t,easing:smVar('--ease')},{transform:'none'}],{duration:t});
+}
+function smBlink(){const a=smEl();if(a.classList.contains('shut')){return;}a.classList.add('shut');setTimeout(function(){if(!a.dataset.rest){a.classList.remove('shut');}},120);}
+/* idle: a blink every 3 to 7 seconds, at random */
+function smIdle(){const go=function(){SM.blinkT=setTimeout(function(){if(SM.on){smBlink();go();}},3000+Math.random()*4000);};clearTimeout(SM.blinkT);go();}
+/* 1. the promise builds in under the opening as it leaves. from: where the opening's wordmark is */
+function prIn(from){
+  const pane=document.querySelector('#scrim .ci-pane'),pr=pane&&pane.querySelector('.pr');
+  if(!pr){return;}
+  pane.classList.add('prin');
+  const wm=pr.querySelector('.pr-top'),to=pr.querySelector('.pr-top .wm').getBoundingClientRect();
+  if(from&&from.width&&to.width&&!REDUCED&&wm.animate){
+    const k=from.width/to.width;
+    wm.animate([{transformOrigin:'0 0',transform:'translate('+(from.left-to.left)+'px,'+(from.top-to.top)+'px) scale('+k+')'},{transformOrigin:'0 0',transform:'none'}],{duration:smMs('--t-move'),easing:smVar('--ease'),delay:100,fill:'backwards'});
+  }
+  const p=pr.querySelector('.pr-smolo');
+  setTimeout(function(){if(p.isConnected){p.classList.add('blink');setTimeout(function(){p.classList.remove('blink');},120);}},1100);
+}
+/* 2. the question: Smolo hops off the promise to stand above the answers; after 3 s it asks which, once; then it blinks */
+function smQuestion(el,from){
+  const spot=el.querySelector('.q-sm'),tiles=el.querySelectorAll('[data-begin]');
+  if(!spot||!from){return;}
+  const o=$('app').getBoundingClientRect(),w=56,s=smBox(spot),x=s.cx,y=s.b-6;
+  SM.on=false;smSet(from.left-o.left+from.width/2,from.bottom-o.top,from.width,'question');
+  smHop(x,y,w,{at:'question',then:function(){
+    if(REDUCED){smIdle();return;}
+    SM.T.push(setTimeout(function(){
+      const on=function(t){const b=smBox(t);return [b.cx,b.t];},L=on(tiles[0]),Rr=on(tiles[1]);
+      smHop(L[0],L[1],w,{lift:12,at:'question',then:function(){SM.T.push(setTimeout(function(){
+        smHop(Rr[0],Rr[1],w,{lift:12,at:'question',then:function(){SM.T.push(setTimeout(function(){
+          smHop(x,y,w,{lift:12,at:'question',then:smIdle});},200));}});},200));}});
+    },3000));
+  }});
+}
+/* the answer: Smolo hops onto it and the answer presses as it lands, as if stepped on; then go on */
+function smOnAnswer(tile,go){
+  if(SM.at!=='question'||!SM.on){go();return;}
+  const b=smBox(tile);
+  smHop(b.cx,b.t,56,{lift:12,at:'question',land:function(){if(tile.animate&&!REDUCED){tile.animate([{scale:'1'},{scale:'.96',offset:.4},{scale:'1'}],{duration:2*smMs('--t-press'),easing:smVar('--ease')});}},then:go});
+}
+/* 3. the begin card (replaces LET'S BEGIN): Smolo on a short ground line, the workout as a row of segments. After its hold the segments
+   fly up and become the progress bar, and Smolo hops onto the Start button. */
+function beginCard(){
+  const c=$('sCard'),n=SS.steps.length,hold=REDUCED?900:1350;
+  CARD_T.forEach(clearTimeout);CARD_T=[];
+  c.classList.remove('go');
+  /* each segment 24 px wide, 6 apart, narrower when a long workout would not fit the card */
+  const sw=Math.max(3,Math.min(24,Math.floor(($('session').clientWidth-52-6*(n-1))/n)));
+  c.innerHTML='<div class="bc"><i class="bc-sm"></i><i class="bc-gnd"></i><div class="bc-segs" style="--sw:'+sw+'px">'+SS.steps.map(function(x,k){return '<i style="--k:'+k+'"></i>';}).join('')+'</div></div>';
+  c.dataset.word='';c.hidden=false;void c.offsetWidth;c.classList.add('on');
+  SS.carding=true;
+  const b=smBox(c.querySelector('.bc-sm')),land={at:'card',then:function(){if(!REDUCED){SM.T.push(setTimeout(smBlink,120));}}};
+  if(SM.on){smHop(b.cx,b.b,96,land);}else{smDrop(b.cx,b.b,96,land);}
+  CARD_T.push(setTimeout(function(){
+    if(!SS){return;}
+    SS.carding=false;
+    if(REDUCED){hideCard(false);smoloScreen();return;}
+    const bar=$('sSegs').children,dur=smMs('--t-move');
+    [].forEach.call(c.querySelectorAll('.bc-segs i'),function(sg,k){
+      const t=bar[k];if(!t){return;}
+      const a=sg.getBoundingClientRect(),z=t.getBoundingClientRect();
+      sg.animate([{transform:'none'},{transform:'translate('+(z.left-a.left)+'px,'+((z.top+z.height/2)-(a.top+a.height/2))+'px) scale('+(z.width/a.width)+','+(z.height/a.height)+')'}],{duration:dur,easing:smVar('--ease'),fill:'forwards'});
+    });
+    c.classList.add('go');
+    smoloScreen();
+    CARD_T.push(setTimeout(function(){hideCard(true);},dur));
+  },hold));
+}
+/* 4. Start: Smolo stands on the Start button's top edge at its right end, and nudges it now and then, four times at most */
+function smStart(){
+  const btn=document.querySelector('#sActions .btn.primary[data-a="start"]');
+  if(!btn){smHide(true);return;}
+  SS.smStarted=true;$('sBody').classList.add('smon');
+  const b=smBox(btn),x=b.r-16-20,y=b.t,dip=function(){if(btn.isConnected&&btn.animate&&!REDUCED){btn.animate([{transform:'none'},{transform:'translateY(2px)',offset:.5},{transform:'none'}],{duration:2*smMs('--t-press'),easing:smVar('--ease')});}};
+  const after=function(){
+    for(let k=1;k<=4;k++){SM.T.push(setTimeout(function(){smNudge(dip);if(k===4){smIdle();}},2400*k));}
+  };
+  if(SM.on){smHop(x,y,40,{at:'start',land:dip,then:after});}else{smDrop(x,y,40,{at:'start',land:dip,then:after});}
+}
+/* Start is tapped: Smolo hops a little and is gone as the count-in starts */
+function smLeave(){
+  if(!SM.on){return;}
+  if(REDUCED){smHide(false);return;}
+  const a=smEl(),y=SM.y;smStop();SM.on=false;SM.at='';
+  a.animate([{transform:'translateY('+y+'px)',opacity:1,easing:smVar('--ease')},{transform:'translateY('+(y-12)+'px)',opacity:1,offset:.42,easing:smVar('--ease-fall')},{transform:'translateY('+(y-6)+'px)',opacity:0}],{duration:smMs('--t-move')}).onfinish=function(){if(!SM.on){a.hidden=true;}};
+}
+/* 5. the tap zones, first workout: Smolo stands on the row under the screen and points at back, pause and skip in turn */
+function smZones(z,done){
+  const row=document.querySelector('#sActions .pace')||$('sActions'),r=smBox(row),x=smBox($('session')).cx,y=r.t,a=smEl(),T=[],at=function(ms,f){T.push(setTimeout(f,ms));};
+  const clear=function(){z.classList.remove('h-l','h-m','h-r','h-all');a.classList.remove('arm-l','arm-r');$('sBody').classList.remove('zhint');};
+  $('sBody').classList.add('zhint');
+  if(REDUCED){
+    smSet(x,y,56,'zones');z.classList.add('h-all');a.classList.add('arm-l','arm-r');
+    at(1200,function(){clear();smHide(true);done();});
+  }else{
+    smHop(x,y,56,{at:'zones'});
+    at(600,function(){z.classList.add('h-l');a.classList.add('arm-l');smTilt(200);});
+    at(1000,function(){z.classList.remove('h-l');z.classList.add('h-m');a.classList.add('arm-r');});
+    at(1400,function(){z.classList.remove('h-m');z.classList.add('h-r');a.classList.remove('arm-l');});
+    at(1800,function(){clear();smHide(true);});
+    at(2000,done);
+  }
+  return function(){T.forEach(clearTimeout);clear();};
+}
+/* 6. rest: Smolo drops onto the meter and rests there with the person, eyes closed, breathing. When the next move comes in it opens its eyes,
+   moves to the meter's other end, clear of the seconds, and leans toward it. Each of the last three seconds, a nudge. */
+function smRestSpot(){const bar=$('bar'),nx=!!document.querySelector('#sBody .resttake.nx');if(!bar){return null;}const b=smBox(bar);return {x:nx?b.r-20-28:b.l+b.w*.04+28,y:b.t};}
+function smRest(){
+  const p=smRestSpot();if(!p){smHide(true);return;}
+  const a=smEl(),nx=!!document.querySelector('#sBody .resttake.nx');
+  a.classList.remove('arm-l','arm-r');
+  smDrop(p.x,p.y,56,{at:'rest',from:Math.max(110,p.y-smBox($('app')).h/3),then:function(){a.classList.add('breathe');}});
+  if(!nx){a.dataset.rest='1';SM.T.push(setTimeout(function(){a.classList.add('shut');},620));}
+}
+function smRestNext(){
+  if(SM.at!=='rest'){return;}
+  const p=smRestSpot(),a=smEl();if(!p){return;}
+  delete a.dataset.rest;a.classList.remove('shut');
+  smHop(p.x,p.y,56,{at:'rest',then:function(){smTilt(700);}});
+}
+/* After every screen of a workout: Smolo goes where that screen has it, or leaves. */
+function smoloScreen(){
+  if(!SS||SS.carding){return;}
+  const a=smEl();
+  if(SS.phase==='rest'&&document.querySelector('#sBody .resttake')){$('sBody').classList.remove('smon');smRest();return;}
+  if(SS.phase==='move'&&SS.sub==='idle'&&SS.i===0&&!SS.smStarted){smStart();return;}
+  $('sBody').classList.remove('smon');delete a.dataset.rest;
+  if(SM.at!=='zones'){smHide(true);}
 }
 
 /* ---------- start ---------- */

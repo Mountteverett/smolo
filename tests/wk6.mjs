@@ -38,7 +38,7 @@ try {
   check('webkit: the first open is the promise, with one button', await page.locator('#scrim .pr').count() === 1 && await page.locator('#scrim .btn').count() === 1);
   await page.locator('#scrim [data-a="next"]').tap(); await run(page, 450);
   check('webkit: then one question, fresh or again', await page.locator('#scrim [data-begin]').count() === 2);
-  await page.locator('#scrim [data-begin="fresh"]').tap(); await run(page, 400);
+  await page.locator('#scrim [data-begin="fresh"]').tap(); await run(page, 700);
   check('webkit: the answer starts the first workout, and the rest of the questions are owed', !(await page.locator('#session').isHidden()) && (await ls(page)).setup === 2);
   // the rest of this run is about the dials, so the workout is left and the questions are answered from the level chip
   await page.locator('#sQuit').tap(); await run(page, 150); await page.locator('#scrim [data-a="leave"]').tap(); await run(page, 400);

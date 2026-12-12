@@ -1,4 +1,4 @@
-// The promise is the product (build order 5.1, 0.26.1): "Three minutes. That's the whole workout." A workout runs no longer than the length it
+// The promise is the product (build order 5.1, 0.26.1; its line since 0.28.1: "You're 3 minutes from your first pebble."). A workout runs no longer than the length it
 // names, plus ten seconds; a three-minute workout runs three minutes at most. Checked on the model of the clock for every workout, length and
 // level, and on the clock itself for a first open.
 import { APP_URL } from './where.mjs';
@@ -40,7 +40,7 @@ for (const begin of ['fresh', 'again']) {
   const { ctx, page } = await open(URL, { follow: true }); await run(page, 600);
   const promise = await page.evaluate(() => document.getElementById('scrim').innerText);
   await page.locator('#scrim [data-a="next"]').click(); await run(page, 450);
-  await page.locator('#scrim [data-begin="' + begin + '"]').click(); await run(page, 300);
+  await page.locator('#scrim [data-begin="' + begin + '"]').click(); await run(page, 700);   // 0.28.1: the workout opens once Smolo has hopped onto the answer
   const said = [];
   const t0 = await page.evaluate(() => Date.now());
   let end = '';
@@ -55,7 +55,7 @@ for (const begin of ['fresh', 'again']) {
   }
   const secs = (await page.evaluate(() => Date.now()) - t0) / 1000;
   const who = begin === 'fresh' ? 'new to this' : 'starting again';
-  check('a first open (' + who + '): the promise says three minutes and the button "Start 3 min"', /Three minutes\. That’s the whole workout\./.test(promise) && /Start 3 min/.test(promise), promise);
+  check('a first open (' + who + '): the promise says "You’re 3 minutes from your first pebble." and the button "Start 3 min"', /You’re 3 minutes from your first pebble\./.test(promise) && /Start 3 min/.test(promise), promise);
   check('its first workout runs 180 s or less on the clock, from the tap on Start to the reward (' + who + ')', end === 'feelsave' && secs <= 180, { end, secs });
   check('and nothing in it says any length but 3 min (' + who + ')', said.length > 0 && said.every(x => x === '3 min'), [...new Set(said)]);
   // 0.27.1: the reward names the next workout's real length, and a program day with no length picked is held to three minutes when it fits

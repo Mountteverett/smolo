@@ -39,7 +39,7 @@ try {
     await tapA(page, 'skiprest'); await run(page, 30);
     const c0 = await page.evaluate(() => { const c = document.getElementById('sCard'); return { word: c.hidden ? '' : c.dataset.word, letters: c.querySelectorAll('.bw path').length, rows: c.querySelectorAll('.bw').length, boxed: c.querySelectorAll('.bw.box').length, taps: getComputedStyle(c).pointerEvents }; });
     await run(page, 260); const c1 = await page.evaluate(() => document.querySelectorAll('#sCard .bw.box').length);
-    check('as the set begins a card takes the screen for a moment: ALL OUT in the logo’s lettering, two rows opening out of their boxes, and taps go through it', c0.word === 'ALL OUT' && c0.letters === 6 && c0.rows === 2 && c0.boxed === 2 && c0.taps === 'none' && c1 === 0, [c0, c1]);
+    check('as the set begins a card takes the screen for a moment: ALL OUT in the logo’s lettering, one row at wordmark size (0.28.1) opening out of its box, and taps go through it', c0.word === 'ALL OUT' && c0.letters === 6 && c0.rows === 1 && c0.boxed === 1 && c0.taps === 'none' && c1 === 0, [c0, c1]);
     const g = await ui(page);
     check('the back plane says ALL OUT in the drawn lettering; the "All out" pill is quiet, so the only yellow is the button; the figure is at full effort', g.back === 2 && g.pill === 'All out' && g.pillBg !== g.btnBg && g.btnBg === 'rgb(255, 214, 10)' && g.mood === '2', [g.back, g.pill, g.pillBg, g.btnBg, g.mood]);
     check('the marks to beat are stone pebbles on a ground line, each with its number: your set, your best, and Smolo a fifth ahead at nine tenths of the way', g.marks === 'set:10 best:12 top:14' && g.at === '64.3,77.1,90' && g.pebs === 3 && g.aria === 'Marks to beat: your set 10, your best 12, Smolo 14', [g.marks, g.at, g.pebs, g.aria]);

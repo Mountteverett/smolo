@@ -219,7 +219,7 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
   await until(page, s => s.eye === 'Next up');
   t = await trail(page);
   { await run(page, 400); const rt = await page.evaluate(() => { const w = document.querySelector('#session .rt-wd'); return { letters: w ? w.querySelectorAll('.rtc path:not(.lm0)').length : 0, cols: w ? [...w.querySelectorAll('.rtc path:not(.lm0)')].map(p => p.getAttribute('class')).join(',') : '', box: w ? w.classList.contains('box') : null, other: document.querySelectorAll('#session .rt-mark, #sBody .trail').length, next: (document.querySelector('#sBody .rt-next p') || {}).textContent || '', nextFig: document.querySelectorAll('#sBody .rt-next .stage svg').length, acts: [...document.querySelectorAll('#sActions [data-a],#sZones:not([hidden]) [data-a]:not([disabled])')].map(b => b.dataset.a).join(','), skip: (document.querySelector('#sZones [data-a="skiprest"]') || { getAttribute: () => '' }).getAttribute('aria-label'), sr: (document.querySelector('#session .s-name') || {}).textContent || '', wide: w ? Math.round(w.getBoundingClientRect().width / document.getElementById('sBody').clientWidth * 100) : 0 }; });
-    check('a rest shows REST in the line lettering, one color, opened out of its box, with the seconds and the skip strip ("Skip rest"), and the next move comes into view under it', /^Next/.test(rt.next) && rt.nextFig === 1 && rt.letters === 4 && rt.cols === 'wm-l,wm-l,wm-l,wm-l' && rt.box === false && rt.other === 0 && rt.acts === 'how,backstep,zpause,skiprest' && rt.skip === 'Skip rest' && rt.sr.length > 0 && rt.wide >= 70, rt); }
+    check('a rest shows REST in the line lettering, one row at wordmark size (0.28.1, not screen-wide), one color, opened out of its box, with the seconds and the skip strip ("Skip rest"), and the next move comes into view under it', /^Next/.test(rt.next) && rt.nextFig === 1 && rt.letters === 4 && rt.cols === 'wm-l,wm-l,wm-l,wm-l' && rt.box === false && rt.other === 0 && rt.acts === 'how,backstep,zpause,skiprest' && rt.skip === 'Skip rest' && rt.sr.length > 0 && rt.wide <= 40, rt); }
   await until(page, s => /Round 2 of 3, move 3 of 4/.test(s.eye), 400);
   t = await trail(page);
   check('in round 2 the first round is ticked too', t.parts === 'v v Round 2[ooC.] 3 *', t);
@@ -296,7 +296,7 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
   const a = await open(URL, { follow: true });
   await run(a.page, 300);
   await a.page.locator('#scrim [data-a="next"]').click(); await run(a.page, 450);
-  await a.page.locator('#scrim [data-begin="fresh"]').click(); await run(a.page, 600);
+  await a.page.locator('#scrim [data-begin="fresh"]').click(); await run(a.page, 800);
   const e0 = await playThrough(a.page); if (e0 === 'feelsave') { await a.page.locator('#session [data-a="feelsave"]').click(); await run(a.page, 900); }
   await a.page.locator('#session [data-a="ask"]').click(); await run(a.page, 600);
   await a.page.locator('#scrim [data-goal="strong"]').click(); await run(a.page, 150); await a.page.locator('#scrim [data-a="next"]').click(); await run(a.page, 300);
@@ -395,7 +395,7 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
   const words = [], card = () => a.page.evaluate(() => { const c = document.getElementById('sCard'); return c.hidden ? '' : c.dataset.word + '|' + c.querySelectorAll('.bw path').length + '|' + getComputedStyle(c).pointerEvents; });
   const first = await card();
   for (let g = 0; g < 900; g++) { const w = (await card()).split('|')[0]; if (w && words[words.length - 1] !== w) words.push(w); const st = await a.page.evaluate(() => { const q = s => document.querySelector('#session ' + s); if (document.getElementById('session').hidden) return 'closed'; for (const x of ['feelsave', 'close', 'start', 'done', 'counted', 'savecount', 'stophold', 'skiprest']) if (q('[data-a="' + x + '"]')) return x; return ''; }); if (st === 'closed' || st === 'close') break; if (st) await a.page.locator('#session [data-a="' + st + '"]').first().click(); await run(a.page, 400); }
-  check('branded cards mark the start, the warm-up, the cool-down and the end, drawn in the logo’s lettering, and never block a tap', first === "LET'S BEGIN|10|none" && words.join(' > ') === "LET'S BEGIN > WARM UP > COOL DOWN > DONE", [first, words]);
+  check('0.28.1: the start is the begin card, Smolo with the workout\'s segments and no lettering; the cool-down and the end keep their drawn words; no card blocks a tap', first === '|0|none' && words.join(' > ') === 'COOL DOWN > DONE', [first, words]);
   await a.ctx.close();
 }
 // ---------- 0.20.0: favorites. The leg favorite runs as its video does: pairs with no rest inside them, both legs, a finisher ----------
