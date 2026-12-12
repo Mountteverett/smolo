@@ -259,7 +259,7 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
   check('a streak goal picked on the reward shows on the streak line at once: "1-day streak of 7"', (await page.locator('#session .rw-streak').innerText()).replace(/\s+/g, ' ') === '1-day streak of 7', await page.locator('#session .rw-streak').innerText());
   await page.locator('#session [data-a="close"]').click(); await run(page, 500);
   const td = await page.evaluate(() => { const g = id => document.getElementById(id); return { tab: document.querySelector('#nav [aria-current="page"]').dataset.tab, title: g('todayTitle').textContent, sub: g('todaySub').textContent, card: document.querySelectorAll('#weekBtn .week span').length, tick: document.querySelectorAll('#weekBtn .week .pb-solid').length, words: (g('tab-today').innerText.match(/Done for today/g) || []).length, o: JSON.parse(localStorage.getItem('smolo.progress.v1')) }; });
-  check('after a workout you land on Today; it is about tomorrow, and "done" is today’s pebble turned solid in the week of seven, not words', td.tab === 'today' && /^Tomorrow: /.test(td.title) && td.sub === '' && td.tick === 1 && td.words === 0 && td.card === 7, td);
+  check('after a workout you land on Today; its title names the next workout, and "done" is today’s pebble turned solid in the week of seven, not words', td.tab === 'today' && /^Next: /.test(td.title) && td.sub === '' && td.tick === 1 && td.words === 0 && td.card === 7, td);
   const tot = Object.values(td.o.totals), reps = tot.reduce((a, t) => a + t[0], 0);
   check('every move done went into the running tally', tot.length >= 4 && reps > 0 && tot.every(t => t.length === 3 && t[2] >= 1) && td.o.since === '2026-12-07', td.o.totals);
   await page.locator('#nav [data-tab="stats"]').click(); await run(page, 150);
@@ -302,7 +302,7 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
   await a.page.locator('#scrim [data-mins="5"]').click(); await run(a.page, 600);
   await a.page.locator('#scrim [data-a="fin"]').click(); await run(a.page, 600);
   const offer = await a.page.evaluate(() => ({ kind: document.getElementById('scrim').dataset.kind, h: (document.querySelector('#scrim .h1') || {}).textContent, setup: JSON.parse(localStorage.getItem('smolo.progress.v1')).setup }));
-  check('once the questions are answered, and never before a workout, the tests are offered: "Want your real numbers?"', offer.kind === 'tests' && offer.h === 'Want your real numbers?' && offer.setup === 0, offer);
+  check('once the questions are answered, and never before a workout, the tests are offered: "Want your starting numbers?"', offer.kind === 'tests' && offer.h === 'Want your starting numbers?' && offer.setup === 0, offer);
   await a.page.locator('#scrim [data-a="go"]').click(); await run(a.page, 600);
   await a.page.locator('#scrim [data-test="wallsit"]').click(); await run(a.page, 500);
   const inTest = await a.page.evaluate(() => !document.getElementById('session').hidden && document.getElementById('scrim').hidden);
@@ -580,7 +580,7 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
   }
   const o3 = await ls(c.page), maxed = Object.keys(o3.top);
   check('at Intermediate the pill says two; counting your own reps, an all-out set names the number to beat ("aim past 10"; 0.25.3 said "beat your 10" for one night), asks "How many?" and saves the answer (0.25.4: How sits in the row while it waits)', seenC.pill === 'Leave 2 in the tank' && /^counted,follow,backstep,how,skip \/ Max \/ aim past \d+ \/ true$/.test(seenC.maxIdle) && seenC.enter === 'How many?' && maxed.some(k => o3.top[k] === 11 && o3.work[k] === 8), [seenC, o3.top, o3.work]);
-  check('an all-out hold counts up until its button is tapped, names the time to beat from the first second (0.25.3; it said "seconds held" until the working time was behind), and is kept in seconds, in steps of five', seenC.hold && /^aim past \d+ sec$/.test(seenC.hold0) && /^Smolo holds \d+$/.test(seenC.hold.u) && seenC.hold.pill === 'All out' && maxed.some(k => o3.top[k] >= 50 && o3.top[k] < 60 && o3.work[k] % 5 === 0 && o3.work[k] >= 35 && o3.work[k] <= 45), [seenC.hold, o3.top, o3.work]);
+  check('an all-out hold counts up until its button is tapped, names the time to beat from the first second (0.25.3; it said "seconds held" until the working time was behind), and is kept in seconds, in steps of five', seenC.hold && /^aim past \d+ sec$/.test(seenC.hold0) && /^Smolo’s mark: \d+$/.test(seenC.hold.u) && seenC.hold.pill === 'All out' && maxed.some(k => o3.top[k] >= 50 && o3.top[k] < 60 && o3.work[k] % 5 === 0 && o3.work[k] >= 35 && o3.work[k] <= 45), [seenC.hold, o3.top, o3.work]);
   await c.ctx.close();
 }
 // ---------- 0.21.0: a backup code keeps a person's progress, and carries it to another phone ----------

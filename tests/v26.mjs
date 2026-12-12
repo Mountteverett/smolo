@@ -49,7 +49,7 @@ for (const pick of ['fresh', 'again']) {
   check('Starting ' + pick + ': the first workout is ' + (lv ? 'Beginner' : 'Starter') + ', low impact, with the questions still owed', s.placed && s.setup === 2 && s.soft === true && s.based === false && ['push', 'legs', 'core', 'cardio'].every(a => s.lv[a] === lv), { lv: s.lv, soft: s.soft, setup: s.setup });
   check('Starting ' + pick + ': the workout opens straight after the answer', !(await page.evaluate(() => document.getElementById('session').hidden)) && (await page.locator('#session [data-a="start"]').count()) === 1);
   if (pick === 'fresh') {
-    // ---- 2. the first pebble, the offer, Later, and a working program ----
+    // ---- 2. the first pebble, the offer, Skip, and a working program ----
     let r = await playThrough(page); if (r === 'feelsave') { await page.locator('#session [data-a="feelsave"]').click(); await run(page, 60); }
     await run(page, 2200);
     const body = await page.locator('#sBody').innerText(), act = await page.locator('#sActions').innerText();
@@ -59,10 +59,10 @@ for (const pick of ['fresh', 'again']) {
     await page.locator('#rwPile').click(); check('A tap on the pile skips the drop', await page.evaluate(() => document.getElementById('rwPile').classList.contains('skip')));
     await page.locator('#session [data-a="asklater"]').click(); await run(page, 600);
     const s2 = await ls(page);
-    check('Later: setup is closed, the pebble is kept, the level is the first answer', s2.setup === 0 && s2.pebbles === 1 && s2.lv.push === 0 && s2.based === false, { setup: s2.setup, pebbles: s2.pebbles });
+    check('Skip: setup is closed, the pebble is kept, the level is the first answer', s2.setup === 0 && s2.pebbles === 1 && s2.lv.push === 0 && s2.based === false, { setup: s2.setup, pebbles: s2.pebbles });
     const today = await page.locator('#tab-today').innerText(), top = await page.locator('header').innerText();
     check('Today and the top bar show no XP', !/XP/.test(today + top), (today + top).match(/.{0,30}XP.{0,10}/));
-    check('Today offers the next pebble after Later', /Drop another pebble/.test(today) && /Pebble 2/.test(today));
+    check('Today offers the next pebble after Skip', /Start another/.test(today) && /Pebble 2/.test(today));
     await page.locator('#todayBtn').click(); await run(page, 600);
     check('A second workout starts without the questions', !(await page.evaluate(() => document.getElementById('session').hidden)) && (await page.locator('#session [data-a="start"]').count()) === 1);
   }

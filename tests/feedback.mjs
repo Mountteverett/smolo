@@ -70,7 +70,7 @@ try {
     check('the last stretch of a set counts down in words and the bar under the count is marked: "3 to go", "2 to go", "last one"', ['3 to go', '2 to go', 'last one'].every(t => seen.togo.includes(t)) && seen.last, seen.togo);
     check('a timed move marks its last five seconds the same way', seen.timedLast, seen);
     const pike = seen.max.filter(x => /^Pike/.test(x)).map(x => x.replace(/^[^:]+: /, ''));
-    check('an all-out set names the marks as they come, each in a number and three words or fewer: the best to beat, Smolo a little ahead (the best pebble solid by then), then past Smolo', pike.includes('your best: 8') && !pike.includes('all you have') && pike.includes('Smolo does 10 [best]') && pike.includes('past Smolo [best]') && pike.every(x => x.replace(/ \[best\]$/, '').split(/\s+/).filter(w => /[a-z]/i.test(w)).length <= 3), pike);
+    check('an all-out set names the marks as they come, each in a number and three words or fewer: the best to beat, Smolo a little ahead (the best pebble solid by then), then past Smolo', pike.includes('your best: 8') && !pike.includes('all you have') && pike.includes('Smolo’s mark: 10 [best]') && pike.includes('past Smolo’s mark [best]') && pike.every(x => x.replace(/ \[best\]$/, '').split(/\s+/).filter(w => /[a-z]/i.test(w)).length <= 3), pike);
     const hold = seen.max.length; const st = await ui(page);
     check('no page errors', errors.length === 0, errors.slice(0, 5));
     await ctx.close(); }

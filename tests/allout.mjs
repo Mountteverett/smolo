@@ -50,10 +50,10 @@ try {
     s = await until(page, x => x.n === '11', 100);
     check('ten done: the first pebble turns solid, the words still name the best, and Smolo says it once: "10 done. Extra from here."', s.marks === 'set:10* best:12 top:14' && s.u === 'your best: 12' && !s.best && /10 done\. Extra from here\./.test(await said(page)) && !/Every rep now is extra|These are extra/.test(await said(page)), [s, await said(page)]);
     s = await until(page, x => x.n === '13', 100);
-    check('twelve done: the best pebble turns solid, the count stays plain (no block under it), and the words move on to Smolo’s mark', s.marks === 'set:10* best:12* top:14' && s.u === 'Smolo does 14' && !s.best && /New best\./.test(await said(page)), [s, await said(page)]);
+    check('twelve done: the best pebble turns solid, the count stays plain (no block under it), and the words move on to Smolo’s mark', s.marks === 'set:10* best:12* top:14' && s.u === 'Smolo’s mark: 14' && !s.best && /New best\./.test(await said(page)), [s, await said(page)]);
     s = await until(page, x => x.n === '14', 100); const tie = s.u, tieMarks = s.marks, saidAt14 = await said(page);
     s = await until(page, x => x.n === '15', 100);
-    check('Smolo is passed when the rep after its mark begins: the pebble and the words change together', tie === 'Smolo does 14' && tieMarks === 'set:10* best:12* top:14' && !/outlasted/.test(saidAt14) && s.marks === 'set:10* best:12* top:14*' && s.u === 'past Smolo' && /You outlasted me\./.test(await said(page)) && s.fill >= 90, [tie, tieMarks, s]);
+    check('Smolo is passed when the rep after its mark begins: the pebble and the words change together', tie === 'Smolo’s mark: 14' && tieMarks === 'set:10* best:12* top:14' && !/outlasted/.test(saidAt14) && s.marks === 'set:10* best:12* top:14*' && s.u === 'past Smolo’s mark' && /You outlasted me\./.test(await said(page)) && s.fill >= 90, [tie, tieMarks, s]);
     s = await until(page, x => x.n === '17', 100);
     check('two more and Smolo says how to end it, for someone who has stopped and is watching the count run on', /Stopped\? Stop the count\./.test(await said(page)), await said(page));
     await tapA(page, 'maxdone'); await run(page, 300); const after = await ui(page);
@@ -70,7 +70,7 @@ try {
     const r = await toRest(page); await tapA(page, 'skiprest'); await run(page, 3300);
     let s = await until(page, x => x.u !== 'get set' && x.n === '2', 50); const first = s;
     s = await until(page, x => x.n === '11', 100);
-    check('with no best yet the number to aim past is the usual set: "All out. Aim past 10", two pebbles, then "Smolo does 12"', !!r && r.nx === 'All out. Aim past 10' && first.u === 'aim past 10' && first.marks === 'set:10 top:12' && s.u === 'Smolo does 12' && s.marks === 'set:10* top:12' && !s.best, [r && r.nx, first, s]);
+    check('with no best yet the number to aim past is the usual set: "All out. Aim past 10", two pebbles, then "Smolo’s mark: 12"', !!r && r.nx === 'All out. Aim past 10' && first.u === 'aim past 10' && first.marks === 'set:10 top:12' && s.u === 'Smolo’s mark: 12' && s.marks === 'set:10* top:12' && !s.best, [r && r.nx, first, s]);
     await ctx.close(); }
 
   // ---------- two marks side by side ----------
@@ -86,7 +86,7 @@ try {
     await run(page, 400); await page.locator('#todayBtn').click(); await run(page, 700);
     await toRest(page); await tapA(page, 'skiprest'); await run(page, 3300); await until(page, x => x.n === '13', 100); await still(page, 300);
     const f = await page.evaluate(() => { const b = document.getElementById('sBody'), btn = document.querySelector('#sActions .btn.primary').getBoundingClientRect(), bar = document.getElementById('bar').getBoundingClientRect(), body = b.getBoundingClientRect(); return { over: b.scrollHeight - b.clientHeight, nums: [...document.querySelectorAll('#marks .mrk b')].filter(x => getComputedStyle(x).display !== 'none').length, ticks: document.querySelectorAll('#marks .mrk').length, btnIn: btn.top >= 0 && btn.bottom <= innerHeight, barIn: bar.bottom <= body.bottom + .5, u: document.getElementById('doseU').textContent }; });
-    check('on a short phone (548 tall) everything fits with nothing to scroll: the pebbles stay, their numbers go, and the words still name the mark', f.over <= 0 && f.nums === 0 && f.ticks === 3 && f.btnIn && f.barIn && f.u === 'Smolo does 14', f);
+    check('on a short phone (548 tall) everything fits with nothing to scroll: the pebbles stay, their numbers go, and the words still name the mark', f.over <= 0 && f.nums === 0 && f.ticks === 3 && f.btnIn && f.barIn && f.u === 'Smolo’s mark: 14', f);
     await ctx.close(); }
 
   // ---------- counting your own reps ----------
@@ -96,7 +96,7 @@ try {
     const s = await ui(page);
     await run(page, 2000); await tapA(page, 'counted'); await run(page, 200);
     const e = await page.evaluate(() => ({ eye: document.querySelector('#sBody .eyebrow').textContent, h: document.querySelector('#sBody .s-name').textContent }));
-    check('counting your own reps, the same set shows the same card, pill, number to beat and marks; its button is "Done" (0.25.4; it was "I am done"), then "How many?"', s.card === 'ALL OUT' && s.pill === 'All out' && s.n === 'Max' && s.u === 'your best: 12' && s.marks === 'set:10 best:12 top:14' && s.btn === 'Done' && !s.ring && e.eye === 'All out' && e.h === 'How many?', [s, e]);
+    check('counting your own reps, the same set shows the same card, pill, number to beat and marks; its button is "Enter reps" (Dec 12; it was "Done"), then "How many?"', s.card === 'ALL OUT' && s.pill === 'All out' && s.n === 'Max' && s.u === 'your best: 12' && s.marks === 'set:10 best:12 top:14' && s.btn === 'Enter reps' && !s.ring && e.eye === 'All out' && e.h === 'How many?', [s, e]);
     await ctx.close(); }
 
   // ---------- an all-out hold ----------
@@ -107,7 +107,7 @@ try {
       if (a.includes('feelsave')) break;
       if (a.includes('savecount')) { await tapA(page, 'plus5'); await tapA(page, 'plus5'); await tapA(page, 'savecount'); await run(page, 200); continue; }
       if (a.includes('counted')) { await tapA(page, 'counted'); await run(page, 100); continue; }
-      if (a.includes('stophold')) { if (!h0) h0 = s; if (!h1 && / holds \d+$/.test(s.u)) h1 = s; if (/^past Smolo$/.test(s.u)) { h2 = s; h2.said = await said(page); await tapA(page, 'stophold'); await run(page, 200); break; } await run(page, 1000); continue; }
+      if (a.includes('stophold')) { if (!h0) h0 = s; if (!h1 && /’s mark: \d+$/.test(s.u)) h1 = s; if (/^past Smolo’s mark$/.test(s.u)) { h2 = s; h2.said = await said(page); await tapA(page, 'stophold'); await run(page, 200); break; } await run(page, 1000); continue; }
       if (a.includes('done')) { await tapA(page, 'done'); await run(page, 200); continue; }
       if (a.includes('skiprest')) { await tapA(page, 'skiprest'); await run(page, 200); continue; }
       if (a.includes('start')) { if (s.pill === 'All out' && s.n === 'Max') idle = s; await tapA(page, 'start'); }
@@ -115,7 +115,7 @@ try {
     if (await playThrough(page) === 'feelsave') { await tapA(page, 'feelsave'); await run(page, 600); }
     const o = await ls(page), tp = Object.values(o.top || {}).filter(v => v >= 55 && v < 60).length;
     check('an all-out hold works the same way in seconds: the time to beat from the first second, pebbles for the set and for Smolo, and its own button, "Stop the clock"', !!idle && /^aim past \d+ sec$/.test(idle.u) && /^set:\d+ top:\d+$/.test(idle.marks) && !!h0 && h0.btn === 'Stop the clock' && !h0.ring && h0.u === idle.u && h0.acts === 'stophold', [idle, h0]);
-    check('its pebbles turn solid as the seconds pass them, and a tap keeps the time held', !!h1 && /^set:\d+\* top:\d+$/.test(h1.marks) && /^Smolo holds \d+$/.test(h1.u) && !!h2 && /^set:\d+\* top:\d+\*$/.test(h2.marks) && h2.fill >= 90 && tp === 1, [h1, h2, o.top]);
+    check('its pebbles turn solid as the seconds pass them, and a tap keeps the time held', !!h1 && /^set:\d+\* top:\d+$/.test(h1.marks) && /^Smolo’s mark: \d+$/.test(h1.u) && !!h2 && /^set:\d+\* top:\d+\*$/.test(h2.marks) && h2.fill >= 90 && tp === 1, [h1, h2, o.top]);
     await ctx.close(); }
 
   // ---------- reduced motion ----------

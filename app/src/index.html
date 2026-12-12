@@ -3128,9 +3128,8 @@ function setDials(open,src){
 }
 function btnLabel(){const b=$('todayBtn');b.setAttribute('aria-label',b.textContent);}
 function todayLabel(){
-  if(doneToday()){return 'Drop another pebble';}
-  if(!S.pebbles){let m=3;try{m=planFor(cur()).mins;}catch(e){}return 'Start '+m+' min';}
-  return 'Drop today’s pebble';
+  if(doneToday()){return 'Start another';}
+  let m=3;try{m=planFor(cur()).mins;}catch(e){}return 'Start '+m+' min';
 }
 function renderToday(){
   const c=cur(),btn=$('todayBtn');
@@ -3139,8 +3138,8 @@ function renderToday(){
   for(let k=0;k<10;k++){const n=stackOf(c)*10+k+1,gf=giftAt(n);if(gf&&n>S.pebbles){gifts+=' '+giftName(gf)+' at pebble '+n+'.';}}
   $('progBtn').setAttribute('aria-label','Pebble '+c+', '+stackName(stackOf(c)).toLowerCase()+'.'+gifts+' Open the trail');
   $('todayEye').textContent='Pebble '+c;$('todaySec').textContent=stackName(stackOf(c));
-  /* with today done the page is about tomorrow, and says so in the title */
-  $('todayTitle').textContent=(doneToday()&&!dialsOpen()?'Tomorrow: ':'')+titleAt(c);
+  /* with today done the page is about the next workout, and says so in the title */
+  $('todayTitle').textContent=(doneToday()&&!dialsOpen()?'Next: ':'')+titleAt(c);
   $('todaySub').textContent='';
   btn.textContent=todayLabel();btnLabel();   /* the label is what an iPhone answers with a tick */
   btn.classList.toggle('primary',!doneToday());
@@ -3150,7 +3149,7 @@ function renderToday(){
 function renderTrail(){
   const c=cur(),fl=stackOf(c),lo=fl*10+1,hi=fl*10+10,n=Math.max(0,Math.min(10,S.pebbles-fl*10)),top=giftAt(hi);
   let h='<div class="tr-top">'+bigNum(fl+1)+'<div class="pilehost">'+pileMarkup(n,{today:doneToday()?-1:(c-1)%10,gifts:giftSlots(fl),smolo:false})+'</div></div>'+
-    '<div class="tr-h"><b>'+stackName(fl)+'</b><span>'+n+' of 10 dropped</span>'+(top?'<span class="tr-gift">'+giftChip(top)+'At the top: '+giftPhrase(top)+'</span>':'')+'</div>';
+    '<div class="tr-h"><b>'+stackName(fl)+'</b><span>'+n+' of 10 dropped</span>'+(top?'<span class="tr-gift">'+giftChip(top)+'Pebble '+hi+' unlocks '+giftPhrase(top)+'</span>':'')+'</div>';
   for(let k=lo;k<=hi;k++){
     const st=k<=S.pebbles?'done':(k===c?'now':'locked'),plan=planFor(k),g=giftAt(k);
     const sub=st==='done'?'':plan.label+', '+plan.mins+' min';
@@ -3184,7 +3183,7 @@ function openHue(src){
     el.addEventListener('click',function(e){
       const h=e.target.closest('.hue');
       if(e.target.closest('[data-a="pg"]')){pg=pg?0:1;sfx('tick');haptic(10);$('hues').innerHTML=grid();$('huePg').textContent=pager();$('hueH').textContent=pg?'Summit looks':'App color';track('color_page',{page:pg?'looks':'first'});return;}
-      if(h&&h.classList.contains('locked')){toast(hueOf(h.dataset.hue)[1]+' unlocks when you drop pebble '+giftPebble('hue',h.dataset.hue)+'.');return;}
+      if(h&&h.classList.contains('locked')){toast(hueOf(h.dataset.hue)[1]+' unlocks at pebble '+giftPebble('hue',h.dataset.hue)+'.');return;}
       if(h&&hueOf(h.dataset.hue)){
         const was=S.hue;S.hue=h.dataset.hue;save();applyHue();sfx('tick');haptic(12);
         if(was!==S.hue){track('color_set',{color:S.hue,was:was,source:src||'you'});setPerson({app_color:S.hue});syncPerson();}
@@ -3316,7 +3315,7 @@ const MUSIC={
 function moodFor(plan,r,I){
   const li=levelIndex(I),what=String(plan.label||'').toLowerCase();
   if(plan.style==='stretch'){return ['calm','a stretch','stretch'];}
-  if(r&&r.check){return ['allout','a test: one all-out effort','check'];}
+  if(r&&r.check){return ['allout','a test: one set, as many clean reps as you can','check'];}
   if(plan.light){return ['steady','a light day','light_day'];}
   if(li<=2){return ['steady','low intensity','low_intensity'];}
   if(li>=8){return ['allout','intensity '+(li+1),'high_intensity'];}
@@ -3389,7 +3388,7 @@ function openOutfit(src){
     el.addEventListener('click',function(e){
       const f=e.target.closest('[data-fit]');
       if(f){
-        if(f.classList.contains('locked')){toast('The '+fitOf(f.dataset.fit)[1]+' outfit unlocks when you drop pebble '+giftPebble('fit',f.dataset.fit)+'.');return;}
+        if(f.classList.contains('locked')){toast('The '+fitOf(f.dataset.fit)[1]+' outfit unlocks at pebble '+giftPebble('fit',f.dataset.fit)+'.');return;}
         if(S.fit!==f.dataset.fit){S.fit=f.dataset.fit;save();sfx('tick',NOTE.E5);haptic(12);track('outfit_set',{outfit:S.fit,source:src||'you'});}
         $('fitRow').innerHTML=fits();stop();stop=runFig($('fitFig'),'jacks','',null,null);renderAll();return;
       }
@@ -3454,11 +3453,11 @@ function openCheckin(src,opt){
       if(i===0){
         return '<div class="pr"><div class="pr-top">'+WORDMARK+'<p>Small counts.</p></div><div class="pr-mid">'+bigNum(3)+pebSvg('ink','pr-smolo')+'<i class="pr-gnd"></i></div>'+
           '<h2 class="pr-line">Three minutes. That’s the whole workout.</h2></div>'+
-          '<button class="btn primary wide" data-a="next">Start</button>';
+          '<button class="btn primary wide" data-a="next">Start 3 min</button>';
       }
       /* the one question before the first workout: it sets that workout's level, and nothing else */
-      return '<div class="ci-top"><h2 class="h1">Starting fresh or starting again?</h2></div>'+
-        '<div class="ci-tiles one">'+[['fresh','Starting fresh'],['again','Starting again']].map(function(o){return '<button class="opt tile" data-begin="'+o[0]+'"><b>'+o[1]+'</b></button>';}).join('')+'</div>'+big(1,true)+foot(true,'');
+      return '<div class="ci-top"><h2 class="h1">New to this, or starting again?</h2></div>'+
+        '<div class="ci-tiles one">'+[['fresh','New to this'],['again','Starting again']].map(function(o){return '<button class="opt tile" data-begin="'+o[0]+'"><b>'+o[1]+'</b></button>';}).join('')+'</div>'+big(1,true)+foot(true,'');
     }
     if(first&&i===W+1){
       /* the program: the strip above, the first week, the next workout, and the pile with what has dropped so far */
@@ -3673,7 +3672,7 @@ function openWorkout(n,src){
   const c=cur();
   if(!S.placed){openPlacement();return;}
   if(n===c){startSession(n,false,src||'trail');return;}
-  if(n>S.pebbles){toast(c?'Drop pebble '+c+' first.':'That pebble is locked.');return;}
+  if(n>S.pebbles){toast('Drop pebble '+c+' first.');return;}
   openSheet('<p class="eyebrow">Pebble '+n+', dropped</p><h2 class="h1">'+titleAt(n)+'</h2>'+
     '<button class="btn primary wide" data-a="go">Repeat this workout</button><button class="btn wide" data-a="x">Close</button>','workout',function(el){
     el.addEventListener('click',function(e){
@@ -3776,8 +3775,8 @@ function openRepair(src){
   if(!S.lost){return;}
   const was=S.lost.was,t=dayNum(ymd(new Date())),lastDay=t-S.lost.day>=1;
   track('streak_repair_offered',{streak_was:was,source:src||'you_tab',repair_available:true});
-  openSheet('<h2 class="h1">Your '+was+'-day streak ended</h2>'+
-    '<p class="sub">Finish '+COMEBACK_MIN+' minutes '+(lastDay?'today':'today or tomorrow')+' and all '+was+' days come back.</p>'+
+  openSheet('<h2 class="h1">You missed a day.</h2>'+
+    '<p class="sub">Finish '+COMEBACK_MIN+' min '+(lastDay?'today':'today or tomorrow')+' and your '+was+'-day streak holds.</p>'+
     '<button class="btn primary wide" data-a="fix">Start the comeback</button><button class="btn wide" data-a="x">Start a new streak</button>','repair',function(el){
     el.addEventListener('click',function(e){
       const b=e.target.closest('[data-a]');if(!b){return;}
@@ -3854,7 +3853,7 @@ function openBackup(src){
 }
 function openReset(){
   openSheet('<h2 class="h1">Erase your progress?</h2>'+
-    '<p class="sub">This clears your pebbles, streak and personal bests. It can’t be undone.</p>'+
+    '<p class="sub">This clears your pebbles, streak and bests. It can’t be undone.</p>'+
     '<button class="btn wide" data-a="yes">Erase everything</button><button class="btn primary wide" data-a="x">Keep my progress</button>','reset',function(el){
     el.addEventListener('click',function(e){
       const b=e.target.closest('[data-a]');if(!b){return;}
@@ -4165,7 +4164,7 @@ function pcPaint(){
   const c=k+1,best=p.open?(S.top[SS.steps[SS.i].id]||0):0,togo=p.open||p.wait?99:(p.per?p.per-(k%p.per):p.n-k);
   if(p.open){
     const top=Math.max(p.goal,best),T=top+Math.max(2,Math.round(top*.2)),who=BRAND;
-    if(c>top){unit=c<=T?who+' does '+T:'past '+who;}
+    if(c>top){unit=c<=T?who+'’s mark: '+T:'past '+who+'’s mark';}
     if(c===T+1&&!p.saidPast){p.saidPast=true;say('You outlasted me.',2600);}
     if(c===T+3&&!p.saidTap){p.saidTap=true;say('Stopped? Stop the count.',3200);}   /* for someone who has stopped and is watching the count run on */
     if(best&&c===best+1&&!p.saidBest){p.saidBest=true;say('New best.',2600);sfx('tick');haptic(20);}
@@ -4423,9 +4422,9 @@ function renderSession(){
       act.innerHTML='<button class="btn primary wide" data-a="savecount">Save</button><button class="link" data-a="plus5">Add 5</button>';
     }else if(st.kind==='reps'){
       body.innerHTML=bub+backPlane(st)+'<div class="stage" id="stage"></div>'+eye+'<h2 class="s-name">'+mv.name+'</h2>'+sidesMarkup(st)+effortMarkup(st)+
-        '<div class="dose'+(st.max?' mx':'')+'"><b id="doseN">'+(st.max?'Max':st.amt)+'</b><span id="doseU">'+(st.max?maxUnit(st):repsUnit(mv))+'</span></div>'+barMarkup(st)+'<p class="cue">'+(st.max?(S.follow?'As many clean reps as you can. Then stop the count.':'As many clean reps as you can.'):(mv.tip||''))+'</p>';
+        '<div class="dose'+(st.max?' mx':'')+'"><b id="doseN">'+(st.max?'Max':st.amt)+'</b><span id="doseU">'+(st.max?maxUnit(st):repsUnit(mv))+'</span></div>'+barMarkup(st)+'<p class="cue">'+(st.max?(S.follow?'As many clean reps as you can. Then stop the count.':'As many clean reps as you can. Count them.'):(mv.tip||''))+'</p>';
       act.innerHTML=(S.follow?paceRow(mv)+'<button class="btn primary wide" data-a="start">Start</button><div class="linkrow"><button class="link" data-a="self">Count it myself</button>':
-        (st.max?'<button class="btn primary wide" data-a="counted">Done</button>':'<button class="btn primary wide" data-a="done">Done</button>')+'<div class="linkrow"><button class="link" data-a="follow">Count for me</button>')+''+skipRow('Skip')+'</div>';
+        (st.max?'<button class="btn primary wide" data-a="counted">Enter reps</button>':'<button class="btn primary wide" data-a="done">Done</button>')+'<div class="linkrow"><button class="link" data-a="follow">Count for me</button>')+''+skipRow('Skip')+'</div>';
     }else if(st.kind==='time'){
       body.innerHTML=bub+backPlane(st)+'<div class="stage" id="stage"></div>'+eye+'<h2 class="s-name">'+mv.name+'</h2>'+sidesMarkup(st)+effortMarkup(st)+
         '<div class="dose'+(st.max?' mx':'')+'"><b id="doseN">'+(st.max?'Max':st.amt)+'</b><span id="doseU">'+(st.max?maxUnit(st):(st.sides?'seconds, '+(st.amt/2)+' a side':mv.unit))+'</span></div>'+barMarkup(st)+'<p class="cue">'+(st.max?'Hold until your form goes. Then stop the clock.':(mv.tip||''))+'</p>'+thenMarkup(SS.i);
@@ -4508,7 +4507,7 @@ function startTimed(){
         }
         if(st.max){   /* a max hold: the same marks as a max set, in seconds */
           const best=S.top[st.id]||0,top=Math.max(st.amt,best),T=top+Math.max(5,Math.round(top*.2/5)*5),who=BRAND,
-            u=SS.count<=top?maxUnit(st):(SS.count<T?who+' holds '+T:'past '+who);
+            u=SS.count<=top?maxUnit(st):(SS.count<T?who+'’s mark: '+T:'past '+who+'’s mark');
           if(SS.count===T+10&&!st.saidTap){st.saidTap=true;say('Stopped? Stop the clock.',3200);}
           if(SS.count===T&&!st.saidPast){st.saidPast=true;say('You outlasted me.',2600);}
           if(U.textContent!==u){U.textContent=u;}
@@ -4656,7 +4655,7 @@ function renderReward(body,act){
   const r=SS.result,next=SS.practice?0:S.pebbles+1;let note,share='';
   /* what tomorrow holds, and how far the next thing to unlock is */
   const ng=next?nextGift(next):null,togo=ng?ng[0]-S.pebbles:0;
-  const tom=next?'Tomorrow: '+titleAt(next)+', about '+buildPlan(S,next,dayNum(ymd(new Date()))+1).mins+' min.'+(ng?(togo===1?' It unlocks '+giftPhrase(ng[1])+'.':' '+togo+' pebbles to '+giftPhrase(ng[1])+'.'):''):'';
+  const tom=next?'Tomorrow: '+titleAt(next)+', about '+buildPlan(S,next,dayNum(ymd(new Date()))+1).mins+' min.'+(ng?(togo===1?' 1 pebble to '+giftPhrase(ng[1])+'.':' '+togo+' pebbles to '+giftPhrase(ng[1])+'.'):''):'';
   if(r.test){
     const v=r.test.hold?fmtHold(r.test.val):r.test.val+' '+r.test.noun,up=r.test.prev!=null?', up from '+(r.test.hold?fmtHold(r.test.prev):r.test.prev):'';
     if(r.best){note='A new best: '+v+up+'.';share='New best on '+BRAND+': '+v+up+'.';}
@@ -4664,7 +4663,7 @@ function renderReward(body,act){
   }else if(r.back){note='Your '+r.back+'-day streak is back.';}
   else if(r.earnedSave){note='A perfect week: every planned day done. You earned a streak save.';}
   else if(r.streakUp){note=(S.sessions===1?'Thanks for starting. ':'')+(tom||'See you tomorrow.');}
-  else{note=tom?'Extra today. '+tom.replace(/^Tomorrow: /,'Next: '):'Extra work today.';}
+  else{note='Second workout today. Your streak counts days.'+(tom?' '+tom.replace(/^Tomorrow: /,'Next: '):'');}
   if(r.levels&&r.levels.length){note+=' Level up: '+r.levels.map(function(x){return areaName(x[0]).toLowerCase()+' moves are now '+LV_NAMES[x[2]];}).join(', ')+'.';}
   if(!share&&r.streakUp&&SHARE_DAYS.indexOf(S.streak)>-1){const per=S.sessions?Math.max(1,Math.min(60,Math.round(S.minutes/S.sessions))):0;share=S.streak+'-day streak on '+BRAND+'.'+(per?' About '+(per===1?'a minute':per+' minutes')+' a day.':'');}
   SS.share=share;
@@ -4678,8 +4677,8 @@ function renderReward(body,act){
     (days?'<p class="rw-streak"><b>'+S.streak+'-day streak</b>'+aimOf()+'</p>':'')+
     '<div class="week">'+weekDots()+'</div>'+maxBlock(r)+giftBlock(r)+aimBlock()+'<p class="cue">'+note+'</p>'+workLine(r,false);
   const owed=S.setup===2&&drop;
-  if(owed){body.insertAdjacentHTML('beforeend','<p class="cue" id="rAsk">Seven quick questions shape your program.</p>');}
-  act.innerHTML=owed?'<button class="btn primary wide" data-a="ask">Answer them</button><button class="link" data-a="asklater">Later</button>':
+  if(owed){body.insertAdjacentHTML('beforeend','<p class="cue" id="rAsk">7 questions fit the next workouts to you.</p>');}
+  act.innerHTML=owed?'<button class="btn primary wide" data-a="ask">Answer them</button><button class="link" data-a="asklater">Skip</button>':
     '<button class="btn primary wide" data-a="close">Done</button>'+
     (share?'<button class="btn wide" data-a="share" style="margin-top:8px">Share</button>':'')+
     (next?'<button class="link" data-a="next">Next pebble</button>':'');
@@ -4694,7 +4693,7 @@ function renderReward(body,act){
 function offerTests(){
   if(PB_KEYS.some(function(p){return S.pb[p[0]]!=null;})||!$('scrim').hidden){return;}
   track('tests_offered',{source:'after_questions'});
-  openSheet('<h2 class="h1">Want your real numbers?</h2><p class="sub">Test a move now: push-ups, a wall sit or a plank. One set each.</p>'+
+  openSheet('<h2 class="h1">Want your starting numbers?</h2><p class="sub">Test a move now: push-ups, a wall sit or a plank. One set each.</p>'+
     '<button class="btn primary wide" data-a="go" style="margin-top:16px">Test a move</button><button class="btn wide" data-a="x" style="margin-top:8px">Not now</button>','tests',function(el){
     el.addEventListener('click',function(e){
       const b=e.target.closest('[data-a]');if(!b){return;}
@@ -4716,7 +4715,7 @@ function giftBlock(r){
   const hue=g[0]==='hue'?hueOf(g[1]):null,fit=g[0]==='fit'?fitOf(g[1]):null,inUse=(hue&&S.hue===g[1])||(fit&&S.fit===g[1]);
   const pic=hue?'<i class="gsw" style="background:'+hue[2]+'"></i>':(fit?'<i class="gsw" style="background:'+(fit[2].top==='accent'?'var(--accent)':fit[2].top)+';box-shadow:inset 0 -9px 0 '+fit[2].bot+'"></i>':
     '<svg class="gsv" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 2.6v5.6c0 4.4-3 8.1-7.5 9.8-4.5-1.7-7.5-5.4-7.5-9.8V5.6z"/></svg>');
-  const line=hue?'A new color for the app':(fit?'A new outfit for the figure':(r.giftFull?'You already hold the most':'It covers one missed day'));
+  const line=hue?'A new color for the app':(fit?'New outfit: '+fit[1]:(r.giftFull?'You hold '+SAVES_MAX+' streak saves, the most.':'It covers one missed day'));
   return '<div class="gift" id="rGift">'+pic+'<div><b>'+giftName(g)+' unlocked</b><span>'+line+'</span></div>'+
     (hue||fit?'<button class="btn mini" data-a="usegift"'+(inUse?' disabled':'')+'>'+(inUse?'In use':(hue?'Use it':'Wear it'))+'</button>':'')+'</div>';
 }

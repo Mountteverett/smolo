@@ -31,14 +31,14 @@ try {
     await page.locator('#scrim .hue[data-hue="blue"]').click(); await run(page, 200); const t1 = await toast(page);
     await page.locator('#scrim .hue[data-hue="red"]').click(); await run(page, 300);
     const hue = await page.evaluate(() => ({ s: JSON.parse(localStorage.getItem('smolo.progress.v1')).hue, attr: document.documentElement.dataset.hue, acc: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() }));
-    check('the lettering in the top bar opens the color sheet; a locked color says when it opens, an open one is put on at once', k0 === 'hue' && /unlocks when you drop pebble 60/.test(t1) && hue.s === 'red' && hue.attr === 'red' && hue.acc === '#FF5A4D', [k0, t1, hue]);
+    check('the lettering in the top bar opens the color sheet; a locked color says when it opens, an open one is put on at once', k0 === 'hue' && /Blue unlocks at pebble 60\./.test(t1) && hue.s === 'red' && hue.attr === 'red' && hue.acc === '#FF5A4D', [k0, t1, hue]);
     await page.locator('#scrim [data-a="x"]').click(); await run(page, 450);
     await tab(page, 'you');
     await page.locator('#you [data-a="outfit"]').click(); await run(page, 500);
     await page.locator('#scrim [data-fit="team"]').click(); await run(page, 200); const t2 = await toast(page);
     await page.locator('#scrim [data-fit="ember"]').click(); await run(page, 300);
     const fit = await page.evaluate(() => ({ s: JSON.parse(localStorage.getItem('smolo.progress.v1')).fit, top: document.querySelector('#fitFig svg').style.getPropertyValue('--c-top') }));
-    check('Outfit: a locked outfit says when it opens, an open one is worn by the figure at once', await kind(page) === 'outfit' && /Team outfit unlocks when you drop pebble 30/.test(t2) && fit.s === 'ember' && fit.top === '#FF7A2F', [t2, fit]);
+    check('Outfit: a locked outfit says when it opens, an open one is worn by the figure at once', await kind(page) === 'outfit' && /The Team outfit unlocks at pebble 30\./.test(t2) && fit.s === 'ember' && fit.top === '#FF7A2F', [t2, fit]);
     await page.locator('#scrim [data-a="x"]').click(); await run(page, 450);
     await page.locator('#you [data-a="ends"]').click(); await run(page, 500);
     await page.locator('#scrim [data-end="cool"] [data-secs="60"]').click(); await run(page, 300);
@@ -138,7 +138,7 @@ try {
   { const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, state: Object.assign({}, base, { pebbles: 104, sessions: 104 }) });
     await run(page, 400); await tab(page, 'trail');
     const sv = await page.evaluate(() => ({ chips: document.querySelectorAll('#trailList .gchip.sv').length, top: (document.querySelector('#trailList .tr-gift') || {}).textContent || '' }));
-    check('past the last color and outfit, the top of a stack gives a streak save, drawn as a shield', sv.chips >= 1 && /At the top: a streak save/.test(sv.top), sv);
+    check('past the last color and outfit, the top of a stack gives a streak save, drawn as a shield', sv.chips >= 1 && /Pebble 110 unlocks a streak save/.test(sv.top), sv);
     await ctx.close(); }
   // ---------- the streak sheet with no streak, on a short phone; the comeback row on You ----------
   { const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, viewport: { width: 320, height: 568 }, state: Object.assign({}, base, { streak: 0, best: 6, lastDone: '2026-12-01', did: {} }) });

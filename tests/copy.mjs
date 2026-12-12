@@ -1,7 +1,7 @@
 import { APP_URL } from './where.mjs';
-// 0.25.4 (2026-12-11): the writing rules as tests (skill rung-writing-rules, "Checks, A"). The copy chat writes Rung's words; this suite
+// The writing rules as tests (skill rung-writing-rules, version 2, "Checks, A"). The copy chat writes Smolo's words; this suite
 // fails a build that breaks one of the rules a machine can count. It rides the design suite's walk of every screen (daudit.mjs) to read
-// every word a person can see or hear, plays two workouts for the words that only show mid-move, and reads the moves and the partner's
+// every word a person can see or hear, plays two workouts for the words that only show mid-move, and reads the moves and Smolo's
 // lines from the page itself.
 import { browser, open, run, still, check, errors, finish } from './lib6.mjs';
 import { tour, newAcc } from './daudit.mjs';
@@ -68,19 +68,24 @@ try {
   check('no dash used as punctuation', dash.length === 0, show(dash));
 
   // ---------- 2. words that fail the build, and names the term list retired ----------
-  const FAIL = ['oops', 'something went wrong', 'are you sure', 'welcome to', 'journey', 'seamless', 'effortless', 'elevate', 'empower', 'supercharge', 'game-changer', 'unleash', 'delve', 'amazing', 'awesome', 'great job', 'nice work', 'well done', 'you’ve got this', 'let’s get started', 'engage your core', 'proper form', 'good form', 'listen to your body'];
+  const FAIL = ['oops', 'something went wrong', 'are you sure', 'welcome to', 'journey', 'seamless', 'effortless', 'elevate', 'empower', 'supercharge', 'game-changer', 'unleash', 'delve', 'amazing', 'awesome', 'great job', 'nice work', 'well done', 'you’ve got this', 'let’s get started', 'engage your core', 'proper form', 'good form', 'listen to your body',
+    // added in version 2 of the rules (Dec 12)
+    'crush', 'crushing', 'crushed', 'beast mode', 'no excuses', 'transform', 'transforms', 'transformation', 'best version of yourself', 'new year new you', 'new year, new you', 'gamified', 'burn fat'];
   const hit = (list, x) => { const t = x.t.replace(/'/g, '’').toLowerCase(); return list.filter(w => new RegExp('(^|[^a-z])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z]|$)').test(t)); };
-  const generic = seen.map(x => [x, hit(FAIL, x)]).filter(p => p[1].length);
+  const generic = texts.map(x => [x, hit(FAIL, x)]).filter(p => p[1].length);
   check('none of the words that mark a generic draft (the dated list in the writing rules)', generic.length === 0, generic.slice(0, 12).map(p => p[1].join('+') + ': ' + show([p[0]])[0]));
   // one name per thing: the retired names. Only names that can mean nothing else in this app are listed; the rest need a person.
-  const RETIRED = ['session', 'sessions', 'routine', 'exercise', 'exercises', 'drill', 'tier', 'milestone', 'coach’s pick', 'the coach’s moves', 'buddy', 'climber', 'avatar', 'days in a row', 'daily streak', 'streak freeze', 'streak repair', 'max set', 'max sets', 'burnout', 'assessment', 'personal record', 'this device', 'you page', 'your page', 'tap when you’re done', 'intensity level'];
-  const old = seen.map(x => [x, hit(RETIRED, x)]).filter(p => p[1].length);
+  const RETIRED = ['session', 'sessions', 'routine', 'exercise', 'exercises', 'drill', 'tier', 'milestone', 'coach’s pick', 'the coach’s moves', 'buddy', 'climber', 'avatar', 'days in a row', 'daily streak', 'streak freeze', 'streak repair', 'max set', 'max sets', 'burnout', 'assessment', 'personal record', 'this device', 'you page', 'your page', 'tap when you’re done', 'intensity level',
+    // added in version 2 of the rules (Dec 12): the term list's "Never" column, where the word has no honest use in this app.
+    // Left to a person: earn and collect (a perfect week earns a streak save), restore (a backup code is restored), playlist (a playlist on Spotify), check, plan, level, course, map, path, record, break.
+    'mascot', 'trainer', 'token', 'tower', 'repair', 'freeze', 'shield', 'skin', 'costume', 'challenge', 'circuit', 'personal best', 'personal bests', 'smolo does', 'smolo holds', 'rung’s pick'];
+  const old = texts.map(x => [x, hit(RETIRED, x)]).filter(p => p[1].length);
   check('one name per thing: no name the term list retired (session, max set, coach’s pick, the You page ...)', old.length === 0, old.slice(0, 12).map(p => p[1].join('+') + ': ' + show([p[0]])[0]));
   // 0.26.0 (build order 1): the old nouns are gone from every text a person can see. "floor" stays where it is the ground under a move, and
   // "Mountain climbers" is a move, so the floor rule looks for the old ladder's floors (a named or numbered floor, or floors) and climb leaves climbers alone.
-  const OLDN = [/\brungs?\b/i, /\bladders?\b/i, /\bXP\b/, /\bleagues?\b/i, /\bclimb(?!ers?\b)\w*/i, /\b(?:ground|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|next) floor\b|\bfloors\b|\bfloor \d/i];
-  const oldN = seen.filter(x => OLDN.some(r => r.test(x.t)));
-  check('no "Rung", "rung", "ladder", "climb", "XP", "league" or floor of the old ladder in any text a person can see', oldN.length === 0, show(oldN).slice(0, 12));
+  const OLDN = [/\brungs?\b/i, /\bladders?\b/i, /\bXP\b/, /\bleagues?\b/i, /\bpartners?\b/i, /\bcoach(?:es|’s)?\b/i, /\b(?:Plus|Pro)\b/, /\bclimb(?!ers?\b)\w*/i, /\b(?:ground|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|next) floor\b|\bfloors\b|\bfloor \d/i];
+  const oldN = texts.filter(x => OLDN.some(r => r.test(x.t)));
+  check('no gone word in any text a person can see: Rung, rung, ladder, climb, XP, league, partner, Coach, Plus or Pro, or a floor of the old ladder', oldN.length === 0, show(oldN).slice(0, 12));
   const lvl = seen.filter(x => /\blevel \d/i.test(x.t));
   check('"level" is the person’s level; the intensity dial is a bare number, never "level 6"', lvl.length === 0, show(lvl));
 
@@ -93,9 +98,9 @@ try {
   const counts = new Set(lib.moves.map(m => sent(m.how).length));
   check('the full words are not cut to one template: moves differ in how many sentences they need', counts.size >= 3, [...counts]);
 
-  // ---------- 5. the partner ----------
+  // ---------- 5. what Smolo says ----------
   const marks = Object.entries(lib.cheer).filter(([k]) => k !== 'rest'), many = marks.filter(([k, v]) => !Array.isArray(v) || v.length !== 1);
-  check('each mark the partner calls has exactly one wording (a rest may pick among recovery cues)', marks.length >= 6 && many.length === 0 && Array.isArray(lib.cheer.rest), many);
+  check('each mark Smolo calls has exactly one wording (a rest may pick among recovery cues)', marks.length >= 6 && many.length === 0 && Array.isArray(lib.cheer.rest), many);
 
   // ---------- 6. buttons ----------
   const btns = texts.filter(x => x.k === 'button'), wordy = btns.filter(x => words(x.t).length > 4);
