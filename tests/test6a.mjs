@@ -194,7 +194,7 @@ const vib = page => page.evaluate(() => window.__vib.slice());
   for (let i = 0; i < 6 && !shotGear; i++) {
     if (await page.locator('#stage .gear, #stage .plate').count()) { await run(page, 700); await shot(page, 'a07-session-dumbbell-move'); shotGear = true; break; }
     if (await page.locator('#session [data-a="done"]').count()) await page.locator('#session [data-a="done"]').click();
-    else if (await page.locator('#session [data-a="start"]').count()) { const n = parseInt(await page.locator('#doseN').textContent(), 10); await page.locator('#session [data-a="start"]').click(); await run(page, 3200 + n * 1000 + 400); }
+    else if (await page.locator('#session [data-a="start"]').count()) { const n = parseInt(await page.locator('#doseN').textContent(), 10); await page.locator('#session [data-a="start"]').click(); await run(page, 1200 + 3200 + n * 1000 + 400); }
     if (await page.locator('#session [data-a="skiprest"]').count()) await page.locator('#session [data-a="skiprest"]').click();
     await run(page, 60);
   }

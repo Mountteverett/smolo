@@ -43,7 +43,7 @@ for (const begin of ['fresh', 'again']) {
   await page.locator('#scrim [data-begin="' + begin + '"]').click(); await run(page, 700);   // 0.28.1: the workout opens once Smolo has hopped onto the answer
   const said = [];
   const t0 = await page.evaluate(() => Date.now());
-  let end = '';
+  let end = '', lesson = 0;
   for (let g = 0; g < 4000 && !end; g++) {
     const st = await page.evaluate(() => { const q = s => document.querySelector('#session ' + s); if (document.getElementById('session').hidden) return 'closed';
       for (const a of ['feelsave', 'close']) if (q('[data-a="' + a + '"]')) return a;
@@ -51,12 +51,13 @@ for (const begin of ['fresh', 'again']) {
     said.push(...(await page.evaluate(() => (document.getElementById('session').innerText.match(/\b\d+ min\b/g) || []))));
     if (['feelsave', 'close', 'closed'].includes(st)) { end = st; break; }
     if (st !== 'run') await page.locator('#session [data-a="' + st + '"]').click();
-    await run(page, 100);
+    const t1 = await page.evaluate(() => Date.now()); await run(page, 100);
+    if (await page.evaluate(() => { const S = window.SmoloCore.session(); return !!S && S.sub === 'hint'; })) lesson += (await page.evaluate(() => Date.now())) - t1;   // the tap-zone lesson, first workout only
   }
   const secs = (await page.evaluate(() => Date.now()) - t0) / 1000;
   const who = begin === 'fresh' ? 'new to this' : 'starting again';
   check('a first open (' + who + '): the promise says "You’re 3 minutes from your first pebble." and the button "Start 3 min"', /You’re 3 minutes from your first pebble\./.test(promise) && /Start 3 min/.test(promise), promise);
-  check('its first workout runs 180 s or less on the clock, from the tap on Start to the reward (' + who + ')', end === 'feelsave' && secs <= 180, { end, secs });
+  check('its first workout runs 180 s or less on the clock, from the tap on Start to the reward, not counting the one-time tap-zone lesson (' + who + ')', end === 'feelsave' && secs - lesson / 1000 <= 180 && lesson < 6000, { end, secs, lesson });
   check('and nothing in it says any length but 3 min (' + who + ')', said.length > 0 && said.every(x => x === '3 min'), [...new Set(said)]);
   // 0.27.1: the reward names the next workout's real length, and a program day with no length picked is held to three minutes when it fits
   await page.locator('#session [data-a="feelsave"]').click(); await run(page, 1500);

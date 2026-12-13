@@ -61,20 +61,26 @@ for (const W of [320, 390, 430]) {
   const n0 = await page.evaluate(() => window.__sm.length); await run(page, 12000); await still(page, 300);
   const nudges = await page.evaluate(n0 => window.__sm.slice(n0).filter(x => { const y = (x.k.match(/translateY\(([-\d.]+)px\)/g) || []).map(v => parseFloat(v.slice(11))); return y.length === 3 && Math.abs(y[0] - y[1] - 10) < .01 && y[0] === y[2]; }).length, n0);
   check(W + ' px: it nudges the button now and then, four times at most', nudges >= 1 && nudges <= 4, nudges);
-  // the first workout: Smolo points at the zones, then is gone before the count-in
+  // the first workout (guided look 2, section 1): Smolo points at the zones one at a time, a second each at 16% ink, then flies into the body
   await page.locator('#sActions [data-a="start"]').click(); await run(page, 700);
   await page.waitForTimeout(300); const z1body = await page.evaluate(() => document.getElementById('sBody').className + (getComputedStyle(document.querySelector('#sBody .cue')).opacity === '0' ? '' : ' cue-shown'));
-  const z1 = await page.evaluate(() => ({ cls: document.getElementById('sZones').className, at: window.SmoloCore.smolo().at, arm: document.getElementById('smA').className }));
-  await run(page, 400); const z2 = await page.evaluate(() => document.getElementById('sZones').className);
-  await run(page, 400); const z3 = await page.evaluate(() => document.getElementById('sZones').className);
-  await run(page, 520); const z4 = await page.evaluate(() => ({ s: window.SmoloCore.smolo(), sub: window.SmoloCore.session().sub, asked: window.SmoloCore.sfxAsked() }));
-  check(W + ' px: first workout: Smolo points at back, then pause, then skip, then is gone as the count-in starts', /h-l/.test(z1.cls) && z1.at === 'zones' && /arm-l/.test(z1.arm) && /h-m/.test(z2) && /h-r/.test(z3) && !z4.s.on && z4.sub === 'ready', { z1, z2, z3, z4: z4.s, sub: z4.sub });
+  await page.waitForTimeout(250);
+  const zs = () => page.evaluate(() => { const z = document.getElementById('sZones'); return { cls: z.className, bg: [...z.querySelectorAll('.zn')].map(b => getComputedStyle(b).backgroundColor), at: window.SmoloCore.smolo().at, arm: document.getElementById('smA').className, sub: window.SmoloCore.session().sub }; });
+  const z1 = await zs(); await run(page, 1000); const z1b = await zs();
+  await run(page, 400); await page.waitForTimeout(250); const z2 = await zs();
+  await run(page, 1400); await page.waitForTimeout(250); const z3 = await zs();
+  const one = z => z.bg.filter(c => c !== 'rgba(0, 0, 0, 0)').length === 1;
+  check(W + ' px: first workout: Smolo points at back, then pause, then skip; each zone shaded alone and held a full second', /h-l/.test(z1.cls) && /h-l/.test(z1b.cls) && z1.at === 'zones' && /arm-l/.test(z1.arm) && /h-m/.test(z2.cls) && !/h-l/.test(z2.cls) && /h-r/.test(z3.cls) && !/h-m/.test(z3.cls) && one(z1) && one(z2) && one(z3), { z1, z1b, z2, z3 });
+  check(W + ' px: the shading is 16% ink', /0\.16\)$/.test(z1.bg[0]) || /color-mix|16%/.test(z1.bg[0]) || /0\.16/.test(z1.bg[0]), z1.bg[0]);
+  await run(page, 1300); const z4a = await page.evaluate(() => ({ s: window.SmoloCore.smolo(), sub: window.SmoloCore.session().sub, fly: getComputedStyle(document.getElementById('smF') || document.body).display }));
+  await run(page, 900); const z4 = await page.evaluate(() => ({ s: window.SmoloCore.smolo(), sub: window.SmoloCore.session().sub, dummy: document.querySelector('#stage svg.fig').classList.contains('dummy'), fly: getComputedStyle(document.getElementById('smF')).display }));
+  check(W + ' px: after the lesson Smolo flies into the body, the ink runs out and the count-in starts', z4a.sub === 'into' && !z4a.s.on && z4.sub === 'ready' && !z4.dummy && z4.fly === 'none', { z4a, z4 });
   check(W + ' px: while it points, the move\'s words step back, so Smolo is never over them (only the figure and the number stay)', /zhint/.test(z1body) && !/cue-shown/.test(z1body), z1body);
   const names = await page.evaluate(() => [...document.querySelectorAll('#sZones button')].map(b => b.getAttribute('aria-label')).join());
   check(W + ' px: the zones keep their names for screen readers', names === 'Back,Pause,Skip move', names);
   // never during a move
   await run(page, 3500); await still(page, 300);
-  const mv = await page.evaluate(() => ({ s: window.SmoloCore.smolo(), hidden: document.getElementById('smA').hidden, sayPeb: (() => { const b = document.querySelector('#session .say'); return b ? getComputedStyle(b, '::before').display : 'none'; })() }));
+  const mv = await page.evaluate(() => ({ s: window.SmoloCore.smolo(), hidden: document.getElementById('smA').hidden && getComputedStyle(document.getElementById('smF')).display === 'none', sayPeb: (() => { const b = document.querySelector('#session .say'); return b ? getComputedStyle(b, '::before').display : 'none'; })() }));
   check(W + ' px: while the move runs there is no Smolo, and no small pebble before the bubble', !mv.s.on && mv.hidden && mv.sayPeb === 'none', mv);
   // rest
   for (let g = 0; g < 200; g++) { if (await page.locator('#sBody .resttake').count()) break; await run(page, 400); }
@@ -87,7 +93,10 @@ for (const W of [320, 390, 430]) {
   check(W + ' px: at 3 s the next move comes in; Smolo opens its eyes and leans toward it, clear of the seconds, the figure, its name and the skip strip', r2.at === 'rest' && !/shut/.test(r2.cls) && tilt && (await hits(page, ['#doseN', '#stage', '#sBody .rt-name', 'strip'])).length === 0, { r2, tilt, hits: await hits(page, ['#doseN', '#stage', '#sBody .rt-name', 'strip']) });
   check(W + ' px: no Smolo in the rest\'s preview of the next move', (await page.evaluate(() => document.querySelectorAll('#sBody .rt-next .pb-today').length)) === 0 && (await visibleSmolos(page)) === 1);
   await page.locator('#sZones [data-a="skiprest"]').click(); await run(page, 50);
-  check(W + ' px: rest ends: Smolo leaves as the next move grows in', !(await sm(page)).on);
+  const re1 = await page.evaluate(() => ({ sub: window.SmoloCore.session().sub, dummy: document.querySelector('#stage svg.fig').classList.contains('dummy') }));
+  await run(page, 1100); await page.waitForTimeout(300);
+  const re2 = await page.evaluate(() => ({ s: window.SmoloCore.smolo(), sub: window.SmoloCore.session().sub, dummy: document.querySelector('#stage svg.fig').classList.contains('dummy'), fly: getComputedStyle(document.getElementById('smF')).display }));
+  check(W + ' px: rest ends: the next body waits in gray, Smolo flies into its chest, the ink runs out, then the count-in', re1.sub === 'into' && re1.dummy && !re2.s.on && !re2.dummy && re2.fly === 'none' && re2.sub === 'ready', { re1, re2 });
   await ctx.close();
 }
 
@@ -104,9 +113,10 @@ for (const W of [320, 390, 430]) {
   const c = await sm(page); check('a later workout: Smolo drops onto the begin card', c.on && c.at === 'card');
   await run(page, 1400); await still(page, 700); const s = await sm(page);
   check('then hops onto the Start button', s.on && s.at === 'start');
-  await page.locator('#sActions [data-a="start"]').click(); await run(page, 10);
-  const g = await page.evaluate(() => ({ s: window.SmoloCore.smolo(), counts: window.SmoloCore.sfxAsked().filter(n => n === 'count').length }));
-  check('Start sends it away, and it is gone before the first count sound', !g.s.on && g.counts <= 1, g);
+  await page.locator('#sActions [data-a="start"]').click(); await run(page, 700);
+  const g = await page.evaluate(() => ({ s: window.SmoloCore.smolo(), bw: document.getElementById('smA').classList.contains('bw'), counts: window.SmoloCore.sfxAsked().filter(n => n === 'count').length }));
+  await run(page, 500); const g2 = await page.evaluate(() => ({ sub: window.SmoloCore.session().sub, counts: window.SmoloCore.sfxAsked().filter(n => n === 'count').length }));
+  check('Start: Smolo turns chalk and flies into the body; it is the plain chest before the first count sound, which comes once the ink has run out', !g.s.on && g.bw && g.counts === 0 && g2.sub === 'ready' && g2.counts >= 1, { g, g2 });
   await ctx.close(); }
 
 // ---------- reduced motion: Smolo appears where it ends up, and nothing of it moves ----------
@@ -117,9 +127,10 @@ for (const W of [320, 390, 430]) {
   const s = await sm(page), btn = await page.evaluate(() => document.querySelector('#sActions [data-a="start"]').getBoundingClientRect());
   const moved = await page.evaluate(() => window.__sm.filter(x => /translate|scale|rotate/.test(x.k)).length);
   check('reduced motion: Smolo stands above the answers, then on Start, at once; nothing of it moves (no hop, squash, nudge or tilt)', q.at === 'question' && s.at === 'start' && Math.abs(s.box.b - btn.top) <= 1.5 && moved === 0, { q: q.at, s: s.at, moved });
-  await page.locator('#sActions [data-a="start"]').click(); await run(page, 1300);
-  const z = await page.evaluate(() => ({ cls: document.getElementById('sZones').className, sub: window.SmoloCore.session().sub }));
-  check('reduced motion: the three zones shade together while Smolo stands still, then the count-in starts', z.sub === 'ready', z);
+  await page.locator('#sActions [data-a="start"]').click(); await run(page, 500);
+  const z0 = await page.evaluate(() => document.getElementById('sZones').className); await run(page, 1000); const z1 = await page.evaluate(() => document.getElementById('sZones').className);
+  await run(page, 1800); const z = await page.evaluate(() => ({ cls: document.getElementById('sZones').className, sub: window.SmoloCore.session().sub }));
+  check('reduced motion: the three zones shade one after another, a second each, while Smolo stands still; then the count-in starts', /h-l/.test(z0) && /h-m/.test(z1) && z.sub === 'ready', { z0, z1, z });
   await ctx.close(); }
 
 check('no page errors', errors.length === 0, errors.slice(0, 5));

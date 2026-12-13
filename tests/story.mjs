@@ -21,12 +21,13 @@ for (const W of [320, 390, 430]) {
   const z = await page.evaluate(() => { const r = id => document.getElementById(id).getBoundingClientRect(), a = document.getElementById('sActions').getBoundingClientRect(), t = document.querySelector('#session .s-top').getBoundingClientRect();
     const names = [...document.querySelectorAll('#sZones button')].map(b => b.getAttribute('aria-label')), zs = getComputedStyle(document.getElementById('zSkip'), '::before');
     return { names, left: r('zBack').width / innerWidth, right: r('zSkip').width / innerWidth, top: Math.round(r('zMid').top - t.bottom), gap: Math.round(a.top - r('zMid').bottom), strip: zs.content !== 'none' && parseFloat(zs.opacity) > 0 && parseFloat(zs.opacity) < .2 }; });
-  check(W + ' px: three buttons, back, pause and skip in that order, about a fifth, the rest, a fifth; from under the bar to above the buttons, skip drawn as a faint strip', z.names.join() === 'Back,Pause,Skip move' && Math.abs(z.left - .2) < .02 && Math.abs(z.right - .2) < .02 && z.top === 0 && z.gap === 0 && z.strip, z);
+  check(W + ' px: three buttons, back, pause and skip in that order, about a fifth, the rest, a fifth; from under the bar to above the buttons; during a move nothing is drawn (0.29.1)', z.names.join() === 'Back,Pause,Skip move' && Math.abs(z.left - .2) < .02 && Math.abs(z.right - .2) < .02 && z.top === 0 && z.gap === 0 && !z.strip, z);
   // skip, then back undoes it
-  const m1 = (await ui(page)).name; await zone(page, 'skip'); await run(page, 300); const r1 = await ui(page);
+  const m1 = (await ui(page)).name; await zone(page, 'skip'); await run(page, 700); const r1 = await ui(page);   /* the move's end, Smolo out of the body, takes 520 ms */
   check(W + ' px: a tap on the right zone skips the move', r1.rest || r1.name !== m1, r1);
   const rs = await page.evaluate(() => ({ a: document.getElementById('zSkip').dataset.a, n: document.getElementById('zSkip').getAttribute('aria-label') }));
-  check(W + ' px: on rest the right strip skips the rest', r1.rest && rs.a === 'skiprest' && rs.n === 'Skip rest', rs);
+  const strip = await page.evaluate(() => { const zs = getComputedStyle(document.getElementById('zSkip'), '::before'); return zs.content !== 'none' && parseFloat(zs.opacity) > 0 && parseFloat(zs.opacity) < .2; });
+  check(W + ' px: on rest the right strip is drawn, faint, and skips the rest', r1.rest && rs.a === 'skiprest' && rs.n === 'Skip rest' && strip, { rs, strip });
   await zone(page, 'back'); await run(page, 300); const b1 = await ui(page);
   check(W + ' px: a skip by mistake is undone with the left zone', !b1.rest && b1.name === m1, b1);
   // pause in the middle, once going
@@ -72,7 +73,7 @@ for (const W of [320, 390]) {
 // ---------- rest: the next move from 3 s, then it grows into the move; no blank frame ----------
 for (const reduced of [false, true]) {
   const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, reduced, viewport: { width: 390, height: 844 }, state: Object.assign({}, base, { lv: L(1) }) });
-  await startOf(page, 390); await page.locator('#sActions [data-a="start"]').click(); await run(page, 3200);
+  await startOf(page, 390); await page.locator('#sActions [data-a="start"]').click(); await run(page, 1200 + 3200);   /* 0.29.1: Smolo goes into the body first */
   for (let g = 0; g < 900; g++) { if ((await ui(page)).rest) break; await run(page, 200); }
   const secs = await page.evaluate(() => window.SmoloCore.session().plan.rest);
   await run(page, 2700); const at27 = await ui(page); await run(page, 500); const at32 = await ui(page);
@@ -92,7 +93,7 @@ for (const reduced of [false, true]) {
 // a rest shorter than 6 s shows the next move from the start
 { const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, state: Object.assign({}, base, { lv: L(1) }) });
   await startOf(page, 390); await page.evaluate(() => { window.SmoloCore.session().plan.rest = 5; });
-  await page.locator('#sActions [data-a="start"]').click(); await run(page, 3200);
+  await page.locator('#sActions [data-a="start"]').click(); await run(page, 1200 + 3200);
   for (let g = 0; g < 900; g++) { if ((await ui(page)).rest) break; await run(page, 200); }
   await run(page, 100); check('a 5-second rest shows the next move from the start', (await ui(page)).nx);
   await ctx.close(); }
@@ -107,18 +108,19 @@ for (const reduced of [false, true]) {
   await still(page, 700);
   await page.locator('#sActions [data-a="start"]').click(); await run(page, 200);
   const h = await page.evaluate(() => ({ hint: document.getElementById('sZones').classList.contains('hint'), labels: [...document.querySelectorAll('#sZones .zl')].map(l => getComputedStyle(l).opacity === '1' ? l.textContent : '').join(), sub: window.SmoloCore.session().sub }));
-  await run(page, 1900); const h2 = await page.evaluate(() => ({ hint: document.getElementById('sZones').classList.contains('hint'), sub: window.SmoloCore.session().sub }));
-  if (!reduced) check('first workout only: the three zones are shown once (0.28.1: Smolo points at them for 2 s), then the count-in starts', h.hint && h.sub === 'hint' && !h2.hint && h2.sub === 'ready', { h, h2 });
+  await run(page, reduced ? 3000 : 4780 + 1100); const h2 = await page.evaluate(() => ({ hint: document.getElementById('sZones').classList.contains('hint'), sub: window.SmoloCore.session().sub }));
+  check((reduced ? 'reduced motion: ' : '') + 'first workout only: the three zones are shown once (0.29.1: a second each), then Smolo goes into the body and the count-in starts', h.hint && h.sub === 'hint' && !h2.hint && h2.sub === 'ready', { h, h2 });
   await ctx.close();
 }
 { const { ctx, page } = await open(URL, { follow: true }); await run(page, 600);
   await page.locator('#scrim [data-a="next"]').click(); await run(page, 450); await page.locator('#scrim [data-begin="fresh"]').click(); await run(page, 700);
   await page.locator('#sActions [data-a="start"]').click(); await run(page, 300); await zone(page, 'pause'); await run(page, 50);
-  const s = await ui(page); check('a tap during the zones\' first showing goes straight to the count-in and pauses nothing', s.sub === 'ready' && !s.paused, s);
+  const s = await ui(page); await run(page, 1100); const s2 = await ui(page);
+  check('a tap during the zones\' first showing goes straight on (Smolo into the body, then the count-in) and pauses nothing', s.sub === 'into' && s2.sub === 'ready' && !s.paused && !s2.paused, { s, s2 });
   await ctx.close(); }
 { const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, state: Object.assign({}, base, { lv: L(1) }) });
-  await startOf(page, 390); await page.locator('#sActions [data-a="start"]').click(); await run(page, 100);
-  check('after the first workout the zones are not named again: Start goes straight to the count-in', (await ui(page)).sub === 'ready');
+  await startOf(page, 390); await page.locator('#sActions [data-a="start"]').click(); await run(page, 100); const a1 = await ui(page); await run(page, 1100); const a2 = await ui(page);
+  check('after the first workout the zones are not named again: Start sends Smolo into the body, then the count-in', a1.sub === 'into' && !/hint/.test(a1.sub) && a2.sub === 'ready', { a1: a1.sub, a2: a2.sub });
   await ctx.close(); }
 
 check('no page errors', errors.length === 0, errors.slice(0, 5));

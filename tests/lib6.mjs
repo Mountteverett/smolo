@@ -11,7 +11,7 @@ const face = (fam, w, file) => `@font-face{font-family:"${fam}";font-style:norma
 const cssBig = [700, 900].map(w => face('Big Shoulders Display', w, path.join(fdir('big-shoulders-display'), `big-shoulders-display-latin-${w}-normal.woff2`))).join('\n');
 const cssBarlow = [400, 500, 600, 700].map(w => face('Barlow', w, path.join(fdir('barlow'), `barlow-latin-${w}-normal.woff2`))).join('\n');
 export const errors = [], results = [];
-export const check = (name, ok, extra) => { results.push((ok ? 'PASS ' : 'FAIL ') + name + (ok || extra === undefined ? '' : '  -> ' + JSON.stringify(extra))); return ok; };
+export const check = (name, ok, extra) => { if (process.env.LIVE) console.log((ok ? 'PASS ' : 'FAIL ') + name); results.push((ok ? 'PASS ' : 'FAIL ') + name + (ok || extra === undefined ? '' : '  -> ' + JSON.stringify(extra))); return ok; };
 export const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox'], proxy: process.env.SMOLO_PROXY ? { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } : undefined });
 // Coverage (the clean cut, step 4): with COVER=<folder> every page records which script ran and which style rules matched. Each suite writes one
 // file there: for the app's script, a count for every function and a map of the characters that ran; for its stylesheet, a map of the rules used.
@@ -128,8 +128,8 @@ export async function playThrough(page, opts = {}) {
     if (st.a === 'feelsave' || st.a === 'close' || st.a === 'closed') return st.a;
     if (st.a === 'done') { await page.clock.runFor(opts.dwell || 4000); await page.locator('#session [data-a="done"]').click(); }
     else if (st.a === 'maxdone') { await page.clock.runFor(3200 + (opts.maxFor || 9000)); if (await page.locator('#session [data-a="maxdone"]').count()) await page.locator('#session [data-a="maxdone"]').click(); }   // since 0.21.0: a max set the app counts runs until Done
-    else if (st.a === 'start' && st.reps) { await page.locator('#session [data-a="start"]').click(); await page.clock.runFor(3200); }   // the app counts: the loop below waits it out
-    else if (st.a === 'start') { await page.locator('#session [data-a="start"]').click(); await page.clock.runFor(3200); const isHold = await page.locator('#session [data-a="stophold"]').count(); if (isHold) { await page.clock.runFor(21000); await page.locator('#session [data-a="stophold"]').click(); } else { await page.clock.runFor((parseInt(st.n, 10) || 30) * 1000 + 400); } }
+    else if (st.a === 'start' && st.reps) { await page.locator('#session [data-a="start"]').click(); await page.clock.runFor(1200 + 3200); }   // 0.29.1: Smolo goes into the body (1 s) before the count-in   // the app counts: the loop below waits it out
+    else if (st.a === 'start') { await page.locator('#session [data-a="start"]').click(); await page.clock.runFor(1200 + 3200); const isHold = await page.locator('#session [data-a="stophold"]').count(); if (isHold) { await page.clock.runFor(21000); await page.locator('#session [data-a="stophold"]').click(); } else { await page.clock.runFor((parseInt(st.n, 10) || 30) * 1000 + 400); } }
     else if (st.a === 'skiprest') { if (opts.rest) await page.clock.runFor(11000); else await page.locator('#session [data-a="skiprest"]').click(); }
     else if (st.a === 'counted') { await page.locator('#session [data-a="counted"]').click(); }
     else if (st.a === 'savecount') { await page.locator('#session [data-a="plus5"]').click(); await page.locator('#session [data-a="savecount"]').click(); }

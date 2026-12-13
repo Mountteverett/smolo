@@ -41,13 +41,13 @@ const toMove2 = async page => { await page.locator('#session [data-a="skip"]').c
   await start(page);
   let s = await snap(page);
   check('the first move waits for a tap', s.name === 'High-knee march' && s.acts === 'start,music,how,zpause,skip' && s.top === '1/5', s);
-  await page.locator('#session [data-a="skip"]').click(); await run(page, 100);
+  await page.locator('#session [data-a="skip"]').click(); await run(page, 620);   /* 0.29.1: Smolo comes out of the body (520 ms) before the rest */
   s = await snap(page);
   check('a rest offers skip and back as the zones (0.28.0); a tap on the screen holds it', s.top === 'Rest' && s.acts === 'how,backstep,zpause,skiprest', s.acts);
-  await run(page, 9800); s = await snap(page);
-  check('the rest is still running just before ten seconds', s.top === 'Rest', s.top);
+  await run(page, 8700); s = await snap(page);
+  check('the rest is still running just before its last second, when Smolo flies into the next body (0.29.1)', s.top === 'Rest', s.top);
   await notes(page);
-  await run(page, 400); s = await snap(page);
+  await run(page, 1300); s = await snap(page);
   check('when the rest runs out the next move starts itself: get set', s.name === 'Squat' && s.u === 'get set' && s.n === '3' && s.top === '2/5', s);
   check('while it counts: Slower, Faster, Stop here and How, back, pause and skip as the zones, with the pace shown (0.28.0)', s.acts === 'slower,faster,stop,how,backstep,zpause,skip' && s.pace === '2.6 s a rep', s);
   const pose0 = s.pose;
