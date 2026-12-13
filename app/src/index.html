@@ -196,6 +196,7 @@ main{flex:1;min-height:0;position:relative}
 .sk-s .pb-b{fill:var(--surface);stroke:var(--ink);stroke-width:6}
 .ci-pane.guided .ci-tiles{margin-top:44px}
 .trw.lit .trw-p .pb-b{stroke-width:3.4}
+.sm-tour .trw.now .pb-today .pb-b{fill:var(--surface)}.sm-tour .trw.now .pb-today .pb-e{display:none}
 .trw.lit{background:var(--surface);transition:background var(--t-quick) var(--ease)}
 .opt.tile .qfig{max-height:150px}
 .rows.lvgrid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:10px;margin-top:14px;padding:0;background:none;border-radius:0;box-shadow:none;list-style:none}
@@ -5893,7 +5894,7 @@ function smSet(x,y,w,at){
 }
 function smHide(fade){
   const a=smEl();if(!SM.on){return;}
-  SM.on=false;SM.at='';smStop();a.classList.remove('breathe','shut','arm-l','arm-r','held','bw');
+  SM.on=false;SM.at='';smStop();a.classList.remove('breathe','shut','arm-l','arm-r','held','bw');document.body.classList.remove('sm-tour');
   if(fade&&a.animate){a.animate([{opacity:1},{opacity:0}],{duration:smMs('--t-quick'),easing:smVar('--ease')}).onfinish=function(){if(!SM.on){a.hidden=true;}};}else{a.hidden=true;}
 }
 function smSquash(delay){smEl().firstChild.firstChild.animate([{transform:'none',easing:smVar('--ease')},{transform:'scale(1.09,.84)',offset:1/3,easing:smVar('--ease')},{transform:'none'}],{duration:240,delay:delay});}
@@ -6005,7 +6006,7 @@ function smToNext(el){
 let tourT=[];
 function trailTour(from){
   const o=$('app').getBoundingClientRect(),a=smEl(),tab=document.querySelector('#nav [data-tab="trail"]');
-  a.classList.remove('bw');tourT.forEach(clearTimeout);tourT=[];
+  a.classList.remove('bw');tourT.forEach(clearTimeout);tourT=[];document.body.classList.add('sm-tour');   /* one Smolo: the Trail's own yellow pebble stands down while Smolo is there */
   if(from&&!SM.on){smSet(from.left-o.left+from.width/2,from.top-o.top,40,'tour');}
   const at=function(ms,f){tourT.push(setTimeout(f,ms));};
   const rows=function(){const c=cur(),d=planDays(S),out=[];for(let k=c;k<c+d;k++){const r=document.querySelector('#trailList .trw[data-n="'+k+'"]');if(r){out.push(r);}}return out;};
