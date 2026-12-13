@@ -21,7 +21,10 @@ const base = { v: 2, placed: true, based: true, pebbles: 1, sessions: 1, seenDia
     const ids = Object.keys(F), rows = {};
     for (const id of ids) {
       const fg = F[id], sp = fg.mover, n = Math.max(1, fg.kf.length), N = 16 * n; let low = 0, jump = 0, prev = null, parts = 0;
-      for (let i = 0; i <= N; i++) { const p = C.figAt(i / N, sp), ps = draw(p, sp); parts = ps.length;
+      const sh = sp.steps || Array(n).fill(1 / n), ph = []; let acc = 0; sh.forEach(w => { for (let k = 0; k < 16; k++) ph.push(acc + w * k / 16); acc += w; }); ph.push(1);   // 16 in-betweens a step, each step its own share
+      /* a STONE figure is checked as smolo-moves.md checks it: 16 even steps of each pose-to-pose blend */
+      const poses = sp.kind === 'stone' && fg.kf.length > 1 ? fg.kf.flatMap((q, k) => Array.from({ length: 16 }, (_, j) => C.STONE.blend(q, fg.kf[(k + 1) % fg.kf.length], j / 16, sp.anchors[k]))).concat([fg.kf[0]]) : ph.map(x => C.figAt(x, sp));
+      for (let i = 0; i < poses.length; i++) { const p = poses[i], ps = draw(p, sp); parts = ps.length;
         ps.forEach(x => { const b = x.getBBox(); low = Math.max(low, b.y + b.height - 74); });
         if (prev) { for (const j of ['hd', 's', 'h', 'e1', 'w1', 'k1', 'f1']) jump = Math.max(jump, len(p[j], prev[j])); } prev = p; }
       rows[id] = { low: +low.toFixed(2), jump: +jump.toFixed(2), parts, kind: sp.kind };
@@ -74,7 +77,7 @@ for (const W of [320, 390]) {
   await page.locator('#sZones [data-a="skip"]').click(); await run(page, 100);
   const z = await page.evaluate(() => ({ zones: !document.getElementById('sZones').hidden, sub: window.SmoloCore.session().sub }));
   check(W + ' px: as the move ends the zones step back, so the ending cannot be tapped twice', !z.zones && z.sub === 'out', z);
-  await run(page, 420); await page.waitForTimeout(250);
+  await run(page, 470); await page.waitForTimeout(250);
   const m = await page.evaluate(() => { const f = document.getElementById('smF'); return { fly: getComputedStyle(f).display, eyes: +f.querySelector('.f-e').getAttribute('opacity'), dummy: !!document.querySelector('svg.fig.dummy .mv-chest') }; });
   check(W + ' px: by 520 ms the chest has become Smolo, upright, its eyes open, over the gray body (chest and all)', m.fly !== 'none' && m.eyes > .9 && m.dummy, m);
   await run(page, 1000); await page.waitForTimeout(400);
@@ -110,8 +113,8 @@ for (const W of [320, 390]) {
   const rm = await page.evaluate(() => document.querySelectorAll('#stage .live .mp').length);
   await page.locator('#sActions [data-a="start"]').click(); await run(page, 3200 + 2000);
   await page.locator('#sZones [data-a="skip"]').click(); await run(page, 700); await page.waitForTimeout(250);
-  const r = await page.evaluate(() => ({ phase: window.SmoloCore.session().phase, at: window.SmoloCore.smolo().at, bw: document.getElementById('smA').classList.contains('bw'), fly: getComputedStyle(document.getElementById('smF') || document.body).display }));
-  check('reduced motion: the figure still shows a pose; at the move\'s end no flight, Smolo already on the bar in black and white', rm === 16 && r.phase === 'rest' && r.at === 'rest' && r.bw && r.fly !== 'block', { rm, r });
+  const r = await page.evaluate(() => ({ phase: window.SmoloCore.session().phase, at: window.SmoloCore.smolo().at, bw: document.getElementById('smA').classList.contains('bw'), fly: document.getElementById('smF') ? getComputedStyle(document.getElementById('smF')).display : 'none' }));
+  check('reduced motion: the figure still shows a pose; at the move\'s end no flight, Smolo already on the bar in black and white', rm === 16 && r.phase === 'rest' && r.at === 'rest' && r.bw && r.fly === 'none', { rm, r });
   await ctx.close(); }
 
 check('no page errors', errors.length === 0, errors.slice(0, 5));

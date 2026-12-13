@@ -31,7 +31,7 @@ try {
   for (const [tag, st, opt] of [['beginner', Object.assign({}, base, { lv: L(1), pebbles: 3 }), {}], ['intermediate', Object.assign({}, base, { lv: L(2) }), {}], ['own count', Object.assign({}, base, { lv: L(2), pebbles: 18, mode: 'custom', tune: { mins: 10, focus: 'auto', gear: 'none', style: 'strength', seed: 0 } }), { follow: false }]]) {
     const { ctx, page } = await open(URL, Object.assign({ kept: true, follow: true, program: tag !== 'own count', dials: false, viewport: { width: 390, height: 844 }, state: st }, opt));
     await run(page, 400); await page.locator('#todayBtn').click(); await run(page, 700);
-    const tapA = a => page.locator('#session [data-a="' + a + '"]').click();
+    const tapA = async a => { const l = page.locator('#session [data-a="' + a + '"]'); if (await l.count()) await l.first().click(); };   // a set can end by itself while the suite waits
     for (let g = 0; g < 4000; g++) {
       const s = await page.evaluate(() => { const q = x => document.querySelector('#session ' + x), b = document.getElementById('sBody'), cue = q('#sBody .cue'), say = document.getElementById('say'), toast = document.querySelector('.toast');
         return { acts: [...document.querySelectorAll('#sActions [data-a],#sZones:not([hidden]) [data-a]:not([disabled])')].map(x => x.dataset.a), running: !!b && b.classList.contains('running'), counting: !!b && b.classList.contains('counting'), u: (document.getElementById('doseU') || {}).textContent || '', n: (document.getElementById('doseN') || {}).textContent || '',

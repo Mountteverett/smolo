@@ -76,10 +76,10 @@ try {
     await ctx.close(); }
   // ---------- pause (0.25.1): no Pause or Resume button anywhere; a tap on the screen holds and resumes ----------
   { const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, viewport: { width: 390, height: 844 }, state: Object.assign({}, base, { lv: L(1) }) });
-    const held = () => page.evaluate(() => { const z = document.getElementById('sPz'), c = getComputedStyle(z), go = getComputedStyle(z.querySelector('.pz-go')), hint = getComputedStyle(z.querySelector('.pz-hint')); return { paused: document.getElementById('session').classList.contains('paused'), mark: c.display !== 'none' && go.display !== 'none', hint: c.display !== 'none' && hint.display !== 'none', taps: c.pointerEvents, words: z.querySelector('.pz-go').textContent.trim(), hintWords: z.querySelector('.pz-hint').textContent.trim(), btn: !!document.querySelector('#session [data-a="pause"],#session [data-a="resume"]') }; });
-    await run(page, 400); await page.locator('#todayBtn').click(); await run(page, 700); const h0 = await held(); await tapA(page, 'start'); await run(page, 3200 + 800);
+    const held = () => page.evaluate(() => { const z = document.getElementById('sPz'), c = getComputedStyle(z), go = getComputedStyle(z.querySelector('.pz-go')), hint = z.querySelector('.pz-hint') ? getComputedStyle(z.querySelector('.pz-hint')) : { display: 'none' }; return { paused: document.getElementById('session').classList.contains('paused'), mark: c.display !== 'none' && go.display !== 'none', hint: c.display !== 'none' && hint.display !== 'none', taps: c.pointerEvents, words: z.querySelector('.pz-go').textContent.trim(), btn: !!document.querySelector('#session [data-a="pause"],#session [data-a="resume"]') }; });
+    await run(page, 400); await page.locator('#todayBtn').click(); await run(page, 700); const h0 = await held(); await tapA(page, 'start'); await run(page, 1000 + 3200 + 800);
     const hint1 = await held(), st1 = await ls(page); await run(page, 3000); const hint2 = await held();
-    check('with no Pause button, the first move says once that a tap holds it, for about three seconds', !h0.hint && hint1.hint && hint1.hintWords === 'Tap the screen to pause' && !hint1.mark && hint1.taps === 'none' && st1.tapHints === 1 && !hint2.hint, { hint1, tapHints: st1.tapHints, after: hint2.hint });
+    check('0.29.1: no "Tap the screen to pause" pill (copy chat: the tap-zone lesson teaches pause); nothing is held', !h0.hint && !hint1.hint && !hint1.mark && !hint2.hint && !hint1.paused, { hint1, after: hint2.hint });
     const m0 = await ui(page); await tapScreen(page); await run(page, 500); const m1 = await ui(page), h1 = await held(); await run(page, 6000); const m2 = await ui(page);
     check('a tap on the workout, away from any button, holds a timed move: the clock stops, and no Pause or Resume button exists', m0.acts === 'how,backstep,zpause,skip' && h1.paused && !h1.btn && m1.acts === 'how,backstep,zpause,skip' && m1.u === 'paused' && m2.n === m1.n, { m0: m0.acts, m1, m2: m2.n });
     check('the held screen says what a tap does now, in the one hi-vis mark, and the mark never takes a tap', h1.mark && !h1.hint && h1.taps === 'none' && h1.words === 'Tap anywhere to resume', h1);
@@ -98,8 +98,7 @@ try {
     check('a tap holds a rest for as long as it is needed: twenty seconds on it is the same rest at the same second', hr.paused && hr.mark && r1.acts === 'how,backstep,zpause,skiprest' && r2.rest && r2.n === r1.n, { r1: [r1.acts, r1.n], r2: [r2.rest, r2.n] });
     await tapScreen(page); await run(page, 1600); const r3 = await ui(page);
     check('a tap resumes the rest, and it counts on', !(await held()).paused && r3.rest && Number(r3.n) < Number(r2.n), { before: r2.n, after: r3.n });
-    const used = await ls(page);
-    check('having held a workout by tap once, the hint is not shown again', used.taps === 1 && await page.evaluate(() => /S\.taps>0/.test(document.documentElement.innerHTML)), { taps: used.taps, tapHints: used.tapHints });
+    // 0.29.1: the tap hint is cut (copy chat), so nothing is counted to stop it
     await ctx.close(); }
   { const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, viewport: { width: 390, height: 844 }, state: Object.assign({}, base, { lv: L(3), taps: 1, work: { pike: 6 }, top: { pike: 8 } }) });
     await run(page, 400); await page.locator('#todayBtn').click(); await run(page, 700);

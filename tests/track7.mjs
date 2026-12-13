@@ -61,7 +61,7 @@ const esc = async page => { await page.keyboard.press('Escape'); await run(page,
   const ws = last(log, 'workout_started');
   check('workout_started says the app is counting', ws && ws.properties.counting === 'app', ws && ws.properties);
   await page.locator('#session [data-a="skip"]').click(); await run(page, 100);
-  for (let i = 0; i < 160; i++) { if (await page.evaluate(() => { const s = window.SmoloCore.session(); return !!s && s.phase === 'move' && s.i === 1; })) break; await run(page, 100); }   // the rest runs out (8 or 10 s since 0.27.0); move 2 starts itself
+  for (let i = 0; i < 160; i++) { if (await page.evaluate(() => { const s = window.SmoloCore.session(); return !!s && s.phase === 'move' && s.i === 1 && !!document.querySelector('#session [data-a="slower"]'); })) break; await run(page, 100); }   // the rest runs out (8 or 10 s since 0.27.0); move 2 starts itself once Smolo is in the body (0.29.1)
   await page.locator('#session [data-a="slower"]').click(); await run(page, 50); await settle(page);
   const pch = last(log, 'pace_changed');
   check('pace_changed', pch && pch.properties.pace === 1.1 && pch.properties.seconds_per_rep === 2.9 && typeof pch.properties.move === 'string', pch && pch.properties);

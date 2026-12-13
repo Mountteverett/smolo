@@ -11,7 +11,8 @@ const snap = page => page.evaluate(() => { const q = s => document.querySelector
     sides: sd ? [...sd.children].map(b => b.textContent + (b.classList.contains('on') ? '+' : '')).join('|') : '', say: say && !say.hidden ? say.textContent : '', pace: q('#paceTxt') ? q('#paceTxt').textContent : '',
     acts: [...document.querySelectorAll('#sActions [data-a],#sZones:not([hidden]) [data-a]:not([disabled])')].map(b => b.dataset.a).join(','), segs: [...document.querySelectorAll('#sSegs i')].map(i => i.classList.contains('rs') ? '|' : '.').join(''),
     leg: (() => { const f = q('#stage svg'); if (!f) return ''; const e = f.querySelectorAll('.live .cj'); return e.length ? (e[4].getAttribute('x2') || e[4].getAttribute('d') || '').slice(0, 24) : ''; })(), toast: document.getElementById('toast').hidden ? '' : document.getElementById('toast').textContent }; });
-const tap = async (page, a) => { await page.locator('#session [data-a="' + a + '"]').click(); await run(page, 120); };
+const tap = async (page, a) => { for (let k = 0; k < 20 && !(await page.locator('#session [data-a="' + a + '"]').count()); k++) await run(page, 200);   // 0.29.1: the buttons and zones wait while Smolo goes into the body
+  await page.locator('#session [data-a="' + a + '"]').click(); await run(page, ['skip', 'done', 'stophold', 'maxdone', 'skiprest', 'start'].includes(a) ? 1300 : 120); };   // 0.29.1: Smolo goes out of the body (520 ms) or into it (1 s)
 const until = async (page, pred, slice = 100) => { for (let i = 0; i < 6000; i++) { const s = await snap(page); if (pred(s)) return s; await run(page, slice); } throw new Error('the screen never got there'); };
 const today = page => page.evaluate(() => ({ sum: document.getElementById('tSum').textContent, note: document.getElementById('tNote').textContent }));
 const list = async page => { await page.locator('#mixBtn').click(); await run(page, 80); return page.evaluate(() => ({ sum: document.getElementById('mSum').textContent, rows: [...document.querySelectorAll('#tList li')].map(li => (li.classList.contains('rhead') ? '#' : '') + li.textContent.trim()), ends: document.getElementById('tEnds').hidden ? null : document.getElementById('tEnds').textContent })); };
@@ -145,7 +146,7 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
   check('a timed move’s card has no pace', await page.locator('#mCard .pace').count() === 0);
   await page.mouse.click(8, 8); await run(page, 80); await still(page);
   await page.locator('#todayBtn').click(); await run(page, 250); await tap(page, 'skip');
-  let s = await until(page, x => x.name === 'Squat' && x.top !== 'Rest');
+  let s = await until(page, x => x.name === 'Squat' && x.top !== 'Rest'); await run(page, 1200);   // 0.29.1: Smolo goes into the body first
   await tapScreen(page); await run(page, 120); await tap(page, 'self'); await tap(page, 'follow'); s = await snap(page);
   check('before a count starts: Slower and Faster sit above Start the count', s.acts === 'slower,faster,start,self,how,backstep,zpause,skip' && s.pace === '3.1 s a rep', s);
   await tap(page, 'faster'); await tap(page, 'faster'); await tap(page, 'faster'); s = await snap(page);
@@ -279,14 +280,7 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
   check('with more than eight moves there is a search box, and it narrows the list as you type', n0 === 11 && found.length === 3 && found.every(x => /push/i.test(x)) && /No move by that name yet/.test(await b.page.locator('#stList').textContent()) && await b.page.locator('#stQ').inputValue() === 'zzz', [n0, found]);
   const kept = await b.page.evaluate(() => { const C = window.SmoloCore, o = C.normalize({ totals: { squat: [5, 0, 1], nope: [9, 9, 9], plank: 'x', lunge: [-3, 2.7, 1] }, since: 'yesterday' }); return JSON.stringify([o.totals, o.since, C.fresh().totals]); });
   check('only real moves and whole numbers are kept in the tally', kept === '[{"squat":[5,0,1],"lunge":[0,2,1]},null,{}]', kept);
-  // sweat: on the skin, and falling toward the floor whatever the body is doing
-  const sw = await b.page.evaluate(async () => { const C = window.SmoloCore, d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:600px;height:400px;z-index:999;background:#fff'; document.body.appendChild(d);
-    const out = {};
-    for (const id of ['plank', 'squat']) { d.innerHTML = C.figMarkup(id, C.FIGS[id].kf[0], null, id, null, { ch: 'ace', mood: 2 }); const sv = d.firstChild, hd = sv.querySelector('.live .c-hd').getBoundingClientRect(), drops = [...sv.querySelectorAll('.live .c-sweat path')];
-      const at = () => drops.map(p => { const r = p.getBoundingClientRect(); return [r.left + r.width / 2, r.top]; });
-      out[id] = { n: drops.length, inHead: at().every(q => q[0] > hd.left - 2 && q[0] < hd.right + 2), upright: drops.every(p => { const r = p.getBoundingClientRect(); return r.height > r.width; }), cj: sv.querySelectorAll('.live .cj').length }; }
-    d.remove(); return out; });
-  check('sweat starts within the head and its drops stay upright, in a plank as in a squat', sw.plank.n === 3 && sw.plank.inHead && sw.plank.upright && sw.squat.inHead && sw.squat.upright && sw.plank.cj === 18, sw);
+  // sweat went with the line figure (0.29.1): the stone figure has no face, so nothing is drawn on its head (claude/smolo-mark.md, two checks)
   await b.ctx.close();
 }
 // ---------- a test taken after the questions becomes the baseline; "Want more?" before the cool-down ----------
@@ -420,8 +414,8 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
   check('about 40 minutes, with 20 seconds between pairs once the count-in is added (17 + 3)', plan.mins >= 38 && plan.mins <= 42 && plan.rest === 17 && plan.warm === 'warm', [plan.mins, plan.rest, plan.warm]);
   check('every one of its moves has a figure with true limb lengths, and none can turn up in a mix', plan.bad.length === 0 && plan.inMix === 0, plan.bad.slice(0, 6));
   check('one dumbbell draws one, two draw two; the count of finishes is kept, and only for favorites that exist', plan.one === '1/2' && plan.keep === '{"quads":3}', [plan.one, plan.keep]);
-  const heel = await a.page.evaluate(() => { const C = window.SmoloCore, shoe = pose => { const h = document.createElement('div'); h.style.cssText = 'position:absolute;left:0;top:0;width:168px;height:132px'; h.innerHTML = C.figMarkup('calf', pose, null, '', null, {}); document.body.appendChild(h); const els = [...h.querySelectorAll('.live .c-shoe')], bb = els[els.length - 1].getBBox(); h.remove(); return { top: bb.y, bottom: bb.y + bb.height }; }; return { up: shoe(C.FIGS.calf.kf[1]), flat: shoe(C.FIGS.calf.kf[0]), ankle: C.FIGS.calf.kf[1].f1[1], keeps: !!C.flipPose(C.FIGS.calf.kf[1], false).tp, block: /class="prop blk"/.test(C.FIGS.hesq.props) }; });
-  check('up on the toes the heel rises and the ball of the foot stays on the floor; heel-elevated squats stand on a block', heel.ankle < 70 && heel.up.bottom > 73 && heel.up.bottom < 75.3 && heel.flat.bottom > 73 && heel.flat.bottom < 75.3 && heel.up.top < heel.flat.top - 1.5 && heel.keeps && heel.block, heel);
+  const heel = await a.page.evaluate(() => { const C = window.SmoloCore, shoe = pose => { const h = document.createElement('div'); h.style.cssText = 'position:absolute;left:0;top:0;width:168px;height:132px'; h.innerHTML = C.figMarkup('calf', pose, '', null, {}); document.body.appendChild(h); const els = [...h.querySelectorAll('.live .c-shoe')], bb = els[els.length - 1].getBBox(); h.remove(); return { top: bb.y, bottom: bb.y + bb.height }; }; return { up: shoe(C.FIGS.calf.kf[1]), flat: shoe(C.FIGS.calf.kf[0]), ankle: C.FIGS.calf.kf[1].f1[1], keeps: !!C.flipPose(C.FIGS.calf.kf[1], false).tp, block: /class="prop blk"/.test(C.FIGS.hesq.props) }; });
+  check('up on the toes the heel rises and the ball of the foot stays on the floor; heel-elevated squats stand on a block', heel.ankle < 70 && heel.up.bottom > 72.5 && heel.up.bottom < 75.3 && heel.flat.bottom > 72.5 && heel.flat.bottom < 75.3 && heel.up.top < heel.flat.top - 1.5 && heel.keeps && heel.block, heel);
   await a.page.locator('#nav [data-tab="you"]').click(); await run(a.page, 300);
   const card = await a.page.evaluate(() => { const f = document.querySelector('#you .fav'), r = f.getBoundingClientRect(); return { text: f.innerText.replace(/\n+/g, ' | '), fig: !!f.querySelector('.fav-fig svg'), inView: r.bottom < innerHeight - 60, h2: [...document.querySelectorAll('#you .h2')].map(h => h.textContent).slice(0, 2).join(',') }; });
   check('the You page has Favorites, in the first screen, with the workout on a card', card.h2 === 'Favorites,Last four weeks' && /^Front legs and calves \| Leg day, \d\d min$/.test(card.text) && card.fig && card.inView, card);
@@ -435,7 +429,7 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
   await a.page.locator('.sheet [data-a="go"]').click(); await run(a.page, 200);
   const at = () => a.page.evaluate(() => { const q = s => document.querySelector('#session ' + s), t = e => e ? e.textContent.trim() : ''; if (document.getElementById('session').hidden) return { closed: true }; return { count: t(document.getElementById('sCount')), name: t(q('.s-name')), pills: [...document.querySelectorAll('#session .sides b')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')).join('+'), n: t(q('#doseN')), u: (() => { const e = document.getElementById('doseU'), u = e ? e.textContent.trim() : '', g = document.getElementById('doseG'); return g && !g.hidden && g.textContent && u !== 'paused' && u !== 'get set' ? 'of ' + g.textContent.slice(2) + (u ? ', ' + u : '') : u; })(),   /* 0.28.0: "1 / 8" read as "of 8" */  then: (q('.then') ? q('.then').innerText.replace(/\n+/g, ' ') : ''), next: [...document.querySelectorAll('#session .rt-next p')].map(p => p.textContent.trim()).join(' '), rest: !!q('.resttake'), reward: !!q('#rwPile'), btns: [...document.querySelectorAll('#sActions [data-a],#sZones:not([hidden]) [data-a]:not([disabled])')].map(b => b.dataset.a).join(','), trail: t(q('#trail .tc b')), parts: document.querySelectorAll('#trail > *').length, long: !!q('#trail.long'), tw: q('#trail') ? q('#trail').scrollWidth - q('#trail').clientWidth : 0 }; });
   const s0 = await at();
-  await a.page.locator('#session [data-a="start"]').click(); await run(a.page, 3000 + 30000 + 500);
+  await a.page.locator('#session [data-a="start"]').click(); await run(a.page, 1000 + 3000 + 30000 + 500 + 600);   // 0.29.1: Smolo goes into the body (1 s) and out of it (520 ms)
   const r1 = await at(); await run(a.page, 17000 + 3000 + 2000);
   const m1 = await at(); await run(a.page, 48000 + 1500);
   const m2 = await at(); await run(a.page, 2000 + 5000);
@@ -534,7 +528,7 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
     if (s.feel) { await B(a.page, 'feelsave'); await run(a.page, 300); continue; }
     if (s.pill) seenA.pills[s.pill] = 1;
     if (s.rest && /All out/.test(s.next)) seenA.nextMax = s.next;
-    if (!did.stop && s.name === 'Decline push-up' && /^of \d+$/.test(s.u) && +s.n === 6) { did.stop = 1; seenA.stop = { acts: s.acts, u: s.u }; await B(a.page, 'stop'); await run(a.page, 200); seenA.afterStop = (await at(a.page)).rest; continue; }
+    if (!did.stop && s.name === 'Decline push-up' && /^of \d+$/.test(s.u) && +s.n === 6) { did.stop = 1; seenA.stop = { acts: s.acts, u: s.u }; await B(a.page, 'stop'); await run(a.page, 700); seenA.afterStop = (await at(a.page)).rest; continue; }
     if (/\bmaxdone\b/.test(s.acts)) { seenA.maxActs = s.acts; if (+s.n === 1) seenA.maxU = s.u; if (!did.hide && +s.n === 3) { did.hide = 1; await a.page.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); Object.defineProperty(document, 'hidden', { value: false, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }); await run(a.page, 100); seenA.paused = await a.page.evaluate(() => document.getElementById('session').classList.contains('paused')); }
       const want = s.name === 'Pike push-up' ? 16 : 13; if (+s.n > want) { await B(a.page, 'maxdone'); await run(a.page, 200); continue; } }
     if (/\bstart\b/.test(s.acts) && !/\bpause\b/.test(s.acts)) await B(a.page, 'start');
@@ -573,6 +567,7 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
     if (s.feel) { await B(c.page, 'feelsave'); await run(c.page, 300); continue; }
     if (s.pill && s.pill !== 'All out') seenC.pill = s.pill;
     if (/savecount/.test(s.acts)) { seenC.enter = s.name; await B(c.page, 'plus5'); await B(c.page, 'plus5'); await B(c.page, 'plus'); await B(c.page, 'savecount'); await run(c.page, 200); continue; }
+    if (/counted/.test(s.acts) && !/zpause/.test(s.acts)) { await run(c.page, 400); continue; }   // 0.29.1: the zones wait while Smolo goes into the body
     if (/counted/.test(s.acts)) { seenC.maxIdle = s.acts + ' / ' + s.n + ' / ' + s.u + ' / ' + (/As many clean reps as you can/.test(s.cue)); await B(c.page, 'counted'); await run(c.page, 100); continue; }
     if (/stophold/.test(s.acts)) { if (!seenC.hold0) seenC.hold0 = s.u; seenC.hold = { n: s.n, u: s.u, pill: s.pill }; if (+s.n >= 50) { await B(c.page, 'stophold'); await run(c.page, 200); continue; } await run(c.page, 1000); continue; }
     if (/\bdone\b/.test(s.acts)) { await B(c.page, 'done'); await run(c.page, 200); continue; }

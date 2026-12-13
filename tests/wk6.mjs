@@ -84,15 +84,15 @@ try {
   check('webkit: session opens', !(await page.locator('#session').isHidden()));
   await run(page, 600); await shot(page, '06-move');
   // This run keeps the default: the app counts the reps and starts each move after the first by itself.
-  const seen = { done: 0, starts: 0, paced: 0, moods: new Set() };
+  const seen = { done: 0, starts: 0, paced: 0 };
   for (let g = 0; g < 900; g++) {
     const a = await page.evaluate(() => { const q = s => document.querySelector('#session ' + s); for (const a of ['feelsave', 'close', 'done', 'start', 'skiprest']) if (q('[data-a="' + a + '"]')) return a; return q('[data-a="skip"]') ? 'running' : 'wait'; });
     if (a === 'feelsave' || a === 'close') break;
-    const fig = await page.evaluate(() => { const f = document.querySelector('#session .stage svg'); return f ? [f.dataset.mood, !!document.querySelector('#session #paceTxt')] : null; });
-    if (fig) { seen.moods.add(fig[0]); if (fig[1]) seen.paced++; }
+    const fig = await page.evaluate(() => { const f = document.querySelector('#session .stage svg'); return f ? !!document.querySelector('#session #paceTxt') : null; });
+    if (fig) { seen.paced++; }
     if ((await page.locator('#sCount').textContent()) === 'Checkpoint') seen.cp = (seen.cp || 0) + 1;
     if (a === 'done') { seen.done++; await run(page, 3000); await page.locator('#session [data-a="done"]').tap(); }
-    else if (a === 'start') { seen.starts++; await page.locator('#session [data-a="start"]').tap(); await run(page, 3300); }
+    else if (a === 'start') { seen.starts++; await page.locator('#session [data-a="start"]').tap(); await run(page, 1000 + 3300); }
     else if (a === 'skiprest') { await run(page, 10500); }   // let the rest run out: the next move must start by itself
     else if (a === 'running') await run(page, 1000);
     else await run(page, 300);
@@ -100,7 +100,7 @@ try {
   }
   check('webkit: one tap starts the workout, then every move starts and counts by itself', seen.starts === 1 && seen.done === 0 && seen.paced > 0, seen);
   check('webkit: this workout is a circuit, and its checkpoints came up on the way', (await page.evaluate(() => document.querySelectorAll('#sSegs i.rs').length)) >= 2 && seen.cp > 0, { cp: seen.cp });
-  check('webkit: the figure tires as the workout goes on', seen.moods.has('0') && seen.moods.has('2'), { moods: [...seen.moods] });
+  // 0.29.1: the figure no longer tires (sweat went with the line figure: the stone figure has no face)
   check('webkit: the workout reaches the last question', await page.locator('#session [data-a="feelsave"]').count() === 1);
   await page.locator('.tap[data-for="feel"][data-step="1"] .hx').tap(); await run(page, 60);
   check('webkit: Harder moves the feel dial', await val(page, 'feel') === 'A bit hard');

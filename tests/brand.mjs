@@ -102,14 +102,15 @@ check('the walk reached every screen', screens.length === 10 && screens.every(s 
 { const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, state: base }); await run(page, 400);
   await page.locator('#todayBtn').click(); await run(page, 600);
   await playThrough(page); await page.locator('#session [data-a="feelsave"]').click(); await run(page, 200);
+  /* 0.29.1: the pebble that drops is Smolo (claude/smolo-mover.md v5.1); the drop is the brand's: 360 ms falling from above, then the squash */
   const sq = await page.evaluate(() => {
-    const el = document.querySelector('.pl.land .pb'); if (!el) return null;
-    el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
-    const a = el.getAnimations().find(x => x.animationName === 'pldrop'); if (!a) return 'no animation';
-    a.pause(); const at = ms => { a.currentTime = ms; const m = new DOMMatrix(getComputedStyle(el).transform); return [Math.round(m.a * 100) / 100, Math.round(m.d * 100) / 100, Math.round(m.f)]; };
-    return { dur: a.effect.getTiming().duration, start: at(0), land: at(360), squash: at(438), end: at(600) };
+    const a = document.getElementById('smA'), anims = a.getAnimations({ subtree: true }).filter(x => !x.animationName);
+    const fall = anims.find(x => x.effect.getKeyframes().length === 2 && /translateY/.test(x.effect.getKeyframes()[0].transform || '')), sq = anims.find(x => /scale\(1\.09,\s*0?\.84\)/.test(x.effect.getKeyframes().map(k => k.transform).join()));
+    if (!fall || !sq) return { at: window.SmoloCore.smolo().at, n: anims.length };
+    const y = k => parseFloat((fall.effect.getKeyframes()[k].transform.match(/translateY\(([-\d.]+)px/) || [0, 0])[1]);
+    return { fall: fall.effect.getTiming().duration, from: y(0) - y(1), squashAt: sq.effect.getTiming().delay, total: sq.effect.getTiming().delay + sq.effect.getTiming().duration, at: window.SmoloCore.smolo().at };
   });
-  check('the drop: 600 ms; it starts above, lands at 360 ms, squashes to 109 by 84 percent, and settles', sq && sq.dur === 600 && sq.start[2] < -60 && sq.land[2] === 0 && Math.abs(sq.squash[0] - 1.09) <= .02 && Math.abs(sq.squash[1] - .84) <= .02 && sq.end[0] === 1 && sq.end[1] === 1, sq);
+  check('the drop: Smolo falls from above for 360 ms, squashes to 109 by 84 percent on landing and settles, 600 ms in all', sq && sq.fall === 360 && sq.from < -60 && sq.squashAt === 360 && sq.total === 600 && sq.at === 'reward', sq);
   await ctx.close(); }
 
 // ---------- Smolo blinks ----------

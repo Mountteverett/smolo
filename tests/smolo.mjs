@@ -84,7 +84,7 @@ for (const W of [320, 390, 430]) {
   check(W + ' px: while the move runs there is no Smolo, and no small pebble before the bubble', !mv.s.on && mv.hidden && mv.sayPeb === 'none', mv);
   // rest
   for (let g = 0; g < 200; g++) { if (await page.locator('#sBody .resttake').count()) break; await run(page, 400); }
-  await run(page, 700); await still(page, 700);
+  await run(page, 1400); await still(page, 700);   /* 0.29.1: Smolo flies off the body onto the bar */
   const r1 = await sm(page), bar = await page.evaluate(() => document.getElementById('bar').getBoundingClientRect()), anim = await page.evaluate(() => getComputedStyle(document.querySelector('#smA .smq')).animationIterationCount);
   check(W + ' px: rest: Smolo sits on the meter at its left end, eyes closed, breathing', r1.at === 'rest' && Math.abs(r1.box.b - bar.top) <= 1.5 && r1.box.l >= bar.left && r1.box.l <= bar.left + bar.width * .04 + 2 && /shut/.test(r1.cls) && /breathe/.test(r1.cls) && anim === 'infinite', { r1, bar });
   check(W + ' px: rest: clear of the seconds and the skip strip', (await hits(page, ['#doseN', 'strip'])).length === 0, await hits(page, ['#doseN', 'strip']));

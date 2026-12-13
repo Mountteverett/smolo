@@ -82,7 +82,7 @@ const esc = async page => { await page.keyboard.press('Escape'); await run(page,
   await page.locator('#tStart').click(); await run(page, 200); await settle(page);
   const ws = last(log, 'workout_started');
   check('moves_viewed, and workout_started describes the mix', last(log, 'moves_viewed').properties.pebble === 1 && ws && ws.properties.source === 'moves' && ws.properties.mix === 'custom' && ws.properties.equipment === 'db' && ws.properties.minutes_setting === 10 && ws.properties.pebble === 1 && ws.properties.stack === 0 && ws.properties.moves_total > 8 && ws.properties.intensity_level === 5, ws && ws.properties);
-  await page.locator('#session [data-a="skip"]').click(); await run(page, 100);
+  await page.locator('#session [data-a="skip"]').click(); await run(page, 700);   // 0.29.1: Smolo out of the body first
   await page.locator('#session [data-a="skiprest"]').click(); await run(page, 7000);
   await page.locator('#session [data-a="done"]').click(); await settle(page);
   const mf = log.events.filter(e => e.event === 'move_finished');

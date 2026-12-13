@@ -83,17 +83,17 @@ const NAMES = ['clack', 'go', 'set', 'count', 'switch', 'rep', 'notch', 'allout'
   const { page, ctx } = await open(URL, { follow: true, state: base });
   await page.locator('#todayBtn').click(); await run(page, 200);
   await log(page);
-  await page.locator('#session [data-a="start"]').click(); await run(page, 3100);
+  await page.locator('#session [data-a="start"]').click(); await run(page, 1000 + 3100);   // 0.29.1: Smolo goes into the body first, silently
   check('a timed move: three counts and a go', (await log(page)).join() === 'count,count,count,go');
   await run(page, 26500);
-  check('nothing sounds while it runs, until the last three seconds', (await log(page)).length === 0);
+  check('while it runs only the halfway call sounds (0.29.1: two stones stepping up), until the last three seconds', (await log(page)).join() === 'half', await log(page));
   await run(page, 3600);
   check('then three counts and the set', (await log(page)).join() === 'count,count,count,set');
   const end = await playThrough(page);
   const during = await log(page);
   await page.locator('#session [data-a="feelsave"]').click(); await run(page, 600);
   check('the reward plays the clack of the pebble landing, once', end === 'feelsave' && (await log(page)).join() === 'clack');
-  check('a whole workout plays only stones: count, go, rep, switch, set', during.length > 0 && during.every(n => ['count', 'go', 'rep', 'switch', 'set'].includes(n)), [...new Set(during)]);
+  check('a whole workout plays only stones: count, go, rep, switch, set and the halfway call', during.length > 0 && during.every(n => ['count', 'go', 'rep', 'switch', 'set', 'half'].includes(n)), [...new Set(during)]);
   await ctx.close();
 }
 console.log(errors.length ? 'PAGE ERRORS: ' + errors.join(' | ') : '');

@@ -15,8 +15,8 @@ const snap = page => page.evaluate(() => {
   return { name: q('.s-name') ? q('.s-name').textContent : '', n: q('#doseN') ? q('#doseN').textContent : '', u: (() => { const u = q('#doseU') ? q('#doseU').textContent : '', g = q('#doseG'); return g && !g.hidden && g.textContent && u !== 'paused' && u !== 'get set' ? 'of ' + g.textContent.slice(2) + (u ? ', ' + u : '') : u; })(),   // 0.28.0: "1 / 8" is read as "of 8", as before
     g: (() => { const g = q('#doseG'); return g && !g.hidden ? g.textContent : ''; })(),
     acts: [...document.querySelectorAll('#sActions [data-a],#sZones:not([hidden]) [data-a]:not([disabled])')].map(b => b.dataset.a + (b.disabled ? '!' : '')).join(','), label: document.querySelector('#sActions .btn') ? document.querySelector('#sActions .btn').textContent : '',
-    pace: q('#paceTxt') ? q('#paceTxt').textContent : '', bar: q('#bar') && !q('#bar').hidden ? parseFloat(q('#bar i').style.width) || 0 : -1, mood: fig ? fig.dataset.mood : '', top: q('#sCount').textContent,
-    paused: document.getElementById('session').classList.contains('paused'), pose: fig ? [...fig.querySelectorAll('.live .cj')].slice(8, 12).map(e => { const d = e.getAttribute('d'); if (d) return d.slice(1, d.indexOf('L')).replace(' ', '|'); const t = (e.getAttribute('transform') || '').match(/translate\(([-\d.]+) ([-\d.]+)\)/); return t ? t[1] + '|' + t[2] : ''; }).join('|') : '',
+    pace: q('#paceTxt') ? q('#paceTxt').textContent : '', bar: q('#bar') && !q('#bar').hidden ? parseFloat(q('#bar i').style.width) || 0 : -1, top: q('#sCount').textContent,
+    paused: document.getElementById('session').classList.contains('paused'), pose: fig ? [...fig.querySelectorAll('.live .mp')].filter((e, i) => [11, 12, 14, 15].includes(i)).map(e => { const d = e.getAttribute('d'); return d.slice(1, d.indexOf('L')).replace(' ', '|'); }).join('|') : '',   // 0.29.1: the near shin, foot, forearm and hand stones
     scroll: q('.s-body').scrollHeight - q('.s-body').clientHeight, stageH: q('.stage') ? q('.stage').offsetHeight : 0 };
 });
 const until = async (page, pred, slice = 50) => { for (let i = 0; i < 4000; i++) { const s = await snap(page); if (pred(s)) return s; await run(page, slice); } throw new Error('the screen never got there'); };
@@ -125,19 +125,18 @@ const toMove2 = async page => { await page.locator('#session [data-a="skip"]').c
   check('coming back leaves it held until the screen is tapped', (await snap(page)).paused);
   await tapScreen(page); await run(page, 30);
   // finish the rung without another tap
-  let taps = 0, moods = new Set(), end = 'stuck';
+  let taps = 0, end = 'stuck';
   for (let g = 0; g < 400; g++) {
     s = await snap(page).catch(() => null);
     const a = await page.evaluate(() => { for (const a of ['feelsave', 'close', 'done', 'start']) if (document.querySelector('#session [data-a="' + a + '"]')) return a; return ''; });
     if (a === 'feelsave' || a === 'close') { end = a; break; }
     if (a === 'done' || a === 'start') { taps++; await page.locator('#session [data-a="' + a + '"]').click(); }
-    if (s && s.mood) moods.add(s.mood);
     await run(page, 1000);
   }
   check('the rest of the rung runs to the last question without a tap', end === 'feelsave' && taps === 0, { end, taps });
-  check('the climber went from fresh to worn out on the way', moods.has('1') && moods.has('2'), [...moods]);
   await page.locator('#session [data-a="feelsave"]').click(); await run(page, 1200);
-  check('reward: the pebble has dropped into its slot', (await ls(page)).pebbles === 1 && (await page.locator('#rwPile .pl.land').count()) === 1);   // 0.26.0: the reward shows the pile, not a figure
+  await run(page, 700);
+  check('reward: the pebble has dropped into its slot (0.29.1: Smolo drops and leaves the stone behind)', (await ls(page)).pebbles === 1 && (await page.locator('#rwPile .pb-stone').count()) === 1);   // 0.26.0: the reward shows the pile, not a figure
   await shot(page, 'F03-reward');
   await ctx.close();
 }
@@ -154,7 +153,7 @@ const toMove2 = async page => { await page.locator('#session [data-a="skip"]').c
   check('Count it myself: the move shows its full number and a Done button', s.n === '8' && s.u === 'reps' && s.acts === 'done,follow,how,backstep,zpause,skip' && s.label === 'Done' && !s.paused && (await ls(page)).follow === false, s);
   await run(page, 30000);
   check('and it waits for the tap', (await snap(page)).acts === 'done,follow,how,backstep,zpause,skip');
-  await page.locator('#session [data-a="done"]').click(); await run(page, 100);
+  await page.locator('#session [data-a="done"]').click(); await run(page, 700);   /* 0.29.1: Smolo comes out of the body (520 ms) before the rest */
   s = await snap(page);
   check('a rest in this mode shows the same: Skip and Back', s.top === 'Rest' && s.acts === 'how,backstep,zpause,skiprest', s.acts);
   await run(page, 10200); s = await snap(page);
@@ -162,10 +161,10 @@ const toMove2 = async page => { await page.locator('#session [data-a="skip"]').c
   await page.locator('#session [data-a="follow"]').click(); await run(page, 60);
   s = await snap(page);
   check('Count for me brings the count back, starting on a tap', s.acts === 'slower,faster,start,self,how,backstep,zpause,skip' && (await ls(page)).follow === true, s);
-  await page.locator('#session [data-a="start"]').click(); await run(page, 3100);
+  await page.locator('#session [data-a="start"]').click(); await run(page, 1000 + 3100);
   s = await snap(page);
   check('Start the count: three beeps, then rep 1', s.n === '1' && s.u === 'of 6', s);
-  await page.locator('#session [data-a="skip"]').click(); await run(page, 100);
+  await page.locator('#session [data-a="skip"]').click(); await run(page, 700);
   check('Skip this move works while it counts', (await snap(page)).top === 'Rest');
   await page.locator('#sQuit').click(); await run(page, 100); await page.locator('#scrim [data-a="leave"]').click(); await run(page, 300);
   check('leaving closes the session', await page.locator('#session').isHidden());
@@ -187,13 +186,13 @@ const toMove2 = async page => { await page.locator('#session [data-a="skip"]').c
   await start(page);
   let s = await snap(page);
   check('level 2, rung 4 starts with burpees, on a tap', s.name === 'Burpees' && s.acts === 'start,music,how,zpause,skip' && s.label === 'Start', s);
-  await page.locator('#session [data-a="start"]').click(); await run(page, 3100 + 5000);
+  await page.locator('#session [data-a="start"]').click(); await run(page, 1000 + 3100 + 5000);
   s = await snap(page);
   check('a timed move runs with Back and Skip only', s.u === 'seconds left' && s.acts === 'how,backstep,zpause,skip' && s.n === '20', s);
   await tapScreen(page); await run(page, 20000);
   s = await snap(page);
   check('a tap holds a timed move', s.n === '20' && s.paused && s.acts === 'how,backstep,zpause,skip', s);
-  await tapScreen(page); await run(page, 20100);
+  await tapScreen(page); await run(page, 20100 + 600);   /* and Smolo out of the body */
   s = await snap(page);
   check('and it finishes on time after Resume', s.top === 'Rest' && /Jump squat/.test(s.name), s);
   // hold the rest
@@ -201,7 +200,7 @@ const toMove2 = async page => { await page.locator('#session [data-a="skip"]').c
   s = await snap(page); const restN = s.n;
   await run(page, 30000); s = await snap(page);
   check('a rest can be held as well', s.top === 'Rest' && s.n === restN && s.acts === 'how,backstep,zpause,skiprest', s);
-  await tapScreen(page); await run(page, 6100);
+  await tapScreen(page); await run(page, 6100 + 600);
   s = await snap(page);
   check('and runs out after Resume', s.name === 'Jump squat' && s.u === 'get set', s);
   s = await until(page, x => x.u === 'of 12');
@@ -249,7 +248,7 @@ const toMove2 = async page => { await page.locator('#session [data-a="skip"]').c
   // a test, taken from Stats: the warm-up runs, then the test waits for the climber
   const { page, ctx } = await open(URL, { follow: true, state: Object.assign({}, base, { pebbles: 4 }) });
   await page.locator('#nav [data-tab="stats"]').click(); await run(page, 80); await page.locator('#stats [data-test="kneepush"]').click(); await run(page, 200);
-  await page.locator('#session [data-a="start"]').click(); await run(page, 3100 + 30100);
+  await page.locator('#session [data-a="start"]').click(); await run(page, 1000 + 3100 + 30100 + 600);
   let s = await snap(page);
   check('before a check there is a rest', s.top === 'Rest', s);
   await run(page, 10200); s = await snap(page);

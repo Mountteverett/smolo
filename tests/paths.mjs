@@ -162,7 +162,7 @@ try {
       // the plan picks barbell moves at some seed of the mix
       for (let seed = 0; seed < 12; seed++) { st.tune.seed = seed; C.buildPlan(st, 41).steps.forEach(x => { if (x.g && /^bb/.test(x.g) && !out.ids.includes(x.id)) out.ids.push(x.id); }); }
       // then every barbell move in the library, picked or not: the overhead press is the one seen from the front
-      Object.keys(C.MIX).filter(k => /^bb/.test(C.MIX[k].g || '')).forEach(k => { const fg = C.FIGS[(C.MOVES[k] && C.MOVES[k].fig) || k]; host.innerHTML = C.figMarkup((C.MOVES[k] && C.MOVES[k].fig) || k, fg.kf[0], null, 'x', C.MIX[k].g, null); const bar = host.querySelector('line.bar'), pl = host.querySelector('.plate'); if (bar && parseFloat(getComputedStyle(bar).strokeWidth) > 2) out.front++; if (pl && parseFloat(getComputedStyle(pl).strokeWidth) > 2) out.side++; });
+      Object.keys(C.MIX).filter(k => /^bb/.test(C.MIX[k].g || '')).forEach(k => { const fg = C.FIGS[(C.MOVES[k] && C.MOVES[k].fig) || k]; host.innerHTML = C.figMarkup((C.MOVES[k] && C.MOVES[k].fig) || k, fg.kf[0], 'x', C.MIX[k].g, null); const bar = host.querySelector('line.bar'), pl = host.querySelector('.plate'); if (bar && parseFloat(getComputedStyle(bar).strokeWidth) > 2) out.front++; if (pl && parseFloat(getComputedStyle(pl).strokeWidth) > 2) out.side++; });
       host.remove(); return out; });
     check('with a full gym set, the plan picks barbell moves; every barbell move carries the bar: a plate seen from the side, the whole bar from the front', bars.ids.length >= 1 && bars.front >= 1 && bars.side >= 1 && bars.front + bars.side === bars.all, bars);
     // a save's rest days: numbers are kept, anything else is dropped

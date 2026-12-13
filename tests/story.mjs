@@ -9,7 +9,8 @@ const base = { v: 2, placed: true, based: true, pebbles: 8, sessions: 8, seenDia
 const ui = page => page.evaluate(() => { const q = s => document.querySelector('#session ' + s), z = document.getElementById('sZones');
   return { acts: [...document.querySelectorAll('#sActions [data-a]')].map(b => b.dataset.a).join(), name: (q('.s-name') || {}).textContent || '', count: document.getElementById('sCount').textContent,
     rest: !!q('.resttake'), nx: !!q('.resttake.nx'), paused: document.getElementById('session').classList.contains('paused'), zones: !z.hidden, sub: window.SmoloCore.session() && window.SmoloCore.session().sub }; });
-const zone = async (page, which) => { const b = await page.locator('#sZones').boundingBox(), x = which === 'back' ? .1 : (which === 'skip' ? .9 : .5); await page.mouse.click(b.x + b.width * x, b.y + b.height * .45); };
+const zone = async (page, which) => { let b = await page.locator('#sZones').boundingBox(); for (let k = 0; k < 8 && !b; k++) { await run(page, 300); b = await page.locator('#sZones').boundingBox(); }   /* 0.29.1: the zones step back while Smolo goes in or out of the body */
+  const x = which === 'back' ? .1 : (which === 'skip' ? .9 : .5); await page.mouse.click(b.x + b.width * x, b.y + b.height * .45); };
 const startOf = async (page, W, extra = {}) => { await run(page, 400); await page.locator('#todayBtn').click(); await run(page, 700); };
 
 // ---------- the three zones, at three widths ----------

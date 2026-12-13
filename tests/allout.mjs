@@ -41,7 +41,7 @@ try {
     await run(page, 260); const c1 = await page.evaluate(() => document.querySelectorAll('#sCard .bw.box').length);
     check('as the set begins a card takes the screen for a moment: ALL OUT in the logo’s lettering, one row at wordmark size (0.28.1) opening out of its box, and taps go through it', c0.word === 'ALL OUT' && c0.letters === 6 && c0.rows === 1 && c0.boxed === 1 && c0.taps === 'none' && c1 === 0, [c0, c1]);
     const g = await ui(page);
-    check('the back plane says ALL OUT in the drawn lettering; the "All out" pill is quiet, so the only yellow is the button; the figure is at full effort', g.back === 2 && g.pill === 'All out' && g.pillBg !== g.btnBg && g.btnBg === 'rgb(255, 214, 10)' && g.mood === '2', [g.back, g.pill, g.pillBg, g.btnBg, g.mood]);
+    check('the back plane says ALL OUT in the drawn lettering; the "All out" pill is quiet, so the only yellow is the button (0.29.1: the stone figure has no face, so no sweat)', g.back === 2 && g.pill === 'All out' && g.pillBg !== g.btnBg && g.btnBg === 'rgb(255, 214, 10)', [g.back, g.pill, g.pillBg, g.btnBg]);
     check('the marks to beat are stone pebbles on a ground line, each with its number: your set, your best, and Smolo a fifth ahead at nine tenths of the way', g.marks === 'set:10 best:12 top:14' && g.at === '64.3,77.1,90' && g.pebs === 3 && g.aria === 'Marks to beat: your set 10, your best 12, Smolo 14', [g.marks, g.at, g.pebs, g.aria]);
     check('one button ends the set and names what a tap does: "Stop the count". Nothing rings or beats around it. No How link while it runs: the set cannot be held', g.acts === 'slower,faster,maxdone,backstep,zpause,skip' && g.btn === 'Stop the count' && !g.ring, [g.acts, g.btn, g.ring]);
     await run(page, 1500); await still(page, 400); const cardGone = (await ui(page)).card;
@@ -56,7 +56,7 @@ try {
     check('Smolo is passed when the rep after its mark begins: the pebble and the words change together', tie === 'Smolo’s mark: 14' && tieMarks === 'set:10* best:12* top:14' && !/outlasted/.test(saidAt14) && s.marks === 'set:10* best:12* top:14*' && s.u === 'past Smolo’s mark' && /You outlasted me\./.test(await said(page)) && s.fill >= 90, [tie, tieMarks, s]);
     s = await until(page, x => x.n === '17', 100);
     check('two more and Smolo says how to end it, for someone who has stopped and is watching the count run on', /Stopped\? Stop the count\./.test(await said(page)), await said(page));
-    await tapA(page, 'maxdone'); await run(page, 300); const after = await ui(page);
+    await tapA(page, 'maxdone'); await run(page, 900); const after = await ui(page);   // 0.29.1: Smolo out of the body first
     // the workout's end is where a best is written down
     if (await playThrough(page) === 'feelsave') { await tapA(page, 'feelsave'); await run(page, 600); }
     const o = await ls(page), tops = Object.entries(o.top || {}).filter(([k, v]) => v === 16 || v === 17).map(([k, v]) => k + ' ' + v), chips = await page.evaluate(() => [...document.querySelectorAll('#rMax span')].map(x => x.textContent).join(' | '));
@@ -130,9 +130,10 @@ try {
   // 0.29.0: jumping jacks is the mover now (tests/mover.mjs checks its arms, hands and feet); the old figure's arm swing is gone with it.
   { const { ctx, page } = await open(URL, { kept: true, state: base });
     await run(page, 300);
-    const z = await page.evaluate(() => { const C = window.SmoloCore, order = id => { const t = document.createElement('div'); t.innerHTML = C.figMarkup(id, C.FIGS[id].kf[C.FIGS[id].kf.length > 1 ? 1 : 0], null, 'x', null, null); const els = [...t.querySelectorAll('.live .cj')], h = els.findIndex(e => e.classList.contains('c-head')); return [h, els.length, h > 1 ? els[h - 1].getAttribute('class').replace('cj ', '') + ',' + els[h - 2].getAttribute('class').replace('cj ', '') : '']; };
-      return { ohp: order('ohp'), squat: order('squat') }; });
-    check('from the front the head is drawn over the arms (arms on top made the figure read as seen from behind); side views are layered as before', z.ohp[0] === 16 && z.ohp[2] === 'c-top,c-skin' && z.squat[0] === 10 && z.ohp[1] === 18 && z.squat[1] === 18, z);
+    const z = await page.evaluate(() => { const C = window.SmoloCore, order = id => { const t = document.createElement('div'); t.innerHTML = C.figMarkup(id, C.FIGS[id].kf[0], 'x', null, null); return [...t.querySelectorAll('.live .mp')].map(e => (e.classList.contains('far') ? 'far ' : '') + e.dataset.r); };
+      return { ohp: order('ohp'), squat: order('squat'), row: order('row') }; });
+    const sideOk = q => q.length === 16 && q.slice(0, 6).every(x => /^far/.test(x)) && q.slice(6).every(x => !/^far/.test(x));
+    check('0.29.1, stone figures: from the side the far arm and leg are drawn first, a step darker, the near ones last; from the front 16 stones, none far', sideOk(z.squat) && sideOk(z.row) && z.ohp.length === 16 && z.ohp.every(x => !/^far/.test(x)), z);
     check('no page errors', errors.length === 0, errors.slice(0, 5));
     await ctx.close(); }
 } catch (e) { check('the all-out suite ran to the end', false, e.message.split('\n').slice(0, 3)); }
