@@ -41,7 +41,7 @@ const literal = motion.filter(d => !TEMPO.test(d.sel)).filter(d => {
 check('every duration is a --t-* token (delays may be numbers; the demos and the opening keep their own tempo)', literal.length === 0, literal.map(d => d.sel + ' ' + d.v));
 const presses = rules.filter(r => /:active/.test(r.sel) && /\bscale\s*:/.test(r.body)).filter(r => !/scale:\.96\b/.test(r.body) && !/scale:1\b/.test(r.body));
 check('every press is scale .96 (two rules undo it: the tab bar\'s button, whose icon presses, and Smolo, who squashes)', presses.length === 0, presses.map(r => r.sel + '{' + r.body + '}'));
-const LOOPS = /^\.ga-(lift|a|b|beat|day)$|^\.tp i\.next$|c-sweat|^\.sma\.breathe \.smq$/;   // 0.28.1: Smolo breathes while it rests with the person (guided look, check 9)
+const LOOPS = /^\.ga-(lift|a|b|beat|day)$|^\.tp i\.next$|c-sweat|^\.sma\.breathe \.smq$|^\.zones:not\(\.rest\):not\(\.hint\) \.zn\.zs( \.za|::before)$/;   // 0.28.1: Smolo breathes while it rests with the person (guided look, check 9). 0.30.2: the faint skip mark comes back now and then (Everett, Dec 13)
 const loops = rules.filter(r => /animation:[^;]*infinite/.test(r.body) && !LOOPS.test(r.sel));
 check('nothing loops but the demos, the pip of the move that is coming, the sweat, and Smolo resting', loops.length === 0, loops.map(r => r.sel));
 check('the drop clacks as the pebble lands (360 ms), and a stack\'s second clack as the pile settles (620 ms)', /clack\(REDUCED\?0:\.36,0\);if\(full\)\{clack\(REDUCED\?\.2:\.62,-2\);\}/.test(html));
