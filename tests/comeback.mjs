@@ -67,6 +67,13 @@ try {
     const o = await page.evaluate(() => ({ cb: document.querySelectorAll('#rwPile .pb-cb').length, snd: window.SmoloCore.sfxLog().filter(s => s === 'comeback').length, x: window.SmoloCore.smolo().x }));
     const st = await ls(page);
     check('an ordinary drop has no sunrise and no comeback sound, and Smolo goes straight on', o.cb === 0 && o.snd === 0 && o.x !== x0 && (st.cb || []).length === 0, { o, cb: st.cb });
+    // "Send today's pebble" (0.31.0): the picture and the words go to the share sheet
+    await page.evaluate(() => { window.__sh = []; navigator.canShare = d => !!(d && d.files); navigator.share = d => { window.__sh.push({ text: d.text, files: (d.files || []).map(f => [f.name, f.type, f.size]) }); return Promise.resolve(); }; });
+    await run(page, 1500); await page.waitForTimeout(400);
+    const btn = await page.locator('#sActions [data-a="send"]').innerText().catch(() => '');
+    await page.locator('#sActions [data-a="send"]').click(); await page.waitForTimeout(300);
+    const sh = await page.evaluate(() => window.__sh);
+    check('after a workout, "Send today’s pebble" opens the share sheet with a picture of the pile and the words "Did my workout today. Pebble {n} on Smolo." and the link', btn === 'Send today’s pebble' && sh.length === 1 && /^Did my workout today\. Pebble 9 on Smolo\. https:\/\/mountteverett\.github\.io\/smolo\/$/.test(sh[0].text) && sh[0].files.length === 1 && sh[0].files[0][1] === 'image/png' && sh[0].files[0][2] > 2000, { btn, sh });
     await ctx.close(); }
 
   // ---------- reduced motion: no hops; the pebble is down and the sound plays ----------
