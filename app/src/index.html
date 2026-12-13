@@ -1181,6 +1181,16 @@ button.chip:active{scale:.96}
 /* the small pebble before Smolo's bubble never shows in a workout: Smolo is on screen in person, or the move has the screen */
 #session .say::before{display:none}
 #session .say{margin-left:0}
+/* the mover (0.29.0): every stone has its own line; between moves the body is a gray dummy and the chest is Smolo, black and white */
+.fig .mp{stroke:var(--fig-line);stroke-width:1px;stroke-linejoin:round;transition:fill var(--t-move) var(--ease),stroke var(--t-move) var(--ease)}
+.fig .mv-eyes circle{fill:var(--fig-line)}
+.fig.dummy .mp:not(.mv-chest){fill:var(--bg);stroke:var(--rail)}
+.fig .mv-chest.smolo{fill:var(--fig-fill)}
+.mv-ov{position:absolute;z-index:5;pointer-events:none}
+.mv-ov .fig{width:100%;height:100%}
+.sma.bw .pb-b{fill:var(--fig-fill);stroke:var(--fig-line)}
+.sma.bw .pb-e{fill:var(--fig-line)}
+.sma.bw .pb-bl{stroke:var(--fig-line)}
 @media (prefers-reduced-motion:reduce){
   :root{--t-quick:120ms;--t-move:150ms;--t-moment:150ms;--spring:var(--ease);--ease-fall:var(--ease)}
   @keyframes rise{from{opacity:0}} @keyframes riseN{from{opacity:0}}
@@ -1673,10 +1683,8 @@ const FIGS={
     STAND,
     F({hd:[50.5,22.5],s:[50,29],h:[50,46],e2:[45,35.9],w2:[41.5,43.6],e1:[55.5,35.5],w1:[62.5,30.7],k2:[62.5,43.5],f2:[61.5,56.5],k1:[50,59],f1:[50,72]}),
     STAND]},
-  /* 0.25.3: arc:true turns each arm about its shoulder between the two poses (see arcPose), so the hands sweep out to the sides and meet overhead */
-  jacks:{ms:1150,front:true,arc:true,kf:[
-    F({hd:[50,22.5],s:[50,29],h:[50,46],e1:[43.9,36.1],w1:[42.2,44.3],e2:[56.1,36.1],w2:[57.8,44.3],k1:[47.6,58.8],f1:[46.4,71.8],k2:[52.4,58.8],f2:[53.6,71.8]}),
-    F({hd:[50,24],s:[50,30.5],h:[50,47.5],e1:[45.1,25],w1:[49.2,17.6],e2:[54.9,25],w2:[50.8,17.6],k1:[43.7,58.9],f1:[37.6,70.4],k2:[56.3,58.9],f2:[62.4,70.4]})]},
+  /* 0.29.0: jumping jacks is the mover (claude/smolo-mover.md): four poses, each step with its share of the rep and its curve */
+  jacks:{ms:1150,front:true,mover:true,kf:[]},
   climbers:{ms:950,kf:[
     F(Object.assign({k1:[62,67.6],f1:[49.6,71.3],k2:[38.8,66],f2:[26.8,71]},PUSH_TOP)),
     F(Object.assign({k2:[62,67.6],f2:[49.6,71.3],k1:[38.8,66],f1:[26.8,71]},PUSH_TOP))]},
@@ -1878,6 +1886,113 @@ Object.assign(FIGS,{
     F({hd:[46,34.1],s:[45.2,40.5],h:[44.2,57.5],e:[45.6,49],w:[47.2,57.2],k1:[57,59.2],f1:[55,72],k2:[38,69],f2:[31,58]}),
     F({hd:[46.5,31.8],s:[45.8,38.2],h:[44.9,55.2],e:[45.9,46.7],w:[46.5,55.1],k1:[57.3,59.2],f1:[55,72],k2:[40.1,67.3],f2:[31,58]})]}
 });
+/* ---------- the mover (0.29.0, claude/smolo-mover.md v3) ----------
+   A person built from stones: every body part is one rounded stone, chalk fill and ink line, like a dropped pebble, with a hair of space at
+   each joint so a beginner can see where knees and elbows go. Same joints as the figures (hd, s, h, e1, w1, e2, w2, k1, f1, k2, f2) plus the
+   toe tips t1 and t2, so a foot can point. Front view, ground at y 74. Its chest stone is Smolo wearing a body: plain during a move, it turns into
+   the black and white Smolo when the move ends and pops off into the next card. Jumping jacks first; other moves follow after Everett's yes. */
+const MOVER=(function(){
+  const add=function(a,b){return [a[0]+b[0],a[1]+b[1]];},sub=function(a,b){return [a[0]-b[0],a[1]-b[1]];},mul=function(a,k){return [a[0]*k,a[1]*k];};
+  const len=function(a){return Math.hypot(a[0],a[1])||1e-6;},nrm=function(a){return mul(a,1/len(a));},f1=function(v){return v.toFixed(2);};
+  /* a rounded polygon: each corner cut back by its radius and turned with a quadratic curve */
+  function roundPoly(pts,rad){
+    const n=pts.length,cut=[];
+    for(let i=0;i<n;i++){
+      const P=pts[i],A=pts[(i+n-1)%n],B=pts[(i+1)%n],r=Array.isArray(rad)?rad[i]:rad;
+      const da=Math.min(r,len(sub(A,P))*.5),db=Math.min(r,len(sub(B,P))*.5);
+      cut.push([add(P,mul(nrm(sub(A,P)),da)),P,add(P,mul(nrm(sub(B,P)),db))]);
+    }
+    let d='M'+f1(cut[0][2][0])+' '+f1(cut[0][2][1]);
+    for(let i=1;i<=n;i++){const c=cut[i%n];d+='L'+f1(c[0][0])+' '+f1(c[0][1])+'Q'+f1(c[1][0])+' '+f1(c[1][1])+' '+f1(c[2][0])+' '+f1(c[2][1]);}
+    return d+'Z';
+  }
+  /* a stone along a bone, A to B: its four corners (left-top, left-bottom, right-bottom, right-top for a bone pointing down) and their radii */
+  function stoneQuad(A,B,ra,rb,gapA,gapB,round){
+    const u=nrm(sub(B,A)),n=[-u[1],u[0]],a=add(A,mul(u,gapA||0)),b=sub(B,mul(u,gapB||0)),rr=round==null?.78:round;
+    return {pts:[add(a,mul(n,ra)),add(b,mul(n,rb)),sub(b,mul(n,rb)),sub(a,mul(n,ra))],rad:[ra*rr,rb*rr,rb*rr,ra*rr]};
+  }
+  function stone(A,B,ra,rb,gapA,gapB,round){const q=stoneQuad(A,B,ra,rb,gapA,gapB,round);return roundPoly(q.pts,q.rad);}
+  function headPath(hd,s){
+    const u=nrm(sub(hd,s)),n=[-u[1],u[0]],w=3.2,top=3.9,bot=3.5,P=function(x,y){return add(hd,add(mul(n,x),mul(u,y)));};
+    return roundPoly([P(-w,-bot),P(w,-bot),P(w,top),P(-w,top)],[2.6,2.6,2.7,3.4]);   /* the top-left is the rounder, as the mark's low shoulder */
+  }
+  function trunk(p){
+    const td=nrm(sub(p.h,p.s)),tn=[td[1],-td[0]],L=len(sub(p.h,p.s));
+    return {td:td,tn:tn,waist:add(p.s,mul(td,L*.66)),sh:[add(add(p.s,mul(td,.9)),mul(tn,-4.4)),add(add(p.s,mul(td,.9)),mul(tn,4.4))],hp:[add(p.h,mul(tn,-2.5)),add(p.h,mul(tn,2.5))]};
+  }
+  /* the chest stone's four corners and radii (the shape that turns into Smolo) */
+  function chest(p){const t=trunk(p);return stoneQuad(add(p.s,mul(t.td,-.9)),sub(t.waist,mul(t.td,.5)),5.6,4.25,0,0,.62);}
+  /* the parts, back to front: [kind, outfit class, path]. 16 of them; the chest is one, so it can turn into Smolo and leave. */
+  function parts(p){
+    const t=trunk(p),o=[];
+    [1,2].forEach(function(i){
+      const H=t.hp[i-1],k=p['k'+i],f=p['f'+i],tt=p['t'+i];
+      o.push(['leg','c-bot',stone(H,k,2.75,2.35,-.4,.45)]);
+      o.push(['leg','c-skin',stone(k,f,2.25,1.6,.45,-.1)]);
+      const fl=Math.min(1,Math.max(0,(Math.abs(tt[0]-f[0])-.8)/1.8));   /* 1 flat, 0 pointed: a flat foot is wide and low, a pointed one narrow */
+      o.push(['foot','c-shoe',stone(f,tt,1.45+.35*fl,1.15+.45*fl,-.45,-.35,.9)]);
+    });
+    o.push(['pelvis','c-bot',stone(add(t.waist,mul(t.td,.9)),add(p.h,mul(t.td,1.6)),4.05,4.5,0,0,.7)]);
+    const c=chest(p);o.push(['chest','c-top',roundPoly(c.pts,c.rad)]);
+    o.push(['neck','c-skin',stone(p.s,p.hd,1.35,1.35,-.4,2.6)]);
+    o.push(['head','c-skin',headPath(p.hd,p.s)]);
+    [1,2].forEach(function(i){
+      const S=t.sh[i-1],e=p['e'+i],w=p['w'+i],hd=nrm(sub(w,e));
+      o.push(['arm','c-skin',stone(S,e,1.95,1.6,-.6,.4)]);
+      o.push(['arm','c-skin',stone(e,w,1.55,1.2,.4,-.2)]);
+      o.push(['hand','c-skin',stone(add(w,mul(hd,.25)),add(w,mul(hd,2.7)),1.25,1.05,0,0,.9)]);
+    });
+    return o;
+  }
+  /* jumping jacks: four key poses read from Everett's clip (Dec 12) */
+  const J={
+    closed:{hd:[50,23.2],s:[50,29.7],h:[50,46.6],e1:[44.6,37.3],w1:[43.6,45.4],e2:[55.4,37.3],w2:[56.4,45.4],k1:[47.6,59.2],f1:[47.2,71.1],t1:[44.6,72.3],k2:[52.4,59.2],f2:[52.8,71.1],t2:[55.4,72.3]},
+    out:{hd:[50,19.6],s:[50,26.1],h:[50,43.1],e1:[37.1,25.6],w1:[28.8,24.2],e2:[62.9,25.6],w2:[71.2,24.2],k1:[45,55.6],f1:[42.4,68.2],t1:[41.7,72],k2:[55,55.6],f2:[57.6,68.2],t2:[58.3,72]},
+    open:{hd:[50,24.2],s:[50,30.7],h:[50,47.6],e1:[43,24.4],w1:[48.7,16.6],e2:[57,24.4],w2:[51.3,16.6],k1:[43,59.4],f1:[38.4,71.1],t1:[35.8,72.3],k2:[57,59.4],f2:[61.6,71.1],t2:[64.2,72.3]},
+    in:{hd:[50,19.6],s:[50,26.1],h:[50,43.1],e1:[37.3,29.3],w1:[29.4,32.2],e2:[62.7,29.3],w2:[70.6,32.2],k1:[45,55.6],f1:[42.4,68.2],t1:[41.7,72],k2:[55,55.6],f2:[57.6,68.2],t2:[58.3,72]}
+  };
+  /* each step of a rep: from, to, its share of the rep, its curve. push is the app's cosine; fall speeds up into the landing, as a stone does */
+  const STEPS=[['closed','out',.28,'push'],['out','open',.22,'fall'],['open','in',.28,'push'],['in','closed',.22,'fall']];
+  const EASE={push:function(x){return (1-Math.cos(Math.PI*x))/2;},fall:function(x){return 1-Math.cos(Math.PI*x/2);}};
+  const FLOOR=72.3;
+  /* arms turn about the shoulder (the hands sweep out to the sides and meet overhead); the rest moves joint by joint; a toe never goes through the floor */
+  function blend(a,b,t){
+    const o={};for(const k in a){o[k]=[a[k][0]+(b[k][0]-a[k][0])*t,a[k][1]+(b[k][1]-a[k][1])*t];}
+    [1,2].forEach(function(i){
+      const off=i===1?-4.4:4.4,sa=[a.s[0]+off,a.s[1]+.9],sb=[b.s[0]+off,b.s[1]+.9],S=[o.s[0]+off,o.s[1]+.9];
+      const ang=function(p,q){return Math.atan2(q[0]-p[0],q[1]-p[1]);};
+      const u0=ang(sa,a['e'+i]),u1=ang(sb,b['e'+i]),g0=ang(a['e'+i],a['w'+i]),g1=ang(b['e'+i],b['w'+i]);
+      const L1=len(sub(a['e'+i],sa))+(len(sub(b['e'+i],sb))-len(sub(a['e'+i],sa)))*t,L2=len(sub(a['w'+i],a['e'+i]))+(len(sub(b['w'+i],b['e'+i]))-len(sub(a['w'+i],a['e'+i])))*t;   /* lengths blend too, so a step ends exactly on its pose */
+      const turn=function(x,y){let d=y-x;if(d>Math.PI){d-=2*Math.PI;}if(d<-Math.PI){d+=2*Math.PI;}return x+d*t;};
+      const ua=turn(u0,u1),fa=turn(g0,g1),e=[S[0]+L1*Math.sin(ua),S[1]+L1*Math.cos(ua)];
+      o['e'+i]=e;o['w'+i]=[e[0]+L2*Math.sin(fa),e[1]+L2*Math.cos(fa)];
+    });
+    [1,2].forEach(function(i){if(o['t'+i][1]>FLOOR){o['t'+i][1]=FLOOR;}});
+    return o;
+  }
+  function at(phase){
+    const x=phase-Math.floor(phase);let acc=0;
+    for(let k=0;k<STEPS.length;k++){const st=STEPS[k];if(x<=acc+st[2]){return blend(J[st[0]],J[st[1]],EASE[st[3]]((x-acc)/st[2]));}acc+=st[2];}
+    return J.closed;
+  }
+  /* Smolo's centerline (the mark doc's) in its 24-unit box: corners left-top, left-bottom, right-bottom, right-top, their radii, the eyes */
+  const SMOLO={pts:[[1.5,9.34],[1.5,22.5],[22.5,22.5],[22.5,5.74]],rad:[6.5,3.5,2.5,3],eyes:[[11.3,13.3],[17.3,13.3]]};
+  /* the chest at t (0 the chest stone, 1 Smolo), as a path, with Smolo's eyes for it: Smolo fits a 12-unit box centered on the stone */
+  function morph(p,t){
+    const c=chest(p),cx=c.pts.reduce(function(m,q){return m+q[0];},0)/4,cy=c.pts.reduce(function(m,q){return m+q[1];},0)/4,k=.5;
+    const to=function(q){return [cx+(q[0]-12)*k,cy+(q[1]-14.4)*k];};
+    const pts=c.pts.map(function(q,i){const z=to(SMOLO.pts[i]);return [q[0]+(z[0]-q[0])*t,q[1]+(z[1]-q[1])*t];});
+    const rad=c.rad.map(function(r,i){return r+(SMOLO.rad[i]*k-r)*t;});
+    return {d:roundPoly(pts,rad),eyes:SMOLO.eyes.map(to),r:1.9*k,stroke:1+(3*k-1)*t,box:{x:cx-12*k,y:cy+(4.8-14.4)*k,w:24*k,h:19.2*k}};
+  }
+  return {parts:parts,J:J,STEPS:STEPS,at:at,blend:blend,morph:morph,FLOOR:FLOOR};
+})();
+function moverMarkup(p){
+  const ps=MOVER.parts(p),m=MOVER.morph(p,0);
+  return '<g class="mvr">'+ps.map(function(q){return '<path class="mp '+q[1]+(q[0]==='chest'?' mv-chest':'')+'" d="'+q[2]+'"/>';}).join('')+
+    '<g class="mv-eyes" opacity="0">'+m.eyes.map(function(e){return '<circle cx="'+e[0].toFixed(2)+'" cy="'+e[1].toFixed(2)+'" r="'+m.r.toFixed(2)+'"/>';}).join('')+'</g></g>';
+}
+function moverApply(els,p){const ps=MOVER.parts(p);for(let i=0;i<ps.length;i++){els[i].setAttribute('d',ps[i][2]);}}
 /* ---------- drawing the figure ----------
    A body, not a stick figure. Every limb is a shape that tapers from joint to joint, the trunk has a chest, a waist and hips, feet are shoes that lie
    flat or stand on their toes, hands rest flat on the floor, and the head is a head: skull, jaw, nose, ear, hair. All of it hangs on the same joints
@@ -2042,6 +2157,7 @@ const FIG_KIT={skin:'var(--fig-fill)',hair:'var(--ink)',top:'var(--fig-fill)',bo
 function figKit(){return typeof S==='object'&&S?wear(FIG_KIT):FIG_KIT;}
 /* The box a figure's keyframes fill, props included, measured once. With it a standing figure is drawn as tall as its stage (0.26.0).
    sym makes the box even about the figure's middle, for a move that turns over to its other side. */
+FIGS.jacks.kf=[MOVER.J.closed,MOVER.J.out,MOVER.J.open,MOVER.J.in];
 const FIGBOX={};
 function figBox(id,sym){
   const key=id+(sym?'|s':'');
@@ -2066,7 +2182,7 @@ function figMarkup(id,pose,ghost,label,gear,opt){
   return '<svg class="fig'+(fg.front?' front':'')+'" data-mood="'+mood+'" viewBox="'+(opt&&opt.fit?figBox(id,opt.sym).join(' '):'8 11 84 66')+'" preserveAspectRatio="xMidYMax meet" role="img" aria-label="'+(label||'Move demonstration')+'"'+
     ' style="--c-skin:'+ch.skin+';--c-hair:'+ch.hair+';--c-top:'+ch.top+';--c-bot:'+ch.bot+';--c-shoe:'+ch.shoe+'">'+
     '<line class="gnd" x1="10" y1="74" x2="90" y2="74"/>'+(fg.props||'')+
-    (ghost?'<g class="ghost">'+poseMarkup(ghost,fg.front)+'</g>':'')+'<g class="live">'+poseMarkup(pose,fg.front)+gearMarkup(gear,pose,fg.front)+'</g></svg>';
+    (ghost?'<g class="ghost">'+(fg.mover?moverMarkup(ghost):poseMarkup(ghost,fg.front))+'</g>':'')+'<g class="live">'+(fg.mover?moverMarkup(pose):poseMarkup(pose,fg.front)+gearMarkup(gear,pose,fg.front))+'</g></svg>';
 }
 function flipPose(p,front,mid){
   const o={hd:p.hd,s:p.s,h:p.h,e1:p.e2,w1:p.w2,e2:p.e1,w2:p.w1,k1:p.k2,f1:p.f2,k2:p.k1,f2:p.f1};
@@ -2075,46 +2191,26 @@ function flipPose(p,front,mid){
   return o;
 }
 function lerpPose(a,b,t){const o={};for(const k in a){o[k]=[a[k][0]+(b[k][0]-a[k][0])*t,a[k][1]+(b[k][1]-a[k][1])*t];}return o;}
-/* 0.25.3: arms that swing. Blending two poses joint by joint moves a hand in a straight line, so in a jumping jack the hands went straight up
-   the body and the arm folded to nothing on the way: it read as arms swinging forward, not out to the sides. For a figure marked arc:true each
-   arm is turned about its shoulder instead: upper arm, then forearm, each keeping its length and sweeping through the outside (screen left for
-   arm 1, screen right for arm 2). The two poses themselves are drawn exactly as written. Front views only. */
-function armOut(v,i){let a=Math.atan2(v[0],v[1])*180/Math.PI;if(i===1){if(a>90){a-=360;}}else if(a<-90){a+=360;}return a;}
-function frontShoulders(p){
-  const dx=p.h[0]-p.s[0],dy=p.h[1]-p.s[1],L=Math.hypot(dx,dy)||1e-6,u=[dx/L,dy/L],f=[u[1],-u[0]],c=[p.s[0]+u[0]*.9,p.s[1]+u[1]*.9];
-  return [[c[0]-f[0]*4.6,c[1]-f[1]*4.6],[c[0]+f[0]*4.6,c[1]+f[1]*4.6]];
-}
-function arcPose(a,b,t){
-  const o=lerpPose(a,b,t),sa=frontShoulders(a),sb=frontShoulders(b),so=frontShoulders(o),r=Math.PI/180;
-  [1,2].forEach(function(i){
-    let from=so[i-1];
-    [['e'+i,''],['w'+i,'e'+i]].forEach(function(seg){
-      const k=seg[0],pa=seg[1]?a[seg[1]]:sa[i-1],pb=seg[1]?b[seg[1]]:sb[i-1],va=[a[k][0]-pa[0],a[k][1]-pa[1]],vb=[b[k][0]-pb[0],b[k][1]-pb[1]];
-      const a0=armOut(va,i),ang=(a0+(armOut(vb,i)-a0)*t)*r,l0=Math.hypot(va[0],va[1]),len=l0+(Math.hypot(vb[0],vb[1])-l0)*t;
-      o[k]=[from[0]+len*Math.sin(ang),from[1]+len*Math.cos(ang)];from=o[k];
-    });
-  });
-  return o;
-}
-function blendPose(fg,a,b,t){return fg.arc?arcPose(a,b,t):lerpPose(a,b,t);}
 function runFig(host,id,label,gear,opt){
   const fg=FIGS[id];
   if(!host||!fg){return function(){};}
   host.classList.toggle('fit',!!(opt&&opt.fit));
   if(REDUCED){
     let k=0;
-    const draw=function(){host.innerHTML=figMarkup(id,fg.kf[k%Math.min(2,fg.kf.length)],null,label,gear,opt);if(host.firstChild&&host.firstChild.classList){host.firstChild.classList.add('rm-in');}k++;};
+    const rk=fg.mover?[0,2]:[0,1];   /* the mover steps between closed and open */
+    const draw=function(){host.innerHTML=figMarkup(id,fg.kf[rk[k%Math.min(2,fg.kf.length)]],null,label,gear,opt);if(host.firstChild&&host.firstChild.classList){host.firstChild.classList.add('rm-in');}k++;};
     draw();if(fg.kf.length<2){return function(){};}
     const iv=setInterval(draw,1500);return function(){clearInterval(iv);};
   }
   host.innerHTML=figMarkup(id,fg.kf[0],null,label,gear,opt);
-  const live=host.querySelector('.live'),els=live.querySelectorAll('.cj'),gears=live.querySelectorAll('.gear,.plate,.bar');
+  const live=host.querySelector('.live'),els=live.querySelectorAll(fg.mover?'.mp':'.cj'),gears=live.querySelectorAll('.gear,.plate,.bar');
   const n=fg.kf.length,t0=performance.now(),clock=opt&&opt.clock,flip=opt&&opt.flip;let raf=0,dead=false;
   function frame(now){
     if(dead){return;}
     /* A frame's time stamp can be a few milliseconds earlier than the moment the figure started, so the elapsed time is never allowed below zero. */
     const lp=clock?Math.max(0,clock()):Math.max(0,now-t0)/fg.ms,ph=(lp-Math.floor(lp))*n,i=Math.floor(ph)%n,t=(1-Math.cos(Math.PI*(ph-Math.floor(ph))))/2;
-    let p=blendPose(fg,fg.kf[i],fg.kf[(i+1)%n],t);
+    if(fg.mover){const q=MOVER.at(lp);host._pose=q;moverApply(els,q);raf=requestAnimationFrame(frame);return;}
+    let p=lerpPose(fg.kf[i],fg.kf[(i+1)%n],t);
     if(flip&&flip()){p=flipPose(p,fg.front,fg.mid);}
     poseApply(els,p,fg.front);
     if(gears.length){
@@ -2668,7 +2764,7 @@ window.SmoloCore={runSecs:runSecs,MOVES:MOVES,STEP_UP:STEP_UP,fresh:fresh,normal
 /* ---------- usage analytics (PostHog) ----------
    Off unless this build was given a project token (see build.mjs and .env), and off for each tester until they agree on the welcome sheet.
    Every call is fire-and-forget inside try/catch, so analytics can never stop or slow the app. */
-const APP_VERSION='0.28.1';
+const APP_VERSION='0.29.0';
 const ENV=window.SMOLO_ENV||{};
 function envVal(k){const v=String(ENV[k]==null?'':ENV[k]).trim();return /^%[A-Z_]+%$/.test(v)?'':v;}
 const PH_TOKEN=envVal('POSTHOG_PROJECT_TOKEN'),PH_HOST=envVal('POSTHOG_HOST'),ANALYTICS_OFF=envVal('SMOLO_ANALYTICS')==='off';
@@ -3132,7 +3228,7 @@ function renderSfx(name,x,n,secs,mode){
   if(name==='clack'){clackAt(P,.004,1900,.9);clackAt(P,.074,2500,.7);}else{playSfx(P,name,x,n);}
   return c.startRendering().then(function(buf){return buf.getChannelData(0);});
 }
-Object.assign(window.SmoloCore,{renderSfx:renderSfx,sfxLog:function(){return SFX_LOG;},sfxAsked:function(){return SFX_ASKED.slice(0,50);},blendPose:blendPose,lerpPose:lerpPose});
+Object.assign(window.SmoloCore,{renderSfx:renderSfx,sfxLog:function(){return SFX_LOG;},sfxAsked:function(){return SFX_ASKED.slice(0,50);},lerpPose:lerpPose});
 /* A short vibration. Android browsers take the request directly. iPhones have no such call: there, a knob being twisted asks its unseen switch for a tick (see "iPhone ticks"). */
 function haptic(ms){
   if(S.haptics===false){return;}
@@ -4270,7 +4366,7 @@ function leftText(){
   const m=Math.max(1,Math.round(t/60));
   return m+' min to go.';
 }
-Object.assign(window.SmoloCore,{amtText:amtText,CHEER:CHEER,said:function(){return SAID;},session:function(){return SS;},smolo:function(){return {on:SM.on,at:SM.at};}});
+Object.assign(window.SmoloCore,{amtText:amtText,CHEER:CHEER,said:function(){return SAID;},session:function(){return SS;},smolo:function(){return {on:SM.on,at:SM.at};},MOVER:MOVER,moverMarkup:moverMarkup,FIGS:FIGS});
 function repsPerLoop(fg){return fg.kf.length===4?2:1;}   /* a four-frame figure shows one rep on each side */
 function repMs(mv){const fg=FIGS[mv.fig];return fg.ms/repsPerLoop(fg)*S.pace;}
 function paceText(mv){return (repMs(mv)/1000).toFixed(1)+' s a rep';}
@@ -4483,7 +4579,7 @@ function zonesOn(){
   if(!SS){return false;}
   if(SS.phase==='rest'){return true;}
   const st=SS.steps[Math.min(SS.i,SS.steps.length-1)];
-  return SS.phase==='move'&&SS.sub!=='enter'&&st.kind!=='test'&&!(st.max&&st.kind==='time'&&SS.sub!=='idle');   /* a running all-out hold has only its Stop */
+  return SS.phase==='move'&&SS.sub!=='enter'&&SS.sub!=='out'&&st.kind!=='test'&&!(st.max&&st.kind==='time'&&SS.sub!=='idle');   /* a running all-out hold has only its Stop */
 }
 function placeZones(){
   const z=$('sZones'),on=zonesOn(),zs=$('zSkip');
@@ -4576,7 +4672,7 @@ function addMore(focus,mins){
 function closeSession(quiet){
   const finished=!!(SS&&SS.result),toSetup=!!(SS&&SS.challenge&&SS.from==='setup');
   hudHide(0);
-  clearTick();stopFig();wakeOff();SS=null;clearWorkoutMark();hideCard(true);smHide(false);
+  clearTick();stopFig();wakeOff();SS=null;clearWorkoutMark();hideCard(true);smHide(false);document.querySelectorAll('.mv-ov').forEach(function(x){x.remove();});
   $('session').classList.remove('paused');
   $('session').hidden=true;$('sBody').innerHTML='';$('sActions').innerHTML='';$('sZones').hidden=true;$('sZones').classList.remove('hint');
   if(Remote.pending){const r=Remote.pending;Remote.pending=null;if(merge(S,r)==='remote'){adopt(r);return;}}
@@ -4720,6 +4816,8 @@ function startTimed(){
   });
 }
 function finishStep(done,val,short){
+  if(SS.sub==='out'){return;}   /* the mover's move end is already playing */
+  if(moverEnds()&&!SS.moverOut){const args=arguments;moverOut(function(){SS.moverOut=true;SS.sub='idle';finishStep.apply(null,args);if(SS){SS.moverOut=false;}});return;}
   clearTick();
   const st=SS.steps[SS.i];st.done=!!done;
   if(st.kind==='test'&&done){st.val=val||0;}
@@ -4739,6 +4837,44 @@ function finishStep(done,val,short){
   /* a favorite's pair runs straight on: the second move starts as the first ends, with only the count in between */
   if(st.chain){SS.i++;SS.count=0;SS.chained=true;beginMove();return;}
   SS.i++;SS.phase='rest';SS.sub='idle';SS.count=0;renderSession();
+}
+/* ---------- the mover's move end (0.29.0, claude/smolo-mover.md v3) ----------
+   The figure eases into its closed pose and the move's words fade (200 ms); the chest stone turns into Smolo, black and white, and the rest of
+   the body becomes a gray dummy (280 ms). Then the next card comes up underneath with no cut: into a rest, Smolo hops off the body onto the rest
+   bar and the dummy shrinks away; after a last move, Smolo hops off and is gone. Nothing in it is yellow. Reduced motion: no morph, no hop. */
+function moverEnds(){const st=SS&&SS.steps[SS.i];return !!(st&&st.mv&&FIGS[st.mv.fig]&&FIGS[st.mv.fig].mover&&SS.phase==='move'&&document.querySelector('#stage .mvr'));}
+function moverOut(go){
+  clearTick();SS.sub='out';placeZones();
+  const host=$('stage'),svg=host.querySelector('svg.fig'),from=host._pose||MOVER.J.closed;
+  stopFig();
+  if(REDUCED){smEl().classList.add('bw');go();return;}
+  const live=svg.querySelector('.live'),els=live.querySelectorAll('.mp'),chest=live.querySelector('.mv-chest'),eyes=live.querySelector('.mv-eyes'),body=$('sBody');
+  [].forEach.call(body.children,function(el){if(!el.contains(host)){el.animate([{opacity:1},{opacity:0}],{duration:smMs('--t-quick'),easing:smVar('--ease'),fill:'forwards'});}});
+  const ease=function(x){return 1-Math.pow(1-x,3);},t0=performance.now(),Q=smMs('--t-quick')||200,M=smMs('--t-move')||280,J=MOVER.J.closed;
+  let m=null;
+  const frame=function(now){
+    if(!SS||SS.sub!=='out'){return;}
+    const t=now-t0;
+    if(t<Q){moverApply(els,MOVER.blend(from,J,ease(t/Q)));requestAnimationFrame(frame);return;}
+    moverApply(els,J);svg.classList.add('dummy');
+    if(!chest.classList.contains('smolo')){chest.classList.add('smolo');live.querySelector('.mvr').append(chest,eyes);}   /* Smolo in front of the dummy's arms */
+    const u=Math.min(1,(t-Q)/M);m=MOVER.morph(J,ease(u));
+    chest.setAttribute('d',m.d);chest.style.strokeWidth=m.stroke.toFixed(2)+'px';eyes.setAttribute('opacity',Math.max(0,(u-.6)/.4).toFixed(2));
+    if(u<1){requestAnimationFrame(frame);return;}
+    /* the move card hands its figure to a layer of its own, and Smolo takes the chest's place, so the next card can come up underneath */
+    const r=host.getBoundingClientRect(),sr=$('session').getBoundingClientRect(),ov=document.createElement('div');
+    ov.className='mv-ov';ov.style.cssText='left:'+(r.left-sr.left)+'px;top:'+(r.top-sr.top)+'px;width:'+r.width+'px;height:'+r.height+'px';
+    ov.appendChild(svg);$('session').appendChild(ov);
+    const ctm=svg.getScreenCTM(),o=$('app').getBoundingClientRect(),k=ctm?ctm.a:1;
+    const base=svg.createSVGPoint();base.x=m.box.x+m.box.w/2;base.y=m.box.y+m.box.h;const bp=ctm?base.matrixTransform(ctm):{x:0,y:0};
+    chest.style.opacity='0';eyes.setAttribute('opacity','0');
+    smEl().classList.add('bw');SM.on=false;smSet(bp.x-o.left,bp.y-o.top,m.box.w*k,'chest');smStop();
+    go();
+    /* the dummy shrinks away toward the next card's figure place, under the rest */
+    const bar=$('bar'),to=bar?bar.getBoundingClientRect():r,dy=to.bottom+12-r.top,dx=r.left+r.width*.3-r.left;
+    ov.animate([{transform:'none',opacity:1},{transform:'translate('+dx+'px,'+dy+'px) scale(.4)',opacity:0}],{duration:M,easing:smVar('--ease'),fill:'forwards'}).onfinish=function(){ov.remove();};
+  };
+  requestAnimationFrame(frame);
 }
 /* The answer to "How did that feel?" turns the intensity dial: up to two notches either way. */
 /* "Too easy" with the dial near its top means the moves have been outgrown: the area just trained steps up a level and the dial comes back to the middle. */
@@ -5514,7 +5650,7 @@ function smSet(x,y,w,at){
 }
 function smHide(fade){
   const a=smEl();if(!SM.on){return;}
-  SM.on=false;SM.at='';smStop();a.classList.remove('breathe','shut','arm-l','arm-r','held');
+  SM.on=false;SM.at='';smStop();a.classList.remove('breathe','shut','arm-l','arm-r','held','bw');
   if(fade&&a.animate){a.animate([{opacity:1},{opacity:0}],{duration:smMs('--t-quick'),easing:smVar('--ease')}).onfinish=function(){if(!SM.on){a.hidden=true;}};}else{a.hidden=true;}
 }
 function smSquash(delay){smEl().firstChild.firstChild.animate([{transform:'none',easing:smVar('--ease')},{transform:'scale(1.09,.84)',offset:1/3,easing:smVar('--ease')},{transform:'none'}],{duration:240,delay:delay});}
@@ -5634,6 +5770,7 @@ function smLeave(){
   if(!SM.on){return;}
   if(REDUCED){smHide(false);return;}
   const a=smEl(),y=SM.y;smStop();SM.on=false;SM.at='';
+  setTimeout(function(){if(!SM.on){a.classList.remove('bw');}},smMs('--t-move')+20);
   a.animate([{transform:'translateY('+y+'px)',opacity:1,easing:smVar('--ease')},{transform:'translateY('+(y-12)+'px)',opacity:1,offset:.42,easing:smVar('--ease-fall')},{transform:'translateY('+(y-6)+'px)',opacity:0}],{duration:smMs('--t-move')}).onfinish=function(){if(!SM.on){a.hidden=true;}};
 }
 /* 5. the tap zones, first workout: Smolo stands on the row under the screen and points at back, pause and skip in turn */
@@ -5661,8 +5798,9 @@ function smRest(){
   const p=smRestSpot();if(!p){smHide(true);return;}
   const a=smEl(),nx=!!document.querySelector('#sBody .resttake.nx');
   a.classList.remove('arm-l','arm-r');
-  smDrop(p.x,p.y,56,{at:'rest',from:Math.max(110,p.y-smBox($('app')).h/3),then:function(){a.classList.add('breathe');}});
-  if(!nx){a.dataset.rest='1';SM.T.push(setTimeout(function(){a.classList.add('shut');},620));}
+  const settle={at:'rest',from:Math.max(110,p.y-smBox($('app')).h/3),then:function(){a.classList.add('breathe');}};
+  if(SM.on&&SM.at==='chest'){smHop(p.x,p.y,56,settle);}else{smDrop(p.x,p.y,56,settle);}   /* off the mover's chest it hops (0.29.0) */
+  if(!nx){a.dataset.rest='1';SM.T.push(setTimeout(function(){a.classList.add('shut');},580));}
 }
 function smRestNext(){
   if(SM.at!=='rest'){return;}
@@ -5677,6 +5815,7 @@ function smoloScreen(){
   if(SS.phase==='rest'&&document.querySelector('#sBody .resttake')){$('sBody').classList.remove('smon');smRest();return;}
   if(SS.phase==='move'&&SS.sub==='idle'&&SS.i===0&&!SS.smStarted){smStart();return;}
   $('sBody').classList.remove('smon');delete a.dataset.rest;
+  if(SM.at==='chest'){smLeave();return;}   /* after a last move Smolo hops off the mover and goes */
   if(SM.at!=='zones'){smHide(true);}
 }
 

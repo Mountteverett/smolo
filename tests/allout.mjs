@@ -126,27 +126,13 @@ try {
     check('with reduced motion the set still says everything: card, words, pebbles, button', card === 'ALL OUT' && s.btn === 'Stop the count' && s.marks === 'set:10* best:12 top:14' && s.back === 2, [card, s]);
     await ctx.close(); }
 
-  // ---------- the jumping jack ----------
+  // ---------- front views ----------
+  // 0.29.0: jumping jacks is the mover now (tests/mover.mjs checks its arms, hands and feet); the old figure's arm swing is gone with it.
   { const { ctx, page } = await open(URL, { kept: true, state: base });
     await run(page, 300);
-    const j = await page.evaluate(() => { const C = window.SmoloCore, g = C.FIGS.jacks, a = g.kf[0], b = g.kf[1], d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]), sh = p => [[p.s[0] - 4.6, p.s[1] + .9], [p.s[0] + 4.6, p.s[1] + .9]];
-      const reach = p => [1, 2].map(i => d(sh(p)[i - 1], p['w' + i])), full = p => [1, 2].map(i => d(sh(p)[i - 1], p['e' + i]) + d(p['e' + i], p['w' + i]));
-      const mid = C.blendPose(g, a, b, .5), old = C.lerpPose(a, b, .5), q1 = C.blendPose(g, a, b, .25), q3 = C.blendPose(g, a, b, .75), e0 = C.blendPose(g, a, b, 0), e1 = C.blendPose(g, a, b, 1);
-      const same = (p, q) => Object.keys(q).every(k => Math.abs(p[k][0] - q[k][0]) < .06 && Math.abs(p[k][1] - q[k][1]) < .06), sq = C.FIGS.squat;
-      return { arc: g.arc === true, front: g.front === true, midOut: [mid.w1[0], mid.e1[0], sh(mid)[0][0], sh(mid)[1][0], mid.e2[0], mid.w2[0]].map(v => +v.toFixed(1)), midLevel: [mid.w1[1] - sh(mid)[0][1], mid.w2[1] - sh(mid)[1][1]].map(v => +v.toFixed(1)),
-        keep: reach(mid).map((v, i) => +(v / full(mid)[i]).toFixed(2)), was: reach(old).map((v, i) => +(v / ((full(a)[i] + full(b)[i]) / 2)).toFixed(2)), mirror: Math.abs((50 - mid.w1[0]) - (mid.w2[0] - 50)) < .1 && Math.abs(mid.w1[1] - mid.w2[1]) < .1,
-        rise: [a.w1[1], q1.w1[1], mid.w1[1], q3.w1[1], b.w1[1]].map(v => +v.toFixed(1)), ends: same(e0, a) && same(e1, b), handsApart: +(b.w2[0] - b.w1[0]).toFixed(1), overHead: +(b.hd[1] - b.w1[1]).toFixed(1), downOut: +(50 - a.w1[0]).toFixed(1),
-        lens: [a, b].map(p => [d(sh(p)[0], p.e1), d(p.e1, p.w1)].map(v => +v.toFixed(1)).join('/')).join(' '), plain: same(C.blendPose(sq, sq.kf[0], sq.kf[1], .37), C.lerpPose(sq.kf[0], sq.kf[1], .37)) }; });
-    check('jumping jacks: halfway up, each hand is out to its side, level with the shoulders, the arm still at full length (blended the old way it folded to a stub in front of the chest)', j.arc && j.front && j.midOut[0] < j.midOut[1] && j.midOut[1] < j.midOut[2] && j.midOut[3] < j.midOut[4] && j.midOut[4] < j.midOut[5] && j.midOut[5] - j.midOut[0] >= 36 && Math.abs(j.midLevel[0]) <= 3.5 && j.keep.every(v => v >= .95) && j.was.every(v => v <= .5) && j.mirror, j);
-    check('the hands climb all the way, start by the thighs clear of the trunk, and meet over the head; the two poses are drawn exactly as written, and the arms keep their length', j.rise.every((v, i) => i === 0 || v < j.rise[i - 1]) && j.ends && j.handsApart <= 2 && j.overHead >= 5 && j.downOut >= 7 && j.lens === '6.4/8.4 6.4/8.5', j);
-    check('figures without swinging arms blend as they always did', j.plain === true, j.plain);
     const z = await page.evaluate(() => { const C = window.SmoloCore, order = id => { const t = document.createElement('div'); t.innerHTML = C.figMarkup(id, C.FIGS[id].kf[C.FIGS[id].kf.length > 1 ? 1 : 0], null, 'x', null, null); const els = [...t.querySelectorAll('.live .cj')], h = els.findIndex(e => e.classList.contains('c-head')); return [h, els.length, h > 1 ? els[h - 1].getAttribute('class').replace('cj ', '') + ',' + els[h - 2].getAttribute('class').replace('cj ', '') : '']; };
-      return { jacks: order('jacks'), ohp: order('ohp'), squat: order('squat') }; });
-    check('from the front the head is drawn over the arms (arms on top made the figure read as seen from behind); side views are layered as before', z.jacks[0] === 16 && z.jacks[2] === 'c-top,c-skin' && z.ohp[0] === 16 && z.squat[0] === 10 && z.jacks[1] === 18 && z.squat[1] === 18, z);
-    // on screen: a warm-up of jumping jacks runs, and the arms sweep through the T
-    await page.evaluate(() => { const h = document.createElement('div'); h.id = 'jk'; h.style.cssText = 'position:fixed;left:0;top:0;width:200px;height:200px;z-index:999'; document.body.appendChild(h); });
-    const live = await page.evaluate(async () => { const C = window.SmoloCore, t = document.getElementById('jk'); t.innerHTML = C.figMarkup('jacks', C.blendPose(C.FIGS.jacks, C.FIGS.jacks.kf[0], C.FIGS.jacks.kf[1], .5), null, 'x', null, null); const arms = [...t.querySelectorAll('.live .cj')].slice(12, 16).map(e => e.getBBox()); const w = Math.max(...arms.map(b => b.x + b.width)) - Math.min(...arms.map(b => b.x)); t.remove(); return +w.toFixed(1); });
-    check('drawn halfway, the arms span more than twice the width of the shoulders', live >= 36, live);
+      return { ohp: order('ohp'), squat: order('squat') }; });
+    check('from the front the head is drawn over the arms (arms on top made the figure read as seen from behind); side views are layered as before', z.ohp[0] === 16 && z.ohp[2] === 'c-top,c-skin' && z.squat[0] === 10 && z.ohp[1] === 18 && z.squat[1] === 18, z);
     check('no page errors', errors.length === 0, errors.slice(0, 5));
     await ctx.close(); }
 } catch (e) { check('the all-out suite ran to the end', false, e.message.split('\n').slice(0, 3)); }

@@ -23,7 +23,7 @@ const until = async (page, pred, slice = 50) => { for (let i = 0; i < 4000; i++)
 const near = (a, b, tol) => { const x = a.split('|').map(parseFloat), y = b.split('|').map(parseFloat); return x.every((v, i) => isNaN(v) || Math.abs(v - y[i]) <= tol); };
 const start = async (page, n) => { if (n) { await page.locator('#nav button[data-tab="trail"]').click(); await run(page, 60); await page.locator('.trw[data-n="' + n + '"]').click(); await run(page, 200); if (await page.locator('#scrim [data-a="go"],#scrim [data-a="start"]').count()) { await page.locator('#scrim [data-a="go"],#scrim [data-a="start"]').first().click(); await run(page, 200); } } else { await page.locator('#todayBtn').click(); await run(page, 200); } };
 // Skip the warm-up and its rest, landing on move 2 the way the app would arrive there (the rest runs out and the move starts itself).
-const toMove2 = async page => { await page.locator('#session [data-a="skip"]').click(); await run(page, 100); await run(page, 10100); };
+const toMove2 = async page => { await page.locator('#session [data-a="skip"]').click(); await run(page, 600); await run(page, 10100); };   // 0.29.0: jumping jacks' ending (480 ms) comes before the rest
 
 // ---------- the rules ----------
 {
