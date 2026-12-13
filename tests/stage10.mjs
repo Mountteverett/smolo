@@ -44,7 +44,7 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
       if (mins && p.kind === 'rounds' && Math.abs(secs(p) - mins * 60) > 45 && w + c <= 120) bad.push(tag + ' misses the dial: ' + secs(p));
     }
     const d = P(1, 0, { warm: 30, cool: 30 }), none = P(1, 0, { warm: 0, cool: 0 }), long = P(1, 0, { warm: 300, cool: 300 }), mid = P(11, 2, { warm: 60, cool: 120 }), chk = C.buildPlan(Object.assign(C.fresh(), { placed: true, intensity: 1, lv: { push: 2, legs: 2, core: 2, cardio: 2 }, prep: { warm: 300, cool: 300 } }), 1, undefined, C.testWorkout('kneepush')), str = P(1, 0, { warm: 300, cool: 300 }, { tune: { style: 'stretch', mins: 10 } });
-    const old = P(1, 0, { warm: 30, cool: 0 }), bare = C.buildPlan(C.normalize({ v: 2, placed: true, intensity: 1 }), 1, T);
+    const old = P(1, 0, { warm: 30, cool: 0 }), bare = C.buildPlan(C.normalize({ v: 2, placed: true, intensity: 1, floorShort: true }), 1, T);
     const again = shape(P(11, 2, { warm: 60, cool: 120 }));
     const cap = [P(14, 3, { warm: 300, cool: 300 }).rounds, P(14, 3, { warm: 30, cool: 0 }).rounds];
     const A = id => C.amtText({ id, mv: C.MOVES[id], kind: C.MOVES[id].kind, amt: 10, sides: !!C.MOVES[id].sides });
@@ -475,7 +475,7 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
   const a = await open(URL, { follow: true, prep: true, state: Object.assign({}, seed, { lv: L(3), pb: { pushup: 30, plank: 120 }, tune: { mins: 10, focus: 'auto', gear: 'none', style: 'strength', seed: 0 } }) });
   await run(a.page, 200);
   const r = await a.page.evaluate(() => {
-    const C = window.SmoloCore, L = n => ({ push: n, legs: n, core: n, cardio: n }), mk = o => C.normalize(Object.assign({ v: 2, mode: 'custom', placed: true, based: true, pebbles: 8, goal: 'strong', allout: true }, o));
+    const C = window.SmoloCore, L = n => ({ push: n, legs: n, core: n, cardio: n }), mk = o => C.normalize(Object.assign({ v: 2, mode: 'custom', placed: true, based: true, pebbles: 8, goal: 'strong', allout: true, floorShort: true }, o));
     const main = p => p.steps.filter(x => !x.part), sum = p => main(p).filter(x => x.kind === 'reps').reduce((t, x) => t + x.amt * (x.mv.each ? 2 : 1), 0);
     const low = [0, 1].map(l => C.buildPlan(mk({ lv: L(l) }), 9)).every(p => p.steps.every(x => !x.eff && !x.max));
     const p2 = C.buildPlan(mk({ lv: L(2) }), 9), p3 = C.buildPlan(mk({ lv: L(3) }), 9), p1 = C.buildPlan(mk({ lv: L(1) }), 9);

@@ -30,10 +30,10 @@ const URL = APP_URL;
     for (let n = 1; n <= C.WRITTEN.length; n++) { const st = C.normalize({ pebbles: n - 1, placed: true, based: true, prep: { warm: 30, cool: 30 } }), p = C.buildPlan(st, n), w = C.WRITTEN[n - 1];
       const moves = p.steps.filter(x => !x.part && x.kind !== 'test').length;
       if ((n <= 7 && !w.check && (p.mins !== 3 || C.runSecs(p, st) > 180)) || (n <= 3 && C.runSecs(p, st) > 172) || C.runSecs(p, st) > p.mins * 60 + 10) bad.push([n, 'len', p.mins, C.runSecs(p, st)]);
-      if (n <= 3 && moves < w.m.length * p.rounds - (p.warm || 0)) bad.push([n, 'moves', moves, w.m.length]); }
+      if (n <= 7 && !w.check && !(p.aya && moves === 4)) bad.push([n, 'moves', moves, !!p.aya]); }   // 0.31.0: a 3-minute day is "as you are": a march and three standing moves
     return bad; });
   // 0.30.0 (claude/smolo-setup-and-plan.md section 2): Smolo picks the length, 3 min for workouts 1 to 7; a day longer as written is held to 3 min
-  check('for someone new, program days 1 to 7 name 3 min and run 180 s or less (1 to 3 in 172 s with every written move kept), and no day runs past what it names', week.length === 0, week);
+  check('for someone new, program days 1 to 7 name 3 min and run 180 s or less (1 to 3 in 172 s), each a march and three standing moves (0.31.0), and no day runs past what it names', week.length === 0, week);
   await ctx.close(); }
 
 // ---------- a first open, on the clock: new to this, and starting again ----------

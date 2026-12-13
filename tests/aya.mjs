@@ -28,9 +28,9 @@ try {
     const long = C.buildPlan(C.normalize({ v: 2, placed: true, lv: { push: 1, legs: 1, core: 1, cardio: 1 }, mode: 'custom', tune: { mins: 10, focus: 'auto', gear: 'none', style: 'strength', seed: 0 } }), 3);
     return { all, rest: [easy.rest, harder.rest], work: [work(easy), work(harder)], legs, push, core3, on: { aya: !!on.aya, ids: on.steps.map(x => x.id), mins: on.mins }, off: { aya: !!off.aya, ids: off.steps.map(x => x.id) }, long: { aya: !!long.aya, mins: long.mins } };
   }, [DAYS]);
-  const bad3 = m.all.filter(r => r.mins === 3 && !(r.secs >= 170 && r.secs <= 180 && r.named === 3)), bad5 = m.all.filter(r => r.mins === 5 && !(r.secs >= 290 && r.secs <= 300 && r.named === 5));
-  check('every 3-minute template, at every level and intensity, runs 2:50 to 3:00 on the clock and says 3 min (' + m.all.filter(r => r.mins === 3).length + ' workouts)', bad3.length === 0, bad3.slice(0, 4));
-  check('every 5-minute comeback runs 4:50 to 5:00 on the clock and says 5 min, two rounds of the same three moves', bad5.length === 0 && m.all.filter(r => r.mins === 5).every(r => r.rounds === 2 && r.ids.slice(1, 4).join() === r.ids.slice(4).join()), bad5.slice(0, 4));
+  const bad3 = m.all.filter(r => r.mins === 3 && !(r.secs >= 162 && r.secs <= 172 && r.named === 3)), bad5 = m.all.filter(r => r.mins === 5 && !(r.secs >= 280 && r.secs <= 290 && r.named === 5));
+  check('every 3-minute template, at every level and intensity, runs 2:42 to 2:52 on the model (the count runs a few seconds past it; promise.mjs times the real clock) and says 3 min (' + m.all.filter(r => r.mins === 3).length + ' workouts)', bad3.length === 0, bad3.slice(0, 4));
+  check('every 5-minute comeback runs 4:40 to 4:50 on the model and says 5 min, two rounds of the same three moves', bad5.length === 0 && m.all.filter(r => r.mins === 5).every(r => r.rounds === 2 && r.ids.slice(1, 4).join() === r.ids.slice(4).join()), bad5.slice(0, 4));
   const off = m.all.filter(r => r.ids.some(id => STANDING.indexOf(id) < 0));
   check('no move in any of them is on the floor or jumps: a march, then three standing, wall or chair moves', off.length === 0 && m.all.every(r => r.ids[0] === 'march' && r.ids.length === 1 + 3 * r.rounds), off.slice(0, 3));
   check('no all-out sets, and a move that switches sides each rep has an even count', m.all.every(r => !r.max && r.alt.every(a => a % 2 === 0)), m.all.filter(r => r.max || r.alt.some(a => a % 2)).slice(0, 3));

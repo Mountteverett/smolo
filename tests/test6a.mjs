@@ -16,7 +16,7 @@ const vib = page => page.evaluate(() => window.__vib.slice());
   const out = await page.evaluate(() => {
     const C = window.SmoloCore, bad = [], seen = {}; let n = 0, worst = 0, exact = 0, mixes = 0, rounds = 0;
     for (const lvl of [0, 4, 6, 10, 19]) for (const I of [.6, 1, 1.6]) for (const mins of [0].concat(C.TIMES)) for (const f of C.FOCI) for (const g of C.GEARS) for (const s of C.STYLES) for (const rung of [1, 3, 7, 13, 19]) {
-      const st = Object.assign(C.fresh(), { mode: 'custom', pebbles: lvl, intensity: I, placed: true }); st.tune = { mins, focus: f[0], gear: g[0], style: s[0], seed: rung % 3 };
+      const st = Object.assign(C.fresh(), { mode: 'custom', pebbles: lvl, intensity: I, placed: true, floorShort: true }); st.tune = { mins, focus: f[0], gear: g[0], style: s[0], seed: rung % 3 };
       const p = C.buildPlan(st, rung), tag = [lvl, I, mins, f[0], g[0], s[0], rung].join('/'); n++;
       const restAt = C.restMins(C.WRITTEN[rung - 1], I), pickLen = !mins || mins === C.estMinutes(C.WRITTEN[rung - 1], I), target = pickLen ? restAt : mins, coach = pickLen && f[0] === 'auto' && g[0] === 'none' && s[0] === 'strength';   // 0.27.0: a chosen length is the pick only when the pick takes that long
       // 0.8.0: three kinds of plan. The coach's single pass; the rung's own moves in rounds when only the time dial is turned; a mix when another dial is.
@@ -48,6 +48,8 @@ const vib = page => page.evaluate(() => window.__vib.slice());
     }
     // the harder moves show up at the higher levels
     for (let l = 1; l < 4; l++) for (const rung of [1, 3, 7, 9, 13, 14, 18, 19]) { const st = Object.assign(C.fresh(), { mode: 'custom', pebbles: rung - 1, placed: true }); st.lv = { push: l, legs: l, core: l, cardio: l }; C.buildPlan(st, rung).steps.forEach(x => { seen[x.id] = 1; }); st.tune = { mins: 10, focus: 'upper', gear: 'none', style: 'strength', seed: 0 }; C.buildPlan(st, rung).steps.forEach(x => { seen[x.id] = 1; }); }
+    // 0.31.0: the dial rules above are the written program's (the floor switch on); a 3-minute day is "as you are" (aya.mjs), and reaches the standing moves
+    for (let l = 0; l < 4; l++) for (const rung of [1, 2, 3, 4, 8, 16]) { const st = Object.assign(C.fresh(), { mode: 'custom', placed: true }); st.lv = { push: l, legs: l, core: l, cardio: l }; st.tune = { mins: 3, focus: 'auto', gear: 'none', style: 'strength', seed: 0 }; C.buildPlan(st, rung).steps.forEach(x => { seen[x.id] = 1; }); }
     // since 0.20.0 some moves belong to favorite workouts only: a favorite's own plan reaches them
     C.ROUTINES.forEach(rt => C.routinePlan(rt, C.fresh()).steps.forEach(x => { seen[x.id] = 1; }));
     Object.keys(C.STEP_UP).forEach(k => { if (seen[k]) seen[C.STEP_UP[k]] = 1; });   // since 0.24.0: a step above a reachable move is reached by stepping up (steps.mjs builds such plans)

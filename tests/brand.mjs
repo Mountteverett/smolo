@@ -158,7 +158,7 @@ check('no element, class, path or word named flame, and no flicker, spark or emb
   const kept = await chip({ kept: true }, Object.assign({}, base, { lastDone: '2026-12-07', did: { '2026-12-06': 1, '2026-12-07': 1 }, streak: 4 }));
   const yet = await chip({ kept: true }, base);
   const risk = await chip({}, base);
-  check('the chip: three stones and the count; kept today, the stones are ink', /\bkept\b/.test(kept.cls) && !/\brisk\b/.test(kept.cls) && kept.stones.endsWith(hex(kept.ink)) && kept.n === '4', kept);
+  check('the streak line under the pile (0.31.0): three stones and "4-day streak"; kept today, the stones are ink', /\bkept\b/.test(kept.cls) && !/\brisk\b/.test(kept.cls) && kept.stones.endsWith(hex(kept.ink)) && kept.n === '4-day streak', kept);
   check('not yet today, the stones are in the rail color', !/\b(kept|risk)\b/.test(yet.cls) && yet.stones.endsWith(hex(yet.rail)), yet);
   check('on the last day it holds, the chip turns yellow with ink stones: the one yellow state', /\brisk\b/.test(risk.cls) && risk.bg === hex(risk.acc) && risk.stones.endsWith(hex(risk.ink)), risk);
 }

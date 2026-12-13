@@ -19,7 +19,7 @@ const playRound = async page => { for (let g = 0; g < 60; g++) { const s = await
   const { page, ctx } = await open(URL, { state: base });
   const r = await page.evaluate(() => {
     const C = window.SmoloCore, bad = [], rows = [];
-    const plan = (rung, lv, I, tune) => C.buildPlan(C.normalize({ v: 2, mode: 'custom', placed: true, intensity: I, pebbles: rung - 1, lv: { push: lv, legs: lv, core: lv, cardio: lv }, tune }), rung);
+    const plan = (rung, lv, I, tune) => C.buildPlan(C.normalize({ v: 2, mode: 'custom', placed: true, floorShort: true, intensity: I, pebbles: rung - 1, lv: { push: lv, legs: lv, core: lv, cardio: lv }, tune }), rung);
     let n = 0, multi = 0, maxR = 0, maxSteps = 0;
     for (let rung = 1; rung <= 20; rung++) { if (C.WRITTEN[rung - 1].check) { if (plan(rung, 0, 1, { mins: 20 }).rounds !== 1) bad.push('check rung ' + rung + ' got rounds'); continue; }
       for (const lv of [0, 2]) for (const I of [.6, 1, 1.6]) {

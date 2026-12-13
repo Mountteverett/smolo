@@ -156,16 +156,18 @@ const movesSheet = async page => { await page.locator('#mixBtn').click(); await 
 }
 
 // ---------- the check-in says what a level means ----------
-// ---------- the post to copy tells the truth about minutes ----------
+// ---------- the words to send, when there is no share sheet ----------
 {
-  const { page, ctx } = await open(URL, { state: Object.assign({}, base, { pebbles: 2, streak: 2, best: 2, lastDone: '2026-12-06', sessions: 2, minutes: 15.4, lv: L(2), joined: 1 }) });
+  const { page, ctx } = await open(URL, { state: Object.assign({}, base, { pebbles: 2, streak: 2, best: 2, lastDone: '2026-12-06', sessions: 2, minutes: 15.4, lv: L(2), joined: 1, floorShort: true }) });
   await page.locator('#todayBtn').click(); await run(page, 200);
   await playRound(page); await tap(page, 'skiprest'); await playRound(page); await tap(page, 'feelsave');
   // the clipboard is refused here, so the app shows the text to copy by hand
   await page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('refused')) }, configurable: true }); });
-  await page.locator('#session [data-a="share"]').click(); await run(page, 200);
-  const txt = await page.evaluate(() => { const ta = document.querySelector('#copybox'); return ta ? ta.value : ''; }), st = await ls(page), per = Math.round(st.minutes / st.sessions);
-  check('day 3: the post gives this climber’s own average (' + per + ' minutes over ' + st.sessions + ' workouts), not "four minutes"', st.streak === 3 && txt === '3-day streak on Smolo. About ' + per + ' minutes a day.' && per >= 5, { txt, minutes: st.minutes, sessions: st.sessions });
+  await page.evaluate(() => { navigator.share = undefined; navigator.canShare = undefined; });
+  await page.locator('#session [data-a="send"]').click(); await run(page, 200);
+  const txt = await page.evaluate(() => { const ta = document.querySelector('#copybox'); return ta ? ta.value : ''; }), st = await ls(page);
+  // 0.31.0: the milestone post gave way to "Send today’s pebble" (claude/smolo-031-plan.md section 4): only what was done, never a count of minutes
+  check('day 3: with no share sheet, "Send today’s pebble" offers its words to copy: what was done and the link', st.streak === 3 && txt === 'Did my workout today. Pebble 3 on Smolo. https://mountteverett.github.io/smolo/', { txt });
   await ctx.close();
 }
 console.log(errors.length ? 'PAGE ERRORS: ' + errors.join(' | ') : '');

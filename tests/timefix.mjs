@@ -19,7 +19,7 @@ const base = { placed: true, intensity: 1, pebbles: 0, streak: 0, sessions: 0, s
       if (rest !== near(est)) bad.push(['rest', rung, I, est, rest]);
       const shown = [];
       for (const mins of [0].concat(C.TIMES)) {
-        const st = Object.assign(C.fresh(), { mode: 'custom', pebbles: rung - 1, intensity: I, placed: true }); st.tune = { mins, focus: 'auto', gear: 'none', style: 'strength', seed: 0 };
+        const st = Object.assign(C.fresh(), { mode: 'custom', pebbles: rung - 1, intensity: I, placed: true, floorShort: true }); st.tune = { mins, focus: 'auto', gear: 'none', style: 'strength', seed: 0 };
         const p = C.buildPlan(st, rung); n++;
         const coach = mins === 0 || mins === est;   // 0.27.0: a length chosen is the pick only when the pick takes that long
         if (R.check) { if (p.mix || p.mins !== est) bad.push(['check', rung, I, mins]); continue; }
@@ -83,7 +83,7 @@ const base = { placed: true, intensity: 1, pebbles: 0, streak: 0, sessions: 0, s
   check('old save with a set time (10): kept', await val(b.page, 'time') === '10 min' && /, 10 min$/.test(await sum(b.page)) && /Smolo’s moves/i.test(await note(b.page)));
   await b.ctx.close();
   const c = await open(URL, { state: Object.assign({}, base, { v: 1, tune: { mins: 3, focus: 'auto', gear: 'none', style: 'strength', seed: 0 } }) });
-  check('old save with 3 set on a rung that rests on 3: Smolo’s pick', await val(c.page, 'time') === '3 min' && await sum(c.page) === '5 moves, about 3 min' && /Smolo’s (pick|moves)/.test(await note(c.page)), [await val(c.page, 'time'), await sum(c.page), await note(c.page)]);
+  check('old save with 3 set on a rung that rests on 3: Smolo’s pick, "as you are" (0.31.0: a march and three standing moves)', await val(c.page, 'time') === '3 min' && await sum(c.page) === '4 moves, about 3 min' && /Smolo’s (pick|moves)/.test(await note(c.page)), [await val(c.page, 'time'), await sum(c.page), await note(c.page)]);
   await c.ctx.close();
 }
 

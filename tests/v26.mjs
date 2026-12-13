@@ -100,16 +100,17 @@ for (const pick of ['fresh', 'again']) {
     const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, viewport: { width: 390, height: 760 }, state: mk(k) });
     await run(page, 400);
     const p = await page.evaluate(() => ({ stones: document.querySelectorAll('#pileHost .pb-stone').length, slots: document.querySelectorAll('#pileHost .pl').length, now: [...document.querySelectorAll('#pileHost .pl')].findIndex(g => g.classList.contains('now')), smolo: document.querySelectorAll('#pileHost .pb-today').length, num: document.getElementById('todayNum').textContent, rows: [...document.querySelectorAll('#pileHost .pl')].map(g => g.getAttribute('transform').match(/ (\d+)\)/)[1]).join(',') }));
-    if (!(p.stones === k % 10 && p.slots === 10 && p.now === k % 10 && p.smolo === 1 && p.num === String(k + 1) && p.rows === '51,51,51,51,34,34,34,17,17,0')) bad.push(k + ':' + JSON.stringify(p));
+    if (!(p.stones === k % 10 && p.slots === 10 && p.now === k % 10 && p.smolo === 1 && p.num === String(k) && p.rows === '51,51,51,51,34,34,34,17,17,0')) bad.push(k + ':' + JSON.stringify(p));
     if (k === 6) await audit(page, 'Today');
     if (k === 6) { const q = await page.evaluate(() => { const hit = (x0, y0, x1, y1) => [...document.querySelectorAll('.peb,.pile .pl,.wm,.wk-p,#nav svg,#todayBtn')].some(e => { const r = e.getBoundingClientRect(); return r.width && r.right > x0 && r.left < x1 && r.bottom > y0 && r.top < y1; }); const W = innerWidth, H = innerHeight; return [hit(0, 0, W / 2, H / 2), hit(W / 2, 0, W, H / 2), hit(0, H / 2, W / 2, H), hit(W / 2, H / 2, W, H)]; }); check('Every quarter of Today holds a pebble, the pile or the lettering', q.every(Boolean), q); }
     await ctx.close();
   }
-  check('The pile shows the right slots for 0 to 10, and for 11', bad.length === 0, bad);
+  check('The pile shows the right slots for 0 to 10, and for 11; the big number is the pebbles dropped (0.31.0)', bad.length === 0, bad);
 }
 // ---- 5. all-out sets wait for 30 workouts or the setting ----
+// (0.31.0: a 3-minute day is "as you are" and has none, so these run the written program with the floor switch on)
 for (const [name, extra, want] of [['12 workouts, setting untouched', { sessions: 12, allout: null }, false], ['12 workouts, turned on', { sessions: 12, allout: true }, true], ['30 workouts, setting untouched', { sessions: 30, allout: null }, true], ['30 workouts, turned off', { sessions: 30, allout: false }, false]]) {
-  const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, viewport: { width: 390, height: 844 }, state: mk(12, Object.assign({ lv: L(3), program: { mins: 10 }, tune: { mins: 10, focus: 'auto', gear: 'none', style: 'strength', seed: 0 } }, extra)) });
+  const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, viewport: { width: 390, height: 844 }, state: mk(12, Object.assign({ lv: L(3), floorShort: true, program: { mins: 10 }, tune: { mins: 10, focus: 'auto', gear: 'none', style: 'strength', seed: 0 } }, extra)) });
   await run(page, 500); await page.locator('#todayBtn').click(); await run(page, 600);
   let seen = false;
   for (let g = 0; g < 80 && !seen; g++) {

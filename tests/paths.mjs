@@ -130,7 +130,7 @@ try {
     await run(page, 400);
     await page.locator('#chipStreak').click(); await run(page, 700); await still(page, 300);
     const sw = await page.evaluate(() => { const s = document.querySelector('#scrim .sw'), last = s.lastElementChild; last.scrollIntoView(false); return { flame: !!document.querySelector('[class*="flame"]'), chip: document.getElementById('chipStreak').className, stones: getComputedStyle(document.querySelector('#chipStreak svg')).fill, line: s.querySelector('.sw-line').textContent, lastIn: last.getBoundingClientRect().bottom <= innerHeight + 1 }; });
-    check('with no streak the chip\'s three stones are rail, nothing is named flame, and the sheet says how to start again; on a short phone its last line can be reached', !sw.flame && sw.chip === 'chip streak' && sw.stones === 'rgb(183, 185, 179)' && sw.line === 'Last streak: 6 days. One workout starts a new one.' && sw.lastIn, sw);
+    check('with no streak the chip\'s three stones are rail, nothing is named flame, and the sheet says how to start again; on a short phone its last line can be reached', !sw.flame && sw.chip === 'chip streak under' && sw.stones === 'rgb(183, 185, 179)' && sw.line === 'Last streak: 6 days. One workout starts a new one.' && sw.lastIn, sw);
     await ctx.close(); }
   { const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, time: '2026-12-09T19:05:00', state: Object.assign({}, base, { days: 7, saves: 0, streak: 9, best: 9, lastDone: '2026-12-07', did: { '2026-12-07': 1 } }) });
     await run(page, 600);
