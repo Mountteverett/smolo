@@ -161,15 +161,6 @@ main{flex:1;min-height:0;position:relative}
 .opt.tile .tpic{flex:none;min-height:0;width:100%;display:grid;place-items:center;margin:0}
 .opt.tile b{font-size:var(--fs-body)}
 .opt.goal.tile .gart{width:min(66%,132px);height:auto;aspect-ratio:1}
-.ci-tiles.six{gap:8px}
-.ci-tiles.six .opt.tile{gap:8px;padding:10px}
-.ci-tiles.six .qring{width:min(124px,100%)}
-@media (max-height:640px){.ci-tiles.six .qring{width:min(84px,100%)}.ci-tiles.six .opt.tile{gap:4px;padding:6px}}
-.qring .crown{stroke:var(--rail);stroke-width:3.4;stroke-linecap:round}
-.qring text{stroke:none;fill:var(--ink)}
-.qring .qtx{font:900 12.5px/1 var(--display)}
-.qring .qtx.big{font-size:17px}
-.qring .qtu{font:700 5.6px/1 var(--body);fill:var(--mute);letter-spacing:.04em}
 .opt.tile .tpic:has(.qfig){flex:0 1 120px}
 .opt.tile[aria-pressed="true"]{box-shadow:inset 0 0 0 2.5px var(--ink)}
 .gart{width:72px;height:72px;fill:none;stroke:var(--ink);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}.ga-lift{animation:galift 1.5s var(--ease-loop) infinite}
@@ -182,20 +173,30 @@ main{flex:1;min-height:0;position:relative}
 @keyframes gab{0%{opacity:0}50%{opacity:1}}
 @keyframes gabeat{0%,56%,100%{transform:scale(1)}14%{transform:scale(1.17)}28%{transform:scale(1)}42%{transform:scale(1.1)}}
 @keyframes gaday{0%{opacity:.16}7%,80%{opacity:1}90%,100%{opacity:.16}}
-.qdots i,.qweek i{transition:transform var(--t-quick) var(--ease),background var(--t-press) var(--ease),opacity var(--t-press) var(--ease)}
-.qdots i.on{transform:scale(1.18)}
 .tchip{display:inline-flex;align-items:center;gap:6px;min-height:34px;margin-top:2px;padding:0 14px;border-radius:999px;background:var(--accent);color:var(--on-accent);font:700 var(--fs-small)/1 var(--body);white-space:nowrap}
 .tchip.got{background:var(--sunk);color:var(--ink)}
 .tchip.got b{font:700 var(--fs-small)/1 var(--body)}
-.tpic .qdots{display:grid;grid-template-columns:repeat(var(--cols),var(--d,9px));gap:calc(var(--d,9px)*.45);margin:0}
-.qdots i{width:var(--d,9px);height:var(--d,9px);border-radius:50%;background:var(--rail);opacity:.45}
-.qdots i.on{background:var(--accent);opacity:1}
-.qring{width:min(112px,100%);height:auto;max-height:100%;fill:none;stroke:var(--rail);stroke-width:5}
-.qring .on{stroke-linecap:round}
-.tpic .qweek{display:flex;gap:5px;margin:0}
-.qweek i{width:15px;height:44px;border-radius:6px;background:var(--rail);opacity:.45}
-.qweek i.on{background:var(--accent);opacity:1}
 .qfig,.tpic .qfig{display:block;width:100%;height:100%;min-height:0;margin:0}
+.qpile{width:min(150px,100%);height:auto;max-height:100%;overflow:visible}
+.qpile .pb-b{fill:var(--surface);stroke:var(--ink);stroke-width:3}
+.qs{animation:qsdrop var(--t-quick) var(--ease-fall) backwards;animation-delay:var(--d)}
+@keyframes qsdrop{from{transform:translateY(-40px);opacity:0}}
+.qs{transform-box:fill-box}
+.qsun{width:min(150px,100%);height:auto;overflow:visible}
+.sd-face{fill:var(--surface);stroke:var(--ink);stroke-width:2.5}
+.sd-tk{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.sd-sh{fill:var(--ink);opacity:.3;transform:rotate(var(--r));animation:sdsweep var(--t-moment) var(--spring) .2s backwards}
+@keyframes sdsweep{from{transform:rotate(-180deg)}}
+.sd-st{fill:var(--surface);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+.qskip{width:min(150px,100%);height:auto;overflow:visible}
+.sk-w{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.sk-r path{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round}
+.sk-r{animation:skr var(--t-move) var(--ease) backwards;animation-delay:var(--d)}
+@keyframes skr{from{opacity:0}}
+.sk-s .pb-b{fill:var(--surface);stroke:var(--ink);stroke-width:6}
+.ci-pane.guided .ci-tiles{margin-top:44px}
+.trw.lit .trw-p .pb-b{stroke-width:3.4}
+.trw.lit{background:var(--surface);transition:background var(--t-quick) var(--ease)}
 .opt.tile .qfig{max-height:150px}
 .rows.lvgrid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:10px;margin-top:14px;padding:0;background:none;border-radius:0;box-shadow:none;list-style:none}
 .rows.lvgrid li{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;min-height:0;padding:12px 14px;border-radius:18px;background:var(--surface);box-shadow:none;font:700 var(--fs-body)/1.25 var(--body)}
@@ -347,8 +348,6 @@ main{flex:1;min-height:0;position:relative}
 }
 /* ---- trail ---- */
 .here{display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:999px;background:var(--accent);color:var(--on-accent);font:700 var(--fs-small)/1 var(--body);box-shadow:inset 0 -2px 0 rgba(21,23,28,.16);white-space:nowrap}
-.gchip{display:inline-block;flex:none;width:16px;height:16px;border-radius:5px;vertical-align:-3px;margin-right:6px}
-.gchip.sv{border-radius:0;fill:var(--accent);stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round}
 /* ---- you ---- */
 .pad{padding:12px 20px 32px}
 .h1{font:700 var(--fs-head)/1.08 var(--body);letter-spacing:-.01em;text-wrap:balance}
@@ -364,7 +363,6 @@ main{flex:1;min-height:0;position:relative}
 .hue{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 4px 10px;border-radius:18px;background:var(--surface);font:700 var(--fs-small)/1 var(--body);color:var(--mute)}
 .hue i{display:block;width:44px;height:44px;border-radius:14px;box-shadow:inset 0 0 0 1.5px rgba(21,23,28,.18)}
 .hue[aria-pressed="true"]{color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
-.hue.locked i{display:grid;place-items:center;opacity:.45;color:#15171C}
 .fitrow{display:flex;gap:8px;margin:12px -20px 0;padding:0 20px 2px;overflow-x:auto;scrollbar-width:none}
 .fitrow::-webkit-scrollbar{display:none}
 .fitrow .mood{flex:none;min-width:0;padding:0 16px;white-space:nowrap}
@@ -464,10 +462,7 @@ div.pbrow{gap:8px;padding-left:6px}
 .stage{flex:1 1 0;min-height:120px;margin:0 0 14px}
 .fig{display:block;width:100%;height:100%;overflow:visible;color:var(--ink)}
 .fig line{stroke:currentColor;stroke-width:3.3;stroke-linecap:round}
-.fig .c-skin{fill:var(--c-skin)}
-.fig .c-top{fill:var(--c-top)}
-.fig .c-bot{fill:var(--c-bot)}
-.fig .c-shoe{fill:var(--c-shoe)}
+.fig .c-skin,.fig .c-top,.fig .c-bot,.fig .c-shoe{fill:var(--fig-fill)}
 .fig .gnd{stroke:var(--rail);stroke-width:1.6}
 .fig .prop{fill:none;stroke:var(--rail);stroke-width:2.6;stroke-linecap:round}
 .fig .prop.blk{stroke-width:3;stroke-linecap:butt}
@@ -492,10 +487,6 @@ div.pbrow{gap:8px;padding-left:6px}
 .resttake .meter{align-self:stretch;height:10px;margin-top:22px;border-radius:5px}
 .resttake .meter i{border-radius:5px}
 .resttake .pips{justify-content:center;margin-top:12px}
-.mk{margin:16px 0 8px;font:500 var(--fs-small)/1.3 var(--body);color:var(--mute)}
-.mchips{display:flex;flex-wrap:wrap;gap:8px}
-.mchip{min-height:44px;padding:0 16px;border-radius:999px;background:var(--surface);box-shadow:var(--shadow);font:700 var(--fs-body)/1 var(--body)}
-.mchip[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .mlink{display:block;margin:10px auto 0;color:var(--mute)}
 .s-actions .btn + .btn{margin-top:8px}
 .s-card{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:0 26px;background:var(--bg);pointer-events:none;opacity:0;transition:opacity var(--t-move) var(--ease)}
@@ -516,7 +507,6 @@ div.pbrow{gap:8px;padding-left:6px}
 .rt-next{display:none}
 .resttake .pips + .rt-note{margin-top:6px}
 @media (max-height:640px){.rt-praise{margin-bottom:8px}}
-.huepg{display:block;margin:12px auto 0}
 .hue.look i{box-shadow:inset 0 0 0 1.5px rgba(21,23,28,.18),inset 0 8px 10px -6px rgba(255,255,255,.7)}
 .rt-note{margin-top:10px;font:500 var(--fs-body)/1.25 var(--body);color:var(--mute)}
 .session.paused .resttake .rt-word{opacity:.4}   /* 0.25.0: a held rest dims the word and the figure, never the seconds or the next move's name */
@@ -542,7 +532,6 @@ div.pbrow{gap:8px;padding-left:6px}
 @keyframes saypop{from{transform:translateY(6px) scale(.92);opacity:0}}
 .session.paused .stage{opacity:.4}
 .feelhead{flex:none}
-.feelface{float:right;width:60px;height:60px;margin:0 0 4px 10px;border-radius:50%;overflow:hidden;background:var(--surface)}
 @media (max-height:600px){.trail{margin-top:-5px}.trail + .s-name{margin-top:4px}.sides{margin-top:4px}.sides b{padding:3px 9px;font-size:var(--fs-small)}.sides + .dose{margin-top:6px}.s-body.counting:has(.sides) .trail,.s-body.running:has(.sides) .trail{display:none}}
 @media (max-height:600px){.s-body.running .cue{display:none}.pace{margin-bottom:4px}.pace .btn{min-height:40px}}
 .stepper{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 6px}
@@ -560,7 +549,6 @@ div.pbrow{gap:8px;padding-left:6px}
 .aims .mood{background:var(--sunk);font-weight:700;font-size:var(--fs-body)}.aimbar i{transform-origin:left;animation:grow var(--t-moment) var(--ease) .5s backwards}
 @keyframes grow{from{transform:scaleX(0)}}
 .gift{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 14px;border-radius:20px;background:var(--surface);animation:riseN var(--t-move) var(--ease) .44s backwards}
-.gift .gsw{flex:none;width:40px;height:40px;border-radius:12px}
 .gift .gsv{flex:none;width:40px;height:40px;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
 .gift div{flex:1;min-width:0}
 .gift b{display:block;font:700 var(--fs-body)/1.25 var(--body)}
@@ -574,6 +562,7 @@ div.pbrow{gap:8px;padding-left:6px}
 .lvp i{width:10px;height:10px;border-radius:50%;background:var(--rail);opacity:.6}
 .lvp i.on{background:var(--ink);opacity:1}
 .dials.feel{margin-top:auto}
+.k-tick.flash{fill:var(--ink)}
 .dials.feel .knob{width:min(214px,56vw)}
 .dials.feel .k-read.word .k-num{font-size:var(--fs-body)}
 .dials.solo{margin-top:18px}
@@ -581,7 +570,6 @@ div.pbrow{gap:8px;padding-left:6px}
 .feelrow{display:flex;gap:10px;width:100%;max-width:300px;margin:16px auto 0}
 .feelrow .tap{flex:1;display:flex}
 .feelrow .btn{flex:1;min-height:48px;border-radius:999px;font-size:var(--fs-body)}
-.feelnote{max-width:30ch;min-height:2.9em;margin:12px auto auto;text-align:center;color:var(--mute)}
 
 /* ---- sheets ---- */
 .scrim{position:absolute;inset:0;z-index:30;display:flex;align-items:flex-end;background:var(--scrim);animation:fade var(--t-quick) var(--ease)}
@@ -906,13 +894,45 @@ button.chip:active{scale:.96}
 .rw-pile .pilehost{position:absolute;left:0;bottom:0;height:100%}
 .pl.land .pb{animation:pldrop var(--t-moment) linear backwards}
 @keyframes pldrop{0%{transform:translateY(-110px);opacity:0;animation-timing-function:var(--ease-fall)}6%{opacity:1}60%{transform:translateY(0);animation-timing-function:var(--ease)}73%{transform:scale(1.09,.84);animation-timing-function:var(--ease)}100%{transform:none}}
-.rw-pile.full .pile{transform-origin:0 100%;animation:plsettle var(--t-quick) var(--ease) .6s backwards,plshrink var(--t-moment) var(--ease) .9s forwards}
+.rw-pile.full .pile{transform-origin:0 100%;animation:plsettle var(--t-quick) var(--ease) .6s backwards,plshrink var(--t-moment) var(--ease) 1.4s forwards}
+.stk-o{fill:var(--surface);stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
+.stk-n{font:900 30px/1 var(--display);fill:var(--ink)}
+.pile.mini .stk-o{stroke-width:4}
+.pl-stk{opacity:0}
+.rw-pile.full .pl-stk{opacity:1;animation:stkin var(--t-move) var(--ease) .82s backwards}
+.rw-pile.full .pl-stk .stk-n{animation:stkin var(--t-quick) var(--ease) 1.1s backwards}
+.rw-pile.full .pl,.rw-pile.full .pl-num{animation:stkout var(--t-move) var(--ease) .82s forwards}
+@keyframes stkin{from{opacity:0}}
+@keyframes stkout{to{opacity:0}}
+.rw-pile.full.skip .pl,.rw-pile.full.skip .pl-num{animation:none;opacity:0}
+.rw-pile.full.skip .pl-stk,.rw-pile.full.skip .pl-stk .stk-n{animation:none}
 @keyframes plsettle{0%{transform:none}45%{transform:scale(1.03,.95)}100%{transform:none}}
 @keyframes plshrink{to{transform:scale(.42)}}
 .rw-pile.skip .pb,.rw-pile.skip .pile{animation:none}
 .rw-pile.full.skip .pile{transform:scale(.42)}
 .rw-line{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:14px;font:500 var(--fs-small)/1.3 var(--body);color:var(--mute)}
 .rw-line>b{font:700 var(--fs-body)/1.25 var(--body);color:var(--ink)}
+.pl-num{font:900 46px/1 var(--display);fill:var(--ink);stroke:var(--bg);stroke-width:.14em;stroke-linejoin:round;paint-order:stroke}
+.radd{margin-top:14px;display:grid;gap:8px}
+.rnx{margin-top:14px;padding:12px 14px;border-radius:18px;box-shadow:inset 0 0 0 1px var(--line)}
+.rnx-h{font:500 var(--fs-small)/1.3 var(--body);color:var(--mute)}.rnx-h b{color:var(--ink);font-weight:700}
+.rnx ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+.rnx li{display:flex;justify-content:space-between;gap:10px;font:500 var(--fs-small)/1.3 var(--body)}
+.rnx li b{font-weight:700;font-variant-numeric:tabular-nums}
+.rnx li i{font-style:normal;display:inline-block}
+.rnx.go li.ticked i{animation:tickpop var(--t-quick) var(--spring)}
+@keyframes tickpop{50%{transform:scale(1.25)}}
+.rnx.go li.sw{animation:riseN var(--t-move) var(--ease) backwards}
+.ra-row{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:8px;opacity:0}
+.radd.go .ra-row{opacity:1;animation:riseN var(--t-move) var(--ease) backwards}
+.radd.go .ra-row+.ra-row{animation-delay:var(--t-step)}
+.ra-n{font:900 var(--fs-head)/1 var(--display);color:var(--ink)}
+.ra-u{font:500 var(--fs-body)/1.25 var(--body);color:var(--mute)}
+.ra-t{position:relative;display:grid;font:500 var(--fs-body)/1.25 var(--body);color:var(--ink);text-align:right}
+.ra-t s,.ra-t em{grid-area:1/1;text-decoration:none;font-style:normal;transition:opacity var(--t-move) var(--ease),transform var(--t-move) var(--ease)}
+.ra-t em{opacity:0;transform:translateY(10px)}
+.ra-row.tot .ra-t s{opacity:0;transform:translateY(-10px)}
+.ra-row.tot .ra-t em{opacity:1;transform:none}
 .rw-streak{margin-top:12px;font:500 var(--fs-small)/1.3 var(--body);color:var(--mute)}
 .rw-streak b{font:700 var(--fs-body)/1.25 var(--body);color:var(--ink)}
 .aims .mood.rec{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
@@ -921,7 +941,6 @@ button.chip:active{scale:.96}
 .tr-top .pilehost{position:absolute;left:0;bottom:0;height:100%}
 .tr-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:14px 0 6px;font:500 var(--fs-small)/1.3 var(--body);color:var(--mute)}
 .tr-h b{font:700 var(--fs-body)/1.25 var(--body);color:var(--ink)}
-.tr-gift{display:inline-flex;align-items:center;gap:6px;flex-basis:100%}
 .trw{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:6px 0;text-align:left;box-shadow:inset 0 1px 0 var(--line)}
 .trw-p{flex:none;width:26px;height:26px;overflow:visible}
 .trw .n{flex:none;width:26px;font:900 var(--fs-title)/1 var(--display);color:var(--mute)}
@@ -973,7 +992,6 @@ button.chip:active{scale:.96}
 .ci-num .bignum{font-size:min(124cqh,calc(124cqw/var(--d,1)))}
 .ci-num span{position:absolute;right:calc(min(124cqh,124cqw)*.5 + 10px);bottom:6px;font:500 var(--fs-small)/1 var(--body);color:var(--mute)}
 .ci-pane:has(.ci-num) .ci-tiles{flex:0 1 auto;grid-auto-rows:minmax(60px,auto)}
-.ci-pane:has(.ci-num) .ci-tiles.six{grid-auto-rows:auto}
 .ci-pane .h1{font:700 var(--fs-body)/1.25 var(--body);letter-spacing:0}
 .ci-pane .opt.tile b{font-size:var(--fs-body)}
 .pr{flex:1;min-height:0;display:flex;flex-direction:column}
@@ -993,8 +1011,6 @@ button.chip:active{scale:.96}
 
 /* 0.26.0: setup's pictures are ink and paper too */
 .gart .ga-fill{fill:var(--ink)}
-.qdots i.on,.qweek i.on{background:var(--ink)}
-.qring .on{stroke:var(--ink)}
 
 /* ---- 0.26.0: a move in three planes ---- */
 .mv-back{position:absolute;left:24px;right:24px;top:10px;z-index:0;overflow:hidden;pointer-events:none}
@@ -1021,7 +1037,7 @@ button.chip:active{scale:.96}
    Every other mark that was yellow is ink. ---- */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--lit:var(--ink)}}
 :root[data-theme="dark"]{--lit:var(--ink)}
-.k-tick.on,.gchip.sv,.pbpin[aria-pressed="true"] .pbstar,.saves svg.on,.pbrow[aria-pressed="true"] .pbstar{fill:var(--ink)}
+.k-tick.on,.pbpin[aria-pressed="true"] .pbstar,.saves svg.on,.pbrow[aria-pressed="true"] .pbstar{fill:var(--ink)}
 .k-fill,.k-ptr{stroke:var(--ink)}
 .lvchip.unset,.tchip,.fv-list li.on::before,.here{background:var(--ink);color:var(--bg)}
 .hud-i.rest::after,.hud-tip,.rowbtn .sw.on,.cal i.on.today,.segs i.cur,.pips i.next,.aimbar i,.mood.match::after,.sw-bar i,.meter i,.s-body.last .meter i{background:var(--ink);box-shadow:none}
@@ -1057,7 +1073,6 @@ button.chip:active{scale:.96}
 
 /* ---- 0.26.0, build order version 3 ---- */
 
-.pl-gift{fill:none;stroke:var(--ink);stroke-width:1.6}
 .mrk[data-k="top"].on .mrk-p{transform:none}
 .wm-box{stroke:var(--ink);opacity:0}
 .intro.first .wm-box{stroke-dasharray:100;transform-box:fill-box;transform-origin:0 50%;animation:wmbox 460ms var(--ease) backwards}
@@ -1146,6 +1161,12 @@ button.chip:active{scale:.96}
 .bc-segs i{flex:none;width:var(--sw,24px);height:6px;border-radius:3px;background:var(--rail);transform-origin:0 50%;animation:bcseg var(--t-quick) var(--ease) backwards;animation-delay:calc(.3s + var(--t-step) * var(--k))}
 .bc-segs i:first-child{background:var(--accent)}
 .s-card.go .bc-gnd{opacity:0;transition:opacity var(--t-move) var(--ease)}
+.bc.lm .bc-segs i{animation:none;background:var(--rail)}
+.bc.lm .bc-segs i.on{background:var(--ink)}
+.bc.lm .bc-segs i.cur{background:var(--accent);box-shadow:0 0 0 1.5px var(--ink)}
+.lm-w{margin-top:20px;font:700 var(--fs-title)/1.08 var(--body);letter-spacing:.06em;text-transform:uppercase}
+.lm-r{margin-top:6px;font:500 var(--fs-body)/1.3 var(--body);color:var(--mute)}
+.s-card.go .lm-w,.s-card.go .lm-r{opacity:0;transition:opacity var(--t-quick) var(--ease)}
 .s-card.go{background:transparent;transition:background var(--t-move) var(--ease)}
 @keyframes bcseg{from{opacity:0;transform:scaleX(0)}}
 /* a word card is one row of the lettering at wordmark size, never screen-wide */
@@ -1178,6 +1199,7 @@ button.chip:active{scale:.96}
 .sma.bw .pb-e{fill:var(--fig-line)}
 .sma.bw .pb-bl{stroke:var(--fig-line)}
 @media (prefers-reduced-motion:reduce){
+  .qs,.sd-sh,.sk-r{animation:none}
   :root{--t-quick:120ms;--t-move:150ms;--t-moment:150ms;--spring:var(--ease);--ease-fall:var(--ease)}
   @keyframes rise{from{opacity:0}} @keyframes riseN{from{opacity:0}}
   @keyframes tabin{from{opacity:0}} @keyframes tabinR{from{opacity:0}} @keyframes tabinL{from{opacity:0}}
@@ -1191,6 +1213,7 @@ button.chip:active{scale:.96}
   .ga-lift,.ga-beat,.tp i.next,.c-sweat *,.k-cap.hint{animation:none}
   @keyframes stoneset{from{opacity:0}}
   .rw-pile.full .pile{animation:none;transform:scale(.42)}
+  .rw-pile.full .pl,.rw-pile.full .pl-num{animation:none;opacity:0}.rw-pile.full .pl-stk,.rw-pile.full .pl-stk .stk-n{animation:none}
   .hud,.hud-tape,.hud-i{transition-property:opacity}   /* a dial's readout fades; it does not slide or spring */
   /* the opening's last frame, faded in */
   .intro.still .wm-l,.intro.still .wm-box,.intro.still .pb{animation:none}
@@ -1471,7 +1494,10 @@ function sideNoun(mv){return mv.side||'side';}
 const GOALS=[['strong','Get stronger','More push-ups, a longer plank','get stronger','strong'],['lean','Get in shape','Move more, most days','get in shape','lean'],
   ['feel','Feel better','More energy, less stiffness','feel better','feel'],['habit','Build a habit','A few minutes, every day','build a habit','habit'],
   ['weight','Lose weight','Keep moving, short rests','lose weight','lean'],['stress','Stress less','A clear head after a hard day','stress less','feel'],
-  ['health','Stay healthy','For the long run','stay healthy','feel'],['back','Get back into it','Start again, gently','get back into it','habit']];
+  ['health','Stay healthy','For the long run','stay healthy','feel'],['back','Getting back into it','','get back into it','habit'],
+  ['steady','Getting consistent','','get consistent','habit'],['new','Trying something new','','try something new','lean']];
+/* 0.30.0 (claude/smolo-setup-and-plan.md section 1): setup offers only these three; the old ids above stay so earlier saves still load */
+const SETUP_GOALS=['back','steady','new'];
 /* Smolo, the pebble (0.26.0): pebble 2 of the brand sheet, as drawn. One 24-unit cell, the lettering's own line, a flat base.
    kind: today (yellow fill, ink line: the one to tap), ink (solid, eyes knocked out: Smolo everywhere else), stone (a pebble that has
    dropped: surface fill, no eyes), slot (an empty place in the pile). Smolo is never white inside an outline. */
@@ -1491,14 +1517,18 @@ function pileMarkup(n,o){
   const today=o.today==null?-1:o.today,land=o.land==null?-1:o.land;let h='';
   for(let k=0;k<10;k++){
     const p=PILE_AT[k];
-    h+='<g class="pl'+(k===today?' now':'')+(k===land?' land':'')+'" transform="translate('+p[0]+' '+p[1]+')">'+pebIn(k<n?'stone':'slot')+(o.gifts&&o.gifts.indexOf(k)>-1&&k>=n?'<circle class="pl-gift" cx="12" cy="15" r="2.6"/>':'')+'</g>';
+    h+='<g class="pl'+(k===today?' now':'')+(k===land?' land':'')+'" transform="translate('+p[0]+' '+p[1]+')">'+pebIn(k<n?'stone':'slot')+'</g>';
   }
   return '<svg class="pile'+(o.cls?' '+o.cls:'')+'" viewBox="-3 -27 108 105" aria-hidden="true"><line class="pl-gnd" x1="-3" y1="76.5" x2="105" y2="76.5"/>'+h+
+    (o.stack?'<g class="pl-stk">'+stackOut(o.stack)+'</g>':'')+(o.num!=null?'<text class="pl-num" x="51" y="76.5" text-anchor="middle">'+o.num+'</text>':'')+
     (today>-1&&o.smolo!==false?'<g class="pl-smolo" transform="translate('+(PILE_AT[today][0]+1.5)+' '+(PILE_AT[today][1]-22)+')"><g class="pl-bob">'+pebIn('today')+'</g></g>':'')+'</svg>';
 }
+/* A finished stack is one thing (claude/smolo-guided-look-2.md v3, section 8): the pile's silhouette, rounded, chalk with an ink line, its
+   number at its base. Kept, not won: no shine, no color. */
+const STACK_D='M6 76.5H96Q102.5 76.5 99.4 70.8L68.6 3.6Q66.7 0 62.6 0H39.4Q35.3 0 33.4 3.6L2.6 70.8Q-.5 76.5 6 76.5Z';
+function stackOut(n){return '<path class="stk-o" d="'+STACK_D+'"/><text class="stk-n" x="51" y="70" text-anchor="middle">'+n+'</text>';}
+function stackToken(n,cls){return '<svg class="pile stk'+(cls?' '+cls:'')+'" viewBox="-3 -27 108 105" aria-hidden="true">'+stackOut(n)+'</svg>';}
 /* a huge quiet number for the back plane; --d is its digit count, so two and three digits still fit the width */
-/* the slots of a stack whose pebble unlocks something */
-function giftSlots(fl){const out=[];for(let k=0;k<10;k++){const g=giftAt(fl*10+k+1);if(g&&g[0]!=='save'){out.push(k);}}return out;}
 function bigNum(n,id){return '<b class="bignum"'+(id?' id="'+id+'"':'')+' aria-hidden="true" style="--d:'+String(n).length+'">'+n+'</b>';}
 /* the wordmark: S M O L in the line lettering, one stroke apart, and the pebble as its last letter */
 const WORDMARK='<svg class="wm" viewBox="0 0 165 24" aria-hidden="true" fill="none" stroke-width="3"><g class="pb pb-ink"><path class="pb-s" fill-rule="evenodd" d="M0 14.82A8 8 0 0 1 6.65 6.94L18.74 4.86A4.5 4.5 0 0 1 24 9.3V20A4 4 0 0 1 20 24H5A5 5 0 0 1 0 19ZM9.2 13.3A2.1 2.1 0 1 0 13.4 13.3A2.1 2.1 0 1 0 9.2 13.3ZM15.2 13.3A2.1 2.1 0 1 0 19.4 13.3A2.1 2.1 0 1 0 15.2 13.3Z"/></g><path class="wm-l" pathLength="100" transform="translate(33 0)" d="M24 1.5H1.5V12H22.5V22.5H0"/><path class="wm-l" pathLength="100" transform="translate(60 0)" d="M1.5 24V1.5H22.5V24M12 1.5V13.5"/><path class="wm-l" pathLength="100" transform="translate(87 0)" d="M1.5 1.5H22.5V22.5H1.5Z"/><path class="wm-l" pathLength="100" transform="translate(114 0)" d="M1.5 0V22.5H24"/><path class="wm-l" pathLength="100" transform="translate(141 0)" d="M1.5 1.5H22.5V22.5H1.5Z"/></svg>';
@@ -1534,20 +1564,12 @@ const HUES=[['yellow','Yellow','#FFD60A'],['red','Red','#FF5A4D'],['pink','Pink'
   ['spectrum','Spectrum','#9B6DFF','linear-gradient(90deg,#FF4F9A,#9B6DFF 36%,#2BE36A 68%,#FFD60A)'],
   ['platinum','Platinum','#E7E5E0','linear-gradient(135deg,#FFFFFF 0%,#D6D3CB 28%,#F7F5F0 48%,#B9B5AB 70%,#ECEAE4 100%)'],
   ['aurora','Aurora','#3FE0C5','linear-gradient(120deg,#3B9DFF,#3FE0C5 42%,#B6F36B 74%,#FFD60A)']];
-const BASE_HUES=6;   /* the first page of colors; the rest are the later looks, opened at pebbles 100, 150, 200 and 300 */
+/* a count and its noun: 1 takes the singular, every other number the plural (copy queue, Dec 12 night) */
+function plural(n,one,many){return n+' '+(n===1?one:(many||one+'s'));}
 function hueOf(id){for(let i=0;i<HUES.length;i++){if(HUES[i][0]===id){return HUES[i];}}return null;}
-/* Outfits: a kit the figure can wear. 'team' takes the app's own color. */
-const FITS=[['own','Plain',null],['ember','Rust',{top:'#FF7A2F',bot:'#F4F5F2',shoe:'#FF7A2F'}],['team','Team',{top:'accent',bot:'#3A404B',shoe:'accent'}],['mint','Mint',{top:'#6FDDB2',bot:'#F4F5F2',shoe:'#2D4A44'}],
-  ['royal','Royal',{top:'#6A6AF0',bot:'#FFD60A',shoe:'#F4F5F2'}],['gold','Gold',{top:'#E5B000',bot:'#FFF3C4',shoe:'#E5B000'}]];   /* light shorts or matching shoes, so an outfit never looks like the figure's own kit */
-function fitOf(id){for(let i=0;i<FITS.length;i++){if(FITS[i][0]===id){return FITS[i];}}return null;}
-/* What the trail gives: a color at pebble 5, then something at the top of every stack, colors and outfits in turn while they last.
-   After that each stack gives a streak save. The pebble it opens at is the only record: nothing is stored, so it cannot be lost or bought. */
-const GIFTS={5:['hue','red'],10:['fit','ember'],20:['hue','pink'],30:['fit','team'],40:['hue','violet'],50:['fit','mint'],60:['hue','blue'],70:['fit','royal'],80:['hue','green'],90:['fit','gold'],100:['hue','chrome'],150:['hue','spectrum'],200:['hue','platinum'],300:['hue','aurora']};
-function giftAt(n){return GIFTS[n]||(n>0&&n%10===0?['save','']:null);}
-function giftPebble(kind,id){for(const k in GIFTS){if(GIFTS[k][0]===kind&&GIFTS[k][1]===id){return +k;}}return 0;}
-function giftName(g){return g[0]==='hue'?hueOf(g[1])[1]:(g[0]==='fit'?fitOf(g[1])[1]+' outfit':'Streak save');}
-function giftPhrase(g){return g[0]==='hue'?hueOf(g[1])[1]:(g[0]==='fit'?'the '+fitOf(g[1])[1]+' outfit':'a streak save');}
-function nextGift(n){for(let k=n;k<n+11;k++){const g=giftAt(k);if(g){return [k,g];}}return null;}
+/* What the trail gives: the top of every stack gives a streak save (0.30.0: the color and outfit unlocks are gone, Everett, Dec 12 night).
+   The pebble it opens at is the only record: nothing is stored, so it cannot be lost or bought. */
+function giftAt(n){return n>0&&n%10===0?['save','']:null;}
 function applyHue(){const h=hueOf(S.hue)||HUES[0];document.documentElement.style.setProperty('--accent',h[2]);if(h[3]){document.documentElement.style.setProperty('--accent-bg',h[3]);}else{document.documentElement.style.removeProperty('--accent-bg');}document.documentElement.dataset.hue=h[0];}
 /* Streak lengths a person can say they are going for. */
 const AIMS=[3,7,14,30,50,100,200,300,400];
@@ -2264,8 +2286,6 @@ function gearMarkup(g,p,front){
   }).join('');
 }
 /* The one figure. Its fill and line are tokens (white with an ink line in light, the reverse in dark), and an outfit colors its kit. */
-const FIG_KIT={skin:'var(--fig-fill)',top:'var(--fig-fill)',bot:'var(--fig-fill)',shoe:'var(--fig-fill)'};
-function figKit(){return typeof S==='object'&&S?wear(FIG_KIT):FIG_KIT;}
 /* The box a figure's keyframes fill, props included, measured once. With it a standing figure is drawn as tall as its stage (0.26.0).
    sym makes the box even about the figure's middle, for a move that turns over to its other side. */
 /* a mover's figure carries its spec; its keyframes are its poses in step order (the box it fills, and reduced motion, use them) */
@@ -2298,9 +2318,8 @@ function figBox(id,sym){
   return FIGBOX[key]=[x0,y0,x1-x0,75.5-y0].map(function(v){return +v.toFixed(1);});
 }
 function figMarkup(id,pose,label,gear,opt){
-  const fg=FIGS[id],ch=figKit();
-  return '<svg class="fig'+(fg.front?' front':'')+'" viewBox="'+(opt&&opt.fit?figBox(id,opt.sym).join(' '):'8 11 84 66')+'" preserveAspectRatio="xMidYMax meet" role="img" aria-label="'+(label||'Move demonstration')+'"'+
-    ' style="--c-skin:'+ch.skin+';--c-top:'+ch.top+';--c-bot:'+ch.bot+';--c-shoe:'+ch.shoe+'">'+
+  const fg=FIGS[id];
+  return '<svg class="fig'+(fg.front?' front':'')+'" viewBox="'+(opt&&opt.fit?figBox(id,opt.sym).join(' '):'8 11 84 66')+'" preserveAspectRatio="xMidYMax meet" role="img" aria-label="'+(label||'Move demonstration')+'">'+
     '<line class="gnd" x1="10" y1="74" x2="90" y2="74"/>'+(fg.props||'')+
     '<g class="live">'+moverMarkup(pose,fg.mover)+gearMarkup(gear,pose,fg.front)+'</g></svg>';
 }
@@ -2374,6 +2393,10 @@ function normalize(o){
   if(o.lost&&typeof o.lost==='object'&&num(o.lost.was,0,0)>0&&isFinite(Number(o.lost.day))){b.lost={was:Math.floor(num(o.lost.was,0,0)),day:Math.floor(Number(o.lost.day))};}
   b.repairs=Math.floor(num(o.repairs,0,0));b.shares=Math.floor(num(o.shares,0,0));
   b.seenDials=!!o.seenDials;
+  b.feelLes=Math.floor(num(o.feelLes,0,0,99));   /* feel cards that played Smolo's dial lesson (0.30.0, three at most) */
+  b.tooHard=(Array.isArray(o.tooHard)?o.tooHard:[]).map(Number).filter(function(d){return isFinite(d);}).slice(-3);
+  b.lastMoves=(Array.isArray(o.lastMoves)?o.lastMoves:[]).filter(function(id){return typeof id==='string'&&id.length<20;}).slice(0,24);
+  b.feels=(Array.isArray(o.feels)?o.feels:[]).filter(function(f){return ['too_easy','easy','right','hard','too_hard'].indexOf(f)>-1;}).slice(-5);   /* the last few answers to "How did that feel?" */
   if(o.tune&&typeof o.tune==='object'){
     const tn=o.tune;
     if(TIMES.indexOf(Number(tn.mins))>-1){b.tune.mins=Number(tn.mins);}
@@ -2404,7 +2427,6 @@ function normalize(o){
   if(o.totals&&typeof o.totals==='object'){for(const k in o.totals){const v=o.totals[k];if(MOVES[k]&&Array.isArray(v)){b.totals[k]=[Math.floor(num(v[0],0,0)),Math.floor(num(v[1],0,0)),Math.floor(num(v[2],0,0))];}}}
   b.since=(typeof o.since==='string'&&re.test(o.since))?o.since:null;
   b.hue=o.hue==='rung'?'spectrum':(hueOf(o.hue)?o.hue:'yellow');   /* the look at pebble 150 was saved as 'rung' before 0.26.0 */
-  b.fit=fitOf(o.fit)?o.fit:'own';
   b.cheer=o.cheer!==false;
   if(o.prep&&typeof o.prep==='object'){['warm','cool'].forEach(function(k){if(ENDS.indexOf(Number(o.prep[k]))>-1){b.prep[k]=Number(o.prep[k]);}});}
   if(o.hard&&typeof o.hard==='object'&&isFinite(Number(o.hard.d))&&FOCUS_AREA[o.hard.f]){b.hard={d:Math.floor(Number(o.hard.d)),f:o.hard.f};}
@@ -2600,8 +2622,16 @@ function pickTimes(r,I,st,today){
   return {n:light?1:want,want:want,light:light};
 }
 /* The workout as written, R times round. Once is the plain list of its moves. More than once, its warm-up is done once and the rest goes round. */
+/* "Trying something new" (0.30.1): a written move done last workout gives way to its twin, the same job at the same step, when the twin was not
+   done last time. Only true twins are listed: the two floor core moves and the two warm-ups. */
+const NEW_SWAP={deadbug:'birddog',birddog:'deadbug',march:'jacks',jacks:'march'};
+function newMove(id,st){
+  if(!st||!st.goals||st.goals.indexOf('new')<0||!st.lastMoves||!st.lastMoves.length||!NEW_SWAP[id]){return id;}
+  const was=function(x){return st.lastMoves.indexOf(variantOf(x,st)[0])>-1;};
+  return was(id)&&!was(NEW_SWAP[id])?NEW_SWAP[id]:id;
+}
 function pickPass(r,I,st,R,bare){
-  const steps=r.m.map(m=>{const v=variantOf(m[0],st),e=r.check?0:effortAmt(v[0],st,I),x=stepOf(v[0],e||dose(m[1]*v[1],MOVES[v[0]].kind,I));if(e){x.eff=true;}return x;});
+  const steps=r.m.map(m=>{const v=variantOf(newMove(m[0],st),st),e=r.check?0:effortAmt(v[0],st,I),x=stepOf(v[0],e||dose(m[1]*v[1],MOVES[v[0]].kind,I));if(e){x.eff=true;}return x;});
   const pr=prepOf(st),ends=!bare&&!r.check,custom=ends&&pr.warm!==30,circ=R>=2;   /* a check is never changed */
   let own=null;
   if(steps.length>2&&WARM_IDS.indexOf(steps[0].id)>-1&&steps[0].kind==='time'&&(circ||custom)){own=steps.shift();}
@@ -2667,7 +2697,7 @@ function restMins(r,I,st,today){const e=estMinutes(r,I,st,today);for(let i=0;i<T
 function ownMins(t,r,I,st,today){return !!t.mins&&t.mins!==estMinutes(r,I,st,today);}   /* a length chosen is the pick only when the pick really takes that long (0.27.0) */
 function isPickTune(t,r,I,st,today){return !ownMins(t,r,I,st,today)&&t.focus==='auto'&&t.gear==='none'&&t.style==='strength';}
 /* The goal sets the rests: shorter to keep someone moving, longer for a gentler day. */
-function restFor(st){const g=st&&st.goal;return g==='lean'?8:(g==='feel'?15:10);}
+function restFor(st){const g=st&&st.goal,f=st&&st.feels||[];return (g==='lean'?8:(g==='feel'?15:10))+(f[f.length-1]==='hard'?5:0);}   /* "A bit hard": 5 s more rest next time (0.30.1) */
 let forceMins=0;   /* set only while a comeback workout is being built: its length, whatever the dials or the program say */
 function tuneOf(st){const t=st.tune,td=(st.mode!=='custom'&&st.today&&st.today.d===ymd(new Date()))?st.today.mins:null;return {mins:forceMins||(td!=null?td:t.mins),focus:t.focus,gear:t.gear,style:t.style,seed:t.seed};}
 function stepOf(id,amt){const mv=MOVES[id];return {id:id,mv:mv,kind:mv.kind,amt:amt,done:false,g:(MIX[id]||{}).g||mv.g||''};}
@@ -2826,8 +2856,18 @@ function stretchSteps(focus,t,rnd){
 /* The workout for a pebble. With every dial at rest it is the program's pick: the workout as written, as many times round as the person's level asks
    (see "the exercise standard"). Turn only the time dial and the workout's own moves become a circuit: whole rounds that fill the minutes.
    Turn another dial and the moves are drawn to fit the dials, also as a circuit. Checks are never changed, and a stretch is one pass. */
+/* Smolo picks the length (0.30.0, claude/smolo-setup-and-plan.md section 2): on the program, workouts 1 to 7 are 3 minutes; after 7 plan days
+   kept in a row with no "A bit hard" or "Too hard" in the last three, a workout takes its own length on the clock, up to 5 minutes (the free
+   limit). Today's Time control and the comeback still decide their own day. Returns 0 for the workout's own length. */
+const FREE_MINS=5;
+function steadyNow(st){return (st.streak||0)>=7&&!(st.feels||[]).slice(-3).some(function(f){return f==='hard'||f==='too_hard';});}
+function progMins(st,n,r,today){
+  if(n<=7||!steadyNow(st)){return 3;}
+  return estMinutes(r,st.intensity,st,today)<=FREE_MINS?0:FREE_MINS;
+}
 function buildPlan(st,n,today,r0){
   const r=r0||workoutAt(n),I=st.intensity,t=tuneOf(st);
+  if(st.mode!=='custom'&&!forceMins&&!(st.today&&st.today.d===ymd(new Date()))&&!r.check){t.mins=progMins(st,n,r,today);}
   if(r.check||isPickTune(t,r,I,st,today)){const p=pickPlan(r,I,st,today);p.tune=t;return markMax(p,st);}
   /* Built to the minutes on the dial: the person's own, or the rest notch while only another dial is turned. */
   const m=Object.assign({},t,{mins:ownMins(t,r,I,st,today)?t.mins:restMins(r,I,st,today)});
@@ -2884,7 +2924,7 @@ window.SmoloCore={runSecs:runSecs,MOVES:MOVES,STEP_UP:STEP_UP,fresh:fresh,normal
 /* ---------- usage analytics (PostHog) ----------
    Off unless this build was given a project token (see build.mjs and .env), and off for each tester until they agree on the welcome sheet.
    Every call is fire-and-forget inside try/catch, so analytics can never stop or slow the app. */
-const APP_VERSION='0.29.1';
+const APP_VERSION='0.30.1';
 const ENV=window.SMOLO_ENV||{};
 function envVal(k){const v=String(ENV[k]==null?'':ENV[k]).trim();return /^%[A-Z_]+%$/.test(v)?'':v;}
 const PH_TOKEN=envVal('POSTHOG_PROJECT_TOKEN'),PH_HOST=envVal('POSTHOG_HOST'),ANALYTICS_OFF=envVal('SMOLO_ANALYTICS')==='off';
@@ -3383,9 +3423,6 @@ function titleAt(n){
   const p=planFor(n);return p.style==='stretch'?p.label:dayName(p.label);   /* the written names ("First shapes") said nothing about the workout, so they are gone */
 }
 /* What is open to this person. A color or an outfit opens at its workout; the one in use always counts, so nobody loses what they already had. */
-function hueOpen(id){const n=giftPebble('hue',id);return id==='yellow'||id===S.hue||!n||S.pebbles>=n;}
-function fitOpen(id){const n=giftPebble('fit',id);return id==='own'||!n||S.pebbles>=n;}
-function wear(ch){const f=fitOf(S.fit),k=f&&f[2]&&fitOpen(S.fit)?f[2]:null;if(!k){return ch;}const h=hueOf(S.hue)||HUES[0];return Object.assign({},ch,{top:k.top==='accent'?h[2]:k.top,bot:k.bot,shoe:k.shoe==='accent'?h[2]:k.shoe});}
 /* An area's name. */
 function areaName(a){const x=AREAS.find(q=>q[0]===a);return x?x[1]:a;}
 function doneToday(){return S.lastDone===ymd(new Date());}
@@ -3430,7 +3467,7 @@ function paintToday(c){
   if(open||!c){return;}
   const fl=stackOf(c),n=Math.max(0,Math.min(10,S.pebbles-fl*10)),slot=(c-1)%10,x=PILE_AT[slot][0]+1.5,y=PILE_AT[slot][1]-22;
   $('todayNumHost').innerHTML=bigNum(c,'todayNum');
-  $('pileHost').innerHTML=pileMarkup(n,{today:slot,gifts:giftSlots(fl),smolo:!done})+
+  $('pileHost').innerHTML=pileMarkup(n,{today:slot,smolo:!done})+
     (done?'':'<button class="smolo" id="smolo" aria-label="'+todayLabel()+'" style="left:'+((x+3)/108*100).toFixed(2)+'%;top:'+((y+27)/105*100).toFixed(2)+'%"></button>');
 }
 /* Moves and Playlist are tabs: their sheet opens in the tile's own place, and the same tab closes it again. */
@@ -3452,9 +3489,9 @@ function openStreak(src){
   const n=S.streak,done=doneToday(),goal=streakGoal(n),prev=STREAK_GOALS.filter(function(g){return g<=n;}).pop()||0,left=goal-n,hrs=24-new Date().getHours(),lit=n>0;
   track('streak_opened',{source:src||'top_bar',streak:n,best:S.best,done_today:done,saves:S.saves});
   const tn=dayNum(ymd(new Date())),rl=restLeft(S,tn),psd=paused(S,tn);
-  const line=psd?'Paused until '+dayShort(S.pause.until)+'. It won’t grow or break.':(!lit?(S.lost?'Last streak: '+S.lost.was+' days. One workout starts a new one.':(S.best>0?'One workout starts a new one.':'One workout starts it.')):(done?'Safe for today. Tomorrow makes it '+(n+1)+'.':'Work out today to make it '+(n+1)+'.'+(rl>0?' Or rest: '+rl+(rl===1?' rest day':' rest days')+' left this week.':' No rest days left this week.')));
+  const line=psd?'Paused until '+dayShort(S.pause.until)+'. It won’t grow or break.':(!lit?(S.lost?'Last streak: '+plural(S.lost.was,'day')+'. One workout starts a new one.':(S.best>0?'One workout starts a new one.':'One workout starts it.')):(done?'Safe for today. Tomorrow makes it '+(n+1)+'.':'Work out today to make it '+(n+1)+'.'+(rl>0?' Or rest: '+rl+(rl===1?' rest day':' rest days')+' left this week.':' No rest days left this week.')));
   const facts=[];
-  if(S.best>n){facts.push('Best: '+S.best+' days');}
+  if(S.best>n){facts.push('Best: '+plural(S.best,'day'));}
   facts.push(S.saves+(S.saves===1?' streak save':' streak saves')+(S.saves>0?', each covers a missed day':''));
   if(lit&&!done&&!psd&&rl===0){facts.push(hrs+(hrs===1?' hour':' hours')+' left today');}
   openSheet('<div class="sw"><button class="sw-x" data-a="x" aria-label="Close">'+XICON+'</button>'+
@@ -3501,9 +3538,7 @@ function todayLabel(){
 function renderToday(){
   const c=cur(),btn=$('todayBtn');
   paintToday(c);
-  let gifts='';
-  for(let k=0;k<10;k++){const n=stackOf(c)*10+k+1,gf=giftAt(n);if(gf&&n>S.pebbles){gifts+=' '+giftName(gf)+' at pebble '+n+'.';}}
-  $('progBtn').setAttribute('aria-label','Pebble '+c+', '+stackName(stackOf(c)).toLowerCase()+'.'+gifts+' Open the trail');
+  $('progBtn').setAttribute('aria-label','Pebble '+c+', '+stackName(stackOf(c)).toLowerCase()+'. Open the trail');
   $('todayEye').textContent='Pebble '+c;$('todaySec').textContent=stackName(stackOf(c));
   /* with today done the page is about the next workout, and says so in the title */
   $('todayTitle').textContent=(doneToday()&&!dialsOpen()?'Next: ':'')+titleAt(c);
@@ -3514,43 +3549,32 @@ function renderToday(){
 /* The Trail. The current pile, large, at the top; under it the current stack's ten workouts as a list;
    under that, every finished stack as a small pile. */
 function renderTrail(){
-  const c=cur(),fl=stackOf(c),lo=fl*10+1,hi=fl*10+10,n=Math.max(0,Math.min(10,S.pebbles-fl*10)),top=giftAt(hi);
-  let h='<div class="tr-top">'+bigNum(fl+1)+'<div class="pilehost">'+pileMarkup(n,{today:doneToday()?-1:(c-1)%10,gifts:giftSlots(fl),smolo:false})+'</div></div>'+
-    '<div class="tr-h"><b>'+stackName(fl)+'</b><span>'+n+' of 10 dropped</span>'+(top?'<span class="tr-gift">'+giftChip(top)+'Pebble '+hi+' unlocks '+giftPhrase(top)+'</span>':'')+'</div>';
+  const c=cur(),fl=stackOf(c),lo=fl*10+1,hi=fl*10+10,n=Math.max(0,Math.min(10,S.pebbles-fl*10));
+  let h='<div class="tr-top">'+bigNum(fl+1)+'<div class="pilehost">'+pileMarkup(n,{today:doneToday()?-1:(c-1)%10,smolo:false})+'</div></div>'+
+    '<div class="tr-h"><b>'+stackName(fl)+'</b><span>'+n+' of 10 dropped</span></div>';
   for(let k=lo;k<=hi;k++){
-    const st=k<=S.pebbles?'done':(k===c?'now':'locked'),plan=planFor(k),g=giftAt(k);
+    const st=k<=S.pebbles?'done':(k===c?'now':'locked'),plan=planFor(k);
     const sub=st==='done'?'':plan.label+', '+plan.mins+' min';
     const right=st==='done'?ICON.tick:(st==='now'?'<span class="here">Start</span>':ICON.lock);
-    h+='<button class="trw '+st+'" data-n="'+k+'" aria-label="Pebble '+k+', '+titleAt(k)+', '+(st==='done'?'dropped':st==='now'?'next up':'locked')+(g?'. Unlocks '+giftName(g):'')+'">'+
-      '<svg class="trw-p" viewBox="0 0 24 24" aria-hidden="true">'+pebIn(st==='done'?'stone':(st==='now'?'today':'slot'),true)+'</svg><span class="n">'+k+'</span><span class="tx"><span class="t">'+titleAt(k)+'</span>'+(sub?'<span class="s">'+sub+'</span>':'')+'</span><span class="st">'+(g&&st!=='done'?giftChip(g):'')+right+'</span></button>';
+    h+='<button class="trw '+st+'" data-n="'+k+'" aria-label="Pebble '+k+', '+titleAt(k)+', '+(st==='done'?'dropped':st==='now'?'next up':'locked')+'">'+
+      '<svg class="trw-p" viewBox="0 0 24 24" aria-hidden="true">'+pebIn(st==='done'?'stone':(st==='now'?'today':'slot'),true)+'</svg><span class="n">'+k+'</span><span class="tx"><span class="t">'+titleAt(k)+'</span>'+(sub?'<span class="s">'+sub+'</span>':'')+'</span><span class="st">'+right+'</span></button>';
   }
   if(fl>0){
     h+='<p class="tr-sub">Finished stacks</p>';
-    for(let k=fl-1;k>=0;k--){h+='<div class="tr-row"><div class="pilehost">'+pileMarkup(10,{cls:'mini',smolo:false})+'</div><b>'+stackName(k)+'</b><span>Pebbles '+(k*10+1)+' to '+(k*10+10)+'</span></div>';}
+    for(let k=fl-1;k>=0;k--){h+='<div class="tr-row"><div class="pilehost">'+stackToken(k+1,'mini')+'</div><b>'+stackName(k)+'</b><span>Pebbles '+(k*10+1)+' to '+(k*10+10)+'</span></div>';}
   }
   $('trailList').innerHTML=h;
-}
-/* A gift drawn small: the color itself, an outfit as a two-tone tile, a streak save as a shield. */
-function giftChip(g){
-  if(!g){return '';}
-  if(g[0]==='hue'){return '<i class="gchip" style="background:'+hueOf(g[1])[2]+'"></i>';}
-  if(g[0]==='fit'){const k=fitOf(g[1])[2];return '<i class="gchip" style="background:'+(k.top==='accent'?'var(--accent)':k.top)+';box-shadow:inset 0 -5px 0 '+k.bot+'"></i>';}
-  return '<svg class="gchip sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 2.6v5.6c0 4.4-3 8.1-7.5 9.8-4.5-1.7-7.5-5.4-7.5-9.8V5.6z"/></svg>';
 }
 /* ---- the app's color ---- */
 function openHue(src){
   if(SS){return;}
   if(!$('scrim').hidden){closeSheet();}
   track('color_opened',{source:src||'you',color:S.hue});
-  let pg=HUES.findIndex(function(h){return h[0]===S.hue;})>=BASE_HUES?1:0;
-  const grid=function(){return HUES.slice(pg?BASE_HUES:0,pg?HUES.length:BASE_HUES).map(function(h){const open=hueOpen(h[0]),n=giftPebble('hue',h[0]);return '<button class="hue'+(open?'':' locked')+(h[3]?' look':'')+'" data-hue="'+h[0]+'" aria-pressed="'+(S.hue===h[0])+'"'+(open?'':' aria-label="'+h[1]+', unlocks at pebble '+n+'"')+'><i style="background:'+(h[3]||h[2])+'">'+(open?'':ICON.lock)+'</i>'+(open?h[1]:(h[3]?h[1]+' · pebble '+n:'Pebble '+n))+'</button>';}).join('');};
-  const pager=function(){return pg?'First colors':'Summit looks, from pebble 100';};
-  openSheet('<h2 class="h1" id="hueH">'+(pg?'Summit looks':'App color')+'</h2><div class="hues" id="hues">'+grid()+'</div><button class="link huepg" id="huePg" data-a="pg">'+pager()+'</button>'+
+  const grid=function(){return HUES.map(function(h){return '<button class="hue'+(h[3]?' look':'')+'" data-hue="'+h[0]+'" aria-pressed="'+(S.hue===h[0])+'"><i style="background:'+(h[3]||h[2])+'"></i>'+h[1]+'</button>';}).join('');};
+  openSheet('<h2 class="h1">App color</h2><div class="hues" id="hues">'+grid()+'</div>'+
     '<button class="btn primary wide" data-a="x" style="margin-top:16px">Done</button>','hue',function(el){
     el.addEventListener('click',function(e){
       const h=e.target.closest('.hue');
-      if(e.target.closest('[data-a="pg"]')){pg=pg?0:1;haptic(10);$('hues').innerHTML=grid();$('huePg').textContent=pager();$('hueH').textContent=pg?'Summit looks':'App color';track('color_page',{page:pg?'looks':'first'});return;}
-      if(h&&h.classList.contains('locked')){toast(hueOf(h.dataset.hue)[1]+' unlocks at pebble '+giftPebble('hue',h.dataset.hue)+'.');return;}
       if(h&&hueOf(h.dataset.hue)){
         const was=S.hue;S.hue=h.dataset.hue;save();applyHue();haptic(12);
         if(was!==S.hue){track('color_set',{color:S.hue,was:was,source:src||'you'});setPerson({app_color:S.hue});syncPerson();}
@@ -3597,7 +3621,8 @@ function openEnds(src){
 /* ---- the goal ---- */
 const GOAL_ICON={strong:'M3 9v6M6 6.5v11M18 6.5v11M21 9v6M6 12h12',lean:'M12 3.4a1.9 1.9 0 1 0 0 3.8a1.9 1.9 0 0 0 0-3.8zM12 8.8v6M12 10.4L7.2 6.6M12 10.4l4.8-3.8M12 14.8l-3.4 5.6M12 14.8l3.4 5.6',feel:'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6a4 4 0 0 1 7 2.6c0 5.6-7 10-7 10z',habit:'M5 6.5h14v13H5zM5 10.5h14M9 4v4M15 4v4M9 15l2.2 2.2 4-4.4',
   weight:'M5 5h14v14H5zM8 12a4 4 0 0 1 8 0M12 12l2-2.6',stress:'M3 16c3-3.6 6-3.6 9 0s6 3.6 9 0M12 4.6a3.2 3.2 0 1 0 0 6.4a3.2 3.2 0 0 0 0-6.4z',
-  health:'M12 3l7 2.6v5.6c0 4.6-3 7.7-7 9.8c-4-2.1-7-5.2-7-9.8V5.6zM12 8.4v6M9 11.4h6',back:'M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4v4.4h-4.4'};
+  health:'M12 3l7 2.6v5.6c0 4.6-3 7.7-7 9.8c-4-2.1-7-5.2-7-9.8V5.6zM12 8.4v6M9 11.4h6',back:'M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4v4.4h-4.4',new:'M12 3c.8 5.4 3.6 8.2 9 9c-5.4.8-8.2 3.6-9 9c-.8-5.4-3.6-8.2-9-9c5.4-.8 8.2-3.6 9-9z'};
+GOAL_ICON.steady=GOAL_ICON.habit;
 /* The same signs, alive, for the setup tiles: a weight going up and down, a jumping jack, a heart that beats, a calendar whose days check off;
    then a scale whose needle drops, a sun over water that rises and falls like a breath, a shield whose cross lights, an arrow coming round again. */
 const GOAL_ART={
@@ -3608,16 +3633,19 @@ const GOAL_ART={
   weight:'<rect x="8" y="8" width="32" height="32" rx="7"/><path d="M14.5 25a9.5 9.5 0 0 1 19 0"/><path class="ga-a" d="M24 25l6.4-5.6"/><path class="ga-b" d="M24 25l-6.4-5.6"/>',
   stress:'<circle class="ga-fill" cx="24" cy="13" r="6"/><g class="ga-lift"><path d="M6 31c6-6 12-6 18 0s12 6 18 0"/></g>',
   health:'<path d="M24 5l15 5.6v11.6c0 9.6-6.4 16-15 20.4c-8.600-4.4-15-10.800-15-20.400V10.600z"/><path class="ga-day ga-fill" d="M21.4 15h5.200v6.400H33v5.200h-6.400V33h-5.200v-6.400H15v-5.200h6.400z"/>',
-  back:'<g class="ga-a"><path d="M38 24a14 14 0 1 1-4.100-9.900M38 8.500v8h-8"/></g><g class="ga-b" transform="rotate(90 24 24)"><path d="M38 24a14 14 0 1 1-4.100-9.900M38 8.500v8h-8"/></g>'
+  back:'<g class="ga-a"><path d="M38 24a14 14 0 1 1-4.100-9.900M38 8.500v8h-8"/></g><g class="ga-b" transform="rotate(90 24 24)"><path d="M38 24a14 14 0 1 1-4.100-9.900M38 8.500v8h-8"/></g>',
+  new:'<path class="ga-beat" d="M24 6C25.5 17 31 22.5 42 24C31 25.5 25.5 31 24 42C22.5 31 17 25.5 6 24C17 22.5 22.5 17 24 6Z"/>'
 };
-const GOAL_HOW='Pick all that fit. Your first pick sets your workouts.',GOAL_WAIT='Pick one to go on';
+GOAL_ART.steady=GOAL_ART.habit;
+const GOAL_HOW='Pick all that fit',GOAL_WAIT='Pick one to go on';
 /* the reason the figure brings up now: they take turns, one a workout */
 function goalNow(){return S.goals.length?goalOf(S.goals[S.sessions%S.goals.length]):null;}
 function goalLead(){return S.goals.length?goalOf(S.goals[0]):null;}
 function goalOpts(tile){
   const lead='<i class="glead" aria-label="First pick">1</i>';
-  if(tile){return GOALS.map(function(g){const on=S.goals.indexOf(g[0]);return '<button class="opt goal tile" data-goal="'+g[0]+'" aria-pressed="'+(on>-1)+'"'+(on===0?' data-lead="1"':'')+'><span class="tpic" aria-hidden="true"><svg class="gart" viewBox="0 0 48 48">'+GOAL_ART[g[0]]+'</svg></span><b>'+g[1]+'</b>'+lead+'</button>';}).join('');}
-  return GOALS.map(function(g){const on=S.goals.indexOf(g[0]);return '<button class="opt goal" data-goal="'+g[0]+'" aria-pressed="'+(on>-1)+'"'+(on===0?' data-lead="1"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+GOAL_ICON[g[0]]+'" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>'+g[1]+'</b>'+lead+'</button>';}).join('');}
+  const list=GOALS.filter(function(g){return SETUP_GOALS.indexOf(g[0])>-1||S.goals.indexOf(g[0])>-1;});   /* an old reason still held stays on the list, so it can be taken back */
+  if(tile){return list.map(function(g){const on=S.goals.indexOf(g[0]);return '<button class="opt goal tile" data-goal="'+g[0]+'" aria-pressed="'+(on>-1)+'"'+(on===0?' data-lead="1"':'')+'><span class="tpic" aria-hidden="true"><svg class="gart" viewBox="0 0 48 48">'+GOAL_ART[g[0]]+'</svg></span><b>'+g[1]+'</b>'+lead+'</button>';}).join('');}
+  return list.map(function(g){const on=S.goals.indexOf(g[0]);return '<button class="opt goal" data-goal="'+g[0]+'" aria-pressed="'+(on>-1)+'"'+(on===0?' data-lead="1"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+GOAL_ICON[g[0]]+'" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>'+g[1]+'</b>'+lead+'</button>';}).join('');}
 /* marks what is chosen on a list already on screen, without redrawing it (the art keeps moving) */
 function goalMarks(el){
   el.querySelectorAll('[data-goal]').forEach(function(b){const on=S.goals.indexOf(b.dataset.goal);b.setAttribute('aria-pressed',on>-1?'true':'false');if(on===0){b.dataset.lead='1';}else{delete b.dataset.lead;}});
@@ -3714,60 +3742,52 @@ function openMusic(src){if(!$('scrim').hidden||(SS&&!musicFirst())){return;}
       if(e.target.closest('[data-a="x"]')){closeSheet();}
     });
   });}
-function openOutfit(src){
-  if(SS){return;}
-  if(!$('scrim').hidden){closeSheet();}
-  track('outfit_opened',{source:src||'you'});
-  const fits=function(){return FITS.map(function(f){const open=fitOpen(f[0]),n=giftPebble('fit',f[0]);return '<button class="mood'+(open?'':' locked')+'" data-fit="'+f[0]+'" aria-pressed="'+(S.fit===f[0])+'"'+(open?'':' aria-label="'+f[1]+' outfit, unlocks at pebble '+n+'"')+'>'+(open?f[1]:ICON.lock+'Pebble '+n)+'</button>';}).join('');};
-  /* 0.26.0: one figure, so this sheet is only its outfit */
-  openSheet('<h2 class="h1">Outfit</h2><div class="fit-fig" id="fitFig" aria-hidden="true"></div>'+
-    '<div class="fitrow" id="fitRow" role="group" aria-label="Outfit">'+fits()+'</div>'+
-    '<button class="btn primary wide" data-a="x" style="margin-top:16px">Done</button>','outfit',function(el){
-    let stop=runFig($('fitFig'),'jacks','',null,null);
-    if(sheetStop){sheetStop();}
-    sheetStop=function(){stop();};
-    el.addEventListener('click',function(e){
-      const f=e.target.closest('[data-fit]');
-      if(f){
-        if(f.classList.contains('locked')){toast('The '+fitOf(f.dataset.fit)[1]+' outfit unlocks at pebble '+giftPebble('fit',f.dataset.fit)+'.');return;}
-        if(S.fit!==f.dataset.fit){S.fit=f.dataset.fit;save();haptic(12);track('outfit_set',{outfit:S.fit,source:src||'you'});}
-        $('fitRow').innerHTML=fits();stop();stop=runFig($('fitFig'),'jacks','',null,null);renderAll();return;
-      }
-      if(e.target.closest('[data-a="x"]')){closeSheet();}
-    });
-  });
-}
 /* ---- the check-in ----
    Five tap questions on first open. The answers set a level for each area, where the intensity dial starts, and whether moves may leave the floor.
    The bars come from published push-up, squat and plank norms; the tests in Stats then measure the person for real. */
 const CHECKIN=[
-  {fig:'pushup',pic:'dots',cols:5,n:[3,7,16,25],q:'How many push\u2011ups can you do in a row?',s:'Full push-ups, chest close to the floor.',o:[['0 to 4'],['5 to 9'],['10 to 24'],['25 or more']]},
-  {fig:'squat',pic:'dots',cols:10,n:[6,16,36,50],q:'How many squats can you do in a row?',s:'Thighs down to level with the floor.',o:[['Fewer than 10'],['10 to 24'],['25 to 49'],['50 or more']]},
-  {fig:'plank',pic:'ring',n:[18,38,70,100],q:'How long can you hold a plank?',s:'On your forearms, body in one straight line.',o:[['Under 30 seconds'],['30 to 59 seconds'],['1 to 2 minutes'],['Over 2 minutes']]},
-  {fig:'march',pic:'week',n:[0,2,3,6],q:'How active are you right now?',s:'',o:[['Hardly at all'],['Now and then'],['A few times a week'],['Most days']]},
+  {fig:'pushup',pic:'pile',n:[3,7,16,25],q:'How many push\u2011ups can you do in a row?',s:'Full push-ups, chest close to the floor.',o:[['0 to 4'],['5 to 9'],['10 to 24'],['25 or more']]},
+  {fig:'squat',pic:'pile',n:[6,16,36,50],q:'How many squats can you do in a row?',s:'Thighs down to level with the floor.',o:[['Fewer than 10'],['10 to 24'],['25 to 49'],['50 or more']]},
+  {fig:'plank',pic:'sun',n:[18,38,70,100],q:'How long can you hold a plank?',s:'On your forearms, body in one straight line.',o:[['Under 30 seconds'],['30 to 59 seconds'],['1 to 2 minutes'],['Over 2 minutes']]},
+  {fig:'march',pic:'skip',n:[0,2,3,6],q:'How active are you right now?',s:'',o:[['Hardly at all'],['Now and then'],['A few times a week'],['Most days']]},
   {fig:'jumpsquat',pic:'figs',n:['jumpsquat','squat'],q:'Is jumping OK for you?',s:'',o:[['Jumping is fine'],['Keep it low impact']]}
 ];
 const ACT=[[0,.8],[0,1],[2,1.1],[3,1.2]];   /* how active: the cardio level and the intensity to start from */
-/* The questions. They fill the screen, one page at a time, and the answers are tiles, centered and moving: a count that ticks up, a clock
-   that fills, a week that lights. An answer slides the page away. After the questions comes "Here's where you are right now", where each best can be tested on the spot (the first
-   result is kept as a baseline), and then how long to work out today and what is coming. */
-/* a ring that fills: with a crown it is a stopwatch, with words in the middle it carries a reward */
-function ringPic(f,watch,mid,unit){
-  const cy=watch?27:24,r=watch?18:19;
-  return '<svg class="qring" viewBox="0 0 48 48">'+(watch?'<path class="crown" d="M24 3v5.5M20 3h8M38.6 10.4l-2.4 2.4"/>':'')+'<circle cx="24" cy="'+cy+'" r="'+r+'"/><circle class="on" data-f="'+f+'" cx="24" cy="'+cy+'" r="'+r+'" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 24 '+cy+')"/>'+
-    (mid?'<text class="qtx'+(unit?' big':'')+'" x="24" y="'+(cy+(unit?3.4:2.4))+'" text-anchor="middle">'+mid+'</text><text class="qtu" x="24" y="'+(cy+9.6)+'" text-anchor="middle">'+(unit||'')+'</text>':'')+'</svg>';
+/* The questions. They fill the screen, one page at a time, and the answers are tiles, centered, each with a picture in the stone theme
+   (claude/smolo-guided-look-2.md v3, section 6): a count is a pile of small stones, one a rep, rows of 10, 9, 8 and so on, dropping in a row at a
+   time; the plank hold is a sundial whose shadow sweeps to the seconds; how active is a stone skipping across water, once per active day.
+   An answer slides the page away. After the last one Smolo shows the Trail (claude/smolo-setup-and-plan.md section 2). */
+function pilePic(n){
+  let h='',k=0,row=0,t=0;const all=Math.max(1,n),gap=Math.min(60,700/all);
+  while(k<n){const per=Math.max(1,10-row);for(let j=0;j<per&&k<n;j++,k++){h+='<g class="qs" style="--d:'+Math.round(row*per*gap/Math.max(1,per)+j*gap/3)+'ms" transform="translate('+(row*13+j*26)+' '+(-row*17)+')"><path class="pb-b" d="'+PEB_D+'"/></g>';t=row;}row++;}
+  return '<svg class="qpile" viewBox="-3 '+(-t*17-6)+' 266 '+(t*17+34)+'" aria-hidden="true">'+h+'</svg>';
+}
+function sunPic(sec){
+  const rot=-180+180*Math.min(120,sec)/120,tick=function(v){const a=Math.PI-Math.PI*v/120;return '<path class="sd-tk" d="M'+(50+40*Math.cos(a)).toFixed(1)+' '+(36-12.7*Math.sin(a)).toFixed(1)+'L'+(50+45*Math.cos(a)).toFixed(1)+' '+(36-14.3*Math.sin(a)).toFixed(1)+'"/>';};
+  return '<svg class="qsun" viewBox="0 0 100 56" aria-hidden="true"><ellipse class="sd-face" cx="50" cy="36" rx="46" ry="15"/>'+[30,60,90,120].map(tick).join('')+
+    '<g transform="translate(50 36) scale(1 .318)"><path class="sd-sh" style="--r:'+rot+'deg" d="M0 -5L38 -1.2Q40 0 38 1.2L0 5Z"/></g>'+
+    '<path class="sd-st" d="M46.5 37V22.5Q46.5 19 50 19Q53.5 19 53.5 22.5V37Z"/></svg>';
+}
+function skipPic(n){
+  const xs=n<=1?[18]:Array.from({length:n},function(_,j){return 16+j*74/(n-1);}),per=900/xs.length;
+  let d='M4 18',x0=4,rip='';
+  xs.forEach(function(x,j){d+=' Q'+((x0+x)/2).toFixed(1)+' '+(j?Math.max(16,34-(x-x0)*.6).toFixed(1):6)+' '+x.toFixed(1)+' 36';x0=x;
+    rip+='<g class="sk-r" style="--d:'+Math.round(per*(j+1))+'ms"><path d="M'+(x-5).toFixed(1)+' 37.5q5 -3 10 0"/><path d="M'+(x-9).toFixed(1)+' 39q9 -4.5 18 0"/></g>';});
+  if(!n){d+=' L'+(x0+2)+' 47';}   /* hardly at all: it sinks at the first touch */
+  return '<svg class="qskip" viewBox="0 0 100 50" aria-hidden="true"><path class="sk-w" d="M3 38H97"/>'+rip+
+    '<g class="sk-s"'+(REDUCED?' transform="translate('+(n?x0+' 36':(x0+2)+' 47')+')"':'')+'>'+(REDUCED?'':'<animateMotion dur="900ms" fill="freeze" path="'+d+'"/>')+'<path class="pb-b" transform="translate(-4.2 -7.5) scale(.35)" d="'+PEB_D+'"/></g></svg>';
 }
 function qPic(c,k){
-  if(c.pic==='dots'){const t=c.n[c.n.length-1];let h='<span class="qdots" data-n="'+c.n[k]+'" style="--cols:'+c.cols+';--d:'+(c.cols>5?9:14)+'px">';for(let j=0;j<t;j++){h+='<i></i>';}return h+'</span>';}
-  if(c.pic==='ring'){return ringPic(c.n[k],true,'');}
-  if(c.pic==='week'){let h='<span class="qweek" data-n="'+c.n[k]+'">';for(let j=0;j<7;j++){h+='<i></i>';}return h+'</span>';}
+  if(c.pic==='pile'){return pilePic(c.n[k]);}
+  if(c.pic==='sun'){return sunPic(c.n[k]);}
+  if(c.pic==='skip'){return skipPic(c.n[k]);}
   if(c.pic==='figs'){return '<span class="qfig" data-fig="'+c.n[k]+'"></span>';}
   return '';
 }
-const SETUP_MINS=[3,5,10,15,20,30];   /* the same six stops as the Time dial */
+   /* the same six stops as the Time dial */
 function openCheckin(src,opt){
-  const resumed=!!(opt&&opt.at==='where'),intro=!S.placed,first=!intro&&S.setup>0,tests=!first&&!intro&&!!(opt&&opt.tests),ans=[],off=first?1:0,W=off+CHECKIN.length,n=W+(first?2:1),steps=CHECKIN.length+2,EG={push:'incline',legs:'squat',core:'plank',cardio:'march'};
-  let i=resumed?W:0,RS=null,committed=resumed,LIVE=null,lenSet=false;
+  const resumed=!!(opt&&opt.at==='where'),intro=!S.placed,first=!intro&&S.setup>0,tests=!first&&!intro&&!!(opt&&opt.tests),ans=[],off=first?1:0,W=off+CHECKIN.length,n=W+1,steps=CHECKIN.length+1,EG={push:'incline',legs:'squat',core:'plank',cardio:'march'};
+  let i=resumed?W:0,RS=null,committed=resumed;
   if(SS){return;}
   if(!$('scrim').hidden){closeSheet();}
   if(!resumed){track('checkin_opened',{source:src||'first_open',first_time:first||intro});}
@@ -3800,25 +3820,6 @@ function openCheckin(src,opt){
       return '<div class="ci-top q-top"><h2 class="h1">Are you new to working out, or starting again?</h2></div><div class="q-sm" aria-hidden="true"></div>'+
         '<div class="ci-tiles pair">'+[['fresh','New to this'],['again','Starting again']].map(function(o){return '<button class="opt tile" data-begin="'+o[0]+'"><b>'+o[1]+'</b></button>';}).join('')+'</div>'+foot(true,'');
     }
-    if(first&&i===W+1){
-      /* the program: the strip above, the first week, the next workout, and the pile with what has dropped so far */
-      const c=cur(),m=S.tune.mins||timeRest(),d=planDays(S),names=[],fl=stackOf(c),nst=Math.max(0,Math.min(10,S.pebbles-fl*10)),done=doneToday(),slot=(c-1)%10,x=PILE_AT[slot][0]+1.5,y=PILE_AT[slot][1]-22;
-      for(let k=1;k<=d;k++){names.push(dayName(workoutAt(k).f).replace(/ day$/,''));}
-      return '<div class="pg-pile">'+bigNum(c)+'<div class="pilehost">'+pileMarkup(nst,{today:slot,smolo:!done})+
-          (done?'':'<button class="smolo" data-a="begin" aria-label="Start '+m+' min" style="left:'+((x+3)/108*100).toFixed(2)+'%;top:'+((y+27)/105*100).toFixed(2)+'%"></button>')+'</div></div>'+
-        '<p class="pg-k">Your first week</p><div class="week pg-week" role="img" aria-label="'+d+' workouts: '+names.join(', ')+'">'+names.map(function(nm,k){return '<span'+(k===S.pebbles?' class="td"':'')+'>'+weekPeb(k<S.pebbles?'stone':(k===S.pebbles&&!done?'due':'none'))+nm+'</span>';}).join('')+'</div>'+
-        '<p class="pg-k">'+(done?'Next':'Today')+'</p><p class="pg-today">'+titleAt(c)+', '+m+' min</p>'+
-        (done?'<button class="btn primary wide" data-a="fin" style="margin-top:14px">Done</button>':'<button class="btn primary wide" data-a="begin" style="margin-top:14px">Start '+m+' min</button>')+
-        '<div class="ci-foot"><button class="link" data-a="back">Back</button><span></span></div>';
-    }
-    if(first&&i===W){
-      const f=[1,2,3,4].map(function(k){return workoutAt(k).f;});
-      return '<div class="ci-top"><h2 class="h1">How long is a usual workout?</h2><p class="sub">Today: '+f[0].toLowerCase()+'. Next: '+f[1].toLowerCase()+', then '+f[2].toLowerCase()+', then '+f[3].toLowerCase()+'.</p></div>'+
-        '<div class="ci-tiles two six">'+SETUP_MINS.map(function(m){
-          /* a stopwatch with a 30-minute face: the sweep is the length, the number is inside it. */
-          return '<button class="opt tile" data-mins="'+m+'" aria-label="'+m+' minutes"><span class="tpic" aria-hidden="true">'+ringPic(Math.round(m/30*100),true,''+m,'min')+'</span></button>';}).join('')+'</div>'+big(steps)+
-        '<div class="ci-foot three"><button class="link" data-a="back">Back</button><button class="link" data-a="later">Later</button><button class="link" data-a="own">I have my own plan</button></div>';
-    }
     if(i===W){
       const lv=levels(),soft=committed?S.soft:ans[4]===1,all=Math.round((lv.push+lv.legs+lv.core)/3),TEST={push:lv.push>0?'pushup':'kneepush',legs:'wallsit',core:'plank'};
       const tmp=normalize(Object.assign({},S,{lv:lv,soft:soft,based:true,placed:true}));
@@ -3826,13 +3827,13 @@ function openCheckin(src,opt){
         '<ul class="rows lvgrid">'+AREAS.map(function(a){
           const l=lv[a[0]],mv=variantOf(EG[a[0]],tmp)[0],k=tests?TEST[a[0]]:null,p=k?PB_KEYS.filter(function(x){return x[0]===k;})[0]:null,v=k?S.pb[k]:null;
           return '<li><span class="qfig" data-fig="'+(MOVES[mv].fig||mv)+'" aria-hidden="true"></span><span>'+a[1]+'</span><b class="lvp" role="img" aria-label="'+LV_NAMES[l]+'">'+[0,1,2,3].map(function(x){return '<i'+(x<=l?' class="on"':'')+'></i>';}).join('')+'</b>'+
-            (k?'<button class="tchip'+(v!=null?' got':'')+'" data-test="'+k+'" aria-label="'+(v!=null?'Test your '+p[1].toLowerCase()+' again':'Test your '+p[1].toLowerCase()+' now')+'">'+(v!=null?'<b>'+(p[2]?fmtHold(v):v+' reps')+'</b>Retest':'Test it')+'</button>':'')+'</li>';
+            (k?'<button class="tchip'+(v!=null?' got':'')+'" data-test="'+k+'" aria-label="'+(v!=null?'Test your '+p[1].toLowerCase()+' again':'Test your '+p[1].toLowerCase()+' now')+'">'+(v!=null?'<b>'+(p[2]?fmtHold(v):plural(v,'rep'))+'</b>Retest':'Test it')+'</button>':'')+'</li>';
         }).join('')+'</ul>'+
         '<p class="ci-jump"><span>Jumping</span><b>'+(soft?'Low impact':'Fine')+'</b></p>'+
         (tests?'<button class="btn primary wide" data-a="x" style="margin-top:12px">Done</button>':'<button class="btn primary wide" data-a="go" style="margin-top:12px">Use these levels</button>')+foot(!resumed,'');
     }
     if(q===-1){
-      return '<div class="ci-top"><h2 class="h1">What brings you here?</h2><p class="sub">'+GOAL_HOW+'</p></div><div class="ci-tiles two eight">'+goalOpts(true)+'</div>'+big(1)+
+      return '<div class="ci-top"><h2 class="h1">What brings you here?</h2><p class="sub">'+GOAL_HOW+'</p></div><div class="ci-tiles one eight">'+goalOpts(true)+'</div>'+big(1)+
         '<button class="btn wide'+(S.goals.length?' primary':' wait')+'" data-a="next" style="margin-top:10px">'+(S.goals.length?'Next':GOAL_WAIT)+'</button>'+foot(true,skip);
     }
     const c=CHECKIN[q];
@@ -3840,7 +3841,7 @@ function openCheckin(src,opt){
       '<div class="ci-tiles '+(c.o.length>2?'two':'one')+'">'+c.o.map(function(o,k){return '<button class="opt tile" data-v="'+k+'"'+(ans[q]===k?' aria-pressed="true"':'')+'><span class="tpic" aria-hidden="true">'+qPic(c,k)+'</span><b>'+o[0]+'</b></button>';}).join('')+'</div>'+big(q+2)+
       foot(i>0,skip);
   };
-  const strip=first?'<div class="pg-strip" id="pgStrip"><h2 class="pg-t">Your program</h2><div class="pg-chips">'+['goal','days','level','soft','mins'].map(function(k){return '<span class="pg-chip" data-k="'+k+'"></span>';}).join('')+'</div></div>':'';
+  const strip=first?'<div class="pg-strip" id="pgStrip"><h2 class="pg-t">Your program</h2><div class="pg-chips">'+['goal','days','level','soft'].map(function(k){return '<span class="pg-chip" data-k="'+k+'"></span>';}).join('')+'</div></div>':'';
   openSheet(strip+'<div class="ci-stage"><div class="ci-pane">'+html()+'</div></div>','placement',function(el){
     /* The strip: what the program is built from, as chips. A chip exists only for something the program uses today: the lead reason, the
        days a week, the level, low impact if chosen, the length. A new chip travels from the answer that made it, on a short arc. */
@@ -3848,8 +3849,7 @@ function openCheckin(src,opt){
       if(k==='goal'){const g=goalLead();return g?g[1]:'';}
       if(k==='days'){return S.goals.length?planDays(S)+' days a week':'';}
       if(k==='level'){if(committed){return LV_NAMES[overallLv(S)];}const a=[ans[0],ans[1],ans[2]].filter(function(v){return v!=null;});return a.length?LV_NAMES[Math.round(a.reduce(function(p,v){return p+v;},0)/a.length)]:'';}
-      if(k==='soft'){return (committed?S.soft:ans[4]===1)?'Low impact':'';}
-      return lenSet?(S.tune.mins||timeRest())+' min':'';   /* only once the length has been answered here */
+      return (committed?S.soft:ans[4]===1)?'Low impact':'';
     };
     const fly=function(from,chip){
       const a=from.getBoundingClientRect(),b=chip.getBoundingClientRect(),ar=$('app').getBoundingClientRect(),g=document.createElement('span');
@@ -3870,29 +3870,13 @@ function openCheckin(src,opt){
       });
     };
     const mark=function(){paintStrip(null);};
-    /* the pictures in the tiles: counts tick up dot by dot, clocks fill, weeks light a day at a time; then they all begin again together */
-    const live=function(){
-      const cnt=[].slice.call(el.querySelectorAll('.ci-pane .qdots,.ci-pane .qweek')),rings=[].slice.call(el.querySelectorAll('.ci-pane .qring .on'));
-      if(!cnt.length&&!rings.length){return null;}
-      const max=Math.max.apply(null,cnt.map(function(d){return +d.dataset.n;}).concat([1])),per=Math.max(34,Math.min(170,1500/max)),fill=Math.max(cnt.length?max*per:0,rings.length?1500:0);
-      const set=function(t){
-        cnt.forEach(function(d){const want=Math.min(+d.dataset.n,Math.floor(t/per));if(+d.dataset.on!==want){const kids=d.children;for(let j=0;j<kids.length;j++){kids[j].className=j<want?'on':'';}d.dataset.on=want;}});
-        rings.forEach(function(r){const p=Math.min(1,t/1500),e=1-Math.pow(1-p,3);r.setAttribute('stroke-dasharray',(+r.dataset.f*e).toFixed(1)+' 100');});
-      };
-      if(REDUCED){set(1e6);return null;}
-      let t=0;set(0);
-      const iv=setInterval(function(){t+=50;if(t>fill+1800){t=0;}set(t);},50);
-      return function(){clearInterval(iv);};
-    };
     const figs=function(){
       if(sheetStop){sheetStop();sheetStop=null;}
-      if(LIVE){LIVE();LIVE=null;}
       const stops=[];
       const f=el.querySelector('#ciFig');
       if(f&&f.offsetHeight){stops.push(runFig(f,f.dataset.fig,MOVES[f.dataset.fig].name));}
       el.querySelectorAll('.qfig[data-fig]').forEach(function(x){if(x.offsetHeight){stops.push(runFig(x,x.dataset.fig,'',null,null));}});
-      LIVE=live();
-      const prev=sheetStop;sheetStop=function(){if(prev){prev();}stops.forEach(function(f2){f2();});if(RS){RS();RS=null;}if(LIVE){LIVE();LIVE=null;}};
+      const prev=sheetStop;sheetStop=function(){if(prev){prev();}stops.forEach(function(f2){f2();});if(RS){RS();RS=null;}};
     };
     const ghosts=function(){document.querySelectorAll('.ci-ghost').forEach(function(g){g.remove();});};
     const paint=function(dir){
@@ -3909,11 +3893,13 @@ function openCheckin(src,opt){
       }
       stage.innerHTML='<div class="ci-pane'+(dir&&!REDUCED?(dir>0?' in-r':' in-l'):'')+'">'+html()+'</div>';
       mark(dir||0);figs();try{el.focus({preventScroll:true});}catch(e){}
+      if(first){smGuide(el.querySelector('.ci-pane'));}
     };
     const leave=function(){ghosts();closeSheet();};
     mark(0);figs();
+    if(first){smGuide(el.querySelector('.ci-pane'),opt&&opt.from);}
     el.addEventListener('click',function(e){
-      const o=e.target.closest('[data-v]'),b=e.target.closest('[data-a]'),gl=e.target.closest('[data-goal]'),ts=e.target.closest('[data-test]'),mn=e.target.closest('[data-mins]');
+      const o=e.target.closest('[data-v]'),b=e.target.closest('[data-a]'),gl=e.target.closest('[data-goal]'),ts=e.target.closest('[data-test]');
       const bg=e.target.closest('[data-begin]');
       if(bg){
         if(SM.busy){return;}   /* the answer counts at the tap; a second tap during Smolo's hop does nothing */
@@ -3923,29 +3909,30 @@ function openCheckin(src,opt){
         primeAudio();sfx('notch',0,n);startBuzz();
         SM.busy=true;smOnAnswer(bg,function(){SM.busy=false;leave();renderAll();startSession(cur(),false,'first_workout');});return;
       }
-      if(gl){toggleGoal(gl.dataset.goal,'checkin');primeAudio();sfx('notch',i,n);haptic(12);goalMarks(el);paintStrip(gl);return;}
-      if(o){ans[i-off]=+o.dataset.v;i++;primeAudio();sfx('notch',i,n);haptic(12);if(first&&i===W){committed=false;commit();}paintStrip(o);paint(1);return;}
+      if(gl){toggleGoal(gl.dataset.goal,'checkin');primeAudio();sfx('notch',i,n);haptic(12);goalMarks(el);paintStrip(gl);if(first){smToNext(el);}return;}
+      if(o){
+        if(SM.busy){return;}   /* the answer counts at the first tap; a second one during Smolo's hop does nothing */
+        ans[i-off]=+o.dataset.v;i++;primeAudio();sfx('notch',i,n);haptic(12);
+        if(first&&i===W){
+          /* the last answer: the program is set, and Smolo shows where it lives, on the Trail (claude/smolo-setup-and-plan.md section 2) */
+          committed=false;commit();end('done',0);paintStrip(o);
+          const from=o.getBoundingClientRect();SM.busy=true;
+          smOnAnswer(o,function(){SM.busy=false;leave();renderAll();trailTour(from);});
+          return;
+        }
+        paintStrip(o);
+        if(first){SM.busy=true;smOnAnswer(o,function(){SM.busy=false;paint(1);});return;}
+        paint(1);return;
+      }
       if(ts){
         /* a test, here and now: it runs like any other, sets the baseline, and comes back to this page */
         primeAudio();track('setup_test_started',{best:ts.dataset.test});leave();startSession(0,true,'setup',ts.dataset.test);return;
-      }
-      if(mn){
-        /* the length chosen here is the program's usual length; the next page shows the program it makes */
-        const m=+mn.dataset.mins;S.tune.mins=m===estMinutes(workoutAt(dialPebble()),S.intensity,S)?0:m;S.program={mins:S.tune.mins};S.mode='program';S.today=null;save();track('program_length_set',{minutes:m});
-        lenSet=true;i++;primeAudio();sfx('notch',i,n);haptic(12);paintStrip(mn);paint(1);return;
       }
       if(!b){return;}
       const a=b.dataset.a;
       if(a==='back'){if(SM.busy){return;}i=Math.max(0,i-1);smHide(false);paint(-1);}
       else if(a==='x'){leave();renderAll();}
-      else if(a==='fin'){end('done',S.tune.mins);leave();renderAll();offerTests();}
       else if(a==='next'){if(b.classList.contains('wait')){return;}const ps=intro&&i===0?el.querySelector('.pr-smolo'):null,from=ps?ps.getBoundingClientRect():null;i++;primeAudio();haptic(12);paint(1);if(from){smQuestion(el,from);}}
-      else if(a==='later'){if(!S.program){S.program={mins:S.tune.mins};}end('later',0);leave();renderAll();hintDials();}
-      else if(a==='begin'){end('workout',S.tune.mins);primeAudio();startBuzz();leave();renderAll();startSession(cur(),false,'first_workout');}
-      else if(a==='own'){
-        /* someone with a plan of their own: the dials are opened for them, so each day's workout can be set to match it */
-        S.mode='custom';S.dials=true;end('own_plan',0);setPerson({mode:'custom'});leave();renderAll();hintDials();toast('Set the dials to match your plan.');
-      }
       else if(a==='skip'){
         leave();
         if(first){
@@ -4035,12 +4022,12 @@ function renderYou(){
   const star='<svg class="pbstar" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>';
   let pbs='',pinTiles='';
   PB_KEYS.slice().sort(function(a,b){return (S.pins.indexOf(b[0])>-1)-(S.pins.indexOf(a[0])>-1);}).forEach(p=>{
-    const v=S.pb[p[0]],on=S.pins.indexOf(p[0])>-1,val=v==null?'':(p[2]?fmtHold(v):v+' reps');
+    const v=S.pb[p[0]],on=S.pins.indexOf(p[0])>-1,val=v==null?'':(p[2]?fmtHold(v):plural(v,'rep'));
     if(on){pinTiles+='<div class="stat pin"><b>'+(v==null?'–':(p[2]?fmtHold(v):v))+'</b><span>'+p[1]+(v==null?', no best yet':(p[2]?', longest hold':', best set'))+'</span></div>';}
   });
   $('you').innerHTML='<h1 class="h1">Your pile</h1><p class="sub" id="saveLine"></p>'+
-    '<div class="stats">'+pinTiles+'<div class="stat"><b>'+S.pebbles+'</b><span>Pebbles dropped</span></div><div class="stat"><b>'+S.best+'</b><span>Best streak, days</span></div>'+
-    '<div class="stat"><b>'+S.sessions+'</b><span>Workouts</span></div><div class="stat"><b>'+Math.round(S.minutes)+'</b><span>Minutes moved</span></div></div>'+
+    '<div class="stats">'+pinTiles+'<div class="stat"><b>'+S.pebbles+'</b><span>'+(S.pebbles===1?'Pebble dropped':'Pebbles dropped')+'</span></div><div class="stat"><b>'+S.best+'</b><span>Best streak, '+(S.best===1?'day':'days')+'</span></div>'+
+    '<div class="stat"><b>'+S.sessions+'</b><span>'+(S.sessions===1?'Workout':'Workouts')+'</span></div><div class="stat"><b>'+Math.round(S.minutes)+'</b><span>'+(Math.round(S.minutes)===1?'Minute moved':'Minutes moved')+'</span></div></div>'+
     '<h2 class="h2">Favorites</h2><div class="favs">'+ROUTINES.map(function(rt){
       const p=routinePlan(rt,S),n=S.favs[rt.id]||0;
       return '<button class="fav" data-a="fav" data-id="'+rt.id+'"><span class="fav-fig" data-fig="'+rt.id+'" aria-hidden="true"></span><span class="fav-t"><b>'+rt.name+'</b><i>'+rt.day+', '+p.mins+' min'+(n?', done '+n+(n===1?' time':' times'):'')+'</i></span>'+
@@ -4051,7 +4038,7 @@ function renderYou(){
     (A.on?'<h2 class="h2">Test version</h2><p class="sub">Your activity in the app is shared with the maker of '+BRAND+' to improve it. You can turn that off in Settings below.</p>':
       '<h2 class="h2">Testing '+BRAND+' for someone?</h2><p class="sub">Send your numbers to whoever shared it.</p>'+
       '<button class="btn wide" data-a="numbers" style="margin-top:12px">Copy my numbers</button>')+
-    '<h2 class="h2">Settings</h2><div class="rows"><button class="rowbtn" data-a="levels"><span>Your level</span><b>'+(S.based?LV_NAMES[overallLv(S)]:'Set it')+'</b></button><button class="rowbtn" data-a="outfit"><span>Outfit</span><b>'+((fitOf(S.fit)&&fitOpen(S.fit)?fitOf(S.fit):FITS[0])[1])+'</b></button><button class="rowbtn" data-a="hue"><span>App color</span><b>'+(hueOf(S.hue)||HUES[0])[1]+'</b></button><button class="rowbtn" data-a="theme"><span>Light or dark</span><b>'+({light:'Light',dark:'Dark'}[S.theme]||'Match phone')+'</b></button>'+
+    '<h2 class="h2">Settings</h2><div class="rows"><button class="rowbtn" data-a="levels"><span>Your level</span><b>'+(S.based?LV_NAMES[overallLv(S)]:'Set it')+'</b></button><button class="rowbtn" data-a="hue"><span>App color</span><b>'+(hueOf(S.hue)||HUES[0])[1]+'</b></button><button class="rowbtn" data-a="theme"><span>Light or dark</span><b>'+({light:'Light',dark:'Dark'}[S.theme]||'Match phone')+'</b></button>'+
     '<button class="rowbtn" data-a="goal"><span>Your goal'+(S.goals.length>1?'s':'')+'</span><b>'+(goalLead()?goalLead()[1]+(S.goals.length>1?' +'+(S.goals.length-1):''):'Set it')+'</b></button>'+
     '<button class="rowbtn" data-a="ends"><span>Warm-up and cool-down</span><b>'+endText(prepOf(S).warm)+', '+endText(prepOf(S).cool).toLowerCase()+'</b></button>'+
     '<button class="rowbtn" data-a="sound"><span>Sound</span>'+'<b class="sw'+(S.sound?' on':'')+'" role="img" aria-label="'+(S.sound?'On':'Off')+'"><i></i></b>'+'</button>'+
@@ -4149,7 +4136,7 @@ function openPause(){
 function testerLine(){
   const t=dayNum(ymd(new Date()));let active=0;
   for(let d=t-6;d<=t;d++){if((S.did[fromDayNum(d)]||0)>0){active++;}}
-  return BRAND+' numbers: active '+active+' of the last 7 days, '+S.pebbles+' pebbles dropped, streak '+S.streak+' (best '+S.best+'), streak repairs '+S.repairs+', posts copied '+S.shares+'.';
+  return BRAND+' numbers: active '+active+' of the last 7 days, '+plural(S.pebbles,'pebble')+' dropped, streak '+S.streak+' (best '+S.best+'), streak repairs '+S.repairs+', posts copied '+S.shares+'.';
 }
 /* ---- backup code (0.21.0) ----
    Progress lives in this browser, and a browser can clear it. A backup code is all of that progress as text: kept somewhere safe it brings everything
@@ -4223,20 +4210,20 @@ function statsList(){
   for(const k in S.totals){const t=S.totals[k],mv=MOVES[k];if(!mv||(!t[0]&&!t[1])){continue;}if(q&&mv.name.toLowerCase().indexOf(q)<0){continue;}rows.push([mv.name+(mv.g&&mv.load?', '+mv.load.toLowerCase():''),t]);}
   rows.sort(function(a,b){return (b[1][0]*3+b[1][1])-(a[1][0]*3+a[1][1])||a[0].localeCompare(b[0]);});
   if(!rows.length){return '<p class="sub">'+(q?'No move by that name yet.':'Finish a workout to start the count.')+'</p>';}
-  return '<ul class="rows">'+rows.map(function(x){const t=x[1];return '<li><span>'+x[0]+'<small>'+t[2]+(t[2]===1?' set':' sets')+'</small></span><b>'+(t[0]?t[0].toLocaleString('en-US')+' reps':fmtHold(t[1]))+'</b></li>';}).join('')+'</ul>';
+  return '<ul class="rows">'+rows.map(function(x){const t=x[1];return '<li><span>'+x[0]+'<small>'+t[2]+(t[2]===1?' set':' sets')+'</small></span><b>'+(t[0]?(t[0]===1?'1 rep':t[0].toLocaleString('en-US')+' reps'):fmtHold(t[1]))+'</b></li>';}).join('')+'</ul>';
 }
 function renderStats(){
   let reps=0,n=0;
   for(const k in S.totals){reps+=S.totals[k][0];if(S.totals[k][0]||S.totals[k][1]){n++;}}
   const d=S.since?new Date(S.since+'T12:00:00'):null;
   $('stats').innerHTML='<h1 class="h1">All-time stats</h1>'+
-    '<div class="stats"><div class="stat"><b>'+S.sessions+'</b><span>Workouts</span></div><div class="stat"><b>'+reps.toLocaleString('en-US')+'</b><span>Reps counted</span></div>'+
-    '<div class="stat"><b>'+Math.round(S.minutes)+'</b><span>Minutes moved</span></div><div class="stat"><b>'+S.best+'</b><span>Best streak, days</span></div></div>'+
+    '<div class="stats"><div class="stat"><b>'+S.sessions+'</b><span>'+(S.sessions===1?'Workout':'Workouts')+'</span></div><div class="stat"><b>'+reps.toLocaleString('en-US')+'</b><span>'+(reps===1?'Rep counted':'Reps counted')+'</span></div>'+
+    '<div class="stat"><b>'+Math.round(S.minutes)+'</b><span>'+(Math.round(S.minutes)===1?'Minute moved':'Minutes moved')+'</span></div><div class="stat"><b>'+S.best+'</b><span>Best streak, '+(S.best===1?'day':'days')+'</span></div></div>'+
     '<h2 class="h2">Beat your best</h2><div class="rows" style="margin-top:12px">'+PB_KEYS.map(function(p){
-      const v=S.pb[p[0]],on=S.pins.indexOf(p[0])>-1,val=v==null?'':(p[2]?fmtHold(v):v+' reps');
+      const v=S.pb[p[0]],on=S.pins.indexOf(p[0])>-1,val=v==null?'':(p[2]?fmtHold(v):plural(v,'rep'));
       return '<div class="rowbtn pbrow"><button class="pbpin" data-pb="'+p[0]+'" aria-pressed="'+on+'" aria-label="'+p[1]+', '+(val||'no best yet')+'. '+(on?'Shown on the You tab. Tap to take it off':'Tap to show it on the You tab')+'">'+
         '<svg class="pbstar" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button>'+
-        '<span class="pbn">'+p[1]+(S.base[p[0]]!=null?'<small>Baseline '+(p[2]?fmtHold(S.base[p[0]]):S.base[p[0]]+' reps')+(v>S.base[p[0]]?', up '+(p[2]?fmtHold(v-S.base[p[0]]):(v-S.base[p[0]])):'')+'</small>':'')+'</span><b'+(val?'':' class="none"')+'>'+(val||'No best yet')+'</b><button class="btn mini" data-test="'+p[0]+'" aria-label="'+(val?'Beat your best at ':'Try ')+p[1].toLowerCase()+'">'+(val?'Beat it':'Try')+'</button></div>';
+        '<span class="pbn">'+p[1]+(S.base[p[0]]!=null?'<small>Baseline '+(p[2]?fmtHold(S.base[p[0]]):plural(S.base[p[0]],'rep'))+(v>S.base[p[0]]?', up '+(p[2]?fmtHold(v-S.base[p[0]]):(v-S.base[p[0]])):'')+'</small>':'')+'</span><b'+(val?'':' class="none"')+'>'+(val||'No best yet')+'</b><button class="btn mini" data-test="'+p[0]+'" aria-label="'+(val?'Beat your best at ':'Try ')+p[1].toLowerCase()+'">'+(val?'Beat it':'Try')+'</button></div>';
     }).join('')+'</div>'+
     '<h2 class="h2">Every move</h2>'+(n>8?'<input class="stq" id="stQ" type="search" placeholder="Find a move" aria-label="Find a move" autocomplete="off">':'')+
     '<div id="stList">'+statsList()+'</div>'+
@@ -4257,6 +4244,7 @@ function showTab(t){
   renderAll();
   if(t==='trail'){$('trailScroll').scrollTop=0;}
   if(t!=='you'){favCardStop();}
+  if(was==='trail'&&t!=='trail'&&SM.at==='tour'){smHide(true);}
   if(t==='today'){hintDials();}
 }
 
@@ -4311,14 +4299,14 @@ function brandWord(w){
 let CARD_T=[];
 function hideCard(now){
   const c=$('sCard');CARD_T.forEach(clearTimeout);CARD_T=[];c.classList.remove('on');
-  if(now){c.hidden=true;c.innerHTML='';}else{CARD_T.push(setTimeout(function(){c.hidden=true;c.innerHTML='';},320));}
+  if(now){c.hidden=true;c.innerHTML='';c.classList.remove('go');}else{CARD_T.push(setTimeout(function(){c.hidden=true;c.innerHTML='';c.classList.remove('go');},320));}   /* a card that flew away leaves no see-through card behind */
 }
 function showCards(list){   /* each card is one row of the lettering at wordmark size (0.28.1) */
   const c=$('sCard'),hold=REDUCED?900:1350;
   CARD_T.forEach(clearTimeout);CARD_T=[];
   list.forEach(function(rows,i){
     CARD_T.push(setTimeout(function(){
-      c.innerHTML=brandWord(rows.join(' '));c.dataset.word=rows.join(' ');c.hidden=false;
+      c.innerHTML=brandWord(rows.join(' '));c.dataset.word=rows.join(' ');c.hidden=false;c.classList.remove('go');
       void c.offsetWidth;c.classList.add('on');
       const open=function(){c.querySelectorAll('.bw').forEach(function(v){v.classList.remove('box');});};
       if(REDUCED){open();}else{CARD_T.push(setTimeout(open,200));}
@@ -4330,7 +4318,7 @@ function showCards(list){   /* each card is one row of the lettering at wordmark
 function workDone(){
   const main=SS.steps.filter(function(x){return !x.part;}),did=main.filter(function(x){return x.done;}).length,all=did===main.length,R=SS.plan.rounds;
   if(!did){return '';}
-  return all?(R>1?'All '+R+' rounds done':'All '+did+' moves done'):did+' of '+main.length+' moves done';
+  return all?(R>1?'All '+R+' rounds done':(did===1?'1 move done':'All '+did+' moves done')):did+' of '+plural(main.length,'move')+' done';
 }
 function restTake(rs,sr,extra,unit,praise,nx){
   return '<div class="resttake">'+sr+(praise?'<p class="rt-praise">'+praise+'</p>':'')+'<div class="rt-word">'+RESTWORD+'</div>'+
@@ -4404,7 +4392,7 @@ function countdown(sec,onSecond,onProgress,onDone){
 function amtText(st){
   if(st.kind==='test'){return 'Max';}
   if(st.max){return 'All out';}
-  if(st.kind==='reps'){return st.amt+(st.mv.each?' reps each '+sideNoun(st.mv):(st.mv.alt?' reps, alternating':' reps'));}
+  if(st.kind==='reps'){const u=st.amt===1?' rep':' reps';return st.amt+(st.mv.each?u+' each '+sideNoun(st.mv):(st.mv.alt?u+', alternating':u));}
   return st.sides?(st.amt/2)+' sec a side':st.amt+' sec';
 }
 /* One-sided moves say so under their name. Two pills for a move done on one side and then the other (the side in hand is filled); one for a move that alternates. */
@@ -4573,7 +4561,7 @@ function paintActions(){
   /* since 0.25.1 nothing here holds or resumes a session: a tap on the screen does both, so held and running show the same controls */
   if(SS.phase==='rest'){
     const fin=howLink()+(isCheckpoint()?'<button class="link" data-a="finish">Finish here</button>':'');
-    act.innerHTML=(moreDue()?'<button class="btn primary wide" data-a="more">Want more?</button>':'')+(fin?'<div class="linkrow">'+fin+'</div>':'');
+    act.innerHTML=fin?'<div class="linkrow">'+fin+'</div>':'';
     placeZones();return;
   }
   const reps=st.kind==='reps',skip=''+skipRow('Skip')+'';
@@ -4745,60 +4733,15 @@ function beginMove(){
   { const s0=SS.steps[SS.i];if(s0&&s0.part==='cool'&&SS.i>0&&SS.steps[SS.i-1].part!=='cool'){showCards([['COOL','DOWN']]);}else if(s0&&s0.max){showCards([['ALL','OUT']]);sfx('allout',0,0,.1);} }
   /* Following along, the next move starts itself: three beeps, then the count or the timer. Checks always wait for a tap. */
   const auto=S.follow||SS.routine,k=SS.steps[SS.i].kind,go=function(){if(auto&&SS&&(k==='reps'||k==='time')){countIn();}};
-  if(SM.on&&SM.at==='rest'&&moverSpec()&&!REDUCED){   /* off the rest bar into the next mover, 120 ms after the rest card starts to go (v5) */
+  if(SM.on&&(SM.at==='rest'||SM.at==='card')&&moverSpec()&&!REDUCED){   /* off the rest bar (or the last-move card) into the next mover, 120 ms after the rest card starts to go (v5) */
     const SSx=SS,a=smEl();delete a.dataset.rest;a.classList.remove('shut','breathe');SS.sub='into';placeZones();moverWait();
     const acts=$('sActions');
     if(auto&&(k==='reps'||k==='time')){acts.style.visibility='hidden';acts.querySelectorAll('[data-a]').forEach(function(b){b.removeAttribute('data-a');});}   /* following along, the count-in comes next: no buttons until then */
     setTimeout(function(){if(SS===SSx){smInto(function(){acts.style.visibility='';if(SS===SSx){SS.sub='idle';placeZones();go();}});}},120);
     return;
   }
-  if(SM.on&&SM.at==='rest'){smHide(true);}
+  if(SM.on&&(SM.at==='rest'||SM.at==='card')){smHide(true);}
   go();
-}
-/* "Want more?" comes up where the main work ends, on the rest before the cool-down (or with the last question, when there is no cool-down).
-   Saying yes counts as "too easy": the intensity goes up as it would from that answer, and the last question is not asked. A block for the body
-   part and the minutes asked for is added there, and the cool-down follows it. */
-const MORE_FOCI=['full','upper','push','pull','legs','quads','glutes','core','abs','arms'],MORE_MINS=[5,10,15];
-function moreDue(){
-  if(!SS||SS.practice||SS.challenge||SS.r.check||SS.plan.style==='stretch'){return false;}
-  if(SS.phase==='feel'){return !SS.steps.some(function(x){return x.part==='cool';});}
-  const nx=SS.steps[SS.i];
-  return SS.phase==='rest'&&!!nx&&nx.part==='cool'&&SS.i>0&&SS.steps[SS.i-1].part!=='cool';
-}
-function openMore(){
-  if(!moreDue()){return;}
-  const held=pauseSession('want_more');
-  let f=MORE_FOCI.indexOf(SS.plan.focus)>-1?SS.plan.focus:'full',m=5;
-  track('want_more_opened',workoutProps());
-  const chips=function(){return '<p class="mk" id="mkF">Body part</p><div class="mchips" role="group" aria-labelledby="mkF">'+MORE_FOCI.map(function(k){return '<button class="mchip" data-f="'+k+'" aria-pressed="'+(k===f)+'">'+FOCUS_LABEL[k]+'</button>';}).join('')+'</div>'+
-    '<p class="mk" id="mkM">How much more</p><div class="mchips" role="group" aria-labelledby="mkM">'+MORE_MINS.map(function(k){return '<button class="mchip" data-m="'+k+'" aria-pressed="'+(k===m)+'">'+k+' min</button>';}).join('')+'</div>';};
-  openSheet('<h2 class="h1">Want more?</h2><div id="moreC">'+chips()+'</div>'+
-    '<button class="btn primary wide" data-a="add">Add it</button><button class="link mlink" data-a="x">No thanks</button>','more',function(el){
-    el.addEventListener('click',function(e){
-      const fb=e.target.closest('[data-f]'),mb=e.target.closest('[data-m]'),b=e.target.closest('[data-a]');
-      if(fb||mb){if(fb){f=fb.dataset.f;}else{m=+mb.dataset.m;}haptic(10);el.querySelector('#moreC').innerHTML=chips();return;}
-      if(!b){return;}
-      closeSheet();
-      if(b.dataset.a==='add'){addMore(f,m);}else if(held){resumeSession();}
-    });
-  });
-}
-function addMore(focus,mins){
-  if(!SS){return;}
-  const tmp=normalize(Object.assign({},S,{tune:{mins:mins,focus:focus,gear:S.tune.gear,style:'strength',seed:Date.now()%9973}}));
-  const p=buildPlan(tmp,SS.n||1,undefined,workoutAt(SS.n||1));
-  const extra=p.steps.filter(function(x){return !x.part&&x.kind!=='test';}).map(function(x){const y=Object.assign({},x);y.round=0;y.done=false;y.more=true;return y;});
-  if(!extra.length){if(SS.paused){resumeSession();}return;}
-  const at=SS.phase==='feel'?SS.steps.length:SS.i;
-  Array.prototype.splice.apply(SS.steps,[at,0].concat(extra));
-  SS.more={focus:focus,mins:(SS.more?SS.more.mins:0)+mins,n:(SS.more?SS.more.n:0)+extra.length};
-  SS.plan.mins=Math.round(SS.plan.mins)+mins;
-  track('want_more_chosen',Object.assign(workoutProps(),{focus:focus,minutes:mins,moves_added:extra.length,logged_as:'too_easy'}));
-  clearTick();SS.paused=false;$('session').classList.remove('paused');
-  SS.i=at;SS.count=0;
-  $('sSegs').classList.toggle('many',SS.steps.length>16);$('sSegs').classList.toggle('lots',SS.steps.length>40);
-  beginMove();
-  say('More it is.',2600);
 }
 function closeSession(quiet){
   const finished=!!(SS&&SS.result),toSetup=!!(SS&&SS.challenge&&SS.from==='setup');
@@ -4887,15 +4830,16 @@ function renderSession(){
     const N=$('doseN'),B=$('bar').firstChild;
     /* the hand-over runs on the rest's own clock, so a held rest holds the word too */
     /* into a mover, Smolo's flight into the body takes the rest's last second, so the move starts when it always did (v5) */
-    const early=FIGS[nx.mv.fig].mover&&!REDUCED&&rs>=3&&SS.plan.style!=='stretch';
-    countdown(rs,function(c){N.textContent=c;if(early&&c===1&&SM.on&&SM.at==='rest'){clearTick();beginMove();return;}if(c<=3&&SM.at==='rest'){smNudge();}},function(p){B.style.width=(p*100).toFixed(1)+'%';if(!handed&&p*rs*1000>=wordMs){handed=true;restNext();}},beginMove);
+    const lm=rs>=3&&SS.plan.style!=='stretch'?lastMoveOf(SS.i):null;   /* before a last move, the rest's end is the "Last move" card (0.30.0) */
+    const early=!lm&&FIGS[nx.mv.fig].mover&&!REDUCED&&rs>=3&&SS.plan.style!=='stretch';
+    countdown(rs,function(c){N.textContent=c;if(lm&&c===2&&!SS.carding){lastCard(lm);return;}if(early&&c===1&&SM.on&&SM.at==='rest'){clearTick();beginMove();return;}if(c<=3&&SM.at==='rest'){smNudge();}},function(p){B.style.width=(p*100).toFixed(1)+'%';if(!handed&&p*rs*1000>=wordMs){handed=true;restNext();}},beginMove);
   }else if(SS.phase==='feel'){
-    body.innerHTML='<div class="feelhead"><span class="feelface" id="feelFace" aria-hidden="true"></span><h2 class="s-name">How did that feel?</h2></div>'+
+    body.innerHTML='<div class="feelhead"><h2 class="s-name">How did that feel?</h2></div>'+
       '<div class="dials feel">'+knobHTML('feel')+'</div>'+
       '<div class="feelrow"><span class="tap" data-step="-1" data-for="feel"><button class="btn">Easier</button>'+hx()+'</span>'+
       '<span class="tap" data-step="1" data-for="feel"><button class="btn">Harder</button>'+hx()+'</span></div>'+
-      '<p class="cue feelnote" id="feelNote"></p>';
-    act.innerHTML='<button class="btn primary wide" data-a="feelsave">Save</button>'+(moreDue()?'<button class="link" data-a="more">Want more?</button>':'');
+      '';
+    act.innerHTML='<button class="btn primary wide" data-a="feelsave">Save</button>';
     paintDial('feel',false);
   }else{
     renderReward(body,act);
@@ -4965,7 +4909,6 @@ function finishStep(done,val,short){
     showCards([['DONE']]);
     /* Checks, practice and stretch sessions do not move the intensity dial, so they skip the last question. */
     if(SS.r.check||SS.practice||SS.plan.style==='stretch'||!enoughDone()){finishSession(null);return;}
-    if(SS.more){finishSession(0);return;}   /* asking for more already said how it felt */
     SS.i=SS.steps.length;SS.phase='feel';SS.feel=2;renderSession();return;
   }
   /* a favorite's pair runs straight on: the second move starts as the first ends, with only the count in between */
@@ -5095,7 +5038,7 @@ function moverOut(go){
     smEl().classList.add('bw');SM.on=false;SM.x=c.x;SM.y=c.y;SM.w=m.box.w*c.k;SM.at='chest';
     SS.flyFrom={m:m,c:c};
     go();
-    if(SS&&SS.phase!=='rest'&&SS.flyFrom){const fr=SS.flyFrom;SS.flyFrom=null;smFlyHide();smEl().hidden=false;SM.on=true;smSet(fr.c.x,fr.c.y,fr.m.box.w*fr.c.k,'chest');smLeave();}   /* after a last move Smolo hops up off the body and goes (0.30.0 takes it to the feel card) */
+    if(SS&&SS.phase!=='rest'&&SS.phase!=='feel'&&SS.flyFrom){const fr=SS.flyFrom;SS.flyFrom=null;smFlyHide();smEl().hidden=false;SM.on=true;smSet(fr.c.x,fr.c.y,fr.m.box.w*fr.c.k,'chest');smLeave();}   /* off the body with nowhere to go: Smolo hops up and leaves (the feel card takes it, 0.30.0) */
     /* the dummy goes to the next card's figure place, under the rest */
     const bar=$('bar'),to=bar?bar.getBoundingClientRect():r,dy=to.bottom+12-r.top,dx=r.width*.3;
     ov.animate([{transform:'none',opacity:1},{transform:'translate('+dx+'px,'+dy+'px) scale(.4)',opacity:0}],{duration:M+40,delay:80,easing:smVar('--ease'),fill:'forwards'}).onfinish=function(){ov.remove();};
@@ -5127,13 +5070,6 @@ function stepUpAreas(){
 }
 function stepsUp(feel){return FEELS[feel][0]==='too_easy'&&levelIndex(S.intensity)>=9&&!SS.plan.mix&&!SS.practice&&stepUpAreas().length>0;}
 function listAreas(a){const n=a.map(function(x,i){const w=areaName(x);return i?w.toLowerCase():w;});return n.length>1?n.slice(0,-1).join(', ')+' and '+n[n.length-1]:n[0];}
-function feelNote(){
-  if(stepsUp(SS.feel)){const a=stepUpAreas();return 'You’ve outgrown these moves. '+listAreas(a)+' '+(a.length>1?'step':'steps')+' up a level, and intensity goes back to 6.';}
-  const now=levelIndex(S.intensity),to=Math.max(0,Math.min(LEVELS.length-1,now+FEELS[SS.feel][2])),d=to-now;
-  if(!FEELS[SS.feel][2]){return 'Intensity stays at '+(now+1)+'.';}
-  if(!d){return 'Intensity is already at '+(now+1)+', the '+(now?'top':'bottom')+' of the dial.';}
-  return 'Intensity goes '+(d>0?'up':'down')+' '+(Math.abs(d)===1?'a notch':'two notches')+' to '+(to+1)+' for your next workout.';
-}
 /* What the workout taught. Each max set, and each set stopped early, moves that move's working amount for next time:
    the first max set on a move sets it at three quarters of what they got; after that, two or more past the working amount adds one, short of it takes
    one off, and far past it (half as much again) sets it afresh. A set stopped early takes one off. Returns the max sets that were measured, with the
@@ -5163,7 +5099,20 @@ function finishSession(feel){
   if(!enoughDone()){const fav=!!SS.routine;trackAbandon('too_few_moves');closeSession();toast(fav?'That workout didn’t count. Finish at least half the moves next time.':(circ?'That workout didn’t count. Finish at least half of one round next time.':'That workout didn’t count. Finish at least half the moves next time.'));return;}
   const banked=circ?(SS.early?roundsBanked():P.rounds):0;
   const lvWas=Object.assign({},S.lv);let ups=[],upBy='check';
+  const nx0=feel!=null&&!SS.practice&&!SS.routine&&!SS.challenge&&S.sessions>=1?nextLook(SS.n+1):null;   /* the next workout as it stood, to show what the answer changes */
   if(feel!=null){
+    S.feels=(S.feels||[]).concat([FEELS[feel][0]]).slice(-5);
+    /* "Too hard" twice in 7 days with the dial already at the bottom: the area just trained steps down a level, and the next workout is a
+       light day (0.30.1, claude/smolo-setup-and-plan.md section 4) */
+    const tday=dayNum(ymd(new Date()));
+    if(FEELS[feel][0]==='too_hard'){
+      const was=(S.tooHard||[]).filter(function(d){return tday-d<7;});
+      if(levelIndex(S.intensity)===0&&was.length>=1&&!SS.plan.mix){
+        const ar=(SS.r.f==='Push'?['push']:SS.r.f==='Legs'?['legs']:(SS.r.f==='Core'||SS.r.f==='Hips and core')?['core']:['push','legs','core']).filter(function(a){return lvOf(S,a)>0;});
+        ar.forEach(function(a){S.lv[a]=lvOf(S,a)-1;track('level_changed',{area:a,from:lvOf(S,a)+1,to:S.lv[a],source:'too_hard'});});
+        S.hard={d:tday,f:'full'};S.tooHard=[];
+      }else{S.tooHard=was.concat([tday]);}
+    }
     if(stepsUp(feel)){ups=stepUpAreas();ups.forEach(function(a){S.lv[a]=lvOf(S,a)+1;});S.intensity=LEVELS[5];S.based=true;upBy='too_easy';}
     else{S.intensity=LEVELS[Math.max(0,Math.min(LEVELS.length-1,levelIndex(S.intensity)+FEELS[feel][2]))];}
   }
@@ -5178,8 +5127,9 @@ function finishSession(feel){
   if(!S.since){S.since=today;}
   const maxes=learnWork();
   if(SS.routine){S.favs[SS.routine]=(S.favs[SS.routine]||0)+1;}
+  if(!SS.practice&&!SS.challenge){S.lastMoves=SS.steps.filter(function(x){return x.done&&!x.part;}).map(function(x){return x.id;}).filter(function(id,k,a){return a.indexOf(id)===k;}).slice(0,24);}
   if(P.style==='strength'&&(banked>=2||SS.routine)){S.hard={d:dayNum(today),f:P.focus};}   /* the next day on the same muscles is a light one */
-  const res={test:null,best:false,rounds:banked,of:circ?P.rounds:0};
+  const res={test:null,best:false,rounds:banked,of:circ?P.rounds:0,nx0:nx0};
   const test=SS.steps.find(s=>s.kind==='test');
   if(test&&test.done){
     const key=test.test.key,prev=S.pb[key];
@@ -5219,31 +5169,32 @@ function weekDots(){
 }
 function renderReward(body,act){
   const r=SS.result,next=SS.practice?0:S.pebbles+1;let note,share='';
-  /* what tomorrow holds, and how far the next thing to unlock is */
-  const ng=next?nextGift(next):null,togo=ng?ng[0]-S.pebbles:0;
-  const tom=next?'Next: '+titleAt(next)+', about '+buildPlan(S,next,dayNum(ymd(new Date()))+1).mins+' min.'+(ng?(togo===1?' 1 pebble to '+giftPhrase(ng[1])+'.':' '+togo+' pebbles to '+giftPhrase(ng[1])+'.'):''):'';
+  /* what tomorrow holds */
+  const tom=next?'Next: '+titleAt(next)+', about '+buildPlan(S,next,dayNum(ymd(new Date()))+1).mins+' min.':'';
   if(r.test){
     const v=r.test.hold?fmtHold(r.test.val):r.test.val+' '+r.test.noun,up=r.test.prev!=null?', up from '+(r.test.hold?fmtHold(r.test.prev):r.test.prev):'';
     if(r.best){note='A new best: '+v+up+'.';share='New best on '+BRAND+': '+v+up+'.';}
     else{note=v+' today. Your best is still '+(r.test.hold?fmtHold(r.test.prev||0):(r.test.prev||0))+'.';}
   }else if(r.back){note='Your '+r.back+'-day streak is back.';}
   else if(r.earnedSave){note='A perfect week: every planned day done. You earned a streak save.';}
-  else if(r.streakUp){note=(S.sessions===1?'Thanks for starting. ':'')+(tom||'See you tomorrow.');}
-  else{note='Second workout today. Your streak counts days.'+(tom?' '+tom:'');}
+  else if(r.streakUp){note=r.nx0?'':(tom||'See you tomorrow.');}
+  else{note='Second workout today. Your streak counts days.'+(tom&&!r.nx0?' '+tom:'');}
   if(r.levels&&r.levels.length){note+=' Level up: '+r.levels.map(function(x){return areaName(x[0]).toLowerCase()+' moves are now '+LV_NAMES[x[2]];}).join(', ')+'.';}
   if(!share&&r.streakUp&&SHARE_DAYS.indexOf(S.streak)>-1){const per=S.sessions?Math.max(1,Math.min(60,Math.round(S.minutes/S.sessions))):0;share=S.streak+'-day streak on '+BRAND+'.'+(per?' About '+(per===1?'a minute':per+' minutes')+' a day.':'');}
   SS.share=share;
-  /* The day count leads, then the week, then the streak goal. The numbers come in last, as one quiet line. */
+  /* The day count leads, then the week, then the streak goal, then what the workout added. */
   const days=S.streak>0;
-  /* 0.26.0: the pebble drops into its slot, with its number huge behind it. A full stack settles, then shrinks beside its name. */
+  /* 0.26.0: the pebble drops into its slot. A full stack settles, then shrinks beside its name.
+     0.30.0 (claude/smolo-guided-look-2.md v3, section 5): the number stands on the pile's ground line, on its middle, in front of the stones,
+     with a halo in the page color so no pebble outline touches a digit. The first reward shows only the pile, the number and the questions. */
   const drop=!SS.practice&&!SS.routine&&!SS.challenge,slot=drop?(SS.n-1)%10:-1,fl=stackOf(drop?SS.n:Math.max(1,S.pebbles)),full=drop&&slot===9;
-  body.innerHTML='<div class="rw-pile'+(full?' full':'')+'" id="rwPile">'+bigNum(drop?SS.n:Math.max(1,S.pebbles))+'<div class="pilehost">'+pileMarkup(drop?slot+1:Math.max(0,Math.min(10,S.pebbles-fl*10)),{land:slot,smolo:false})+'</div></div>'+
-    '<p class="rw-line" id="rHero"><b>'+(SS.challenge?SS.r.t:(SS.routine?SS.rt.name+' done':(SS.practice?'Practice logged':'Pebble '+SS.n+' dropped'+(r.stack?'. '+r.stack+' done':''))))+'</b>'+
+  const owed=S.setup===2&&drop,num=drop?SS.n:Math.max(1,S.pebbles);
+  body.innerHTML='<div class="rw-pile'+(full?' full':'')+'" id="rwPile"><div class="pilehost">'+pileMarkup(drop?slot+1:Math.max(0,Math.min(10,S.pebbles-fl*10)),{land:slot,smolo:false,num:num,stack:full?SS.n/10:0})+'</div></div>'+
+    '<p class="rw-line" id="rHero"><b>'+(SS.challenge?SS.r.t:(SS.routine?SS.rt.name+' done':(SS.practice?'Practice logged':plural(SS.n,'pebble')+' dropped'+(r.stack?'. '+r.stack+' done':''))))+'</b>'+
     '</p>'+
-    (days?'<p class="rw-streak"><b>'+S.streak+'-day streak</b>'+aimOf()+'</p>':'')+
-    '<div class="week">'+weekDots()+'</div>'+maxBlock(r)+giftBlock(r)+aimBlock()+'<p class="cue">'+note+'</p>'+workLine(r,false);
-  const owed=S.setup===2&&drop;
-  if(owed){body.insertAdjacentHTML('beforeend','<p class="cue" id="rAsk">7 questions fit the next workouts to you.</p>');}
+    (owed?'<p class="cue" id="rAsk">'+(CHECKIN.length+1)+' questions shape your next workouts.</p>':
+      (days?'<p class="rw-streak"><b>'+S.streak+'-day streak</b>'+aimOf()+'</p>':'')+
+      '<div class="week">'+weekDots()+'</div>'+maxBlock(r)+giftBlock(r)+aimBlock()+(note?'<p class="cue">'+note+'</p>':'')+addedBlock(r)+roundsLine(r)+nextBlock(r));
   act.innerHTML=owed?'<button class="btn primary wide" data-a="ask">Answer them</button><button class="link" data-a="asklater">Skip</button>':
     '<button class="btn primary wide" data-a="close">Done</button>'+
     (share?'<button class="btn wide" data-a="share" style="margin-top:8px">Share</button>':'')+
@@ -5254,6 +5205,7 @@ function renderReward(body,act){
   const pile=$('rwPile'),skip=function(){pile.classList.add('skip');};
   pile.addEventListener('click',skip);   /* a tap skips the drop */
   if(drop&&!REDUCED){const SSx=SS;requestAnimationFrame(function(){if(SS===SSx){smReward(slot,owed);}});}
+  addedPlay(drop&&!REDUCED?1300:0);nextPlay(drop&&!REDUCED?2000:0);
 }
 /* The reward (claude/smolo-mover.md v5.1, Everett's decision of Dec 12, 10:10 PM): Smolo is today's pebble. It drops into today's slot, black and
    white; as it lands the stone copy appears whole behind it (the pile's own drawing, it counts, so the clack plays) and Smolo turns yellow over
@@ -5269,23 +5221,15 @@ function smReward(slot,owed){
     const btn=owed&&document.querySelector('#sActions .btn.primary[data-a="ask"]');
     if(btn){const q=smBox(btn);smHop(q.r-36,q.t,40,{at:'reward',then:function(){for(let k=1;k<=4;k++){SM.T.push(setTimeout(function(){smNudge();if(k===4){smIdle();}},2400*k));}}});return;}
     const nx=document.querySelectorAll('#rwPile .pl')[Math.min(9,slot+1)],nb=nx&&nx.querySelector('.pb-b');
-    if(!nb||slot>=9){smIdle();return;}
+    if(slot>=9){   /* a full stack becomes its token and shrinks; Smolo hops down beside it, to where the next pile starts */
+      const h=document.querySelector('#rwPile .pilehost');if(!h){smIdle();return;}
+      const hb=smBox(h);SM.T.push(setTimeout(function(){if(SM.at==='reward'){smHop(hb.l+hb.w*.6,hb.b,w,{at:'reward',then:smIdle});}},300));return;
+    }
+    if(!nb){smIdle();return;}
     const q=nb.getBoundingClientRect();smHop(q.left-o.left+q.width/2,q.top-o.top-q.width*.25,w,{at:'reward',then:smIdle});
   }});
 }
 /* The max sets of this workout: the number, the move, and how far past the old best it went. */
-/* 0.26.0 (build order version 3): the on-the-spot tests are offered once the questions are done, never before a workout. */
-function offerTests(){
-  if(PB_KEYS.some(function(p){return S.pb[p[0]]!=null;})||!$('scrim').hidden){return;}
-  track('tests_offered',{source:'after_questions'});
-  openSheet('<h2 class="h1">Want your starting numbers?</h2><p class="sub">Test a move now: push-ups, a wall sit or a plank. One set each.</p>'+
-    '<button class="btn primary wide" data-a="go" style="margin-top:16px">Test a move</button><button class="btn wide" data-a="x" style="margin-top:8px">Not now</button>','tests',function(el){
-    el.addEventListener('click',function(e){
-      const b=e.target.closest('[data-a]');if(!b){return;}
-      closeSheet();if(b.dataset.a==='go'){track('tests_opened',{source:'after_questions'});openCheckin('offer',{at:'where',tests:true});}
-    });
-  });
-}
 function maxBlock(r){
   const m=(r.maxes||[]).slice(0,3);
   if(!m.length){return '';}
@@ -5294,32 +5238,80 @@ function maxBlock(r){
     return '<span role="listitem"><b>'+v+'</b>'+MOVES[x.id].name+(up?'<i aria-label="up '+(x.hold?up+' seconds':up)+'">+'+(x.hold?up+' s':up)+'</i>':'')+'</span>';}).join('')+'</div>'+
     m.filter(function(x){return x.up;}).map(function(x){return '<p class="rnext">Next step: <b>'+MOVES[x.up].name+'</b></p>';}).join('');
 }
-/* What the pebble just dropped gave: a color, an outfit or a streak save, shown as the thing itself with one button to use it now. */
+/* What the pebble just dropped gave: at the top of a stack, a streak save, drawn as a shield */
 function giftBlock(r){
-  const g=r.gift;if(!g){return '';}
-  const hue=g[0]==='hue'?hueOf(g[1]):null,fit=g[0]==='fit'?fitOf(g[1]):null,inUse=(hue&&S.hue===g[1])||(fit&&S.fit===g[1]);
-  const pic=hue?'<i class="gsw" style="background:'+hue[2]+'"></i>':(fit?'<i class="gsw" style="background:'+(fit[2].top==='accent'?'var(--accent)':fit[2].top)+';box-shadow:inset 0 -9px 0 '+fit[2].bot+'"></i>':
-    '<svg class="gsv" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 2.6v5.6c0 4.4-3 8.1-7.5 9.8-4.5-1.7-7.5-5.4-7.5-9.8V5.6z"/></svg>');
-  const line=hue?'A new color for the app':(fit?'New outfit: '+fit[1]:(r.giftFull?'You hold '+SAVES_MAX+' streak saves, the most.':'It covers one missed day'));
-  return '<div class="gift" id="rGift">'+pic+'<div><b>'+giftName(g)+' unlocked</b><span>'+line+'</span></div>'+
-    (hue||fit?'<button class="btn mini" data-a="usegift"'+(inUse?' disabled':'')+'>'+(inUse?'In use':(hue?'Use it':'Wear it'))+'</button>':'')+'</div>';
+  const g=r.gift;if(!g||g[0]!=='save'){return '';}
+  return '<div class="gift" id="rGift"><svg class="gsv" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 2.6v5.6c0 4.4-3 8.1-7.5 9.8-4.5-1.7-7.5-5.4-7.5-9.8V5.6z"/></svg>'+
+    '<div><b>A streak save</b><span>'+(r.giftFull?'You hold '+SAVES_MAX+' streak saves, the most.':'It covers one missed day')+'</span></div></div>';
 }
-/* What the workout came to, as one quiet line of numbers that comes in after the rest: reps, seconds on the clock, minutes, rounds. */
-function workLine(r,days){
-  if(!SS){return '';}
+/* What the workout added (0.30.0, from the second workout on; claude/smolo-guided-look-2.md v3 section 7, words from the copy queue):
+   one row for reps and one for timed seconds, each "+N" counting up, then the total so far, the old total lifting out as the new one rises in. */
+function workAdded(){
   if(SS.work==null){
     let reps=0,secs=0;
     SS.steps.forEach(function(st){if(!st.done){return;}if(st.kind==='reps'){reps+=st.got!=null?st.got:st.amt*(st.mv.each?2:1);}else if(st.kind==='time'){secs+=st.got!=null?st.got:st.amt;}});
-    SS.work=[reps,secs,Math.max(1,Math.round((Date.now()-SS.t0)/60000))];
+    SS.work=[reps,secs];
   }
-  const w=SS.work,bits=[];
-  if(!SS.r.check){
-    if(w[0]){bits.push('<span><b>'+w[0]+'</b> reps</span>');}
-    if(w[1]){bits.push('<span><b>'+w[1]+'</b> sec</span>');}
-    bits.push('<span><b>'+w[2]+'</b> min</span>');
-    if(r.of>1){bits.push('<span><b>'+(r.rounds>=r.of?r.of:r.rounds+' of '+r.of)+'</b> rounds</span>');}
-  }
-  return bits.length?'<p class="rstats" id="rstats">'+bits.join('')+'</p>':'';
+  return SS.work;
+}
+function soFar(sec,v){return sec?(v>120?plural(Math.round(v/60),'min','min'):plural(v,'sec','sec')):plural(v,'rep');}
+/* The next workout, after "How did that feel?" (0.30.1, claude/smolo-setup-and-plan.md section 4): its moves and amounts. Where the answer
+   changed an amount it ticks once from the old number to the new; a move that changed swaps in. "Just right" shows it with nothing moving. */
+function nextLook(n){
+  const p=buildPlan(S,n,dayNum(ymd(new Date()))+1),seen={},rows=[];
+  p.steps.forEach(function(st){if(st.part||seen[st.id]||rows.length>=4){return;}seen[st.id]=1;rows.push({id:st.id,name:st.mv.name,amt:st.kind==='test'?null:st.amt,txt:amtText(st)});});
+  return {title:titleAt(n),mins:p.mins,rows:rows};
+}
+function nextBlock(r){
+  if(!r.nx0||SS.practice){return '';}
+  const a=r.nx0,b=nextLook(SS.n+1);
+  return '<div class="rnx" id="rNext"><p class="rnx-h">Next: <b>'+b.title+'</b>, '+b.mins+' min</p><ul>'+b.rows.map(function(x,k){
+    const o=a.rows[k],swap=!o||o.id!==x.id,tick=!swap&&o.amt!=null&&x.amt!=null&&o.amt!==x.amt;
+    return '<li'+(swap?' class="sw"':'')+(tick?' data-from="'+o.amt+'" data-to="'+x.amt+'"':'')+'><span>'+x.name+'</span><b>'+(tick?x.txt.replace(String(x.amt),'<i>'+o.amt+'</i>'):x.txt)+'</b></li>';}).join('')+'</ul></div>';
+}
+function nextPlay(at){
+  const box=$('rNext');if(!box){return;}
+  const SSx=SS,rows=[].slice.call(box.querySelectorAll('li[data-to]'));
+  const fin=function(li){const i=li.querySelector('i');if(i){i.textContent=li.dataset.to;}li.classList.add('ticked');};
+  if(REDUCED||!at){rows.forEach(fin);box.classList.add('go');return;}
+  setTimeout(function(){
+    if(SS!==SSx){return;}
+    box.classList.add('go');
+    rows.forEach(function(li){
+      const i=li.querySelector('i'),f=+li.dataset.from,t=+li.dataset.to,steps=Math.min(Math.abs(t-f),12);let k=0;
+      if(!i||!steps){fin(li);return;}
+      const iv=setInterval(function(){k++;i.textContent=Math.round(f+(t-f)*k/steps);if(k>=steps){clearInterval(iv);fin(li);}},60);
+    });
+  },at);
+}
+function addedPlay(at){
+  const box=$('rAdd');if(!box){return;}
+  const SSx=SS,rows=[].slice.call(box.querySelectorAll('.ra-row'));
+  if(REDUCED||!at){box.classList.add('go');rows.forEach(function(r){r.classList.add('tot');});return;}
+  setTimeout(function(){
+    if(SS!==SSx){return;}
+    box.classList.add('go');
+    rows.forEach(function(row,j){
+      const N=row.querySelector('.ra-n i'),n=+row.dataset.add,steps=Math.min(n,24);let k=0;
+      N.textContent='0';N.parentNode.style.minWidth=N.parentNode.offsetWidth+'px';
+      const iv=setInterval(function(){k++;N.textContent=Math.round(n*k/steps);if(k>=steps){clearInterval(iv);setTimeout(function(){if(SS===SSx){row.classList.add('tot');}},120+j*60);}},34);
+    });
+  },at);
+}
+/* a workout of rounds says how many were done, as before (one quiet line) */
+function roundsLine(r){return r.of>1&&SS&&!SS.r.check?'<p class="rstats" id="rstats"><span><b>'+(r.rounds>=r.of?r.of:r.rounds+' of '+r.of)+'</b> rounds</span></p>':'';}
+function addedBlock(r){
+  if(!SS||SS.r.check||S.sessions<2){return '';}
+  const w=workAdded(),tot=[0,0];
+  for(const k in S.totals){tot[0]+=S.totals[k][0];tot[1]+=S.totals[k][1];}
+  const rows=[];
+  [[0,'rep'],[1,'sec']].forEach(function(x){
+    const i=x[0],add=w[i];if(!add){return;}
+    const was=Math.max(0,tot[i]-add),unit=i?'sec':(add===1?'rep':'reps');
+    rows.push('<div class="ra-row" data-add="'+add+'" aria-label="'+(i?add+' sec':plural(add,'rep'))+' added. '+soFar(i,tot[i])+' so far."><b class="ra-n" aria-hidden="true">+<i>'+add+'</i></b><span class="ra-u" aria-hidden="true">'+unit+'</span>'+
+      '<span class="ra-t" aria-hidden="true"><s>'+soFar(i,was)+' so far</s><em>'+soFar(i,tot[i])+' so far</em></span></div>');
+  });
+  return rows.length?'<div class="radd" id="rAdd">'+rows.join('')+'</div>':'';
 }
 /* The streak being gone for. With none set, or the last one reached, the reward asks for the next one, and makes a point of asking; with one
    set it shows how far along. */
@@ -5373,7 +5365,6 @@ function sessionClick(e){
   else if(a==='slower'||a==='faster'){setPace(a==='slower'?.1:-.1);}
   else if(a==='self'||a==='follow'){setFollow(a==='follow','move_screen');}
   else if(a==='skiprest'){beginMove();}
-  else if(a==='more'){openMore();}
   else if(a==='counted'){SS.sub='enter';SS.count=0;renderSession();}
   else if(a==='plus'||a==='minus'||a==='plus5'){SS.count=Math.max(0,Math.min(999,SS.count+(a==='plus'?1:a==='minus'?-1:5)));$('cnt').textContent=SS.count;}
   else if(a==='savecount'){const st=SS.steps[SS.i];finishStep(!(st.max&&!SS.count),SS.count);}
@@ -5385,22 +5376,20 @@ function sessionClick(e){
   else if(a==='stophold'){finishStep(true,SS.count);}
   else if(a==='feelsave'){finishSession(SS.feel);}
   else if(a==='close'){closeSession();}
-  else if(a==='ask'){track('questions_offer',{answer:'now'});closeSession();if($('scrim').hidden){openCheckin('first_pebble');}}
+  else if(a==='ask'){
+    track('questions_offer',{answer:'now'});
+    const sa=$('smA'),from=SM.on&&sa&&!sa.hidden?sa.querySelector('svg').getBoundingClientRect():null;   /* Smolo hops from the button to the first question */
+    closeSession();if($('scrim').hidden){openCheckin('first_pebble',{from:from});}
+  }
   else if(a==='asklater'){S.setup=0;save();track('questions_offer',{answer:'later'});track('setup_finished',{how:'later',minutes:0});closeSession();}
   else if(a==='share'){if(SS.share){S.shares++;save();track('share_copied',{kind:SS.result&&SS.result.best?'personal_best':'streak_milestone',streak:S.streak,shares_total:S.shares});copyText(SS.share,'Copied. Paste it anywhere.');}}
   else if(a==='next'){const n=S.pebbles+1;closeSession(true);startSession(n,false);}
-  else if(a==='usegift'){
-    const g=SS.result&&SS.result.gift;if(!g){return;}
-    if(g[0]==='hue'){S.hue=g[1];applyHue();track('color_set',{color:g[1],source:'gift'});}
-    else if(g[0]==='fit'){S.fit=g[1];track('outfit_set',{outfit:g[1],source:'gift'});}
-    save();haptic(12);b.disabled=true;b.textContent='In use';renderTop();
-  }
 }
 function quitSession(){
   if(!SS){return;}
   if(SS.phase==='reward'){closeSession();return;}
   const held=pauseSession('leave_sheet'),bank=roundsBanked(),half=!!SS.routine&&enoughDone();
-  const g=goalNow(),left=leftText(),why=(g?'<b>You came here to '+g[3]+'.</b> ':'')+left;
+  const why=leftText();
   openSheet('<h2 class="h1">'+'Leave this workout?'+'</h2>'+(why?'<p class="sub goalline">'+why+'</p>':'')+'<p class="sub">'+(bank?'You’ve finished '+bank+' round'+(bank>1?'s':'')+'. Finish here and '+(bank>1?'they count':'it counts')+'.':(half?'You’re past halfway. Finish here and what you did counts.':'Leaving loses this workout.'))+'</p>'+
     '<button class="btn primary wide" data-a="x">Keep going</button>'+((bank||half)?'<button class="btn wide" data-a="finish">Finish here</button><button class="link" data-a="leave">Leave without saving</button>':'<button class="btn wide" data-a="leave">Leave</button>'),'quit',function(el){
     el.addEventListener('click',function(e){
@@ -5533,7 +5522,7 @@ function paintDial(name,pop){
   }
   if(tile){tile.classList.toggle('off',st==='off');tile.querySelector('.tile-v').textContent=txt;}
   document.querySelectorAll('.tap[data-set][data-for="'+name+'"] .optchip').forEach(function(b,k){b.setAttribute('aria-pressed',k===i?'true':'false');});
-  if(name==='feel'&&$('feelNote')){$('feelNote').textContent=feelNote();$('feelFace').innerHTML=pebSvg('ink');}
+  
 }
 function buildConsole(){
   $('dialsMain').innerHTML=knobHTML('time',true)+knobHTML('intensity',true);
@@ -5634,7 +5623,8 @@ function setDial(name,i){
 function offNote(name){toast(name==='gear'?'Stretch workouts don’t use equipment.':'Stretch workouts don’t use the intensity dial.');}
 let grab=null;
 function knobDown(e){
-  const knob=e.target.closest&&e.target.closest('.knob');if(!knob){return;}
+  const knob=e.target.closest&&e.target.closest('.knob');if(!knob){if(e.target.closest&&e.target.closest('.feelrow')){feelLessonEnd();}return;}
+  if(knob.parentNode.dataset.dial==='feel'){feelLessonEnd();}
   const name=knob.parentNode.dataset.dial,st=dialState(name);
   if(st==='off'){offNote(name);return;}
   if(e.button!=null&&e.button>0){return;}
@@ -5729,7 +5719,7 @@ function renderPlan(){
   if(sumEl.textContent&&sumEl.textContent!==sum){sumEl.classList.remove('pop');void sumEl.offsetWidth;sumEl.classList.add('pop');}
   sumEl.textContent=sum;
   $('nwAdj').textContent=r.check&&c?'Test':Math.round(plan.mins)+' min';$('nwMoves').textContent=plan.steps.filter(function(x){return !x.part;}).length/(plan.rounds>1?plan.rounds:1)>0?(plan.rounds>1?plan.per:plan.steps.filter(function(x){return !x.part;}).length)+' moves':'';
-  { const prog=S.mode!=='custom',cm=((S.today&&S.today.d===ymd(new Date()))?S.today.mins:S.tune.mins)||timeRest();
+  { const prog=S.mode!=='custom',cm=Math.round(plan.mins);   /* on the program the marked length is the one today's workout takes (0.30.0: Smolo's, unless changed for today) */
     $('progRow').hidden=!prog;$('nwOpts').hidden=false;$('nwOpts').classList.toggle('solo',prog);$('modeBack').hidden=prog||!S.program;
     if(prog){$('tChips').innerHTML=TIMES.map(function(m){return '<button class="tchip2" data-m="'+m+'" aria-pressed="'+(m===cm)+'" aria-label="'+m+' minutes today">'+m+'</button>';}).join('');} }
   $('nwMusic').textContent=S.music==='apple'?'Apple Music':(S.music==='spotify'?'Spotify':'Choose');
@@ -5979,6 +5969,68 @@ function smOnAnswer(tile,go){
   const b=smBox(tile);
   smHop(b.cx,b.t,56,{lift:12,at:'question',land:function(){if(tile.animate&&!REDUCED){tile.animate([{scale:'1'},{scale:'.96',offset:.4},{scale:'1'}],{duration:2*smMs('--t-press'),easing:smVar('--ease')});}},then:go});
 }
+/* 2b. Every question of the setup (claude/smolo-guided-look-2.md v3, section 6): Smolo stands over the answers, plays once at 3 s if nothing is
+   picked (a hop to each answer and back), and hops onto the answer that is tapped. On "pick all that fit", after the first pick it goes to the
+   top edge of Next and nudges it, four times at most. Yellow: outside the workout. */
+function smGuide(pane,from){
+  if(!pane){return;}
+  const tiles=[].slice.call(pane.querySelectorAll('.ci-tiles [data-v],.ci-tiles [data-goal]')),box=pane.querySelector('.ci-tiles');
+  if(!tiles.length||!box){smHide(true);return;}
+  pane.classList.add('guided');
+  const a=smEl();a.classList.remove('bw','breathe','shut','arm-l','arm-r');delete a.dataset.rest;
+  const b=smBox(box),x=b.cx,y=b.t-4,w=40,SSx=pane;
+  const play=function(){
+    if(REDUCED){smIdle();return;}
+    SM.T.push(setTimeout(function(){
+      if(!pane.isConnected||SM.at!=='question'||pane.querySelector('[aria-pressed="true"]')){smIdle();return;}
+      const spots=tiles.map(function(t){const q=smBox(t);return [q.cx,q.t];}),go=function(k){
+        if(!pane.isConnected||SM.at!=='question'){return;}
+        if(k>=spots.length){smHop(x,y,w,{lift:12,at:'question',then:smIdle});return;}
+        smHop(spots[k][0],spots[k][1],w,{lift:12,at:'question',then:function(){SM.T.push(setTimeout(function(){go(k+1);},200));}});
+      };
+      go(0);
+    },3000));
+  };
+  if(from&&!SM.on){const o=$('app').getBoundingClientRect();smSet(from.left-o.left+from.width/2,from.bottom-o.top,from.width,'question');}
+  if(SM.on){smHop(x,y,w,{at:'question',then:play});}else{smDrop(x,y,w,{at:'question',then:play});}
+}
+function smToNext(el){
+  const nx=el.querySelector('.ci-pane [data-a="next"].primary');
+  if(!nx||SM.at==='next'||!SM.on){return;}
+  const q=smBox(nx);
+  smHop(q.r-36,q.t,40,{at:'next',then:function(){for(let k=1;k<=4;k++){SM.T.push(setTimeout(function(){if(SM.at==='next'){smNudge();}if(k===4){smIdle();}},2400*k));}}});
+}
+/* 2c. After the last answer, the Trail tour (claude/smolo-setup-and-plan.md section 2): Smolo hops to the Trail tab, the tab opens, it lands
+   on the pile, walks the next plan days (each row lights as it lands), and stops on the next workout's Start. About 3 s; a tap skips to the end. */
+let tourT=[];
+function trailTour(from){
+  const o=$('app').getBoundingClientRect(),a=smEl(),tab=document.querySelector('#nav [data-tab="trail"]');
+  a.classList.remove('bw');tourT.forEach(clearTimeout);tourT=[];
+  if(from&&!SM.on){smSet(from.left-o.left+from.width/2,from.top-o.top,40,'tour');}
+  const at=function(ms,f){tourT.push(setTimeout(f,ms));};
+  const rows=function(){const c=cur(),d=planDays(S),out=[];for(let k=c;k<c+d;k++){const r=document.querySelector('#trailList .trw[data-n="'+k+'"]');if(r){out.push(r);}}return out;};
+  const end=function(){
+    tourT.forEach(clearTimeout);tourT=[];document.removeEventListener('pointerdown',skip,true);
+    if(TAB!=='trail'){return;}
+    document.querySelectorAll('#trailList .trw.lit').forEach(function(r){r.classList.remove('lit');});
+    const st=document.querySelector('#trailList .trw.now .here');
+    if(st){const q=st.getBoundingClientRect();smHop(q.left-o.left+q.width/2,q.top-o.top,32,{at:'tour',then:smIdle});}else{smHide(true);}
+  };
+  const skip=function(){end();};
+  document.addEventListener('pointerdown',skip,true);
+  if(REDUCED){showTab('trail');end();return;}
+  const t=tab?smBox(tab):null;
+  if(t){smHop(t.cx,t.t+4,32,{at:'tour'});}
+  at(600,function(){
+    showTab('trail');
+    /* onto the pile, over the slot of the next pebble: laid out from the pile's own box (the tab may still be sliding in) */
+    const box=function(el){const q=el.getBoundingClientRect();return {l:q.left-o.left,t:q.top-o.top,w:q.width,h:q.height};};
+    at(320,function(){const h=document.querySelector('#trailList .tr-top .pilehost');if(!h||TAB!=='trail'){return;}const q=box(h),k=PILE_AT[(cur()-1)%10],sc=q.h/105;smHop(q.l+(k[0]+15)*sc,q.t+(k[1]+27)*sc,40,{at:'tour'});});
+    const rs=rows();   /* the Trail is drawn now: walk the next plan days, then stop on Start */
+    rs.forEach(function(r,k){at(1000+k*520,function(){if(TAB!=='trail'){return;}const q=box(r);r.classList.add('lit');smHop(q.l+13,q.t+(q.h-26)/2,32,{at:'tour',lift:14});});});
+    at(1000+rs.length*520+200,end);
+  });
+}
 /* 3. the begin card (replaces LET'S BEGIN): Smolo on a short ground line, the workout as a row of segments. After its hold the segments
    fly up and become the progress bar, and Smolo hops onto the Start button. */
 function beginCard(){
@@ -6005,6 +6057,41 @@ function beginCard(){
     c.classList.add('go');
     smoloScreen();
     CARD_T.push(setTimeout(function(){hideCard(true);},dur));
+  },hold));
+}
+/* 3b. The "Last move" card (claude/smolo-guided-look-2.md v3, section 3): before the last move of a workout, or of a round with rounds to come,
+   the progress bar's segments fly down to the middle and grow; Smolo hops onto the last one, the one yellow segment; held, it blinks; then the
+   segments fly back up and Smolo goes into the last move's body. It takes the rest's last two seconds. */
+function lastMoveOf(i){
+  const nx=SS.steps[i];if(!nx||nx.part||nx.kind==='test'){return null;}
+  const after=SS.steps.slice(i+1).filter(function(x){return !x.part;});
+  if(!after.length){return {round:0,of:0};}
+  if(nx.round&&after[0].round&&after[0].round!==nx.round){return {round:nx.round,of:SS.plan.rounds};}
+  return null;
+}
+function lastCard(lm){
+  const c=$('sCard'),n=SS.steps.length,i=SS.i,SSx=SS,M=smMs('--t-move')||280,hold=REDUCED?900:1480;
+  CARD_T.forEach(clearTimeout);CARD_T=[];c.classList.remove('go');
+  const sw=Math.max(3,Math.min(24,Math.floor(($('session').clientWidth-52-6*(n-1))/n)));
+  c.innerHTML='<div class="bc lm"><div class="bc-segs" style="--sw:'+sw+'px">'+SS.steps.map(function(x,k){return '<i class="'+(k===i?'cur':(k<i?'on':''))+'"></i>';}).join('')+'</div>'+
+    '<p class="lm-w">Last move</p>'+(lm.round?'<p class="lm-r">Round '+lm.round+' of '+lm.of+'</p>':'')+'</div>';
+  c.dataset.word='LAST MOVE';c.hidden=false;void c.offsetWidth;c.classList.add('on');
+  SS.carding=true;
+  const segs=c.querySelectorAll('.bc-segs i'),bar=$('sSegs').children;
+  const fly=function(back){[].forEach.call(segs,function(sg,k){const t=bar[k];if(!t){return;}const a=sg.getBoundingClientRect(),z=t.getBoundingClientRect();
+    const tf='translate('+(z.left-a.left)+'px,'+((z.top+z.height/2)-(a.top+a.height/2))+'px) scale('+(z.width/a.width)+','+(z.height/a.height)+')';
+    sg.animate(back?[{transform:'none'},{transform:tf}]:[{transform:tf},{transform:'none'}],{duration:M,easing:smVar('--ease'),fill:back?'forwards':'none'});});};
+  if(!REDUCED){fly(false);}
+  const cur=c.querySelector('.bc-segs i.cur'),b=cur?smBox(cur):null,a=smEl();
+  if(b){a.classList.remove('breathe','shut','arm-l','arm-r');delete a.dataset.rest;a.classList.add('bw');
+    if(SM.on&&!REDUCED){smHop(b.cx,b.t,40,{at:'card'});}else{smSet(b.cx,b.t,40,'card');}
+    if(!REDUCED){CARD_T.push(setTimeout(function(){if(SS===SSx){smBlink();}},800));}}
+  CARD_T.push(setTimeout(function(){
+    if(SS!==SSx||SS.i!==i||SS.phase!=='rest'){return;}
+    SS.carding=false;
+    if(!REDUCED){fly(true);c.classList.add('go');}
+    clearTick();beginMove();
+    CARD_T.push(setTimeout(function(){hideCard(true);},REDUCED?0:M));
   },hold));
 }
 /* 4. Start: Smolo stands on the Start button's top edge at its right end, and nudges it now and then, four times at most */
@@ -6061,6 +6148,50 @@ function smRestNext(){
   delete a.dataset.rest;a.classList.remove('shut');
   smHop(p.x,p.y,56,{at:'rest',then:function(){smTilt(700);}});
 }
+/* 7. "How did that feel?" (claude/smolo-guided-look-2.md v3, section 4): Smolo lands on the dial's cap and teaches it by pulling: two notches
+   toward Easier, spring back, two toward Harder, spring back, then it hops off to the dial's left and blinks. The lesson's notches never
+   become the answer; a touch on the dial ends it at once. First three feel cards only; after that Smolo just lands beside the dial. */
+let feelLes=null;
+function smFeelSpot(beside){
+  const k=document.querySelector('#sBody .dials.feel .knob');if(!k){return null;}
+  const b=smBox(k);
+  return beside?{x:Math.max(30,b.l-34),y:b.t+b.h*.62}:{x:b.cx,y:b.t+b.h*.154};
+}
+function smFeel(){
+  const a=smEl(),lesson=S.feelLes<3,p=smFeelSpot(!lesson||REDUCED);if(!p){smHide(true);return;}
+  a.classList.remove('breathe','shut','arm-l','arm-r');a.classList.add('bw');
+  const land=function(){if(lesson){S.feelLes++;save();}if(lesson&&!REDUCED){feelLesson();}else{if(lesson){feelFlash();}smIdle();}};
+  SM.at='feel';
+  if(SS.flyFrom){smFlyOut(p.x,p.y,40,land);}else if(SM.on){smHop(p.x,p.y,40,{at:'feel',then:land});}else{smDrop(p.x,p.y,40,{at:'feel',then:land});}
+}
+function feelFlash(){   /* reduced motion: the dial's two end marks flash once each */
+  const t=document.querySelectorAll('#sBody .dials.feel .k-tick');if(!t.length){return;}
+  [t[0],t[t.length-1]].forEach(function(x,j){setTimeout(function(){x.classList.add('flash');setTimeout(function(){x.classList.remove('flash');},150);},j*300);});
+}
+function feelLesson(){
+  const d=DIALS.feel,cap=document.querySelector('#sBody .dials.feel .k-cap'),a=smEl(),SSx=SS,i=d.get(),T=[],x0=SM.x;
+  if(!cap){return;}
+  const at=function(ms,f){T.push(setTimeout(function(){if(SS===SSx&&SS.phase==='feel'&&feelLes){f();}else if(feelLes&&(SS!==SSx||SS.phase!=='feel')){feelLes=null;}},ms));};
+  const turn=function(j){cap.style.setProperty('--a',dialAngle(d,Math.max(0,Math.min(d.n-1,j)))+'deg');sfx('notch',Math.max(0,Math.min(d.n-1,j)),d.n);};
+  const lean=function(dx,ms){a.firstChild.animate([{transform:'translateX('+SM.x+'px) scale('+(SM.w/56)+')'},{transform:'translateX('+(x0+dx)+'px) scale('+(SM.w/56)+')'}],{duration:ms,easing:smVar('--ease'),fill:'forwards'});SM.x=x0+dx;};
+  feelLes={stop:function(){T.forEach(clearTimeout);feelLes=null;cap.style.setProperty('--a',dialAngle(d,d.get())+'deg');a.classList.remove('arm-r');a.getAnimations({subtree:true}).forEach(function(k){if(!k.animationName){k.cancel();}});SM.x=x0;smPaint();}};
+  /* 900 to 1180: lean left with the dial, two notches; 1180 to 1380: let go, it springs back */
+  at(320,function(){smTilt(280);lean(-10,280);turn(i-1);});
+  at(460,function(){turn(i-2);});
+  at(600,function(){lean(0,200);cap.style.setProperty('--a',dialAngle(d,i)+'deg');});
+  /* 1500 to 1780: right arm, lean right, two notches toward Harder; 1780 to 1980: springs back */
+  at(920,function(){a.classList.add('arm-r');lean(10,280);turn(i+1);});
+  at(1060,function(){turn(i+2);});
+  at(1200,function(){lean(0,200);a.classList.remove('arm-r');cap.style.setProperty('--a',dialAngle(d,i)+'deg');});
+  /* 2100 to 2680: hop off to the dial's left and blink there */
+  at(1520,function(){feelLes=null;const q=smFeelSpot(true);if(q){smHop(q.x,q.y,40,{at:'feel',then:smIdle});}});
+}
+/* a touch on the dial ends the lesson within a frame: Smolo hops off and the dial is the person's */
+function feelLessonEnd(){
+  if(!feelLes){return;}
+  feelLes.stop();
+  const q=smFeelSpot(true);if(q&&SM.on){smHop(q.x,q.y,40,{at:'feel',then:smIdle});}
+}
 /* After every screen of a workout: Smolo goes where that screen has it, or leaves. */
 function smoloScreen(){
   if(!SS||SS.carding){return;}
@@ -6068,6 +6199,7 @@ function smoloScreen(){
   if(SS.phase==='rest'&&document.querySelector('#sBody .resttake')){$('sBody').classList.remove('smon');smRest();return;}
   if(SS.phase==='move'&&SS.sub==='idle'&&SS.i===0&&!SS.smStarted){smStart();if(!REDUCED){moverWait();}return;}
   if(SS.phase==='move'&&SM.at==='rest'){return;}   /* beginMove takes Smolo off the rest bar */
+  if(SS.phase==='feel'&&document.querySelector('#sBody .dials.feel')){smFeel();return;}
   $('sBody').classList.remove('smon');delete a.dataset.rest;
   if(SM.at!=='zones'&&SM.at!=='reward'){smHide(true);}
 }
@@ -6145,9 +6277,9 @@ function start(hot){
   $('weekBtn').addEventListener('click',function(){openStreak('week');});
   $('tChips').addEventListener('click',function(e){
     const b=e.target.closest('[data-m]');if(!b){return;}
-    const m=+b.dataset.m;S.today=null;const rest=timeRest(),est=estMinutes(workoutAt(dialPebble()),S.intensity,S);   /* measured without today's change, so the program's own length reads as "no change" */
-    S.today={d:ymd(new Date()),mins:m===(S.tune.mins||est)?S.tune.mins:m};save();haptic(12);
-    track('today_length_set',{minutes:m,usual:S.tune.mins||rest});renderAll();
+    const m=+b.dataset.m;S.today=null;const own=planFor(cur()).mins;   /* measured without today's change: Smolo's length reads as "no change" */
+    S.today=m===own?null:{d:ymd(new Date()),mins:m};save();haptic(12);
+    track('today_length_set',{minutes:m,usual:own});renderAll();
   });
   $('modeBtn').addEventListener('click',function(){S.mode='custom';S.dials=false;save();haptic(12);track('mode_set',{mode:'custom'});setPerson({mode:'custom'});renderAll();});
   $('modeBack').addEventListener('click',function(){
@@ -6166,7 +6298,6 @@ function start(hot){
     else if(b.dataset.a==='backup'){openBackup('you_tab');}
     else if(b.dataset.a==='usage'){setSharing(!A.on);renderYou();}
     else if(b.dataset.a==='levels'){if(S.based){openLevels('you');}else{openCheckin('you');}}
-    else if(b.dataset.a==='outfit'){openOutfit('you');}
     else if(b.dataset.a==='hue'){openHue('you');}
     else if(b.dataset.a==='follow'){setFollow(!S.follow,'you');renderYou();}
     else if(b.dataset.a==='sound'){S.sound=!S.sound;save();if(S.sound){primeAudio();}track('sound_set',{sound:S.sound?'on':'off'});setPerson({sound_set:S.sound?'on':'off'});renderYou();haptic(12);}

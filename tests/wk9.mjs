@@ -61,7 +61,7 @@ const today = page => page.evaluate(() => ({ sum: document.getElementById('tSum'
   await shot(page, 'W9-checkpoint');
   await tap(page, 'skiprest'); await playRound(page); await tap(page, 'feelsave');
   s = await snap(page); const st = await ls(page);
-  check('WebKit: both rounds logged and the day marked hard', /min2 rounds$/.test(s.stats) && st.hard && st.hard.f === 'legs' && st.pebbles === 11, { stats: s.stats, hard: st.hard });
+  check('WebKit: both rounds logged and the day marked hard', /^2 rounds$/.test(s.stats) && st.hard && st.hard.f === 'legs' && st.pebbles === 11, { stats: s.stats, hard: st.hard });
   await tap(page, 'close'); await run(page, 200);
   await page.locator('#nav [data-tab="today"]').click(); await run(page, 80);
   t = await today(page);

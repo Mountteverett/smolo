@@ -84,9 +84,9 @@ const esc = async page => { await page.keyboard.press('Escape'); await run(page,
   check('a move the person counted is marked so', mf.length === 3 && mf[2].properties.counted_by === 'self' && mf[2].properties.result === 'done', mf.map(e => [e.properties.move, e.properties.result, e.properties.counted_by]));
   await page.locator('#sQuit').click(); await run(page, 80); await page.locator('#scrim [data-a="leave"]').click(); await settle(page);
   check('pausing behind the Leave sheet is reported with its reason', log.events.filter(e => e.event === 'workout_paused').map(e => e.properties.reason + '/' + e.properties.phase).join() === 'tap/move,tap/move,leave_sheet/rest', log.events.filter(e => e.event === 'workout_paused').map(e => e.properties.reason + '/' + e.properties.phase));
-  await page.locator('#nav [data-tab="you"]').click(); await run(page, 200); await page.locator('#tab-you [data-a="outfit"]').click(); await run(page, 200); await settle(page);
-  const co = last(log, 'outfit_opened');
-  check('outfit_opened from the You tab', co && co.properties.source === 'you' && !log.events.some(e => e.event === 'character_chosen' || e.event === 'characters_opened'), co && co.properties);
+  await page.locator('#nav [data-tab="you"]').click(); await run(page, 200); await page.locator('#tab-you [data-a="hue"]').click(); await run(page, 200); await settle(page);
+  const co = last(log, 'color_opened');
+  check('color_opened from the You tab (0.30.0: the outfit is gone)', co && co.properties.source === 'you' && !log.events.some(e => e.event === 'outfit_opened' || e.event === 'character_chosen' || e.event === 'characters_opened'), co && co.properties);
   await page.locator('#scrim [data-a="x"]').click(); await run(page, 400);
   await page.locator('#nav [data-tab="you"]').click(); await run(page, 80); await page.locator('#you [data-a="follow"]').click(); await settle(page);
   check('counting_set from the You tab', last(log, 'counting_set').properties.mode === 'app' && last(log, 'counting_set').properties.source === 'you' && sets().counting === 'app', last(log, 'counting_set').properties);

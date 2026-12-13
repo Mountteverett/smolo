@@ -43,9 +43,9 @@ try {
   // the rest of this run is about the dials, so the workout is left and the questions are answered from the level chip
   await page.locator('#sQuit').tap(); await run(page, 150); await page.locator('#scrim [data-a="leave"]').tap(); await run(page, 400);
   await page.locator('#lvChip').tap(); await run(page, 500);
-  await page.locator('#scrim [data-goal="feel"]').tap(); await run(page, 60); await page.locator('#scrim [data-a="next"]').tap(); await run(page, 60);
-  for (const a of [0, 0, 0, 1, 0]) { await page.locator('#scrim .opt[data-v="' + a + '"]').tap(); await run(page, 60); }
-  await run(page, 600); await page.locator('#scrim [data-a="later"]').tap(); await run(page, 60);
+  await page.locator('#scrim [data-goal="steady"]').tap(); await run(page, 60); await page.locator('#scrim [data-a="next"]').tap(); await run(page, 700);
+  for (const a of [0, 0, 0, 1, 0]) { await page.locator('#scrim .opt[data-v="' + a + '"]').tap(); await run(page, 700); }   // 0.30.0: Smolo hops onto each answer
+  await run(page, 4200); await page.locator('#nav [data-tab="today"]').tap(); await run(page, 200);   // after Smolo's Trail tour
   { const pile = await page.locator('#pileBox .pile').isVisible(), hid = !(await page.locator('#console').isVisible()); await page.locator('#modeBtn').tap(); await run(page, 150); await page.locator('#tuneRow').tap(); await run(page, 200);
     check('webkit: a newcomer sees the pile, and Adjust brings the dials', pile && hid && await page.locator('#console').isVisible()); }
   check('webkit: Today with both dials', await val(page, 'time') === '3 min' && await val(page, 'intensity') === '5 of 11');   // a new climber's first workout: three minutes, the promise (0.27.0)

@@ -22,7 +22,7 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
   const { page, ctx } = await open(URL, { state: base });
   const r = await page.evaluate(() => {
     const C = window.SmoloCore, T = 1000, lvs = n => ({ push: n, legs: n, core: n, cardio: n });
-    const mk = (rung, lv, prep, more) => C.normalize(Object.assign({ v: 2, placed: true, intensity: 1, pebbles: rung - 1, lv: lvs(lv), prep }, more || {}));
+    const mk = (rung, lv, prep, more) => C.normalize(Object.assign({ v: 2, mode: 'custom', placed: true, intensity: 1, pebbles: rung - 1, lv: lvs(lv), prep }, more || {}));
     const P = (rung, lv, prep, more) => C.buildPlan(mk(rung, lv, prep, more), rung, T);
     const shape = p => p.steps.map(x => (x.part ? x.part[0].toUpperCase() : (x.round != null ? String(x.round) : '.')) + ':' + x.id + ':' + x.amt + (x.sides ? 's' : '')).join(' ');
     const secs = p => { let s = (p.steps.length - 1) * (p.rest || 10) + (p.rounds - 1) * 20; p.steps.forEach(x => { s += C.stepSeconds(x); }); return s; };
@@ -77,7 +77,7 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
   check('three warm-up blocks done, the first move up next', s.eye === 'Move 1 of 4', s);
   await page.locator('#sQuit').click(); await run(page, 100);
   const q = await page.evaluate(() => { const sh = document.querySelector('#scrim .sheet'); return { h1: sh.querySelector('.h1').textContent, why: sh.querySelector('.goalline') ? sh.querySelector('.goalline').textContent : '', rest: [...sh.querySelectorAll('.sub')].map(p => p.textContent).join(' || '), acts: [...sh.querySelectorAll('[data-a]')].map(b => b.textContent).join(',') }; });
-  check('leaving: reminded of the goal and how little is left', q.h1 === 'Leave this workout?' && /^You came here to get stronger\. \d+ min to go\.$/.test(q.why) && / \|\| Leaving loses this workout\.$/.test(q.rest) && q.acts === 'Keep going,Leave', q);
+  check('leaving: told how little is left, and never the reason given (0.30.0)', q.h1 === 'Leave this workout?' && /^\d+ min to go\.$/.test(q.why) && / \|\| Leaving loses this workout\.$/.test(q.rest) && q.acts === 'Keep going,Leave', q);
   await shot(page, 'T05-leave');
   await page.locator('#scrim [data-a="x"]').click(); await run(page, 100); await still(page);
   // skip everything else: a warm-up alone is not logged
@@ -183,18 +183,18 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
   check('Settings show the goal, the lengths and encouragement', /Your goal=Build a habit/.test(y.set) && /Warm-up and cool-down=30 sec, none/.test(y.set) && /Encouragement=On \| Count my reps=(On|Off) \| Haptics=On/.test(y.set), y.set);
   await page.locator('#you [data-a="goal"]').click(); await run(page, 100);
   // 0.25.2: the sheet takes any number of reasons and stays open. To change the lead: take the old one back, pick the new one, Done.
-  await page.locator('#scrim [data-goal="habit"]').click(); await run(page, 100); await page.locator('#scrim [data-goal="lean"]').click(); await run(page, 100);
+  await page.locator('#scrim [data-goal="habit"]').click(); await run(page, 100); await page.locator('#scrim [data-goal="new"]').click(); await run(page, 100);
   await page.locator('#scrim [data-a="x"]').click(); await run(page, 100); await still(page);
   await page.locator('#you [data-a="cheer"]').click(); await run(page, 60);
   y = await rows(); st = await ls(page);
-  check('the goal can be changed and encouragement turned off', /Your goal=Get in shape/.test(y.set) && /Encouragement=Off/.test(y.set) && await page.locator('#you [data-a="cheer"] .sw.on').count() === 0 && st.goal === 'lean' && st.cheer === false, y.set);
+  check('the goal can be changed and encouragement turned off', /Your goal=Trying something new/.test(y.set) && /Encouragement=Off/.test(y.set) && await page.locator('#you [data-a="cheer"] .sw.on').count() === 0 && st.goal === 'lean' && st.cheer === false, y.set);
   await page.locator('#nav [data-tab="today"]').click(); await run(page, 80);
   await page.locator('#todayBtn').click(); await run(page, 300);
   const s = await snap(page), said = await page.evaluate(() => window.SmoloCore.said().length);
   check('with it off the climber says nothing', s.say === '' && said === 0, { say: s.say, said });
   await page.locator('#sQuit').click(); await run(page, 100);
   const why = await page.evaluate(() => (document.querySelector('#scrim .goalline') || {}).textContent);
-  check('the goal is still said when leaving', /^You came here to get in shape\./.test(why || ''), why);
+  check('leaving never turns the reason into pressure: no "You came here to" (0.30.0)', !/You came here/.test(why || ''), why);
   await ctx.close();
 }
 // ---------- the place in the workout, drawn above the move's name ----------
@@ -257,7 +257,7 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
   const r = await playThrough(page); if (r === 'feelsave') { await page.locator('#session [data-a="feelsave"]').click(); await run(page, 600); }
   await run(page, 1200);
   const rw = await page.evaluate(() => { const q = s => document.querySelector('#session ' + s); return { hero: q('#rHero').textContent, big: getComputedStyle(q('#rHero b')).fontSize, xp: !!q('#xpUp') || /XP/.test(q('#sBody').innerText), note: q('.cue').textContent, btn: q('[data-a="close"]').textContent }; });
-  check('the reward says which pebble dropped and shows no XP; the first one says thanks', rw.hero === 'Pebble 1 dropped' && rw.xp === false && /^Thanks for starting\. Next: .+, about \d+ min\. 4 pebbles to Red\.$/.test(rw.note) && rw.btn === 'Done', rw);
+  check('the reward says how many pebbles dropped and shows no XP; no thanks, and nothing about an unlock (0.30.0)', rw.hero === '1 pebble dropped' && rw.xp === false && /^Next: .+, about \d+ min\.$/.test(rw.note) && rw.btn === 'Done', rw);
   await page.locator('#session [data-aim="7"]').click(); await run(page, 150);
   check('a streak goal picked on the reward shows on the streak line at once: "1-day streak of 7"', (await page.locator('#session .rw-streak').innerText()).replace(/\s+/g, ' ') === '1-day streak of 7', await page.locator('#session .rw-streak').innerText());
   await page.locator('#session [data-a="close"]').click(); await run(page, 500);
@@ -267,7 +267,7 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
   check('every move done went into the running tally', tot.length >= 4 && reps > 0 && tot.every(t => t.length === 3 && t[2] >= 1) && td.o.since === '2026-12-07', td.o.totals);
   await page.locator('#nav [data-tab="stats"]').click(); await run(page, 150);
   const stx = await page.evaluate(() => ({ tiles: [...document.querySelectorAll('#stats .stat')].map(x => x.textContent).join(' | '), rows: [...document.querySelectorAll('#stList li')].map(li => li.querySelector('span').firstChild.textContent + '=' + li.querySelector('b').textContent), since: document.getElementById('stSince').textContent }));
-  check('the stats page lists them, biggest first, with the totals on top', stx.rows.length === tot.length && stx.tiles.indexOf(reps + 'Reps counted') > -1 && /^1Workouts/.test(stx.tiles) && /Moves are counted from Dec 7, 2026\./.test(stx.since), stx);
+  check('the stats page lists them, biggest first, with the totals on top', stx.rows.length === tot.length && stx.tiles.indexOf(reps + 'Reps counted') > -1 && /^1Workout \|/.test(stx.tiles) && /Moves are counted from Dec 7, 2026\./.test(stx.since), stx);
   await ctx.close();
   // a long list gets a box to find a move in
   const totals = {}; ['squat', 'lunge', 'bridge', 'plank', 'pushup', 'kneepush', 'incline', 'wallsit', 'deadbug', 'birddog', 'superman'].forEach((k, i) => { totals[k] = k === 'plank' || k === 'wallsit' ? [0, 600 + i, 9] : [100 * (i + 1), 0, 10]; });
@@ -283,50 +283,39 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
   // sweat went with the line figure (0.29.1): the stone figure has no face, so nothing is drawn on its head (claude/smolo-mark.md, two checks)
   await b.ctx.close();
 }
-// ---------- a test taken after the questions becomes the baseline; "Want more?" before the cool-down ----------
+// ---------- a test taken from Stats becomes the baseline; no "Want more?" before the cool-down (0.30.0) ----------
 {
   const adv = async (page, stopAt) => { for (let g = 0; g < 900; g++) { const st = await page.evaluate(() => { const q = s => document.querySelector('#session ' + s); if (document.getElementById('session').hidden) return 'closed'; for (const a of ['more', 'feelsave', 'close', 'start', 'done', 'counted', 'savecount', 'stophold', 'skiprest']) if (q('[data-a="' + a + '"]')) return a; return ''; }); if (st === stopAt || st === 'closed' || st === 'close' || st === 'feelsave') return st; if (st && st !== 'more') await page.locator('#session [data-a="' + st + '"]').first().click(); await run(page, 1200); } return 'guard'; };
-  // the real first open: the promise, the one question, the first workout, then the questions from the reward, and the tests offered after them
+  // the real first open: the promise, the one question, the first workout, then the questions from the reward; they end on the Trail
   const a = await open(URL, { follow: true });
   await run(a.page, 300);
   await a.page.locator('#scrim [data-a="next"]').click(); await run(a.page, 450);
   await a.page.locator('#scrim [data-begin="fresh"]').click(); await run(a.page, 800);
   const e0 = await playThrough(a.page); if (e0 === 'feelsave') { await a.page.locator('#session [data-a="feelsave"]').click(); await run(a.page, 900); }
-  await a.page.locator('#session [data-a="ask"]').click(); await run(a.page, 600);
-  await a.page.locator('#scrim [data-goal="strong"]').click(); await run(a.page, 150); await a.page.locator('#scrim [data-a="next"]').click(); await run(a.page, 300);
-  for (const v of [1, 1, 1, 1, 0]) { await a.page.locator('#scrim .opt[data-v="' + v + '"]').click(); await run(a.page, 300); }
-  await a.page.locator('#scrim [data-mins="5"]').click(); await run(a.page, 600);
-  await a.page.locator('#scrim [data-a="fin"]').click(); await run(a.page, 600);
-  const offer = await a.page.evaluate(() => ({ kind: document.getElementById('scrim').dataset.kind, h: (document.querySelector('#scrim .h1') || {}).textContent, setup: JSON.parse(localStorage.getItem('smolo.progress.v1')).setup }));
-  check('once the questions are answered, and never before a workout, the tests are offered: "Want your starting numbers?"', offer.kind === 'tests' && offer.h === 'Want your starting numbers?' && offer.setup === 0, offer);
-  await a.page.locator('#scrim [data-a="go"]').click(); await run(a.page, 600);
-  await a.page.locator('#scrim [data-test="wallsit"]').click(); await run(a.page, 500);
+  await run(a.page, 2200); await a.page.locator('#session [data-a="ask"]').click(); await run(a.page, 800);
+  await a.page.locator('#scrim [data-goal="back"]').click(); await run(a.page, 150); await a.page.locator('#scrim [data-a="next"]').click(); await run(a.page, 700);
+  for (const v of [1, 1, 1, 1, 0]) { await a.page.locator('#scrim .opt[data-v="' + v + '"]').click(); await run(a.page, 700); }
+  await run(a.page, 4500);
+  const offer = await a.page.evaluate(() => ({ trail: !document.getElementById('tab-trail').hidden, sheet: document.getElementById('scrim').hidden, setup: JSON.parse(localStorage.getItem('smolo.progress.v1')).setup }));
+  check('once the questions are answered, setup is over and the Trail is open; no sheet is offered on top of it', offer.trail && offer.sheet && offer.setup === 0, offer);
+  await a.page.locator('#nav [data-tab="stats"]').click(); await run(a.page, 300);
+  await a.page.locator('#stats [data-test="wallsit"]').click(); await run(a.page, 500);
   const inTest = await a.page.evaluate(() => !document.getElementById('session').hidden && document.getElementById('scrim').hidden);
   const end = await playThrough(a.page, { dwell: 9000 });
   if (await a.page.locator('#session [data-a="close"]').count()) { await a.page.locator('#session [data-a="close"]').click(); } await run(a.page, 600);
-  const back = await a.page.evaluate(() => { const o = JSON.parse(localStorage.getItem('smolo.progress.v1')), s = document.querySelector('#scrim .sheet'); return { sheet: !!s && /where you are right now/.test(s.querySelector('.h1').textContent), chip: s ? s.querySelector('[data-test="wallsit"]').textContent : '', base: o.base.wallsit, pb: o.pb.wallsit, setup: o.setup, pebbles: o.pebbles }; });
-  check('a test taken from that page runs at once and comes back there with the number logged as best and as baseline', inTest && end === 'close' && back.sheet && back.base > 0 && back.base === back.pb && /^\d+ secRetest$/.test(back.chip) && back.setup === 0 && back.pebbles === 1, [end, back]);
-  await a.page.locator('#scrim [data-a="x"]').click(); await run(a.page, 400);
+  const o = await ls(a.page);
+  check('a test taken from Stats runs at once and logs the number as best and as baseline', inTest && end === 'close' && o.base.wallsit > 0 && o.base.wallsit === o.pb.wallsit && o.setup === 0 && o.pebbles === 1, [end, o.base, o.pb]);
   await a.page.locator('#nav [data-tab="stats"]').click(); await run(a.page, 200);
   const row = await a.page.evaluate(() => [...document.querySelectorAll('#stats .pbrow')].map(r => r.querySelector('.pbn').textContent).join(' | '));
-  check('Stats shows the baseline beside the best', new RegExp('Wall sitBaseline ' + back.base + ' sec').test(row) && (await ls(a.page)).setup === 0, row);
+  check('Stats shows the baseline beside the best', new RegExp('Wall sitBaseline ' + o.base.wallsit + ' sec').test(row), row);
   await a.ctx.close();
   const seed = { v: 2, placed: true, based: true, intensity: 1, pebbles: 3, streak: 0, sessions: 3, goal: 'strong', lv: L(1) };
   const b = await open(URL, { follow: true, prep: true, dials: false, state: seed });
   await run(b.page, 200); await b.page.locator('#todayBtn').click(); await run(b.page, 300);
-  const got = await adv(b.page, 'more');
-  const pre = await b.page.evaluate(() => ({ segs: document.querySelectorAll('#sSegs i').length, acts: [...document.querySelectorAll('#sActions [data-a],#sZones:not([hidden]) [data-a]:not([disabled])')].map(x => x.dataset.a).join(','), n: document.querySelector('#doseN').textContent }));
-  check('on the rest before the cool-down, "Want more?" sits above Skip', got === 'more' && pre.acts === 'more,how,backstep,zpause,skiprest', [got, pre]);
-  await b.page.locator('#session [data-a="more"]').click(); await run(b.page, 4000);
-  const sh = await b.page.evaluate(() => { const s = document.querySelector('#scrim .sheet'); return { h1: s.querySelector('.h1').textContent, subs: s.querySelectorAll('.sub').length, parts: [...s.querySelectorAll('[data-f]')].map(x => x.textContent).join('|'), mins: [...s.querySelectorAll('[data-m]')].map(x => x.textContent).join('|'), held: document.querySelector('#doseN').textContent }; });
-  check('it asks only the body part and how much more, with legs three ways, and the rest waits meanwhile', sh.h1 === 'Want more?' && sh.subs === 0 && sh.parts === 'Full body|Upper body|Push|Pull|All legs|Front legs|Back legs|Core|Abs|Arms' && sh.mins === '5 min|10 min|15 min' && sh.held === pre.n, sh);
-  await b.page.locator('#scrim [data-f="quads"]').click(); await run(b.page, 60); await b.page.locator('#scrim [data-m="10"]').click(); await run(b.page, 60);
-  await b.page.locator('#scrim [data-a="add"]').click(); await run(b.page, 400);
-  const post = await b.page.evaluate(() => ({ segs: document.querySelectorAll('#sSegs i').length, rest: document.querySelectorAll('#session .resttake').length, sheet: !document.getElementById('scrim').hidden, paused: document.getElementById('session').classList.contains('paused') }));
-  check('Add it (0.25.4; the button said Keep going, which is now only the button that resumes a held workout) adds the block there and goes straight into it', post.segs > pre.segs + 3 && post.rest === 0 && !post.sheet && !post.paused, [pre.segs, post]);
-  let e2 = await adv(b.page, 'more'); if (e2 === 'more') { await b.page.locator('#session [data-a="skiprest"]').click(); await run(b.page, 400); e2 = await adv(b.page, 'zz'); }
-  const fin = await ls(b.page);
-  check('the cool-down still follows; asking for more is logged as too easy (two notches up) and the last question is skipped', e2 === 'close' && Math.abs(fin.intensity - 1.2) < 1e-9 && fin.pebbles === 4, [e2, fin.intensity, fin.pebbles]);
+  let seenMore = false;
+  for (let g = 0; g < 900; g++) { const st = await b.page.evaluate(() => { const q = s => document.querySelector('#session ' + s); if (document.getElementById('session').hidden) return 'closed'; if (q('[data-a="more"]')) return 'more'; for (const a of ['feelsave', 'close', 'start', 'done', 'counted', 'savecount', 'stophold', 'skiprest']) if (q('[data-a="' + a + '"]')) return a; return ''; });
+    if (st === 'more') { seenMore = true; break; } if (st === 'feelsave' || st === 'closed' || st === 'close') break; if (st) await b.page.locator('#session [data-a="' + st + '"]').first().click(); await run(b.page, 1200); }
+  check('"Want more?" is gone: not on the rest before the cool-down, not on the last question', !seenMore && (await b.page.locator('#session [data-a="more"]').count()) === 0);
   await b.ctx.close();
 }
 // ---------- Moves opens in the pile's place and Music is its own screen; the looks past pebble 100; what was done, said before the cool-down ----------
@@ -350,10 +339,8 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
   check('with the dials open the tab covers the dials and leaves them as they were', p4.panel && p4.over && p4.dials === true && !(await a.page.locator('#console').isHidden()), p4);
   await a.page.locator('#tuneRow').click(); await run(a.page, 200);
   await a.page.locator('#brand').click(); await run(a.page, 300);
-  const pg1 = await a.page.evaluate(() => ({ n: document.querySelectorAll('#scrim .hue').length, pager: document.querySelector('#scrim #huePg').textContent }));
-  await a.page.locator('#scrim #huePg').click(); await run(a.page, 100);
-  const pg2 = await a.page.evaluate(() => ({ h: document.querySelector('#scrim .h1').textContent, looks: [...document.querySelectorAll('#scrim .hue.look')].map(b => b.textContent + (b.classList.contains('locked') ? '*' : '')).join('|'), grad: [...document.querySelectorAll('#scrim .hue.look i')].every(i => /gradient/.test(i.style.background)), gifts: [100, 150, 200, 300].map(n => window.SmoloCore.giftAt(n).join(':')).join(',') }));
-  check('the color sheet has a second page of looks, locked until pebbles 100, 150, 200 and 300', pg1.n === 6 && pg1.pager === 'Summit looks, from pebble 100' && pg2.h === 'Summit looks' && pg2.looks === 'Chrome · pebble 100*|Spectrum · pebble 150*|Platinum · pebble 200*|Aurora · pebble 300*' && pg2.grad && pg2.gifts === 'hue:chrome,hue:spectrum,hue:platinum,hue:aurora', [pg1, pg2]);
+  const pg1 = await a.page.evaluate(() => ({ n: document.querySelectorAll('#scrim .hue').length, pager: !!document.querySelector('#scrim #huePg'), looks: [...document.querySelectorAll('#scrim .hue.look')].map(b => b.textContent + (b.classList.contains('locked') ? '*' : '')).join('|'), grad: [...document.querySelectorAll('#scrim .hue.look i')].every(i => /gradient/.test(getComputedStyle(i).backgroundImage)) }));
+  check('the color sheet shows every color and look on one page, none locked (0.30.0)', pg1.n === 10 && !pg1.pager && pg1.looks === 'Chrome|Spectrum|Platinum|Aurora' && pg1.grad, pg1);
   await a.ctx.close();
   const b = await open(URL, { follow: true, prep: true, dials: false, state: Object.assign({}, seed, { pebbles: 150, hue: 'spectrum' }) });
   await run(b.page, 200);
@@ -361,7 +348,7 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
   check('a look, once open, dresses the main button in its gradient', /gradient/.test(worn.bg) && worn.acc === '#9B6DFF' && worn.hue === 'spectrum', worn);
   await b.page.locator('#todayBtn').click(); await run(b.page, 300);
   let praise = '', nextSeen = 0;
-  for (let g = 0; g < 900; g++) { const st = await b.page.evaluate(() => { const q = s => document.querySelector('#session ' + s); if (document.getElementById('session').hidden) return { a: 'closed' }; const pr = q('.rt-praise'); for (const x of ['more', 'feelsave', 'close', 'start', 'done', 'counted', 'savecount', 'stophold', 'skiprest']) if (q('[data-a="' + x + '"]')) return { a: x, pr: pr ? pr.textContent : '', nx: !!q('.rt-next .stage svg') }; return { a: '' }; }); if (st.nx) nextSeen++; if (st.a === 'more') { praise = st.pr; break; } if (st.a === 'closed' || st.a === 'close' || st.a === 'feelsave') break; if (st.a) await b.page.locator('#session [data-a="' + st.a + '"]').first().click(); await run(b.page, 1200); }
+  for (let g = 0; g < 900; g++) { const st = await b.page.evaluate(() => { const q = s => document.querySelector('#session ' + s); if (document.getElementById('session').hidden) return { a: 'closed' }; const pr = q('.rt-praise'); for (const x of ['more', 'feelsave', 'close', 'start', 'done', 'counted', 'savecount', 'stophold', 'skiprest']) if (q('[data-a="' + x + '"]')) return { a: x, pr: pr ? pr.textContent : '', nx: !!q('.rt-next .stage svg') }; return { a: '' }; }); if (st.nx) nextSeen++; if (st.pr) { praise = st.pr; break; } if (st.a === 'closed' || st.a === 'close' || st.a === 'feelsave') break; if (st.a) await b.page.locator('#session [data-a="' + st.a + '"]').first().click(); await run(b.page, 1200); }
   check('before the cool-down the rest opens with what was done, as a count, in place of praise picked at random (0.25.4)', /^(All \d+ (moves|rounds) done|\d+ of \d+ moves done)$/.test(praise) && nextSeen >= 1, [praise, nextSeen]);
   await b.ctx.close();
 }
@@ -372,11 +359,11 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
   await run(a.page, 200);
   const chips = () => a.page.evaluate(() => [...document.querySelectorAll('#tChips .tchip2')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(' '));
   const c0 = await chips(), sum0 = await a.page.locator('#tSum').textContent();
-  await a.page.locator('#tChips [data-m="3"]').click(); await run(a.page, 150);
+  await a.page.locator('#tChips [data-m="5"]').click(); await run(a.page, 150);
   const o1 = await ls(a.page), sum1 = await a.page.locator('#tSum').textContent();
-  check('on the program, Today has one control: today’s length. Three minutes today changes today and leaves the program alone', /\*/.test(c0) && (await chips()) === '3* 5 10 15 20 30' && /3 min$/.test(sum1) && sum1 !== sum0 && o1.today.mins === 3 && o1.tune.mins === 0 && o1.mode === 'program' && await a.page.locator('#console').isHidden(), [c0, sum0, sum1, o1.today, o1.tune]);
+  check('on the program, Today has one control: today’s length. Smolo’s 3 min is marked; five minutes today changes today and leaves the program alone', c0 === '3* 5 10 15 20 30' && (await chips()) === '3 5* 10 15 20 30' && /5 min$/.test(sum1) && sum1 !== sum0 && o1.today.mins === 5 && o1.tune.mins === 0 && o1.mode === 'program' && await a.page.locator('#console').isHidden(), [c0, sum0, sum1, o1.today, o1.tune]);
   const tomorrow = await a.page.evaluate(() => { const C = window.SmoloCore, o = JSON.parse(localStorage.getItem('smolo.progress.v1')); o.today.d = '2026-12-06'; return C.buildPlan(C.normalize(o), 4).mins; });
-  check('the change is for that day only: with another date the program’s own length is back', tomorrow > 3, tomorrow);
+  check('the change is for that day only: with another date Smolo’s length is back (3 min in the first week, 0.30.0)', tomorrow === 3, tomorrow);
   const rests = await a.page.evaluate(() => { const C = window.SmoloCore, o = JSON.parse(localStorage.getItem('smolo.progress.v1')); return ['strong', 'lean', 'feel', 'habit', 'weight', 'stress', 'health', 'back'].map(g => C.buildPlan(C.normalize(Object.assign({}, o, { goals: [g] })), 4).rest).join(','); });
   check('the goal sets the rests: shorter to get in shape, longer to feel better; each newer reason rests like the kind of workout it makes', rests === '10,8,15,10,8,15,15,10', rests);
   await a.page.locator('#modeBtn').click(); await run(a.page, 150);
@@ -487,7 +474,7 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
   const a = await open(URL, { follow: true, prep: true, state: Object.assign({}, seed, { lv: L(3), pb: { pushup: 30, plank: 120 }, tune: { mins: 10, focus: 'auto', gear: 'none', style: 'strength', seed: 0 } }) });
   await run(a.page, 200);
   const r = await a.page.evaluate(() => {
-    const C = window.SmoloCore, L = n => ({ push: n, legs: n, core: n, cardio: n }), mk = o => C.normalize(Object.assign({ v: 2, placed: true, based: true, pebbles: 8, goal: 'strong', allout: true }, o));
+    const C = window.SmoloCore, L = n => ({ push: n, legs: n, core: n, cardio: n }), mk = o => C.normalize(Object.assign({ v: 2, mode: 'custom', placed: true, based: true, pebbles: 8, goal: 'strong', allout: true }, o));
     const main = p => p.steps.filter(x => !x.part), sum = p => main(p).filter(x => x.kind === 'reps').reduce((t, x) => t + x.amt * (x.mv.each ? 2 : 1), 0);
     const low = [0, 1].map(l => C.buildPlan(mk({ lv: L(l) }), 9)).every(p => p.steps.every(x => !x.eff && !x.max));
     const p2 = C.buildPlan(mk({ lv: L(2) }), 9), p3 = C.buildPlan(mk({ lv: L(3) }), 9), p1 = C.buildPlan(mk({ lv: L(1) }), 9);
@@ -534,7 +521,7 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
     if (/\bstart\b/.test(s.acts) && !/\bpause\b/.test(s.acts)) await B(a.page, 'start');
     await run(a.page, 400);
   }
-  const rwA = await a.page.evaluate(() => ({ chips: [...document.querySelectorAll('#rMax span')].map(x => x.textContent).join(' | '), note: document.querySelector('#sBody .cue').textContent }));
+  const rwA = await a.page.evaluate(() => ({ chips: [...document.querySelectorAll('#rMax span')].map(x => x.textContent).join(' | '), note: (document.querySelector('#sBody .cue') || {}).textContent || '' }));
   const o1 = await ls(a.page);
   check('a working set says how much to leave (Advanced: one), and a count can be stopped where form goes', seenA.pills['Leave 1 in the tank'] === 1 && seenA.stop && seenA.stop.acts === 'slower,faster,stop,how,backstep,zpause,skip' && seenA.afterStop === true, seenA);
   check('the last set of a move is an all-out set (0.25.3: it was called "Max set" and "All you have", and named no number): the rest before it says so with the number and, since 0.25.4, the move’s cue; it counts up with one button to end it, and it cannot be held', /All out\. Aim past \d+ \S/.test(seenA.nextMax) && seenA.pills['All out'] === 1 && /^aim past \d+$/.test(seenA.maxU) && seenA.maxActs === 'slower,faster,maxdone,backstep,zpause,skip' && seenA.paused === false, seenA);

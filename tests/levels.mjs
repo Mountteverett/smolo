@@ -9,7 +9,7 @@ export { URL, base, shot };
   const { page, ctx } = await open(URL, { state: base });
   const r = await page.evaluate(() => {
     const C = window.SmoloCore, bad = [], JUMPS = ['highknees', 'burpee', 'jumpsquat'], table = [];
-    const mk = (lv, soft, rung, I, tune) => { const st = Object.assign(C.fresh(), { pebbles: rung - 1, intensity: I, placed: true, soft: !!soft }); st.lv = { push: lv[0], legs: lv[1], core: lv[2], cardio: lv[3] }; if (tune) st.tune = tune; return st; };
+    const mk = (lv, soft, rung, I, tune) => { const st = Object.assign(C.fresh(), { mode: 'custom', pebbles: rung - 1, intensity: I, placed: true, soft: !!soft }); st.lv = { push: lv[0], legs: lv[1], core: lv[2], cardio: lv[3] }; if (tune) st.tune = tune; return st; };
     let n = 0, maxMin = 0, minMin = 99;
     // every level mix, every rung, three intensities, with and without low impact
     for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) for (let c = 0; c < 4; c++) for (let d = 0; d < 4; d++) for (const soft of [false, true]) for (const I of [.6, 1, 1.6]) for (let rung = 1; rung <= 20; rung++) {

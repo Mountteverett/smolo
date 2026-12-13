@@ -53,7 +53,7 @@ for (const pick of ['fresh', 'again']) {
     let r = await playThrough(page); if (r === 'feelsave') { await page.locator('#session [data-a="feelsave"]').click(); await run(page, 60); }
     await run(page, 2200);
     const body = await page.locator('#sBody').innerText(), act = await page.locator('#sActions').innerText();
-    check('The first reward names the pebble and shows no XP', /Pebble 1 dropped/.test(body) && !/XP/.test(body + act), body.slice(0, 120));
+    check('The first reward names the pebble and shows no XP', /^1\s+1 pebble dropped/.test(body.trim()) && /6 questions shape your next workouts\./.test(body) && !/XP/.test(body + act), body.slice(0, 120));
     check('The rest of the questions are offered with a line and two buttons', /questions/.test(body) && (await page.locator('#sActions button').count()) === 2 && (await page.locator('#sActions [data-a="ask"]').count()) === 1, act);
     await audit(page, 'Reward');
     await page.locator('#rwPile').click(); check('A tap on the pile skips the drop', await page.evaluate(() => document.getElementById('rwPile').classList.contains('skip')));
@@ -77,19 +77,20 @@ for (const pick of ['fresh', 'again']) {
   await run(page, 2200); await page.locator('#session [data-a="ask"]').click(); await run(page, 700);
   const chips = () => page.evaluate(() => [...document.querySelectorAll('#pgStrip .pg-chip')].filter(c => c.textContent).map(c => c.textContent));
   check('The strip starts empty', (await chips()).length === 0, await chips());
-  await page.locator('[data-goal="feel"]').click(); await run(page, 700);
-  await audit(page, 'Question 1 of 7');
-  check('The step number stands behind the question', (await page.locator('.ci-stage .ci-num .bignum').innerText()) === '1' && /of 7/.test(await page.locator('.ci-stage .ci-num').innerText()));
+  await page.locator('[data-goal="steady"]').click(); await run(page, 700);
+  await audit(page, 'Question 1 of 6');
+  check('The step number stands behind the question, of 6 (0.30.0: no length question)', (await page.locator('.ci-stage .ci-num .bignum').innerText()) === '1' && /of 6/.test(await page.locator('.ci-stage .ci-num').innerText()));
+  check('Three answers to what brings you here, no line under any, and only "Pick all that fit" under the title', (await page.locator('.ci-pane [data-goal]').count()) === 3 && (await page.locator('.ci-pane [data-goal] b').allInnerTexts()).join('|') === 'Getting back into it|Getting consistent|Trying something new' && (await page.locator('.ci-pane .ci-top .sub').innerText()) === 'Pick all that fit');
   await page.locator('.ci-pane [data-a="next"]').click(); await run(page, 500);
-  for (let q = 0; q < 5; q++) { await page.locator('.ci-pane [data-v="' + (q === 4 ? 0 : 2) + '"]').first().click(); await run(page, 650); }
-  check('The length is step 7 of 7', (await page.locator('.ci-stage .ci-num .bignum').innerText()) === '7');
-  await page.locator('.ci-pane [data-mins="10"]').click(); await run(page, 800);
-  const s = await ls(page), c = await chips();
-  check('Every chip matches a value the program reads', c.join('|') === ['Feel better', '3 days a week', 'Intermediate', '10 min'].join('|') && s.goals[0] === 'feel' && s.lv.push === 2 && s.soft === false && s.tune.mins === 10, { chips: c, goals: s.goals, lv: s.lv, soft: s.soft, mins: s.tune.mins });
-  await audit(page, 'Program');
-  check('The program shows the pile with what has dropped and one button', (await page.locator('.pg-pile .pb-stone').count()) === 2 && (await page.locator('.ci-pane .btn').count()) === 1);
-  await page.locator('.ci-pane [data-a="fin"]').click(); await run(page, 600);
-  check('The tests are offered after the questions, with a line and two buttons', /Test a move/.test(await page.locator('#scrim .sheet').innerText()) && (await page.locator('#scrim .sheet .btn').count()) === 2);
+  let c = [];
+  for (let q = 0; q < 5; q++) { await page.locator('.ci-pane [data-v="' + (q === 4 ? 0 : 2) + '"]').first().click(); if (q === 4) c = await chips(); await run(page, 900); }
+  const s = await ls(page);
+  check('Every chip matches a value the program reads, and there is no length chip', c.join('|') === ['Getting consistent', '3 days a week', 'Intermediate'].join('|') && s.goals[0] === 'steady' && s.lv.push === 2 && s.soft === false && s.setup === 0, { chips: c, goals: s.goals, lv: s.lv, soft: s.soft, setup: s.setup });
+  await run(page, 4800);
+  const tour = await page.evaluate(() => { const st = document.querySelector('#trailList .trw.now .here'), a = document.getElementById('smA'), o = document.getElementById('app').getBoundingClientRect(), r = st && st.getBoundingClientRect();
+    const y = a && parseFloat((a.style.transform.match(/translateY\(([-\d.]+)px/) || [])[1]), x = a && parseFloat((a.firstChild.style.transform.match(/translateX\(([-\d.]+)px/) || [])[1]);   /* where Smolo is laid out (its animations run on real time) */
+    return { at: [Math.round(x), Math.round(y)], st: r && [Math.round(r.left - o.left + r.width / 2), Math.round(r.top - o.top)], lit: document.querySelectorAll('#trailList .trw.lit').length, tab: !document.getElementById('tab-trail').hidden, sheet: document.getElementById('scrim').hidden, on: !!a && !a.hidden }; });
+  check('After the last answer Smolo takes the person to the Trail and stops on the next workout\'s Start', tour.tab && tour.sheet && tour.on && !!tour.st && Math.abs(tour.at[0] - tour.st[0]) < 4 && Math.abs(tour.at[1] - tour.st[1]) < 4 && tour.lit === 0, tour);
   await ctx.close();
 }
 // ---- 4. the pile: the right slots for 0 to 11 ----
@@ -127,7 +128,7 @@ for (const [name, extra, want] of [['12 workouts, setting untouched', { sessions
   const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, viewport: { width: 390, height: 844 }, state: old });
   await run(page, 600);
   const s = await page.evaluate(() => window.SmoloCore.normalize(JSON.parse(localStorage.getItem('smolo.progress.v1')))), today = await page.locator('#tab-today').innerText();
-  check('Progress in the 0.25.3 shape is read: streak, pebbles, bests, unlocks (its partner and XP are dropped)', s.char === undefined && s.xp === undefined && s.pebbles === 23 && s.streak === 9 && s.best === 12 && s.pb.pushup === 18 && s.pb.plank === 75 && s.hue === 'red' && s.fit === 'ember' && /Pebble 24/.test(today) && /Stack 3/.test(today), { pebbles: s.pebbles, streak: s.streak, pb: s.pb, hue: s.hue, fit: s.fit });
+  check('Progress in the 0.25.3 shape is read: streak, pebbles, bests, unlocks (its partner and XP are dropped)', s.char === undefined && s.xp === undefined && s.pebbles === 23 && s.streak === 9 && s.best === 12 && s.pb.pushup === 18 && s.pb.plank === 75 && s.hue === 'red' && /Pebble 24/.test(today) && /Stack 3/.test(today), { pebbles: s.pebbles, streak: s.streak, pb: s.pb, hue: s.hue, fit: s.fit });
   check('A returning person keeps the phone’s light or dark setting', (await page.evaluate(() => document.documentElement.dataset.theme || '')) === '' && (s.theme === undefined || s.theme === 'auto'));
   for (const [tab, name] of [['trail', 'Trail'], ['stats', 'Stats'], ['you', 'You']]) { await page.locator('#nav [data-tab="' + tab + '"]').click(); await run(page, 500); await audit(page, name); }
   check('There is no League tab and no league screen', await page.evaluate(() => !document.querySelector('#nav [data-tab="league"]') && !document.getElementById('tab-league')));
@@ -153,7 +154,7 @@ for (const [name, extra, want] of [['12 workouts, setting untouched', { sessions
   await page.locator('#scrim [data-a="restore"]').click(); await run(page, 600);
   const s = await ls(page);
   check('The look at pebble 150 was saved as "rung" before 0.26.0: an old code carrying it gets Spectrum', await page.evaluate(() => window.SmoloCore.normalize({ v: 2, placed: true, rung: 150, hue: 'rung' }).hue) === 'spectrum');
-  check('An old RUNG1 code loads: pebbles, streak, bests, unlocks (its partner and XP are dropped)', s.pebbles === 31 && s.streak === 6 && s.best === 14 && s.pb.pushup === 21 && s.hue === 'pink' && s.fit === 'team' && s.char === undefined && s.xp === undefined && /31 pebbles/.test(said), { pebbles: s.pebbles, streak: s.streak, said: said.slice(0, 120) });
+  check('An old RUNG1 code loads: pebbles, streak, bests, unlocks (its partner and XP are dropped)', s.pebbles === 31 && s.streak === 6 && s.best === 14 && s.pb.pushup === 21 && s.hue === 'pink' && s.char === undefined && s.xp === undefined && /31 pebbles/.test(said), { pebbles: s.pebbles, streak: s.streak, said: said.slice(0, 120) });
   await page.locator('#nav [data-tab="you"]').click(); await run(page, 400); await page.locator('#tab-you [data-a="backup"]').click(); await run(page, 500);
   await field.fill('RUNG1.notacode'); await page.locator('#scrim [data-a="restore"]').click(); await run(page, 200);
   check('A bad code says to start with SMOLO1', /starting with SMOLO1\./.test(await page.locator('#scrim .sheet').innerText()));

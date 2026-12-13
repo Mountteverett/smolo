@@ -25,7 +25,7 @@ const TABLE = {
   const { page, ctx } = await open(URL, { state: base });
   const r = await page.evaluate(() => {
     const C = window.SmoloCore, T = 1000, lvs = n => ({ push: n, legs: n, core: n, cardio: n });
-    const fit = (rung, lv, I, more) => { const st = C.normalize(Object.assign({ v: 2, placed: true, intensity: I, pebbles: rung - 1, lv: lvs(lv) }, more || {})), p = C.buildPlan(st, rung, T); return C.moodFor(p, C.WRITTEN[rung - 1], I).join('|'); };
+    const fit = (rung, lv, I, more) => { const st = C.normalize(Object.assign({ v: 2, mode: 'custom', placed: true, intensity: I, pebbles: rung - 1, lv: lvs(lv) }, more || {})), p = C.buildPlan(st, rung, T); return C.moodFor(p, C.WRITTEN[rung - 1], I).join('|'); };
     const urls = []; for (const k in C.MUSIC) for (const m in C.MUSIC[k].lists) urls.push(C.MUSIC[k].url + C.MUSIC[k].lists[m][0]);
     // every default workout gets one of the four moods
     const tally = {}; let bad = 0;

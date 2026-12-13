@@ -29,10 +29,11 @@ const URL = APP_URL;
   const week = await page.evaluate(() => { const C = window.SmoloCore, bad = [];
     for (let n = 1; n <= C.WRITTEN.length; n++) { const st = C.normalize({ pebbles: n - 1, placed: true, based: true, prep: { warm: 30, cool: 30 } }), p = C.buildPlan(st, n), w = C.WRITTEN[n - 1];
       const moves = p.steps.filter(x => !x.part && x.kind !== 'test').length;
-      if ((n <= 3 && (p.mins !== 3 || C.runSecs(p, st) > 172)) || C.runSecs(p, st) > p.mins * 60 + 10) bad.push([n, 'len', p.mins, C.runSecs(p, st)]);
-      if (!w.check && moves < w.m.length * p.rounds - (p.warm || 0)) bad.push([n, 'moves', moves, w.m.length]); }
+      if ((n <= 7 && !w.check && (p.mins !== 3 || C.runSecs(p, st) > 180)) || (n <= 3 && C.runSecs(p, st) > 172) || C.runSecs(p, st) > p.mins * 60 + 10) bad.push([n, 'len', p.mins, C.runSecs(p, st)]);
+      if (n <= 3 && moves < w.m.length * p.rounds - (p.warm || 0)) bad.push([n, 'moves', moves, w.m.length]); }
     return bad; });
-  check('for someone new, program days 1 to 3 name 3 min and run 172 s or less, no day runs past what it names, and every written move is kept', week.length === 0, week);
+  // 0.30.0 (claude/smolo-setup-and-plan.md section 2): Smolo picks the length, 3 min for workouts 1 to 7; a day longer as written is held to 3 min
+  check('for someone new, program days 1 to 7 name 3 min and run 180 s or less (1 to 3 in 172 s with every written move kept), and no day runs past what it names', week.length === 0, week);
   await ctx.close(); }
 
 // ---------- a first open, on the clock: new to this, and starting again ----------
@@ -63,9 +64,9 @@ for (const begin of ['fresh', 'again']) {
   await page.locator('#session [data-a="feelsave"]').click(); await run(page, 1500);
   const next = await page.evaluate(() => { const C = window.SmoloCore, st = C.normalize(JSON.parse(localStorage.getItem('smolo.progress.v1'))), p = C.buildPlan(st, st.pebbles + 1, C.dayNum(C.ymd(new Date())) + 1);
     return { line: (document.getElementById('session').innerText.match(/Next:[^\n]*/) || [''])[0], mins: p.mins, secs: C.runSecs(p, st) }; });
-  // someone new gets a three-minute day 2; someone starting again gets day 2 as written, which runs longer, and the line says so
-  check('the reward after it names the next workout\'s real length' + (begin === 'fresh' ? ', 3 min, and on the model it runs 172 s or less' : '') + ' (' + who + ')',
-    new RegExp(', about ' + next.mins + ' min\\.').test(next.line) && next.secs <= next.mins * 60 + 10 && (begin !== 'fresh' || (next.mins === 3 && next.secs <= 172)), next);
+  // 0.30.0: the first reward names no next workout (only the questions); the next one is 3 min for everyone, and runs no longer on the model
+  check('the first reward names no next workout, and the next workout is 3 min and runs 180 s or less on the model (' + who + ')',
+    next.line === '' && next.mins === 3 && next.secs <= 180, next);
   await ctx.close(); }
 
 // ---------- 0.27.1: a first open paints the opening, then the first card; Today never shows in between ----------

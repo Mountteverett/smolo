@@ -2,7 +2,7 @@
 // Section 5 of that page lists the checks; the sound ones live in sounds.mjs.
 import fs from 'fs';
 import { APP_URL, APP_FILE } from './where.mjs';
-import { browser, open, run, check, errors, finish, playThrough, toQuestions } from './lib6.mjs';
+import { browser, open, run, check, errors, finish, playThrough, toQuestions, still } from './lib6.mjs';
 const URL = APP_URL;
 const html = fs.readFileSync(APP_FILE, 'utf8');
 const css = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => m[1]).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -16,10 +16,10 @@ const faces = [...css.matchAll(/@font-face\{font-family:"([^"]+)";[^}]*font-weig
 check('only Barlow 500 and 700 and Big Shoulders 900 are built in', faces === 'Barlow 500, Barlow 700, Big Shoulders Display 900', faces);
 const weights = shorthand.map(d => d.w).concat(decls('font-weight').map(d => d.v)).filter(w => !['500', '700', '900', 'inherit'].includes(w));
 check('no other weight is asked for anywhere in the styles', weights.length === 0, weights);
-// Drawn, not text: the ring's numbers sit in an SVG's own units, and the back plane's word and number are fitted to their box.
-const SIZE_EXEMPT = { '.qring .qtx': '12.5px', '.qring .qtx.big': '17px', '.qring .qtu': '5.6px', '.mv-back span': '96px', '.bignum': 'min(132cqh,calc(124cqw/var(--d,1)))', '.ci-num .bignum': 'min(124cqh,calc(124cqw/var(--d,1)))' };
+// Drawn, not text: the pile's number and the stack's number sit in an SVG's own units, and the back plane's word and number are fitted to their box.
+const SIZE_EXEMPT = { '.pl-num': '46px', '.stk-n': '30px', '.mv-back span': '96px', '.bignum': 'min(132cqh,calc(124cqw/var(--d,1)))', '.ci-num .bignum': 'min(124cqh,calc(124cqw/var(--d,1)))' };
 const sizes = shorthand.map(d => ({ sel: d.sel, v: d.size })).concat(decls('font-size')).filter(d => d.v && !/^var\(--fs-(fill|hero|head|title|body|small)\)$/.test(d.v) && SIZE_EXEMPT[d.sel] !== d.v);
-check('every font size is one of the six tokens (or a drawing: the ring, the back plane)', sizes.length === 0, sizes);
+check('every font size is one of the six tokens (or a drawing: the number on the pile, the stack’s number, the back plane)', sizes.length === 0, sizes);
 const LH = ['.74', '.84', '1', '1.08', '1.15', '1.25', '1.3', '1.45'];
 const lhs = shorthand.filter(d => d.lh && !LH.includes(d.lh) && d.sel !== '.mv-back span')   // the back plane's word is drawn, fitted to its box.map(d => d.sel + ' ' + d.lh).concat(decls('line-height').filter(d => !LH.includes(d.v.replace(/^0\./, '.')) && d.v !== 'normal').map(d => d.sel + ' ' + d.v));
 check('every line height is one of .74, .84, 1, 1.08, 1.15, 1.25, 1.3, 1.45', lhs.length === 0, lhs);
@@ -150,7 +150,7 @@ check('the walk reached every screen', screens.length === 10 && screens.every(s 
 
 // ---------- the streak without a flame (build order 5.1) ----------
 check('no element, class, path or word named flame, and no flicker, spark or ember keyframes', !/flame|swflick|swspark|swember/i.test(html));
-{ const chip = async (opts, state) => { const { ctx, page } = await open(URL, Object.assign({ follow: true, program: true, dials: false, state }, opts)); await run(page, 500);
+{ const chip = async (opts, state) => { const { ctx, page } = await open(URL, Object.assign({ follow: true, program: true, dials: false, state }, opts)); await run(page, 500); await still(page, 300);   // the chip's color eases in on real time
     const c = await page.evaluate(() => { const el = document.getElementById('chipStreak'), cs = getComputedStyle(el), svg = el.querySelector('svg'), root = getComputedStyle(document.documentElement);
       return { cls: el.className, stones: svg ? svg.querySelectorAll('path').length + ':' + getComputedStyle(svg).fill : '', bg: cs.backgroundColor, ink: root.getPropertyValue('--ink').trim(), rail: root.getPropertyValue('--rail').trim(), acc: root.getPropertyValue('--accent').trim(), n: el.textContent.trim() }; });
     await ctx.close(); return c; };

@@ -18,7 +18,7 @@ const playRound = async page => { for (let g = 0; g < 60; g++) { const s = await
   const { page, ctx } = await open(URL, { state: base });
   const r = await page.evaluate(() => {
     const C = window.SmoloCore, bad = [], rows = [];
-    const plan = (rung, lv, I, tune) => C.buildPlan(C.normalize({ v: 2, placed: true, intensity: I, pebbles: rung - 1, lv: { push: lv, legs: lv, core: lv, cardio: lv }, tune }), rung);
+    const plan = (rung, lv, I, tune) => C.buildPlan(C.normalize({ v: 2, mode: 'custom', placed: true, intensity: I, pebbles: rung - 1, lv: { push: lv, legs: lv, core: lv, cardio: lv }, tune }), rung);
     let n = 0, multi = 0, maxR = 0, maxSteps = 0;
     for (let rung = 1; rung <= 20; rung++) { if (C.WRITTEN[rung - 1].check) { if (plan(rung, 0, 1, { mins: 20 }).rounds !== 1) bad.push('check rung ' + rung + ' got rounds'); continue; }
       for (const lv of [0, 2]) for (const I of [.6, 1, 1.6]) {
@@ -121,7 +121,7 @@ const playRound = async page => { for (let g = 0; g < 60; g++) { const s = await
   check('round 2 runs to the last question with no tap and no further checkpoint', end === 'feel' && taps === 0, { end, taps });
   await tap(page, 'feelsave'); await run(page, 900);
   const st = await ls(page);
-  check('all rounds done: the pebble drops, and the reward says the rounds', st.pebbles === 1 && /min2 rounds$/.test(await page.locator('#rstats').textContent()), [st.pebbles, await page.locator('#rstats').textContent()]);
+  check('all rounds done: the pebble drops, and the reward says the rounds', st.pebbles === 1 && /^2 rounds$/.test(await page.locator('#rstats').textContent()), [st.pebbles, await page.locator('#rstats').textContent()]);
   await shot(page, 'R04-reward');
   await ctx.close();
 }
@@ -146,7 +146,7 @@ const playRound = async page => { for (let g = 0; g < 60; g++) { const s = await
   check('Finish here goes to the last question, with the bar showing how far the climber got', /feelsave/.test(s.acts) && s.segs === '#|#####|.....|.....', s);
   await tap(page, 'feelsave'); await run(page, 900);
   let st = await ls(page);
-  check('the finished round counts: the pebble drops, "1 of 3 rounds done"', st.pebbles === 1 && st.sessions === 1 && /min1 of 3 rounds$/.test(await page.locator('#rstats').textContent()), [st.pebbles, await page.locator('#rstats').textContent()]);
+  check('the finished round counts: the pebble drops, "1 of 3 rounds done"', st.pebbles === 1 && st.sessions === 1 && /^1 of 3 rounds$/.test(await page.locator('#rstats').textContent()), [st.pebbles, await page.locator('#rstats').textContent()]);
   await page.locator('#session [data-a="close"]').click(); await run(page, 300);
   // from the checkpoint itself, two rounds in
   await page.locator('#nav [data-tab="trail"]').click(); await run(page, 100); await page.locator('.trw.now').click(); await run(page, 300);
@@ -156,7 +156,7 @@ const playRound = async page => { for (let g = 0; g < 60; g++) { const s = await
   check('Finish here at a checkpoint ends the workout there', /feelsave/.test((await snap(page)).acts));
   await tap(page, 'feelsave'); await run(page, 900);
   st = await ls(page);
-  check('two rounds kept', st.pebbles === 2 && /min2 of \d rounds$/.test(await page.locator('#rstats').textContent()), await page.locator('#rstats').textContent());
+  check('two rounds kept', st.pebbles === 2 && /^2 of \d rounds$/.test(await page.locator('#rstats').textContent()), await page.locator('#rstats').textContent());
   await page.locator('#session [data-a="close"]').click(); await run(page, 300);
   // too little done
   await page.locator('#nav [data-tab="trail"]').click(); await run(page, 100); await page.locator('.trw.now').click(); await run(page, 300);

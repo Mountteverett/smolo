@@ -23,7 +23,7 @@ try {
     await page.locator('#tuneHide').click(); await run(page, 400);
     check('"Hide the dials" puts them away and the pile comes back', before && await page.evaluate(() => document.getElementById('console').hidden) && (await ls(page)).dials === false && await page.locator('#pileBox .pile').isVisible());
     await ctx.close(); }
-  // ---------- the app's color, the outfit, warm-up and cool-down, light or dark ----------
+  // ---------- the app's color, warm-up and cool-down, light or dark (0.30.0: every color open, the outfit gone) ----------
   { const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, state: base });
     await run(page, 400);
     await page.locator('#brand').click(); await run(page, 500);
@@ -31,15 +31,11 @@ try {
     await page.locator('#scrim .hue[data-hue="blue"]').click(); await run(page, 200); const t1 = await toast(page);
     await page.locator('#scrim .hue[data-hue="red"]').click(); await run(page, 300);
     const hue = await page.evaluate(() => ({ s: JSON.parse(localStorage.getItem('smolo.progress.v1')).hue, attr: document.documentElement.dataset.hue, acc: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() }));
-    check('the lettering in the top bar opens the color sheet; a locked color says when it opens, an open one is put on at once', k0 === 'hue' && /Blue unlocks at pebble 60\./.test(t1) && hue.s === 'red' && hue.attr === 'red' && hue.acc === '#FF5A4D', [k0, t1, hue]);
+    const look = await page.evaluate(() => ({ n: document.querySelectorAll('#scrim .hue').length, locked: document.querySelectorAll('#scrim .hue.locked,#scrim .huepg').length, words: document.getElementById('scrim').innerText }));
+    check('the lettering in the top bar opens the color sheet: every color open on one page, nothing says unlocks, a tap puts it on at once', k0 === 'hue' && t1 === '' && look.n === 10 && look.locked === 0 && !/unlock|pebble/i.test(look.words) && hue.s === 'red' && hue.attr === 'red' && hue.acc === '#FF5A4D', [k0, t1, hue, look]);
     await page.locator('#scrim [data-a="x"]').click(); await run(page, 450);
     await tab(page, 'you');
-    await page.locator('#you [data-a="outfit"]').click(); await run(page, 500);
-    await page.locator('#scrim [data-fit="team"]').click(); await run(page, 200); const t2 = await toast(page);
-    await page.locator('#scrim [data-fit="ember"]').click(); await run(page, 300);
-    const fit = await page.evaluate(() => ({ s: JSON.parse(localStorage.getItem('smolo.progress.v1')).fit, top: document.querySelector('#fitFig svg').style.getPropertyValue('--c-top') }));
-    check('Outfit: a locked outfit says when it opens, an open one is worn by the figure at once', await kind(page) === 'outfit' && /The Team outfit unlocks at pebble 30\./.test(t2) && fit.s === 'ember' && fit.top === '#FF7A2F', [t2, fit]);
-    await page.locator('#scrim [data-a="x"]').click(); await run(page, 450);
+    check('the You tab has no Outfit row (0.30.0)', (await page.locator('#you [data-a="outfit"]').count()) === 0);
     await page.locator('#you [data-a="ends"]').click(); await run(page, 500);
     await page.locator('#scrim [data-end="cool"] [data-secs="60"]').click(); await run(page, 300);
     const ends = await page.evaluate(() => ({ prep: JSON.parse(localStorage.getItem('smolo.progress.v1')).prep, on: [...document.querySelectorAll('#scrim [data-end="cool"] [aria-pressed="true"]')].map(b => b.dataset.secs).join() }));
@@ -82,16 +78,16 @@ try {
     const s2 = await ls(page);
     check('the five questions, answered again, end on "Here’s where you are right now"; "Use these levels" sets them', /where you are right now/.test(where) && s2.lv.push === 3 && s2.lv.legs === 3 && s2.lv.cardio === 3 && s2.soft === true && await kind(page) === '', [where, s2.lv, s2.soft]);
     await ctx.close(); }
-  // ---------- setup: "I have my own plan" opens the dials ----------
-  { const { ctx, page } = await open(URL, { follow: true, reduced: true, viewport: { width: 320, height: 568 } });   // short, and with reduced motion: the strip's chips appear without flying
+  // ---------- setup, short phone, reduced motion: the questions end on the Trail (0.30.0: no length step, no "I have my own plan") ----------
+  { const { ctx, page } = await open(URL, { follow: true, reduced: true, viewport: { width: 320, height: 568 } });
     await run(page, 300); await toQuestions(page);
-    await page.locator('#scrim [data-goal="strong"]').click(); await run(page, 100); await page.locator('#scrim [data-a="next"]').click(); await run(page, 500);
+    await page.locator('#scrim [data-goal="back"]').click(); await run(page, 100); await page.locator('#scrim [data-a="next"]').click(); await run(page, 500);
     for (const v of [0, 0, 0, 1, 0]) { await page.locator('#scrim .opt[data-v="' + v + '"]').click(); await run(page, 500); }
-    await page.locator('#scrim [data-a="own"]').click(); await run(page, 600);
-    const s = await ls(page);
-    check('"I have my own plan" ends setup with the dials open on Today', s.setup === 0 && s.dials === true && await page.evaluate(() => !document.getElementById('console').hidden) && /Set the dials to match your plan/.test(await toast(page)), [s.setup, s.dials]);
+    await run(page, 600);
+    const s = await ls(page), t = await page.evaluate(() => ({ trail: !document.getElementById('tab-trail').hidden, sheet: document.getElementById('scrim').hidden, cust: !!document.querySelector('#tab-today [data-a="custom"], #modeBtn') }));
+    check('with reduced motion the last answer ends setup on the Trail at once, on the program; Customize is still on Today', s.setup === 0 && s.mode === 'program' && t.trail && t.sheet && t.cust, [s.setup, s.mode, t]);
     await ctx.close(); }
-  // ---------- a workout: How; a pebble that unlocks a color; the tenth pebble ----------
+  // ---------- a workout: Explain the move; pebble 5 unlocks nothing (0.30.0); the tenth pebble ----------
   { const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, state: Object.assign({}, base, { pebbles: 4, sessions: 4, lv: L(0) }) });
     await run(page, 400); await page.locator('#todayBtn').click(); await run(page, 600);
     await page.locator('#session [data-a="how"]').click(); await run(page, 500);
@@ -100,27 +96,21 @@ try {
     await page.locator('#scrim .btn.primary').click(); await run(page, 500);
     const end = await playThrough(page); if (end === 'feelsave') { await page.locator('#session [data-a="feelsave"]').click(); await run(page, 1200); }
     const g = await page.evaluate(() => { const q = s => document.querySelector('#session ' + s); return { hero: q('#rHero').textContent, gift: q('#rGift') ? q('#rGift').innerText.replace(/\n+/g, ' | ') : '', btn: q('[data-a="usegift"]') ? q('[data-a="usegift"]').textContent : '' }; });
-    await page.locator('#session [data-a="usegift"]').click(); await run(page, 400);
-    const used = await page.evaluate(() => ({ hue: JSON.parse(localStorage.getItem('smolo.progress.v1')).hue, btn: document.querySelector('#session [data-a="usegift"]').textContent, off: document.querySelector('#session [data-a="usegift"]').disabled }));
-    check('pebble 5 unlocks Red: the reward shows the color itself with "Use it", and a tap puts it on', g.hero === 'Pebble 5 dropped' && /Red unlocked \| A new color for the app/.test(g.gift) && g.btn === 'Use it' && used.hue === 'red' && used.btn === 'In use' && used.off, [g, used]);
+    check('pebble 5 says "5 pebbles dropped" and unlocks nothing: no gift, no button, no unlock words', g.hero === '5 pebbles dropped' && g.gift === '' && g.btn === '' && !/unlock/i.test(await page.locator('#sBody').innerText()), g);
     await ctx.close(); }
   { const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, state: Object.assign({}, base, { pebbles: 9, sessions: 9, lv: L(0) }) });
     await run(page, 400); await page.locator('#todayBtn').click(); await run(page, 600);
     const end = await playThrough(page); if (end === 'feelsave') { await page.locator('#session [data-a="feelsave"]').click(); await run(page, 400); }
-    const full = await page.evaluate(() => { const q = s => document.querySelector('#session ' + s); return { hero: q('#rHero').textContent, full: !!q('#rwPile.full'), stones: document.querySelectorAll('#session #rwPile .pb-stone, #session #rwPile .pl.land').length, gift: q('#rGift') ? q('#rGift').innerText.replace(/\n+/g, ' | ') : '' }; });
+    const full = await page.evaluate(() => { const q = s => document.querySelector('#session ' + s); return { token: (q('#rwPile .pl-stk .stk-n') || {}).textContent, hero: q('#rHero').textContent, full: !!q('#rwPile.full'), stones: document.querySelectorAll('#session #rwPile .pb-stone, #session #rwPile .pl.land').length, gift: q('#rGift') ? q('#rGift').innerText.replace(/\n+/g, ' | ') : '' }; });
     await page.locator('#rwPile').click(); await still(page, 200);
     const skipped = await page.evaluate(() => document.getElementById('rwPile').classList.contains('skip'));
     await run(page, 2000); await still(page, 600);
     check('a tap on the pile skips its settling', skipped);
-    check('the tenth pebble completes the stack: the reward says so, the pile is full, and the Ember outfit is unlocked', full.hero === 'Pebble 10 dropped. Stack 1 done' && full.full && /Rust outfit unlocked/.test(full.gift), full);
-    const fitBefore = JSON.parse(await page.evaluate(() => localStorage.getItem('smolo.progress.v1'))).fit;
-    await page.locator('#session [data-a="usegift"]').click(); await run(page, 300);
-    const worn = await page.evaluate(() => ({ fit: JSON.parse(localStorage.getItem('smolo.progress.v1')).fit, btn: document.querySelector('#session [data-a="usegift"]').textContent }));
-    check('"Wear it" on the outfit gift puts the outfit on', worn.fit !== fitBefore && worn.fit === 'ember' && worn.btn === 'In use', [fitBefore, worn]);
+    check('the tenth pebble completes the stack: the reward says so, the pile is full and becomes the stack token with its number, and the top of the stack gives a streak save', full.hero === '10 pebbles dropped. Stack 1 done' && full.full && full.token === '1' && /A streak save/.test(full.gift), full);
     await page.locator('#session [data-a="close"]').click(); await run(page, 500);
     await tab(page, 'trail');
-    const tr = await page.evaluate(() => ({ rows: document.querySelectorAll('#trailList .tr-row').length, now: (document.querySelector('#trailList .trw.now') || { dataset: {} }).dataset.n }));
-    check('and the Trail shows it as a finished stack under the new one', tr.rows === 1 && tr.now === '11', tr);
+    const tr = await page.evaluate(() => ({ rows: document.querySelectorAll('#trailList .tr-row').length, now: (document.querySelector('#trailList .trw.now') || { dataset: {} }).dataset.n, token: (document.querySelector('#trailList .tr-row .stk-n') || {}).textContent }));
+    check('and the Trail shows it as a finished stack under the new one, drawn as the stack token', tr.rows === 1 && tr.now === '11' && tr.token === '1', tr);
     await ctx.close(); }
   // ---------- pebble 110, with reduced motion: a hold by a tap, a full stack, and a streak save as the gift ----------
   { const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, reduced: true, state: Object.assign({}, base, { pebbles: 109, sessions: 109, saves: 1, lv: L(0) }) });
@@ -132,13 +122,7 @@ try {
     const end = await playThrough(page); if (end === 'feelsave') { await page.locator('#session [data-a="feelsave"]').click(); await run(page, 600); }
     const r = await page.evaluate(() => { const q = s => document.querySelector('#session ' + s); return { hero: q('#rHero').textContent, full: !!q('#rwPile.full'), gift: q('#rGift') ? q('#rGift').innerText.replace(/\n+/g, ' | ') : '', shield: !!q('#rGift .gsv'), saves: JSON.parse(localStorage.getItem('smolo.progress.v1')).saves }; });
     check('a tap on the screen holds a workout, and the next lets it go', held && !(await page.evaluate(() => document.getElementById('session').classList.contains('paused'))));
-    check('pebble 110 completes stack 11 and gives a streak save, shown as a shield', r.hero === 'Pebble 110 dropped. Stack 11 done' && r.full && /Streak save unlocked|streak save/i.test(r.gift) && r.shield && r.saves === 2, r);
-    await ctx.close(); }
-  // ---------- far along: a stack whose top gives a streak save ----------
-  { const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, state: Object.assign({}, base, { pebbles: 104, sessions: 104 }) });
-    await run(page, 400); await tab(page, 'trail');
-    const sv = await page.evaluate(() => ({ chips: document.querySelectorAll('#trailList .gchip.sv').length, top: (document.querySelector('#trailList .tr-gift') || {}).textContent || '' }));
-    check('past the last color and outfit, the top of a stack gives a streak save, drawn as a shield', sv.chips >= 1 && /Pebble 110 unlocks a streak save/.test(sv.top), sv);
+    check('pebble 110 completes stack 11 and gives a streak save, shown as a shield', r.hero === '110 pebbles dropped. Stack 11 done' && r.full && /Streak save unlocked|streak save/i.test(r.gift) && r.shield && r.saves === 2, r);
     await ctx.close(); }
   // ---------- the streak sheet with no streak, on a short phone; the comeback row on You ----------
   { const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, viewport: { width: 320, height: 568 }, state: Object.assign({}, base, { streak: 0, best: 9, lost: { was: 6, day: Math.round(Date.UTC(2026, 11, 2) / 864e5) }, lastDone: '2026-12-01', did: {} }) });

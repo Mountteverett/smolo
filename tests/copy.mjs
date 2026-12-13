@@ -116,6 +116,14 @@ try {
   // 0.26.0 (the clean cut): no plans sheet, no price and no coach anywhere a person can read
   const sold = texts.filter(x => /\bPlus\b|\bCoach\b|\$\d|a month\b.*\$|free season|Founding season/.test(x.t));
   check('nothing is sold: no plan, price or coach in any text', sold.length === 0, sold.slice(0, 5).map(x => x.t.slice(0, 60)));
+  // ---------- 9. counts read right (copy queue, Dec 12 night): 1 takes the singular, everywhere ----------
+  { const one = { v: 2, placed: true, based: true, pebbles: 1, sessions: 1, streak: 1, best: 1, minutes: 1, lastDone: '2026-12-06', did: { '2026-12-06': 1 }, pb: { pushup: 1 }, base: { pushup: 1 }, totals: { squat: [1, 0, 1] }, mode: 'program', lv: { push: 0, legs: 0, core: 0, cardio: 0 } };
+    const o = await open(URL, { kept: true, follow: true, program: true, dials: false, state: one }); await run(o.page, 400);
+    let all = '';
+    for (const t of ['today', 'trail', 'stats', 'you']) { await o.page.locator('#nav [data-tab="' + t + '"]').click(); await run(o.page, 300); all += '\n' + await o.page.locator('#tab-' + t).innerText(); }
+    const plurals = all.match(/\b1 (pebbles|workouts|reps|days|seconds)\b/g) || [];
+    check('no screen says "1 pebbles", "1 workouts", "1 reps", "1 days" or "1 seconds"', plurals.length === 0, plurals);
+    await o.ctx.close(); }
   check('no page errors', errors.length === 0, errors.slice(0, 5));
 } catch (e) { check('the copy suite ran to the end', false, e.message.split('\n').slice(0, 3)); }
 finish();

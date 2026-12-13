@@ -19,7 +19,7 @@ const base = { placed: true, intensity: 1, pebbles: 0, streak: 0, sessions: 0, s
       if (rest !== near(est)) bad.push(['rest', rung, I, est, rest]);
       const shown = [];
       for (const mins of [0].concat(C.TIMES)) {
-        const st = Object.assign(C.fresh(), { pebbles: rung - 1, intensity: I, placed: true }); st.tune = { mins, focus: 'auto', gear: 'none', style: 'strength', seed: 0 };
+        const st = Object.assign(C.fresh(), { mode: 'custom', pebbles: rung - 1, intensity: I, placed: true }); st.tune = { mins, focus: 'auto', gear: 'none', style: 'strength', seed: 0 };
         const p = C.buildPlan(st, rung); n++;
         const coach = mins === 0 || mins === est;   // 0.27.0: a length chosen is the pick only when the pick takes that long
         if (R.check) { if (p.mix || p.mins !== est) bad.push(['check', rung, I, mins]); continue; }
@@ -31,7 +31,7 @@ const base = { placed: true, intensity: 1, pebbles: 0, streak: 0, sessions: 0, s
       // what the six notches read, in order: always climbing
       if (!R.check) { for (let k = 1; k < shown.length; k++) if (shown[k] <= shown[k - 1]) { bad.push(['order', rung, I, shown.join(' ')]); break; } if (rung === 1 || rung === 12) seq.push(rung + '@' + I + ': ' + shown.join(' ')); }
       // another dial turned while time is at rest: the mix is built to the rest notch
-      if (!R.check) { const st = Object.assign(C.fresh(), { pebbles: rung - 1, intensity: I, placed: true }); st.tune = { mins: 0, focus: 'legs', gear: 'none', style: 'strength', seed: 0 }; const p = C.buildPlan(st, rung); if (!p.mix || p.mins !== rest) bad.push(['rest mix', rung, I, p.mins, rest]); }
+      if (!R.check) { const st = Object.assign(C.fresh(), { mode: 'custom', pebbles: rung - 1, intensity: I, placed: true }); st.tune = { mins: 0, focus: 'legs', gear: 'none', style: 'strength', seed: 0 }; const p = C.buildPlan(st, rung); if (!p.mix || p.mins !== rest) bad.push(['rest mix', rung, I, p.mins, rest]); }
     }
     const N = C.normalize, mig = [N({ v: 1, tune: { mins: 5 } }).tune.mins, N({ tune: { mins: 5 } }).tune.mins, N({ v: 1, tune: { mins: 10 } }).tune.mins, N({ v: 1, tune: { mins: 3 } }).tune.mins, N({ v: 2, tune: { mins: 5 } }).tune.mins, N({ v: 2, tune: { mins: 0 } }).tune.mins, N({ v: 2, tune: { mins: 7 } }).tune.mins, N({ v: 2 }).tune.mins, N(null).tune.mins, C.fresh().tune.mins, C.fresh().v, N({ v: 1, tune: { mins: 5 } }).v];
     return { n, coachN, mixN, bad: bad.slice(0, 12), badN: bad.length, seq, mig };

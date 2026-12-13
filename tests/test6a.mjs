@@ -15,7 +15,7 @@ const vib = page => page.evaluate(() => window.__vib.slice());
   const out = await page.evaluate(() => {
     const C = window.SmoloCore, bad = [], seen = {}; let n = 0, worst = 0, exact = 0, mixes = 0, rounds = 0;
     for (const lvl of [0, 4, 6, 10, 19]) for (const I of [.6, 1, 1.6]) for (const mins of [0].concat(C.TIMES)) for (const f of C.FOCI) for (const g of C.GEARS) for (const s of C.STYLES) for (const rung of [1, 3, 7, 13, 19]) {
-      const st = Object.assign(C.fresh(), { pebbles: lvl, intensity: I, placed: true }); st.tune = { mins, focus: f[0], gear: g[0], style: s[0], seed: rung % 3 };
+      const st = Object.assign(C.fresh(), { mode: 'custom', pebbles: lvl, intensity: I, placed: true }); st.tune = { mins, focus: f[0], gear: g[0], style: s[0], seed: rung % 3 };
       const p = C.buildPlan(st, rung), tag = [lvl, I, mins, f[0], g[0], s[0], rung].join('/'); n++;
       const restAt = C.restMins(C.WRITTEN[rung - 1], I), pickLen = !mins || mins === C.estMinutes(C.WRITTEN[rung - 1], I), target = pickLen ? restAt : mins, coach = pickLen && f[0] === 'auto' && g[0] === 'none' && s[0] === 'strength';   // 0.27.0: a chosen length is the pick only when the pick takes that long
       // 0.8.0: three kinds of plan. The coach's single pass; the rung's own moves in rounds when only the time dial is turned; a mix when another dial is.
@@ -46,12 +46,12 @@ const vib = page => page.evaluate(() => window.__vib.slice());
       if (again.steps.map(x => x.id + x.amt).join() !== p.steps.map(x => x.id + x.amt).join()) bad.push(tag + ' not repeatable');
     }
     // the harder moves show up at the higher levels
-    for (let l = 1; l < 4; l++) for (const rung of [1, 3, 7, 9, 13, 14, 18, 19]) { const st = Object.assign(C.fresh(), { pebbles: rung - 1, placed: true }); st.lv = { push: l, legs: l, core: l, cardio: l }; C.buildPlan(st, rung).steps.forEach(x => { seen[x.id] = 1; }); st.tune = { mins: 10, focus: 'upper', gear: 'none', style: 'strength', seed: 0 }; C.buildPlan(st, rung).steps.forEach(x => { seen[x.id] = 1; }); }
+    for (let l = 1; l < 4; l++) for (const rung of [1, 3, 7, 9, 13, 14, 18, 19]) { const st = Object.assign(C.fresh(), { mode: 'custom', pebbles: rung - 1, placed: true }); st.lv = { push: l, legs: l, core: l, cardio: l }; C.buildPlan(st, rung).steps.forEach(x => { seen[x.id] = 1; }); st.tune = { mins: 10, focus: 'upper', gear: 'none', style: 'strength', seed: 0 }; C.buildPlan(st, rung).steps.forEach(x => { seen[x.id] = 1; }); }
     // since 0.20.0 some moves belong to favorite workouts only: a favorite's own plan reaches them
     C.ROUTINES.forEach(rt => C.routinePlan(rt, C.fresh()).steps.forEach(x => { seen[x.id] = 1; }));
     Object.keys(C.STEP_UP).forEach(k => { if (seen[k]) seen[C.STEP_UP[k]] = 1; });   // since 0.24.0: a step above a reachable move is reached by stepping up (steps.mjs builds such plans)
     const unused = Object.keys(C.MOVES).filter(id => !seen[id]);
-    const st0 = Object.assign(C.fresh(), { placed: true }), p0 = C.buildPlan(st0, 1);
+    const st0 = Object.assign(C.fresh(), { mode: 'custom', placed: true }), p0 = C.buildPlan(st0, 1);
     const asWritten = p0.steps.map(x => x.id + ':' + x.amt).join() === C.WRITTEN[0].m.map(m => m[0] + ':' + C.dose(m[1], C.MOVES[m[0]].kind, 1)).join() && p0.mins === C.estMinutes(C.WRITTEN[0], 1);
     const old = C.normalize({ placed: true, pebbles: 3, sound: false }), off = C.normalize({ placed: true, haptics: false });
     return { n, bad: bad.slice(0, 12), badCount: bad.length, worst, unused, asWritten, hapticsDefault: old.haptics === true && old.sound === false && C.fresh().haptics === true && off.haptics === false };
@@ -201,10 +201,10 @@ const vib = page => page.evaluate(() => window.__vib.slice());
   check('a dumbbell move shows its weights', shotGear);
   const end = await playThrough(page);
   check('ten-minute mix runs to the last question (' + segs + ' moves)', end === 'feelsave', end);
-  check('feel dial starts at just right', await val(page, 'feel') === 'Just right' && /stays at 5\./.test(await page.locator('#feelNote').textContent()), await page.locator('#feelNote').textContent());
+  check('feel dial starts at just right, with no words under it (0.30.0)', await val(page, 'feel') === 'Just right' && (await page.locator('#feelNote').count()) === 0);
   await shot(page, 'a08-feel-dial');
   await step(page, 'feel', 1, 2);
-  check('Harder twice: too hard promises two notches down', await val(page, 'feel') === 'Too hard' && /down two notches to 3 /.test(await page.locator('#feelNote').textContent()), await page.locator('#feelNote').textContent());
+  check('Harder twice: too hard', await val(page, 'feel') === 'Too hard');
   await nudge(page, 'feel', -1);
   check('tap on the feel knob: a bit hard', await val(page, 'feel') === 'A bit hard');
   await page.locator('#session [data-a="feelsave"]').click(); await run(page, 900);

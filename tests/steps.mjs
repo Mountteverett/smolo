@@ -6,7 +6,7 @@ const L = n => ({ push: n, legs: n, core: n, cardio: n });
 const base = { v: 2, placed: true, based: true, pebbles: 8, sessions: 8, seenDials: true, goal: 'strong' };
 try {
   { const { ctx, page } = await open(URL, { kept: true, state: Object.assign({}, base, { lv: L(3) }) });
-    const r = await page.evaluate(() => { const C = window.SmoloCore, L = n => ({ push: n, legs: n, core: n, cardio: n }), mk = o => C.normalize(Object.assign({ v: 2, placed: true, based: true, pebbles: 8, goal: 'strong', lv: L(3), allout: true }, o)), ids = st => C.buildPlan(st, 9, 20794).steps.map(s => s.id), out = {};
+    const r = await page.evaluate(() => { const C = window.SmoloCore, L = n => ({ push: n, legs: n, core: n, cardio: n }), mk = o => C.normalize(Object.assign({ v: 2, mode: 'custom', placed: true, based: true, pebbles: 8, goal: 'strong', lv: L(3), allout: true }, o)), ids = st => C.buildPlan(st, 9, 20794).steps.map(s => s.id), out = {};
       out.ladder = Object.keys(C.STEP_UP).every(k => C.MOVES[k] && C.MOVES[C.STEP_UP[k]] && C.FIGS[C.MOVES[C.STEP_UP[k]].fig]) && Object.keys(C.STEP_UP).length;
       out.slow = ['declineslow', 'pikeslow', 'bulgslow'].map(id => [C.MOVES[id].name, C.FIGS[id].ms > C.FIGS[{ declineslow: 'decline', pikeslow: 'pike', bulgslow: 'bulgarian' }[id]].ms, C.FIGS[id].kf.length, /three seconds/.test(C.MOVES[id].cue)].join());
       out.plain = ids(mk({})); out.up = ids(mk({ up: { decline: 'declineslow' } })); out.beg = ids(mk({ lv: L(1), up: { pushup: 'closepush', decline: 'declineslow' } })); out.begPlain = ids(mk({ lv: L(1) }));

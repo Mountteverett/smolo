@@ -165,15 +165,17 @@ export async function toQuestions(page) {
   await page.locator('#lvChip').click(); await page.clock.runFor(500);
 }
 // Setup, start to finish: the first open, then one answer per question. The default answers give level 0 everywhere and intensity level 5.
-export async function checkin(page, answers = [0, 0, 0, 1, 0], accept = true, goal = 'strong') {
+export async function checkin(page, answers = [0, 0, 0, 1, 0], accept = true, goal = 'back') {
   await toQuestions(page);
-  // then the goal. Since 0.25.2 any number of reasons can be picked, so a pick no longer moves on: Next does.
-  if (await page.locator('#scrim [data-goal]').count()) { await page.locator('#scrim [data-goal="' + (goal || 'strong') + '"]').click(); await page.clock.runFor(40); await page.locator('#scrim [data-a="next"]').click(); await page.clock.runFor(40); }
-  for (const a of answers) { await page.locator('#scrim .opt[data-v="' + a + '"]').click(); await page.clock.runFor(40); }
-  // Since 0.17.0 a first setup ends on "Here's where you are right now" and then asks how long to work out; "Later" lands on Today as before.
+  // then the goal. Since 0.25.2 any number of reasons can be picked, so a pick no longer moves on: Next does. Since 0.30.0 setup offers three.
+  if (await page.locator('#scrim [data-goal]').count()) { await page.locator('#scrim [data-goal="' + (['back', 'steady', 'new'].includes(goal) ? goal : 'back') + '"]').click(); await page.clock.runFor(40); await page.locator('#scrim [data-a="next"]').click(); await page.clock.runFor(700); }
+  // 0.30.0: in setup Smolo hops onto each answer before the next page comes (580 ms)
+  const setup = await page.locator('#pgStrip').count();
+  for (const a of answers) { await page.locator('#scrim .opt[data-v="' + a + '"]').click(); await page.clock.runFor(setup ? 700 : 40); }
+  // Outside setup the check-in ends on "Here's where you are right now"; a first setup ends with Smolo's Trail tour, after which this lands on Today.
   if (accept) {
     if (await page.locator('#scrim [data-a="go"]').count()) { await page.locator('#scrim [data-a="go"]').click(); }
-    else { await page.clock.runFor(600); await page.locator('#scrim [data-a="later"]').click(); }   // since 0.26.0 the level questions lead straight to the length page, where Later lands on Today
+    else { await page.clock.runFor(4200); await page.locator('#nav [data-tab="today"]').click(); }
     await page.clock.runFor(60);
   }
 }

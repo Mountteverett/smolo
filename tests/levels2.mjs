@@ -33,8 +33,7 @@ const moves = async page => { await page.locator('#mixBtn').click(); await run(p
   await page.locator('#todayBtn').click(); await run(page, 200);
   const end = await playThrough(page);
   await step(page, 'feel', -1, 2); await run(page, 40);
-  const fn = await page.locator('#feelNote').textContent();
-  check('too easy at the top: the note says the moves step up', end === 'feelsave' && await val(page, 'feel') === 'Too easy' && /outgrown these moves/.test(fn) && /Push, legs and core step up a level/.test(fn) && /back to 6\./.test(fn), fn);
+  check('too easy at the top: the dial reads Too easy, and no words sit under it (0.30.0)', end === 'feelsave' && await val(page, 'feel') === 'Too easy' && (await page.locator('#feelNote').count()) === 0);
   await shot(page, 'L06-feel-step-up');
   await page.locator('#session [data-a="feelsave"]').click(); await run(page, 900);
   const s = await ls(page);
@@ -75,8 +74,8 @@ const moves = async page => { await page.locator('#mixBtn').click(); await run(p
   const { page, ctx } = await open(URL, { state: Object.assign({}, base, { pebbles: 5, lv: { push: 2, legs: 3, core: 1, cardio: 0 } }) });
   check('pebble 6 is named for its work, in stack 1', (await page.locator('#todayTitle').textContent()) === 'Push day' && (await page.locator('#todaySec').textContent()) === 'Stack 1', [await page.locator('#todayTitle').textContent(), await page.locator('#todaySec').textContent()]);
   await page.locator('#nav [data-tab="trail"]').click(); await run(page, 200);
-  const goals = await page.locator('#trailList .tr-gift').allTextContents();
-  check('the stack says what waits at its top, not a fitness target', goals.join('|') === 'Pebble 10 unlocks the Rust outfit', goals);
+  const tt = await page.locator('#trailList').innerText();
+  check('the stack names no prize and no fitness target (0.30.0: no unlocks)', (await page.locator('#trailList .tr-gift').count()) === 0 && !/unlock/i.test(tt), tt.slice(0, 200));
   await shot(page, 'L08-ladder-leveled');
   await ctx.close();
 }

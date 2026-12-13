@@ -17,7 +17,7 @@ const movesSheet = async page => { await page.locator('#mixBtn').click(); await 
   const { page, ctx } = await open(URL, { state: base });
   const r = await page.evaluate(() => {
     const C = window.SmoloCore, bad = [], T = 1000, lvs = n => ({ push: n, legs: n, core: n, cardio: n });
-    const mk = (rung, lv, I, more) => C.normalize(Object.assign({ v: 2, placed: true, intensity: I, pebbles: rung - 1, lv: typeof lv === 'number' ? lvs(lv) : lv }, more || {}));
+    const mk = (rung, lv, I, more) => C.normalize(Object.assign({ v: 2, mode: 'custom', placed: true, intensity: I, pebbles: rung - 1, lv: typeof lv === 'number' ? lvs(lv) : lv }, more || {}));
     const secs = p => { let s = (p.steps.length - 1) * 10 + (p.rounds - 1) * 20; p.steps.forEach(x => { s += C.stepSeconds(x); }); return s; };
     let n = 0, capped = 0, maxMin = 0; const seen = { 1: 0, 2: 0, 3: 0 };
     for (let rung = 1; rung <= 20; rung++) for (const lv of [0, 1, 2, 3]) for (const I of C.LEVELS) for (const soft of [false, true]) {
@@ -96,7 +96,7 @@ const movesSheet = async page => { await page.locator('#mixBtn').click(); await 
   await tap(page, 'feelsave'); s = await snap(page);
   let st = await ls(page);
   const dn = await page.evaluate(() => window.SmoloCore.dayNum(window.SmoloCore.ymd(new Date())));
-  check('both rounds done: the reward says so and the day is marked hard for legs', /min2 rounds$/.test(s.stats) && st.hard && st.hard.d === dn && st.hard.f === 'legs' && st.pebbles === 11, { stats: s.stats, hard: st.hard, dn });
+  check('both rounds done: the reward says so and the day is marked hard for legs', /^2 rounds$/.test(s.stats) && st.hard && st.hard.d === dn && st.hard.f === 'legs' && st.pebbles === 11, { stats: s.stats, hard: st.hard, dn });
   await tap(page, 'close'); await run(page, 200);
   await page.locator('#nav [data-tab="today"]').click(); await run(page, 80);
   t = await today(page);
@@ -126,7 +126,7 @@ const movesSheet = async page => { await page.locator('#mixBtn').click(); await 
   await tap(d2.page, 'finish'); s = await snap(d2.page);
   if (/feelsave/.test(s.acts)) await tap(d2.page, 'feelsave');
   const st2 = await ls(d2.page); s = await snap(d2.page);
-  check('"Finish here" after one of two rounds logs the rung and leaves the day easy', st2.pebbles === 13 && st2.hard.d === dn && /min1 of 2 rounds$/.test(s.stats), { hard: st2.hard, stats: s.stats, pebbles: st2.pebbles });
+  check('"Finish here" after one of two rounds logs the rung and leaves the day easy', st2.pebbles === 13 && st2.hard.d === dn && /^1 of 2 rounds$/.test(s.stats), { hard: st2.hard, stats: s.stats, pebbles: st2.pebbles });
   await d2.ctx.close();
 }
 
