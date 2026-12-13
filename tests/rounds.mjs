@@ -1,6 +1,7 @@
 import { APP_URL } from './where.mjs';
 // Circuits (0.8.0): past the coach's single pass, a workout is whole rounds of the same moves with a checkpoint between rounds.
-import { browser, open, check, finish, run, ls, shot as rawShot, still, playThrough, errors, step, tapScreen } from './lib6.mjs';
+import { browser, open, check, finish, run, ls, shot as rawShot, still, playThrough, errors, step, tapScreen, noLead } from './lib6.mjs';
+noLead();   // 0.30.2: workouts here open on the first move (the start screen is tested in lead.mjs)
 const URL = process.argv[2] || APP_URL;
 const shot = async (page, n) => { await still(page); await rawShot(page, n); };
 const base = { v: 2, placed: true, based: true, intensity: 1, pebbles: 0, streak: 0, sessions: 0, seenDials: true };

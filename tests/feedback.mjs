@@ -3,7 +3,8 @@ import { APP_URL } from './where.mjs';
 // screen, a push that is shown when a set gets hard, and pause on every screen with a tap anywhere.
 // 0.25.1, the owner's second round the same morning: music in front of every workout, REST for five seconds, no Pause button, and the
 // staggered squat to squat drawn from the front.
-import { browser, open, run, still, ls, check, errors, finish, tapScreen } from './lib6.mjs';
+import { browser, open, run, still, ls, check, errors, finish, tapScreen, noLead } from './lib6.mjs';
+noLead();   // 0.30.2: workouts here open on the first move (the start screen is tested in lead.mjs)
 const URL = APP_URL;
 const L = n => ({ push: n, legs: n, core: n, cardio: n });
 const base = { v: 2, placed: true, based: true, pebbles: 8, sessions: 8, seenDials: true, goal: 'strong', streak: 2, best: 2, lastDone: '2026-12-06', did: { '2026-12-06': 1 } };

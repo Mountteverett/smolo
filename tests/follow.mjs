@@ -1,6 +1,7 @@
 import { APP_URL } from './where.mjs';
 // Follow-along counting (0.7.0): the app counts reps with a note per rep, each move after the first starts by itself, and a session can be held.
-import { browser, open, check, finish, run, ls, shot as rawShot, still, playThrough, errors, tapScreen } from './lib6.mjs';
+import { browser, open, check, finish, run, ls, shot as rawShot, still, playThrough, errors, tapScreen, noLead } from './lib6.mjs';
+noLead();   // 0.30.2: workouts here open on the first move (the start screen is tested in lead.mjs)
 const URL = process.argv[2] || APP_URL;
 const shot = async (page, n) => { await still(page); await rawShot(page, n); };
 const base = { v: 2, placed: true, based: true, intensity: 1, pebbles: 0, streak: 0, sessions: 0, seenDials: true };

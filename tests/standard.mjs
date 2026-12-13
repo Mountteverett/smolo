@@ -1,7 +1,8 @@
 import { APP_URL } from './where.mjs';
 // The exercise standard (0.9.0): the default workout goes round once for Starter and Beginner, twice for Intermediate, three times for Advanced,
 // never past about 20 minutes, and the day after two or more rounds on the same muscles is a light day of one round.
-import { browser, open, check, finish, run, ls, shot as rawShot, still, errors, val, checkin } from './lib6.mjs';
+import { browser, open, check, finish, run, ls, shot as rawShot, still, errors, val, checkin, noLead } from './lib6.mjs';
+noLead();   // 0.30.2: workouts here open on the first move (the start screen is tested in lead.mjs)
 const URL = process.argv[2] || APP_URL;
 const shot = async (page, n) => { await still(page); await rawShot(page, n); };
 const base = { v: 2, placed: true, based: true, intensity: 1, pebbles: 0, streak: 0, sessions: 0, seenDials: true };

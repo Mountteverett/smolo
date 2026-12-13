@@ -1,5 +1,5 @@
 // 0.28.1 (build order 6, claude/smolo-guided-look.md): Smolo comes along. One Smolo, the yellow pebble, hops from the promise to the question,
-// onto the begin card, onto the Start button, points at the tap zones on the first workout, and rests on the meter. Never during a move,
+// onto the start screen (0.30.2), onto Go, points at the tap zones on the first workout, and rests on the meter. Never during a move,
 // never over the figure, the numbers or a label, silent, and still under reduced motion.
 import { APP_URL } from './where.mjs';
 import { browser, open, run, still, check, errors, finish } from './lib6.mjs';
@@ -24,7 +24,7 @@ for (const W of [320, 390, 430]) {
   await run(page, 1500); await run(page, 50);
   const pr = await page.evaluate(() => ({ pane: !!document.querySelector('#scrim .ci-pane.prin'), yellow: !!document.querySelector('#scrim .pr-smolo .pb-today'), line: document.querySelector('#scrim .pr-line').textContent, lock: document.querySelector('#scrim .pr-top').getAnimations().length, intro: !!document.getElementById('intro'), asked: window.SmoloCore.sfxAsked().length }));
   if (W === 390) check('the opening hands over to the promise as it leaves: the lockup moves to its place, the promise builds in, and its pebble is the yellow Smolo', pr.pane && pr.yellow && pr.lock > 0 && !pr.intro, pr);
-  if (W === 390) check('the promise says the copy chat\'s line', pr.line === 'You’re 3 minutes from your first pebble.', pr.line);
+  if (W === 390) check('the promise says the copy chat\'s line', pr.line === '3 minutes, then your first pebble drops.', pr.line);
   await run(page, 1200); await still(page, 900);
   check(W + ' px: on the promise there is one Smolo', (await visibleSmolos(page)) === 1);
   await page.locator('#scrim [data-a="next"]').click(); await run(page, 50); await still(page, 700);
@@ -44,25 +44,25 @@ for (const W of [320, 390, 430]) {
   const mid = await page.evaluate(() => ({ lv: JSON.parse(localStorage.getItem('smolo.progress.v1')).lv, open: !document.getElementById('session').hidden }));
   check(W + ' px: the answer counts at the tap, the workout opens after Smolo\'s hop, and a second tap during it does nothing', atTap === true && mid.lv.push === 0 && !mid.open, { atTap, mid });
   await run(page, 500);
-  // the begin card
-  const card = await page.evaluate(() => { const c = document.getElementById('sCard'), s = window.SmoloCore.session(); return { on: !c.hidden, letters: c.querySelectorAll('.bw,.wm-l').length, segs: c.querySelectorAll('.bc-segs i').length, w: c.querySelector('.bc-segs i').offsetWidth, steps: s.steps.length }; });
-  check(W + ' px: the begin card has no lettering, and one segment per move, 24 px wide', card.on && card.letters === 0 && card.segs === card.steps && card.w === 24, card);
-  await still(page, 700); const s2 = await sm(page), sp = await page.evaluate(() => document.querySelector('#sCard .bc-sm').getBoundingClientRect());
-  check(W + ' px: Smolo hops from the answer to the middle of the card, on its ground line, at --sm-l', s2.at === 'card' && Math.abs(s2.box.b - sp.bottom) <= 1.5 && Math.abs(s2.box.cx - (sp.left + sp.right) / 2) <= 2 && Math.round(s2.box.r - s2.box.l) === 96, { s2, sp });
-  await run(page, 1300); await still(page, 420);
-  const fly = await page.evaluate(() => { const a = [...document.querySelectorAll('#sCard .bc-segs i')].map(x => x.getBoundingClientRect()), b = [...document.querySelectorAll('#sSegs i')].map(x => x.getBoundingClientRect());
-    return a.map((r, k) => Math.max(Math.abs(r.left - b[k].left), Math.abs(r.right - b[k].right), Math.abs(r.top + r.height / 2 - (b[k].top + b[k].height / 2)))).reduce((m, x) => Math.max(m, x), 0); });
-  check(W + ' px: the segments fly up and end on the progress bar\'s segments (within 1 px)', fly <= 1, fly);
-  // Start
-  await still(page, 400); const s3 = await sm(page), btn = await page.evaluate(() => document.querySelector('#sActions [data-a="start"]').getBoundingClientRect());
-  check(W + ' px: Smolo lands on the Start button\'s top edge at its right end, at --sm-s', s3.at === 'start' && Math.abs(s3.box.b - btn.top) <= 1.5 && Math.abs(s3.box.r - (btn.right - 16)) <= 1.5 && Math.round(s3.box.r - s3.box.l) === 40, { s3, btn });
-  const hs = await hits(page, ['#sActions [data-a="start"]>*', '#sBody .cue', '#sBody .dose', '#stage', '#sActions [data-a="start"]']);
-  check(W + ' px: on Start, Smolo is clear of the label, the cue, the amount and the figure; one Smolo', hs.filter(h => h !== '#sActions [data-a="start"]').length === 0 && (await visibleSmolos(page)) === 1, hs);
+  // the start screen (0.30.2: it replaces the begin card)
+  const card = await page.evaluate(() => { const c = document.getElementById('sCard'), s = window.SmoloCore.session(); return { card: !c.hidden, sub: s.sub, letters: document.querySelectorAll('#sBody .bw,#sBody .wm-l').length, segs: document.querySelectorAll('#sBody .ld-segs i').length, w: document.querySelector('#sBody .ld-segs i').offsetWidth, steps: s.steps.length }; });
+  check(W + ' px: the start screen, not a card: no lettering, one segment per move, 24 px wide', !card.card && card.sub === 'lead' && card.letters === 0 && card.segs === card.steps && card.w === 24, card);
+  await still(page, 700); const s2 = await sm(page), sp = await page.evaluate(() => document.querySelector('#sBody .ld-sm').getBoundingClientRect());
+  check(W + ' px: Smolo hops from the answer onto the segments, at --sm-l', s2.at === 'card' && Math.abs(s2.box.b - sp.bottom) <= 1.5 && Math.abs(s2.box.cx - (sp.left + sp.right) / 2) <= 2 && Math.round(s2.box.r - s2.box.l) === 96, { s2, sp });
+  await run(page, 1300); await still(page, 700);
+  // then onto Go
+  const s3 = await sm(page), btn = await page.evaluate(() => document.querySelector('#sActions [data-a="start"]').getBoundingClientRect());
+  check(W + ' px: Smolo lands on Go\'s top edge at its right end, at --sm-s', s3.at === 'start' && Math.abs(s3.box.b - btn.top) <= 1.5 && Math.abs(s3.box.r - (btn.right - 16)) <= 1.5 && Math.round(s3.box.r - s3.box.l) === 40, { s3, btn });
+  const hs = await hits(page, ['#sActions [data-a="start"]>*', '#sActions [data-a="music"]', '#sBody .ld-line', '#sBody .ld-segs', '#sActions [data-a="start"]']);
+  check(W + ' px: on Go, Smolo is clear of its label, Music, the line and the segments; one Smolo', hs.filter(h => h !== '#sActions [data-a="start"]').length === 0 && (await visibleSmolos(page)) === 1, hs);
   const n0 = await page.evaluate(() => window.__sm.length); await run(page, 12000); await still(page, 300);
   const nudges = await page.evaluate(n0 => window.__sm.slice(n0).filter(x => { const y = (x.k.match(/translateY\(([-\d.]+)px\)/g) || []).map(v => parseFloat(v.slice(11))); return y.length === 3 && Math.abs(y[0] - y[1] - 10) < .01 && y[0] === y[2]; }).length, n0);
-  check(W + ' px: it nudges the button now and then, four times at most', nudges >= 1 && nudges <= 4, nudges);
+  check(W + ' px: it nudges Go now and then, four times at most', nudges >= 1 && nudges <= 4, nudges);
   // the first workout (guided look 2, section 1): Smolo points at the zones one at a time, a second each at 16% ink, then flies into the body
-  await page.locator('#sActions [data-a="start"]').click(); await run(page, 700);
+  await page.locator('#sActions [data-a="start"]').click(); await run(page, 30);
+  const fly = await page.evaluate(() => [...document.querySelectorAll('#sSegs i')].filter(x => x.getAnimations().length).length === document.querySelectorAll('#sSegs i').length);
+  check(W + ' px: Go: the segments fly up from the start screen onto the progress bar', fly, fly);
+  await run(page, 670);
   await page.waitForTimeout(300); const z1body = await page.evaluate(() => document.getElementById('sBody').className + (getComputedStyle(document.querySelector('#sBody .cue')).opacity === '0' ? '' : ' cue-shown'));
   await page.waitForTimeout(250);
   const zs = () => page.evaluate(() => { const z = document.getElementById('sZones'); return { cls: z.className, bg: [...z.querySelectorAll('.zn')].map(b => getComputedStyle(b).backgroundColor), at: window.SmoloCore.smolo().at, arm: document.getElementById('smA').className, sub: window.SmoloCore.session().sub }; });
@@ -107,16 +107,16 @@ for (const W of [320, 390, 430]) {
   check('a tap at 500 ms of the first open shows the promise as it ends, at once, and starts no workout', !r.intro && r.promise && !r.building && !r.session, r);
   await ctx.close(); }
 
-// ---------- a later workout: Smolo drops onto the card and onto Start; Start sends it away before the count ----------
+// ---------- a later workout: Smolo drops onto the start screen and onto Go; Go sends it into the body before the count ----------
 { const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, state: Object.assign({}, base, { lv: L(1) }), setup: logAnims }); await run(page, 400);
   await page.locator('#todayBtn').click(); await run(page, 100);
-  const c = await sm(page); check('a later workout: Smolo drops onto the begin card', c.on && c.at === 'card');
+  const c = await sm(page); check('a later workout: Smolo drops onto the start screen', c.on && c.at === 'card');
   await run(page, 1400); await still(page, 700); const s = await sm(page);
-  check('then hops onto the Start button', s.on && s.at === 'start');
+  check('then hops onto Go', s.on && s.at === 'start');
   await page.locator('#sActions [data-a="start"]').click(); await run(page, 700);
   const g = await page.evaluate(() => ({ s: window.SmoloCore.smolo(), bw: document.getElementById('smA').classList.contains('bw'), counts: window.SmoloCore.sfxAsked().filter(n => n === 'count').length }));
   await run(page, 500); const g2 = await page.evaluate(() => ({ sub: window.SmoloCore.session().sub, counts: window.SmoloCore.sfxAsked().filter(n => n === 'count').length }));
-  check('Start: Smolo turns chalk and flies into the body; it is the plain chest before the first count sound, which comes once the ink has run out', !g.s.on && g.bw && g.counts === 0 && g2.sub === 'ready' && g2.counts >= 1, { g, g2 });
+  check('Go: Smolo turns chalk and flies into the body; it is the plain chest before the first count sound, which comes once the ink has run out', !g.s.on && g.bw && g.counts === 0 && g2.sub === 'ready' && g2.counts >= 1, { g, g2 });
   await ctx.close(); }
 
 // ---------- reduced motion: Smolo appears where it ends up, and nothing of it moves ----------

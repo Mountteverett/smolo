@@ -1,6 +1,7 @@
 import { APP_URL } from './where.mjs';
 // Levels on screen: the check-in, the chip, the levels sheet, level-ups.
-import { browser, open, check, finish, run, ls, step, val, shot as rawShot, still, playThrough, errors, toQuestions } from './lib6.mjs';
+import { browser, open, check, finish, run, ls, step, val, shot as rawShot, still, playThrough, errors, toQuestions, noLead } from './lib6.mjs';
+noLead();   // 0.30.2: workouts here open on the first move (the start screen is tested in lead.mjs)
 const URL = APP_URL;
 const shot = async (page, n) => { await still(page); await rawShot(page, n); };
 const kind = page => page.locator('#scrim').getAttribute('data-kind');

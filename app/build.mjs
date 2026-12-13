@@ -69,7 +69,7 @@ const SITE_URL = 'https://mountteverett.github.io/smolo/';
 const siteHead = ['<link rel="manifest" href="manifest.webmanifest">', '<link rel="apple-touch-icon" href="icons/icon-180.png">',
   '<meta property="og:type" content="website">', '<meta property="og:url" content="' + SITE_URL + '">',
   '<meta property="og:title" content="Smolo. Workouts start at 3 minutes.">',
-  '<meta property="og:description" content="For people starting again. Rest days keep your streak. Nothing to download.">',
+  '<meta property="og:description" content="A workout app for people starting again. Rest days keep your streak, and there’s nothing to download.">',
   '<meta property="og:image" content="' + SITE_URL + 'icons/icon-1024.png">', '<meta name="twitter:card" content="summary">',
   '<meta name="apple-mobile-web-app-title" content="Smolo">'].join('\n');   // the Home Screen keeps the short name; the tab and the preview carry the line
 let heads = 0, titles = 0;

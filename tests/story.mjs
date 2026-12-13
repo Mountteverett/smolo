@@ -11,7 +11,7 @@ const ui = page => page.evaluate(() => { const q = s => document.querySelector('
     rest: !!q('.resttake'), nx: !!q('.resttake.nx'), paused: document.getElementById('session').classList.contains('paused'), zones: !z.hidden, sub: window.SmoloCore.session() && window.SmoloCore.session().sub }; });
 const zone = async (page, which) => { let b = await page.locator('#sZones').boundingBox(); for (let k = 0; k < 8 && !b; k++) { await run(page, 300); b = await page.locator('#sZones').boundingBox(); }   /* 0.29.1: the zones step back while Smolo goes in or out of the body */
   const x = which === 'back' ? .1 : (which === 'skip' ? .9 : .5); await page.mouse.click(b.x + b.width * x, b.y + b.height * .45); };
-const startOf = async (page, W, extra = {}) => { await run(page, 400); await page.locator('#todayBtn').click(); await run(page, 700); };
+const startOf = async (page, W, extra = {}) => { await run(page, 400); await page.locator('#todayBtn').click(); await run(page, 1800); await page.locator('#sActions [data-a="start"]').click(); await run(page, 1500); };   // 0.30.2: Go on the start screen, then Smolo into the body
 
 // ---------- the three zones, at three widths ----------
 for (const W of [320, 390, 430]) {
@@ -74,7 +74,7 @@ for (const W of [320, 390]) {
 // ---------- rest: the next move from 3 s, then it grows into the move; no blank frame ----------
 for (const reduced of [false, true]) {
   const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, reduced, viewport: { width: 390, height: 844 }, state: Object.assign({}, base, { lv: L(1) }) });
-  await startOf(page, 390); await page.locator('#sActions [data-a="start"]').click(); await run(page, 1200 + 3200);   /* 0.29.1: Smolo goes into the body first */
+  await startOf(page, 390); await run(page, 3200);   /* 0.30.2: startOf taps Go; Smolo goes into the body, then the count-in */
   for (let g = 0; g < 900; g++) { if ((await ui(page)).rest) break; await run(page, 200); }
   const secs = await page.evaluate(() => window.SmoloCore.session().plan.rest);
   await run(page, 2700); const at27 = await ui(page); await run(page, 500); const at32 = await ui(page);
@@ -94,7 +94,7 @@ for (const reduced of [false, true]) {
 // a rest shorter than 6 s shows the next move from the start
 { const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, state: Object.assign({}, base, { lv: L(1) }) });
   await startOf(page, 390); await page.evaluate(() => { window.SmoloCore.session().plan.rest = 5; });
-  await page.locator('#sActions [data-a="start"]').click(); await run(page, 1200 + 3200);
+  await run(page, 3200);
   for (let g = 0; g < 900; g++) { if ((await ui(page)).rest) break; await run(page, 200); }
   await run(page, 100); check('a 5-second rest shows the next move from the start', (await ui(page)).nx);
   await ctx.close(); }
@@ -105,7 +105,7 @@ for (const reduced of [false, true]) {
   await page.locator('#scrim [data-a="next"]').click(); await run(page, 450);
   await page.locator('#scrim [data-begin="fresh"]').click(); await run(page, 700);
   const go = await page.evaluate(() => { const b = document.querySelector('#sActions .btn.primary[data-a="start"]'); return { go: b.classList.contains('go'), own: b.getAnimations().map(a => a.animationName), layer: getComputedStyle(b, '::before').animationName, iter: getComputedStyle(b, '::before').animationIterationCount }; });
-  check((reduced ? 'reduced motion: ' : '') + 'at the start of a workout the Start button drops in' + (reduced ? ' as a fade' : ' once') + ', and does not breathe (0.28.1: Smolo nudges it instead)', go.go && go.own.includes('stdrop') && go.layer === 'none', go);
+  check((reduced ? 'reduced motion: ' : '') + 'at the start of a workout Go drops in' + (reduced ? ' as a fade' : ' once') + ', and does not breathe (0.28.1: Smolo nudges it instead)', go.go && go.own.includes('stdrop') && go.layer === 'none', go);
   await still(page, 700);
   await page.locator('#sActions [data-a="start"]').click(); await run(page, 200);
   const h = await page.evaluate(() => ({ hint: document.getElementById('sZones').classList.contains('hint'), labels: [...document.querySelectorAll('#sZones .zl')].map(l => getComputedStyle(l).opacity === '1' ? l.textContent : '').join(), sub: window.SmoloCore.session().sub }));
@@ -120,8 +120,8 @@ for (const reduced of [false, true]) {
   check('a tap during the zones\' first showing goes straight on (Smolo into the body, then the count-in) and pauses nothing', s.sub === 'into' && s2.sub === 'ready' && !s.paused && !s2.paused, { s, s2 });
   await ctx.close(); }
 { const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, state: Object.assign({}, base, { lv: L(1) }) });
-  await startOf(page, 390); await page.locator('#sActions [data-a="start"]').click(); await run(page, 100); const a1 = await ui(page); await run(page, 1100); const a2 = await ui(page);
-  check('after the first workout the zones are not named again: Start sends Smolo into the body, then the count-in', a1.sub === 'into' && !/hint/.test(a1.sub) && a2.sub === 'ready', { a1: a1.sub, a2: a2.sub });
+  await run(page, 400); await page.locator('#todayBtn').click(); await run(page, 1800); await page.locator('#sActions [data-a="start"]').click(); await run(page, 100); const a1 = await ui(page); await run(page, 1100); const a2 = await ui(page);
+  check('after the first workout the zones are not named again: Go sends Smolo into the body, then the count-in', a1.sub === 'into' && !/hint/.test(a1.sub) && a2.sub === 'ready', { a1: a1.sub, a2: a2.sub });
   await ctx.close(); }
 
 check('no page errors', errors.length === 0, errors.slice(0, 5));

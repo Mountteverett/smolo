@@ -1,7 +1,8 @@
 import { APP_URL } from './where.mjs';
 // The paths no other suite walks. The clean cut's coverage run (Dec 2026) listed the functions and style rules that never ran in any suite;
 // the ones that belong to live features are walked here, so that list holds only what cannot run in a test browser.
-import { browser, open, run, still, ls, check, errors, finish, playThrough, toQuestions, tapScreen } from './lib6.mjs';
+import { browser, open, run, still, ls, check, errors, finish, playThrough, toQuestions, tapScreen, noLead } from './lib6.mjs';
+noLead();   // 0.30.2: workouts here open on the first move (the start screen is tested in lead.mjs)
 const URL = APP_URL;
 const L = n => ({ push: n, legs: n, core: n, cardio: n });
 const base = { v: 2, placed: true, based: true, pebbles: 12, sessions: 12, streak: 3, best: 5, saves: 1, lastDone: '2026-12-06', did: { '2026-12-06': 1 }, goal: 'strong', goals: ['strong'], lv: L(1), tapHints: 5 };

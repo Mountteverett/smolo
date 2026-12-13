@@ -41,7 +41,7 @@ for (const pick of ['fresh', 'again']) {
   await run(page, 700);
   if (pick === 'fresh') await audit(page, 'Promise');
   const promise = await page.locator('.ci-pane').innerText();
-  if (pick === 'fresh') { check('The promise has one button and its one line', (await page.locator('.ci-pane button').count()) === 1 && /You’re 3 minutes from your first pebble\./.test(promise) && !/A few questions/.test(promise), promise); }
+  if (pick === 'fresh') { check('The promise has one button and its one line', (await page.locator('.ci-pane button').count()) === 1 && /3 minutes, then your first pebble drops\./.test(promise) && !/A few questions/.test(promise), promise); }
   await page.locator('.ci-pane [data-a="next"]').click(); await run(page, 450);
   if (pick === 'fresh') { await audit(page, 'The one question'); check('The one question has two answers and no strip', (await page.locator('.ci-pane [data-begin]').count()) === 2 && (await page.locator('#pgStrip').count()) === 0); }
   await page.locator('.ci-pane [data-begin="' + pick + '"]').click(); await run(page, 700);
@@ -53,7 +53,7 @@ for (const pick of ['fresh', 'again']) {
     let r = await playThrough(page); if (r === 'feelsave') { await page.locator('#session [data-a="feelsave"]').click(); await run(page, 60); }
     await run(page, 2200);
     const body = await page.locator('#sBody').innerText(), act = await page.locator('#sActions').innerText();
-    check('The first reward names the pebble and shows no XP', /^1\s+1 pebble dropped/.test(body.trim()) && /6 questions shape your next workouts\./.test(body) && !/XP/.test(body + act), body.slice(0, 120));
+    check('The first reward names the pebble and shows no XP', /^1\s+1 pebble dropped/.test(body.trim()) && /6 questions set your next workouts\./.test(body) && !/XP/.test(body + act), body.slice(0, 120));
     check('The rest of the questions are offered with a line and two buttons', /questions/.test(body) && (await page.locator('#sActions button').count()) === 2 && (await page.locator('#sActions [data-a="ask"]').count()) === 1, act);
     await audit(page, 'Reward');
     await page.locator('#rwPile').click(); check('A tap on the pile skips the drop', await page.evaluate(() => document.getElementById('rwPile').classList.contains('skip')));

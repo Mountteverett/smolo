@@ -1,6 +1,7 @@
 import { APP_URL } from './where.mjs';
 // 0.10.0: the goal, one-sided moves shown, pace on the preview, warm-up and cool-down lengths, encouragement, highlighted personal bests.
-import { browser, open, check, finish, run, ls, shot as rawShot, still, errors, checkin, playThrough, step, tapScreen } from './lib6.mjs';
+import { browser, open, check, finish, run, ls, shot as rawShot, still, errors, checkin, playThrough, step, tapScreen, noLead } from './lib6.mjs';
+noLead();   // 0.30.2: workouts here open on the first move (the start screen is tested in lead.mjs)
 const URL = process.argv[2] || APP_URL;
 const shot = async (page, n) => { await still(page); await rawShot(page, n); };
 const base = { v: 2, placed: true, based: true, intensity: 1, pebbles: 0, streak: 0, sessions: 0, seenDials: true };
@@ -376,7 +377,7 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
   const words = [], card = () => a.page.evaluate(() => { const c = document.getElementById('sCard'); return c.hidden ? '' : c.dataset.word + '|' + c.querySelectorAll('.bw path').length + '|' + getComputedStyle(c).pointerEvents; });
   const first = await card();
   for (let g = 0; g < 900; g++) { const w = (await card()).split('|')[0]; if (w && words[words.length - 1] !== w) words.push(w); const st = await a.page.evaluate(() => { const q = s => document.querySelector('#session ' + s); if (document.getElementById('session').hidden) return 'closed'; for (const x of ['feelsave', 'close', 'start', 'done', 'counted', 'savecount', 'stophold', 'skiprest']) if (q('[data-a="' + x + '"]')) return x; return ''; }); if (st === 'closed' || st === 'close') break; if (st) await a.page.locator('#session [data-a="' + st + '"]').first().click(); await run(a.page, 400); }
-  check('0.28.1: the start is the begin card, Smolo with the workout\'s segments and no lettering; the cool-down and the end keep their drawn words; no card blocks a tap', first === '|0|none' && words.join(' > ') === 'COOL DOWN > DONE', [first, words]);
+  check('0.30.2: no card at the start (the start screen is tested in lead.mjs); the cool-down and the end keep their drawn words; no card blocks a tap', first === '' && words.join(' > ') === 'COOL DOWN > DONE', [first, words]);
   await a.ctx.close();
 }
 // ---------- 0.20.0: favorites. The leg favorite runs as its video does: pairs with no rest inside them, both legs, a finisher ----------

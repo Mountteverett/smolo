@@ -62,11 +62,13 @@ const base = { v: 2, placed: true, based: true, pebbles: 1, sessions: 1, seenDia
 for (const W of [320, 390]) {
   const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, viewport: { width: W, height: 760 }, state: base });
   await run(page, 400); await page.locator('#todayBtn').click(); await run(page, 2200); await still(page, 600);
-  const w0 = await page.evaluate(() => { const svg = document.querySelector('#stage svg.fig'); return { id: window.SmoloCore.session().steps[0].id, dummy: svg.classList.contains('dummy'), chest: !!svg.querySelector('.mv-chest'), at: window.SmoloCore.smolo().at }; });
-  check(W + ' px: before Start the body waits whole and gray, its chest included, and Smolo sits on Start', w0.id === 'jacks' && w0.dummy && w0.chest && w0.at === 'start', w0);
+  const w0 = await page.evaluate(() => ({ id: window.SmoloCore.session().steps[0].id, sub: window.SmoloCore.session().sub, at: window.SmoloCore.smolo().at }));
+  check(W + ' px: before Go the start screen shows, and Smolo sits on Go', w0.id === 'jacks' && w0.sub === 'lead' && w0.at === 'start', w0);
   await page.locator('#sActions [data-a="start"]').click(); await run(page, 60); await page.waitForTimeout(150);
+  const w1 = await page.evaluate(() => { const svg = document.querySelector('#stage svg.fig'); return { dummy: !!svg && svg.classList.contains('dummy'), chest: !!svg && !!svg.querySelector('.mv-chest') }; });
+  check(W + ' px: on Go the first move\'s body waits whole and gray, its chest included, for Smolo', w1.dummy && w1.chest, w1);
   const s1 = await page.evaluate(() => { const a = document.getElementById('smA'); return { bw: a.classList.contains('bw'), fill: getComputedStyle(a.querySelector('.pb-b')).fill }; });
-  check(W + ' px: on the Start tap Smolo turns chalk on the button before it flies (no yellow touches the body)', s1.bw && !/255, 214, 10/.test(s1.fill), s1);
+  check(W + ' px: on the Go tap Smolo turns chalk on the button before it flies (no yellow touches the body)', s1.bw && !/255, 214, 10/.test(s1.fill), s1);
   await run(page, 600);
   const s2 = await page.evaluate(() => ({ on: window.SmoloCore.smolo().on, fly: getComputedStyle(document.getElementById('smF')).display, sub: window.SmoloCore.session().sub, counts: window.SmoloCore.sfxAsked().filter(n => n === 'count').length }));
   check(W + ' px: by 640 ms Smolo is the plain chest (no flying shape left) and no count has sounded yet', !s2.on && s2.fly === 'none' && s2.sub === 'into' && s2.counts === 0, s2);
@@ -110,8 +112,9 @@ for (const W of [320, 390]) {
 // ---------- reduced motion: no flight and no morph; Smolo is simply on the bar ----------
 { const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, reduced: true, state: base });
   await run(page, 400); await page.locator('#todayBtn').click(); await run(page, 1500);
+  await page.locator('#sActions [data-a="start"]').click(); await run(page, 300);   /* 0.30.2: Go on the start screen shows the first move */
   const rm = await page.evaluate(() => document.querySelectorAll('#stage .live .mp').length);
-  await page.locator('#sActions [data-a="start"]').click(); await run(page, 3200 + 2000);
+  await run(page, 3200 + 2000);
   await page.locator('#sZones [data-a="skip"]').click(); await run(page, 700); await page.waitForTimeout(250);
   const r = await page.evaluate(() => ({ phase: window.SmoloCore.session().phase, at: window.SmoloCore.smolo().at, bw: document.getElementById('smA').classList.contains('bw'), fly: document.getElementById('smF') ? getComputedStyle(document.getElementById('smF')).display : 'none' }));
   check('reduced motion: the figure still shows a pose; at the move\'s end no flight, Smolo already on the bar in black and white', rm === 16 && r.phase === 'rest' && r.at === 'rest' && r.bw && r.fly === 'none', { rm, r });

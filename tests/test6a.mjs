@@ -1,5 +1,6 @@
 import { APP_URL } from './where.mjs';
-import { browser, open, shot as rawShot, run, ls, nudge, twist, playThrough, check, finish, knobBox, still, step, val, checkin } from './lib6.mjs';
+import { browser, open, shot as rawShot, run, ls, nudge, twist, playThrough, check, finish, knobBox, still, step, val, checkin, noLead } from './lib6.mjs';
+noLead();   // 0.30.2: workouts here open on the first move (the start screen is tested in lead.mjs)
 const PAGE = APP_URL;
 const shot = async (page, n) => { await still(page); await rawShot(page, n); };
 const kind = page => page.locator('#scrim').getAttribute('data-kind');

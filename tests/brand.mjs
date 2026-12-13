@@ -17,7 +17,7 @@ check('only Barlow 500 and 700 and Big Shoulders 900 are built in', faces === 'B
 const weights = shorthand.map(d => d.w).concat(decls('font-weight').map(d => d.v)).filter(w => !['500', '700', '900', 'inherit'].includes(w));
 check('no other weight is asked for anywhere in the styles', weights.length === 0, weights);
 // Drawn, not text: the pile's number and the stack's number sit in an SVG's own units, and the back plane's word and number are fitted to their box.
-const SIZE_EXEMPT = { '.pl-num': '46px', '.stk-n': '30px', '.mv-back span': '96px', '.bignum': 'min(132cqh,calc(124cqw/var(--d,1)))', '.ci-num .bignum': 'min(124cqh,calc(124cqw/var(--d,1)))' };
+const SIZE_EXEMPT = { '.pl-num': '46px', '.stk-n': '30px', '.clk-n': '46px', '.mv-back span': '96px', '.bignum': 'min(132cqh,calc(124cqw/var(--d,1)))', '.ci-num .bignum': 'min(124cqh,calc(124cqw/var(--d,1)))' };
 const sizes = shorthand.map(d => ({ sel: d.sel, v: d.size })).concat(decls('font-size')).filter(d => d.v && !/^var\(--fs-(fill|hero|head|title|body|small)\)$/.test(d.v) && SIZE_EXEMPT[d.sel] !== d.v);
 check('every font size is one of the six tokens (or a drawing: the number on the pile, the stack’s number, the back plane)', sizes.length === 0, sizes);
 const LH = ['.74', '.84', '1', '1.08', '1.15', '1.25', '1.3', '1.45'];

@@ -61,6 +61,7 @@ export async function open(url, opts = {}) {
     // Since 0.15.0 the app opens with the logo over the screen for about a second. The suites were written to act at once, so a test gets the
     // screen without it unless it asks for the opening with { intro: true }.
     if (!opts.intro) await ctx.addInitScript(() => { window.__smoloNoIntro = true; });
+    if (NOLEAD && opts.lead !== true) await ctx.addInitScript(() => { window.__smoloNoLead = true; });   // suites about a move, not the lead-in, start on the first move as before 0.30.2
     if (opts.setup) await opts.setup(ctx);
     // Since 0.7.0 the app counts reps itself by default. The older suites were written for tap-when-done counting, which is still a supported
     // setting, so a test gets that mode unless it asks for the default with { follow: true }. A save holding only this setting is otherwise a fresh one.
@@ -142,6 +143,10 @@ export async function playThrough(page, opts = {}) {
 // since 0.26.0: a suite that stops on an error still prints what it had checked, and says where it stopped
 let stopped = false;
 process.on('uncaughtException', e => { if (stopped) process.exit(1); stopped = true; check('the suite ran to the end', false, String(e && e.message || e).split('\n').slice(0, 2).concat(String(e && e.stack || '').split('\n').filter(l => /tests\/[a-z0-9]+\.mjs/.test(l)).slice(0, 2))); try { finish(); } catch (x) {} process.exit(1); });
+/* 0.30.2: a suite about moves, rests and plans calls noLead() so its workouts open on the first move, as they did before the start screen;
+   the start screen itself is tested in lead, smolo, story, mover, promise and v26 */
+let NOLEAD = false;
+export function noLead() { NOLEAD = true; }
 export function finish() {
   console.log(results.join('\n'));
   console.log(errors.length ? 'ERRORS:\n' + errors.join('\n') : 'no page errors');

@@ -59,7 +59,7 @@ try {
     // the partner brings the reasons up in turn, one a workout
     const said = await page.evaluate(() => { const S = JSON.parse(localStorage.getItem('smolo.progress.v1')); return [8, 9, 10, 11].map(n => S.goals[n % S.goals.length]); });
     await page.locator('#tabToday, [data-tab="today"]').first().click(); await run(page, 400);
-    await page.locator('#todayBtn').click(); await run(page, 2600);
+    await page.locator('#todayBtn').click(); await run(page, 1800); await page.locator('#sActions [data-a="start"]').click(); await run(page, 400);   // 0.30.2: said on the first move, after Go
     const bubble = await page.evaluate(() => { const b = document.querySelector('#session .say, #session .bubble, #sSay'); return b ? b.textContent : ''; });
     check('at the start of a workout the partner names one of the reasons, and they take turns by workout count', said.join() === 'new,strong,steady,new' && /^Here to try something new\.$/.test(bubble), { said, bubble });
     check('no page errors', errors.length === 0, errors.slice(0, 5));

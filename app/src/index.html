@@ -1156,12 +1156,22 @@ button.chip:active{scale:.96}
 .ci-tiles.pair .opt.tile b{font:700 var(--fs-body)/1.25 var(--body)}
 /* the begin card: Smolo on a short ground line, and the workout as a row of segments that fly up to become the progress bar */
 .s-card .bc{display:flex;flex-direction:column;align-items:center;margin-top:-12%}
-.bc-sm{display:block;width:var(--sm-l);height:calc(var(--sm-l) * .8)}
-.bc-gnd{display:block;width:120px;height:2px;border-radius:2px;background:var(--rail)}
+.lead{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%;text-align:center}
+.ld-sm{display:block;width:var(--sm-l);height:calc(var(--sm-l) * .8)}
+.ld-music{padding:0 28px;margin-bottom:12px}
+.ld-line{max-width:20ch;margin-top:24px;font:700 var(--fs-title)/1.25 var(--body)}
+#session.leading #sSegs,#session.leading #sCount{visibility:hidden}
+.dose.cl #doseN{display:none}
+.clk{width:calc(var(--fs-hero) * .95);height:calc(var(--fs-hero) * .95);flex:none;overflow:visible}
+.clk-f{fill:var(--surface);stroke:var(--ink);stroke-width:3}
+.clk-t{stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+.clk-h{transform-box:view-box;transform-origin:50px 50px}
+.clk-h path{stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.clk-c{fill:var(--ink)}
+.clk-n{font:900 46px/1 var(--display);fill:var(--ink);stroke:var(--surface);stroke-width:.12em;stroke-linejoin:round;paint-order:stroke}
 .bc-segs{display:flex;justify-content:center;gap:6px;margin-top:24px;max-width:100%}
 .bc-segs i{flex:none;width:var(--sw,24px);height:6px;border-radius:3px;background:var(--rail);transform-origin:0 50%;animation:bcseg var(--t-quick) var(--ease) backwards;animation-delay:calc(.3s + var(--t-step) * var(--k))}
 .bc-segs i:first-child{background:var(--accent)}
-.s-card.go .bc-gnd{opacity:0;transition:opacity var(--t-move) var(--ease)}
 .bc.lm .bc-segs i{animation:none;background:var(--rail)}
 .bc.lm .bc-segs i.on{background:var(--ink)}
 .bc.lm .bc-segs i.cur{background:var(--accent);box-shadow:0 0 0 1.5px var(--ink)}
@@ -3135,7 +3145,7 @@ function announce(ev){
   if(ev.type==='saved'){toast('Streak save used. Your '+ev.streak+'-day streak is safe.');}
   else if(ev.type==='rested'){toast((ev.rested===1?'Rest day kept.':ev.rested+' rest days kept.')+' Your streak is '+ev.streak+'.');}
   else if(canRepair(S,ymd(new Date()))&&$('scrim').hidden&&!SS){openRepair('auto');}
-  else{toast('Your '+ev.was+'-day streak ended. One workout starts a new one.');}
+  else{toast('Your '+plural(S.pebbles,'pebble')+' stay. One workout starts a new streak.');}   /* the pile leads; no streak line says ended, lost or gone (copy queue, Dec 13) */
 }
 function copyText(text,okMsg){
   const byHand=function(){
@@ -3814,7 +3824,7 @@ function openCheckin(src,opt){
       /* the promise: one line, one button, nothing else to tap */
       if(i===0){
         return '<div class="pr"><div class="pr-top">'+WORDMARK+'<p>Small counts.</p></div><div class="pr-mid">'+bigNum(3)+pebSvg('today','pr-smolo')+'<i class="pr-gnd"></i></div>'+
-          '<h2 class="pr-line">You’re 3 minutes from your first pebble.</h2></div>'+
+          '<h2 class="pr-line">3 minutes, then your first pebble drops.</h2></div>'+
           '<button class="btn primary wide" data-a="next">Start 3 min</button><p class="fine pr-fine">Not medical advice. Stop if anything hurts.</p>';
       }
       /* the one question before the first workout: it sets that workout's level, and nothing else */
@@ -4536,6 +4546,21 @@ function pcTick(){
   }
   pcPaint();
 }
+/* The count-in before every move (0.30.2, build order 8): a stone clock in the number's place, its one hand turning once in each second, the
+   number in its middle changing as the hand passes the top. Same 3 s as before. A pause holds the hand where it is. */
+const CLOCK='<svg class="clk" viewBox="0 0 100 100" aria-hidden="true"><circle class="clk-f" cx="50" cy="50" r="44"/>'+
+  [0,90,180,270].map(function(d){return '<path class="clk-t" transform="rotate('+d+' 50 50)" d="M50 10V17"/>';}).join('')+
+  '<g class="clk-h"><path d="M50 50V15"/></g><circle class="clk-c" cx="50" cy="50" r="3.5"/><text class="clk-n" x="50" y="51" text-anchor="middle" dominant-baseline="central"></text></svg>';
+function getSet(onSecond,onDone){
+  const N=$('doseN'),d=N&&N.parentNode;
+  if(d){d.classList.add('cl');N.insertAdjacentHTML('beforebegin',CLOCK);}
+  const k=d&&d.querySelector('.clk'),T=k&&k.querySelector('.clk-n'),H=k&&k.querySelector('.clk-h');
+  countdown(GET_SET,function(c){
+    if(N){N.textContent=c;}if(T){T.textContent=c;}
+    if(H&&!REDUCED&&H.animate){SS.clk=H.animate([{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:1000,easing:smVar('--ease')});if(SS.paused){SS.clk.pause();}}
+    onSecond(c);
+  },null,function(){SS.clk=null;if(k){k.remove();}if(d){d.classList.remove('cl');}onDone();});
+}
 function startPaced(){
   const st=SS.steps[SS.i],mv=st.mv,fg=FIGS[mv.fig],N=$('doseN'),U=$('doseU'),rpl=repsPerLoop(fg);
   primeAudio();SS.sub='ready';SS.paused=false;
@@ -4548,7 +4573,7 @@ function startPaced(){
   paintActions();
   sidesAt(SS.pc.per?1:0);
   U.textContent='get set';
-  countdown(3,function(c){N.textContent=c;sfx('count');},null,function(){
+  getSet(function(){sfx('count');},function(){
     SS.sub='run';sfx('go');
     SS.pc.on=true;SS.pc.last=Date.now();
     pcPaint();
@@ -4582,6 +4607,7 @@ function pauseSession(why){
   if(!(SS.phase==='rest'||(SS.phase==='move'&&(SS.sub==='ready'||SS.sub==='run')&&st.kind!=='test'&&!st.max))){return false;}
   if(SS.pc){SS.pc.pos=pcPos();SS.pc.last=Date.now();}
   SS.paused=true;if(SM.at==='rest'){smEl().classList.add('held','shut');}
+  if(SS.clk){SS.clk.pause();}
   const U=$('doseU');
   SS.unitWas=U?U.textContent:null;if(U){U.textContent='paused';}
   $('session').classList.add('paused');paintActions();
@@ -4591,6 +4617,7 @@ function pauseSession(why){
 function resumeSession(){
   if(!SS||!SS.paused){return;}
   SS.paused=false;
+  if(SS.clk){SS.clk.play();}
   if(SM.at==='rest'){const a=smEl();a.classList.remove('held');if(!a.dataset.rest){a.classList.remove('shut');}}
   primeAudio();wakeOn();   /* a phone lets go of both when the app is left */
   if(SS.pc){SS.pc.last=Date.now();}
@@ -4621,14 +4648,16 @@ function startSession(n,practice,src,key,rt){
   const r=rt?{t:rt.name,f:rt.f,m:[]}:(key?testWorkout(key):workoutAt(n)),plan=rt?routinePlan(rt,S):(key?buildPlan(S,1,undefined,r):planFor(n));
   if(key||rt){n=0;practice=true;}
   hudHide(0);
-  SS={n:n,r:r,practice:practice,challenge:!!key,routine:rt?rt.id:null,rt:rt||null,from:src||'',plan:plan,steps:plan.steps,I:S.intensity,i:0,phase:'move',sub:'idle',t0:Date.now(),stepT0:Date.now(),tick:null,stop:null,count:0,result:null,paused:false,pc:null,early:false,cut:0,carding:true};$('sActions').style.visibility='';   /* the begin card comes up first, and hands Smolo to Start */
+  SS={n:n,r:r,practice:practice,challenge:!!key,routine:rt?rt.id:null,rt:rt||null,from:src||'',plan:plan,steps:plan.steps,I:S.intensity,i:0,phase:'move',sub:'idle',t0:Date.now(),stepT0:Date.now(),tick:null,stop:null,count:0,result:null,paused:false,pc:null,early:false,cut:0,carding:false};$('sActions').style.visibility='';   /* the begin card comes up first, and hands Smolo to Start */
   primeAudio();wakeOn();
   track('workout_started',Object.assign(workoutProps(),{source:src||'trail',streak_before:S.streak,workouts_before:S.sessions,done_today_already:doneToday()}));
   $('sSegs').classList.toggle('many',plan.steps.length>16);$('sSegs').classList.toggle('lots',plan.steps.length>40);
   favCardStop();
-  $('session').hidden=false;renderSession();
-  beginCard();
-  say(goalNow()?'Here to '+goalNow()[3]+'.':startLine(),3400);
+  SS.sub=window.__smoloNoLead?'idle':'lead';$('session').hidden=false;renderSession();   /* 0.30.2: the start screen replaces the begin card (the test suites about moves skip it) */
+  if(SS.sub==='idle'){hello();}
+}
+/* "Here to ..." (or the start line) on the first move's screen: after Go, or at once without the start screen */
+function hello(){say(goalNow()?'Here to '+goalNow()[3]+'.':startLine(),3400);
 }
 /* Rest into move (0.28.0): the next move's card on the rest grows into the move screen. Its figure and name start where the card had them and
    move to their places on --t-move; the rest of the screen fades in under them. With reduced motion it is a fade. */
@@ -4658,7 +4687,7 @@ function startLine(){const m=SS.steps.filter(function(x){return !x.part;}).lengt
 const BACK_RESTART_MS=5000;
 function canBack(){return !!SS&&(SS.phase==='move'||SS.phase==='rest')&&(SS.i>0||(SS.phase==='move'&&SS.sub!=='idle'));}
 /* the first screen of any workout, before anything runs: the one place inside a workout where music is offered */
-function musicFirst(){return !!SS&&SS.phase==='move'&&SS.i===0&&SS.sub==='idle'&&!(SS.r&&SS.r.check);}
+function musicFirst(){return !!SS&&SS.phase==='move'&&SS.i===0&&(SS.sub==='idle'||SS.sub==='lead')&&!(SS.r&&SS.r.check);}
 /* How (0.25.4): the full words for a move sit behind one small link, so a move that is going shows its figure, its name and its number.
    Opening it holds the workout. "Keep going" lets it go again; closing the sheet any other way leaves it held, for getting into position,
    and a tap resumes it. A max set, a max hold and a test are never held, so once one is running the link is not offered. */
@@ -4759,6 +4788,18 @@ function thenMarkup(i){
   const st=SS.steps[i],nx=SS.steps[i+1];
   return st.chain&&nx?'<p class="then"><span>Then, no rest</span><b>'+nx.mv.name+'</b>'+(nx.mv.load?'<i>'+nx.mv.load+'</i>':'')+'</p>':'';
 }
+/* Go: the segments fly up to the bar, the first move's screen comes, and Smolo flies from Go into its body as it did from Start */
+function leadGo(){
+  const st=SS.steps[0],auto=st.kind==='time'||(st.kind==='reps'&&(S.follow||SS.routine));   /* Go starts it; counting reps yourself, the move waits for Done; a check waits for its tap */
+  const ls=document.querySelector('#sBody .ld-segs'),from=ls&&!REDUCED?[].map.call(ls.children,function(x){return x.getBoundingClientRect();}):null;
+  track('workout_go',workoutProps());
+  SS.sub='idle';SS.smStarted=auto;SS.going=auto;SS.stepT0=Date.now();renderSession();SS.going=false;hello();
+  if(from){const bar=$('sSegs').children,dur=smMs('--t-move');[].forEach.call(bar,function(t,k){const a=from[k];if(!a){return;}const z=t.getBoundingClientRect();
+    t.animate([{transform:'translate('+(a.left-z.left)+'px,'+((a.top+a.height/2)-(z.top+z.height/2))+'px) scale('+(a.width/z.width)+','+(a.height/z.height)+')'},{transform:'none'}],{duration:dur,easing:smVar('--ease')});});}
+  if(!auto){return;}
+  $('sActions').style.visibility='hidden';
+  startMove();
+}
 function renderSession(){
   if(!SS){return;}
   clearTick();stopFig();
@@ -4769,7 +4810,14 @@ function renderSession(){
   $('sSegs').innerHTML=SS.steps.map((s,i)=>'<i class="'+(i<upto?'on':(i===SS.i&&SS.phase==='move'?'cur':''))+(i>0&&(circ?roundOf(i)!==roundOf(i-1):(s.part!==SS.steps[i-1].part||s.tk!==SS.steps[i-1].tk))?' rs':'')+'"></i>').join('');
   $('sCount').textContent=SS.phase==='move'?(SS.i+1)+'/'+n:(SS.phase==='rest'?'Rest':'');
   body.scrollTop=0;
-  if(SS.phase==='move'){
+  $('session').classList.toggle('leading',SS.phase==='move'&&SS.sub==='lead');
+  if(SS.phase==='move'&&SS.sub==='lead'){
+    /* the start screen (build order 8, 0.30.2): Smolo over the workout's segments, one line of what to expect, Music, and Go */
+    const sw=Math.max(3,Math.min(24,Math.floor(($('session').clientWidth-52-6*(n-1))/n))),m=Math.max(1,Math.round(SS.plan.mins));
+    body.innerHTML='<div class="lead"><i class="ld-sm" aria-hidden="true"></i><div class="bc-segs ld-segs" style="--sw:'+sw+'px">'+SS.steps.map(function(x,k){return '<i style="--k:'+k+'"></i>';}).join('')+'</div>'+
+      '<p class="ld-line">'+m+(m===1?' minute':' minutes')+', right where you are.</p></div>';
+    act.innerHTML='<button class="btn ld-music" data-a="music">Music</button><button class="btn primary wide" data-a="start" aria-label="Go, start the workout">Go</button>';
+  }else if(SS.phase==='move'){
     const st=SS.steps[SS.i],mv=st.mv,eye='<p class="eyebrow vh">'+stepEye(SS.i)+'</p>'+trailMarkup(SS.i,false),bub='<div class="say" id="say" role="status" hidden></div>';
     if(st.max&&st.kind==='reps'&&SS.sub==='enter'){
       body.innerHTML='<p class="eyebrow">All out</p><h2 class="s-name">How many?</h2>'+
@@ -4845,7 +4893,7 @@ function renderSession(){
   }else{
     renderReward(body,act);
   }
-  if(SS.phase==='move'&&SS.i===0&&SS.sub==='idle'&&!SS.went){const go=act.querySelector('.btn.primary[data-a="start"]');if(go){go.classList.add('go');SS.went=true;}}
+  if(SS.phase==='move'&&SS.i===0&&(SS.sub==='idle'||SS.sub==='lead')&&!SS.went){const go=act.querySelector('.btn.primary[data-a="start"]');if(go){go.classList.add('go');SS.went=true;}}
   placeZones();smoloScreen();
   markWorkout();
 }
@@ -4854,7 +4902,7 @@ function startTimed(){
   SS.chained=false;primeAudio();SS.sub='ready';
   if(hold){$('sActions').innerHTML=skipRow(st.max?'Skip':'Skip the test');placeZones();}else{paintActions();}
   U.textContent='get set';
-  countdown(GET_SET,function(c){N.textContent=c;if(!(chained&&c===GET_SET)){sfx('count');}},null,function(){   /* running straight on, the first beep is the switch sound already playing */
+  getSet(function(c){if(!(chained&&c===GET_SET)){sfx('count');}},function(){   /* running straight on, the first beep is the switch sound already playing */
     SS.sub='run';sfx('go');
     if(hold){
       const t1=Date.now(),mkFull=st.max?maxMarks(st).full:0;N.textContent='0';U.textContent=st.max?maxUnit(st):'seconds held';
@@ -5193,7 +5241,7 @@ function renderReward(body,act){
   body.innerHTML='<div class="rw-pile'+(full?' full':'')+'" id="rwPile"><div class="pilehost">'+pileMarkup(drop?slot+1:Math.max(0,Math.min(10,S.pebbles-fl*10)),{land:slot,smolo:false,num:num,stack:full?SS.n/10:0})+'</div></div>'+
     '<p class="rw-line" id="rHero"><b>'+(SS.challenge?SS.r.t:(SS.routine?SS.rt.name+' done':(SS.practice?'Practice logged':plural(SS.n,'pebble')+' dropped'+(r.stack?'. '+r.stack+' done':''))))+'</b>'+
     '</p>'+
-    (owed?'<p class="cue" id="rAsk">'+(CHECKIN.length+1)+' questions shape your next workouts.</p>':
+    (owed?'<p class="cue" id="rAsk">'+(CHECKIN.length+1)+' questions set your next workouts.</p>':
       (days?'<p class="rw-streak"><b>'+S.streak+'-day streak</b>'+aimOf()+'</p>':'')+
       '<div class="week">'+weekDots()+'</div>'+maxBlock(r)+giftBlock(r)+aimBlock()+(note?'<p class="cue">'+note+'</p>':'')+addedBlock(r)+roundsLine(r)+nextBlock(r));
   act.innerHTML=owed?'<button class="btn primary wide" data-a="ask">Answer them</button><button class="link" data-a="asklater">Skip</button>':
@@ -5243,7 +5291,7 @@ function maxBlock(r){
 function giftBlock(r){
   const g=r.gift;if(!g||g[0]!=='save'){return '';}
   return '<div class="gift" id="rGift"><svg class="gsv" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 2.6v5.6c0 4.4-3 8.1-7.5 9.8-4.5-1.7-7.5-5.4-7.5-9.8V5.6z"/></svg>'+
-    '<div><b>A streak save</b><span>'+(r.giftFull?'You hold '+SAVES_MAX+' streak saves, the most.':'It covers one missed day')+'</span></div></div>';
+    '<div><b>A streak save</b><span>'+(r.giftFull?'You already hold '+SAVES_MAX+', the most you can.':'It covers one missed day')+'</span></div></div>';
 }
 /* What the workout added (0.30.0, from the second workout on; claude/smolo-guided-look-2.md v3 section 7, words from the copy queue):
    one row for reps and one for timed seconds, each "+N" counting up, then the total so far, the old total lifting out as the new one rises in. */
@@ -5354,12 +5402,12 @@ function sessionClick(e){
   if(SS.sub==='hint'&&(a==='start'||b.closest('#sZones'))){if(SS.hintEnd){SS.hintEnd();}return;}   /* a tap during the zones' first showing goes straight on */
   if(b.closest('#sZones')&&a!=='zpause'){haptic(10);}   /* a tick for back and skip; they make no sound */
   if(a==='done'){finishStep(true);}
-  else if(a==='zpause'){zoneTap();}
+  else if(a==='zpause'){if(SS.sub!=='lead'){zoneTap();}}
   else if(a==='skip'){finishStep(false);}
   else if(a==='backstep'){goBack();}
   else if(a==='music'){openMusic('workout');}
   else if(a==='how'){openHow();}
-  else if(a==='start'){if(SS.sub!=='idle'){return;}startMove();}
+  else if(a==='start'){if(SS.sub==='lead'){leadGo();return;}if(SS.sub!=='idle'){return;}startMove();}
   else if(a==='pause'){pauseSession('button');}
   else if(a==='finish'){finishEarly('checkpoint');}
   else if(a==='resume'){resumeSession();}
@@ -6034,32 +6082,6 @@ function trailTour(from){
 }
 /* 3. the begin card (replaces LET'S BEGIN): Smolo on a short ground line, the workout as a row of segments. After its hold the segments
    fly up and become the progress bar, and Smolo hops onto the Start button. */
-function beginCard(){
-  const c=$('sCard'),n=SS.steps.length,hold=REDUCED?900:1350;
-  CARD_T.forEach(clearTimeout);CARD_T=[];
-  c.classList.remove('go');
-  /* each segment 24 px wide, 6 apart, narrower when a long workout would not fit the card */
-  const sw=Math.max(3,Math.min(24,Math.floor(($('session').clientWidth-52-6*(n-1))/n)));
-  c.innerHTML='<div class="bc"><i class="bc-sm"></i><i class="bc-gnd"></i><div class="bc-segs" style="--sw:'+sw+'px">'+SS.steps.map(function(x,k){return '<i style="--k:'+k+'"></i>';}).join('')+'</div></div>';
-  c.dataset.word='';c.hidden=false;void c.offsetWidth;c.classList.add('on');
-  SS.carding=true;
-  const b=smBox(c.querySelector('.bc-sm')),land={at:'card',then:function(){if(!REDUCED){SM.T.push(setTimeout(smBlink,120));}}};
-  if(SM.on){smHop(b.cx,b.b,96,land);}else{smDrop(b.cx,b.b,96,land);}
-  CARD_T.push(setTimeout(function(){
-    if(!SS){return;}
-    SS.carding=false;
-    if(REDUCED){hideCard(false);smoloScreen();return;}
-    const bar=$('sSegs').children,dur=smMs('--t-move');
-    [].forEach.call(c.querySelectorAll('.bc-segs i'),function(sg,k){
-      const t=bar[k];if(!t){return;}
-      const a=sg.getBoundingClientRect(),z=t.getBoundingClientRect();
-      sg.animate([{transform:'none'},{transform:'translate('+(z.left-a.left)+'px,'+((z.top+z.height/2)-(a.top+a.height/2))+'px) scale('+(z.width/a.width)+','+(z.height/a.height)+')'}],{duration:dur,easing:smVar('--ease'),fill:'forwards'});
-    });
-    c.classList.add('go');
-    smoloScreen();
-    CARD_T.push(setTimeout(function(){hideCard(true);},dur));
-  },hold));
-}
 /* 3b. The "Last move" card (claude/smolo-guided-look-2.md v3, section 3): before the last move of a workout, or of a round with rounds to come,
    the progress bar's segments fly down to the middle and grow; Smolo hops onto the last one, the one yellow segment; held, it blinks; then the
    segments fly back up and Smolo goes into the last move's body. It takes the rest's last two seconds. */
@@ -6105,6 +6127,18 @@ function smStart(){
     for(let k=1;k<=4;k++){SM.T.push(setTimeout(function(){smNudge(dip);if(k===4){smIdle();}},2400*k));}
   };
   if(SM.on){smHop(x,y,40,{at:'start',land:dip,then:after});}else{smDrop(x,y,40,{at:'start',land:dip,then:after});}
+}
+/* 3. The start screen (0.30.2, replaces the begin card): Smolo drops onto the segments and blinks; then it hops onto Go and nudges it.
+   Back on the screen later (after the Music sheet), it goes straight to Go. */
+function smLead(){
+  const spot=document.querySelector('#sBody .ld-sm');if(!spot){smHide(true);return;}
+  const a=smEl();a.classList.remove('bw','breathe','shut','arm-l','arm-r');
+  if(SS.leadShown){smStart();return;}
+  SS.leadShown=true;
+  const b=smBox(spot),SSx=SS,go=function(){if(SS===SSx&&SS.sub==='lead'&&SM.at==='card'){smStart();}};
+  const land={at:'card',then:function(){if(REDUCED){go();return;}SM.T.push(setTimeout(smBlink,120));}};
+  if(!REDUCED){setTimeout(go,1350);}   /* on to Go 1,350 ms after the screen comes, as the begin card held */
+  if(SM.on){smHop(b.cx,b.b,96,land);}else{smDrop(b.cx,b.b,96,land);}
 }
 /* Start is tapped: Smolo hops a little and is gone as the count-in starts */
 function smLeave(){
@@ -6198,6 +6232,8 @@ function smoloScreen(){
   if(!SS||SS.carding){return;}
   const a=smEl();
   if(SS.phase==='rest'&&document.querySelector('#sBody .resttake')){$('sBody').classList.remove('smon');smRest();return;}
+  if(SS.phase==='move'&&SS.sub==='lead'){smLead();return;}
+  if(SS.going){if(!REDUCED){moverWait();}return;}   /* Go: Smolo stays on it, about to fly into the first move's body */
   if(SS.phase==='move'&&SS.sub==='idle'&&SS.i===0&&!SS.smStarted){smStart();if(!REDUCED){moverWait();}return;}
   if(SS.phase==='move'&&SM.at==='rest'){return;}   /* beginMove takes Smolo off the rest bar */
   if(SS.phase==='feel'&&document.querySelector('#sBody .dials.feel')){smFeel();return;}

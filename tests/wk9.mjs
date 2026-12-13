@@ -17,6 +17,7 @@ async function open(opts = {}) {
   await ctx.route(/fonts\.googleapis\.com/, r => r.fulfill({ contentType: 'text/css', body: r.request().url().includes('Big+Shoulders') ? cssBig : cssBarlow }));
   await ctx.route(/fonts\.gstatic\.com/, r => r.abort());
   if (!opts.intro) await ctx.addInitScript(() => { window.__smoloNoIntro = true; });   // since 0.15.0 the logo opens the app; these checks act at once
+  await ctx.addInitScript(() => { window.__smoloNoLead = true; });   // 0.30.2: the workouts here open on the first move (the start screen is tested in lead.mjs)
   if (opts.state) await ctx.addInitScript(s => { try { if (!localStorage.getItem('smolo.progress.v1')) localStorage.setItem('smolo.progress.v1', JSON.stringify(s)); } catch (e) {} }, opts.state);
   const page = await ctx.newPage();
   page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });

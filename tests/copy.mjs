@@ -116,6 +116,11 @@ try {
   // 0.26.0 (the clean cut): no plans sheet, no price and no coach anywhere a person can read
   const sold = texts.filter(x => /\bPlus\b|\bCoach\b|\$\d|a month\b.*\$|free season|Founding season/.test(x.t));
   check('nothing is sold: no plan, price or coach in any text', sold.length === 0, sold.slice(0, 5).map(x => x.t.slice(0, 60)));
+  // ---------- 10. no line about a streak says ended, lost, broken, broke, reset or gone (copy queue, Dec 13: the pile leads) ----------
+  { const src = (await import('node:fs')).readFileSync(new globalThis.URL('../app/src/index.html', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const lits = src.match(/'(?:[^'\\\n]|\\.)*'/g) || [];
+    const bad = lits.filter(l => /streak/i.test(l) && /\b(ended|lost|broken|broke|reset|gone)\b/i.test(l));
+    check('no line that says "streak" also says ended, lost, broken, broke, reset or gone', bad.length === 0, bad.slice(0, 5)); }
   // ---------- 9. counts read right (copy queue, Dec 12 night): 1 takes the singular, everywhere ----------
   { const one = { v: 2, placed: true, based: true, pebbles: 1, sessions: 1, streak: 1, best: 1, minutes: 1, lastDone: '2026-12-06', did: { '2026-12-06': 1 }, pb: { pushup: 1 }, base: { pushup: 1 }, totals: { squat: [1, 0, 1] }, mode: 'program', lv: { push: 0, legs: 0, core: 0, cardio: 0 } };
     const o = await open(URL, { kept: true, follow: true, program: true, dials: false, state: one }); await run(o.page, 400);
