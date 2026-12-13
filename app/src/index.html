@@ -1108,6 +1108,11 @@ button.chip:active{scale:.96}
 .zn:active{scale:1}
 .zn:disabled{cursor:default}
 .zones.rest .zn.zs::before{content:"";position:absolute;top:0;right:0;bottom:0;width:36px;background:var(--ink);opacity:.06;border-radius:12px 0 0 12px}
+/* during a move the skip strip and its arrow come back now and then, faint, so skip can be found again after the lesson (Everett, Dec 13) */
+.zones:not(.rest):not(.hint) .zn.zs::before{content:"";position:absolute;top:0;right:0;bottom:0;width:36px;background:var(--ink);opacity:0;border-radius:12px 0 0 12px;animation:zpeek 9s var(--ease) 3s infinite}
+.zones:not(.rest):not(.hint) .zn.zs .za{display:block;opacity:0;animation:zpeekA 9s var(--ease) 3s infinite}
+@keyframes zpeek{0%,74%{opacity:0}82%,94%{opacity:.06}100%{opacity:0}}
+@keyframes zpeekA{0%,74%{opacity:0}82%,94%{opacity:.35}100%{opacity:0}}
 .zn .za{display:none;position:absolute;top:50%;right:6px;width:24px;height:24px;margin-top:-12px;opacity:.55}
 .zones.rest .zn .za{display:block}
 /* the count shows the goal as big as the rep: "1 / 12", the slash and the goal in mute so the rep still leads */
@@ -4631,7 +4636,7 @@ function setPace(d,mv,id){
   if(SS&&SS.pc){SS.pc.pos=pcPos();SS.pc.last=Date.now();}
   const to=Math.max(.6,Math.min(1.6,Math.round((S.pace+d)*10)/10));
   if(to===S.pace){return;}
-  S.pace=to;save();sfx('notch',Math.round((to-.6)*10),11);
+  S.pace=to;save();sfx('notch',Math.round((to-.6)*10),11);if(SS){backShow();}
   const at=SS?SS.steps[Math.min(SS.i,SS.steps.length-1)]:null,m=mv||(at?at.mv:null);
   if(m){document.querySelectorAll('.pace').forEach(function(row){row.outerHTML=paceRow(m);});}
   track('pace_changed',{pace:S.pace,seconds_per_rep:m?Math.round(repMs(m)/100)/10:null,move:at?at.id:(id||null),where:SS?(SS.pc?'count':'before_count'):'move_card'});
@@ -4685,6 +4690,13 @@ function startLine(){const m=SS.steps.filter(function(x){return !x.part;}).lengt
 /* Back (0.25.0): for when a move was missed or the pace got away. In a move that has been going five seconds or more it starts that move
    again; otherwise it returns to the move before. Whatever those moves had recorded is taken off, so nothing is counted twice. */
 const BACK_RESTART_MS=5000;
+/* When the person changes the pace (Slower, Faster) or skips, the back zone shows for a second, shaded with its mark as in the lesson:
+   the way back is there (Everett, Dec 13) */
+let backT=0;
+function backShow(){
+  const z=$('sZones');if(!z||z.hidden||z.classList.contains('hint')||!canBack()){return;}
+  clearTimeout(backT);z.classList.add('h-l');backT=setTimeout(function(){z.classList.remove('h-l');},1000);
+}
 function canBack(){return !!SS&&(SS.phase==='move'||SS.phase==='rest')&&(SS.i>0||(SS.phase==='move'&&SS.sub!=='idle'));}
 /* the first screen of any workout, before anything runs: the one place inside a workout where music is offered */
 function musicFirst(){return !!SS&&SS.phase==='move'&&SS.i===0&&(SS.sub==='idle'||SS.sub==='lead')&&!(SS.r&&SS.r.check);}
@@ -4731,6 +4743,7 @@ function placeZones(){
   $('zBack').disabled=!canBack();
   zs.dataset.a=rest?'skiprest':'skip';zs.setAttribute('aria-label',rest?'Skip rest':'Skip move');
   $('zMid').setAttribute('aria-label',SS.paused?'Resume':'Pause');
+  if(SS.backAfter&&rest){SS.backAfter=false;backShow();}   /* a skip: the way back shows on the rest */
 }
 /* The first workout shows the three zones once, named, before its first count-in. A tap goes straight on. */
 /* 0.28.1: Smolo points at them, one at a time (smZones); the names stay on the buttons for screen readers */
@@ -4816,7 +4829,7 @@ function renderSession(){
     const sw=Math.max(3,Math.min(24,Math.floor(($('session').clientWidth-52-6*(n-1))/n))),m=Math.max(1,Math.round(SS.plan.mins));
     body.innerHTML='<div class="lead"><i class="ld-sm" aria-hidden="true"></i><div class="bc-segs ld-segs" style="--sw:'+sw+'px">'+SS.steps.map(function(x,k){return '<i style="--k:'+k+'"></i>';}).join('')+'</div>'+
       '<p class="ld-line">'+m+(m===1?' minute':' minutes')+', right where you are.</p></div>';
-    act.innerHTML='<button class="btn ld-music" data-a="music">Music</button><button class="btn primary wide" data-a="start" aria-label="Go, start the workout">Go</button>';
+    act.innerHTML='<button class="btn ld-music" data-a="music">Play music</button><button class="btn primary wide" data-a="start">Start workout</button>';   /* buttons are verbs (Everett, Dec 13) */
   }else if(SS.phase==='move'){
     const st=SS.steps[SS.i],mv=st.mv,eye='<p class="eyebrow vh">'+stepEye(SS.i)+'</p>'+trailMarkup(SS.i,false),bub='<div class="say" id="say" role="status" hidden></div>';
     if(st.max&&st.kind==='reps'&&SS.sub==='enter'){
@@ -5403,7 +5416,7 @@ function sessionClick(e){
   if(b.closest('#sZones')&&a!=='zpause'){haptic(10);}   /* a tick for back and skip; they make no sound */
   if(a==='done'){finishStep(true);}
   else if(a==='zpause'){if(SS.sub!=='lead'){zoneTap();}}
-  else if(a==='skip'){finishStep(false);}
+  else if(a==='skip'){SS.backAfter=true;finishStep(false);}
   else if(a==='backstep'){goBack();}
   else if(a==='music'){openMusic('workout');}
   else if(a==='how'){openHow();}

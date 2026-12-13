@@ -13,8 +13,8 @@ try {
   // ---------- the start screen ----------
   { const { ctx, page } = await opening();
     const s0 = await S(page), scr = await page.evaluate(() => { const q = s => document.querySelector(s), go = q('#sActions [data-a="start"]'), a = document.getElementById('smA'), r = go && go.getBoundingClientRect(), b = a && a.querySelector('svg').getBoundingClientRect();
-      return { card: !document.getElementById('sCard').hidden, line: (q('#sBody .ld-line') || {}).textContent, segs: document.querySelectorAll('#sBody .ld-segs i').length, n: window.SmoloCore.session().steps.length, go: go && go.textContent, music: !!q('#sActions [data-a="music"]'), wide: go && r.width > 300, zones: !document.getElementById('sZones').hidden, skip: (q('#zSkip') || { dataset: {} }).dataset.a }; });
-    check('the start screen replaces the begin card: no card; the segments, the line with the real length, Music, and Go', s0.sub === 'lead' && !scr.card && scr.segs === scr.n && scr.line === '3 minutes, right where you are.' && scr.go === 'Go' && scr.music && scr.wide, [s0, scr]);
+      return { card: !document.getElementById('sCard').hidden, line: (q('#sBody .ld-line') || {}).textContent, segs: document.querySelectorAll('#sBody .ld-segs i').length, n: window.SmoloCore.session().steps.length, go: go && go.textContent, music: (q('#sActions [data-a="music"]') || {}).textContent, wide: go && r.width > 300, zones: !document.getElementById('sZones').hidden, skip: (q('#zSkip') || { dataset: {} }).dataset.a }; });
+    check('the start screen replaces the begin card: no card; the segments, the line with the real length, Play music, and Start workout (buttons are verbs)', s0.sub === 'lead' && !scr.card && scr.segs === scr.n && scr.line === '3 minutes, right where you are.' && scr.go === 'Start workout' && scr.music === 'Play music' && scr.wide, [s0, scr]);
     check('the zones work on the start screen (skip is the right one)', scr.zones && scr.skip === 'skip', scr);
     await run(page, 2500); await page.waitForTimeout(800);
     const on = await page.evaluate(() => { const go = document.querySelector('#sActions [data-a="start"]').getBoundingClientRect(), m = document.querySelector('#sActions [data-a="music"]').getBoundingClientRect(), a = document.getElementById('smA'), b = a.querySelector('svg').getBoundingClientRect();
@@ -57,6 +57,23 @@ try {
     await page.locator('#session [data-a="skiprest"]').click(); await until(page, s => s.sub === 'ready', 40, 100);
     const c0 = await page.locator('#sBody .clk').count(); await zone(page, 'skip'); await run(page, 900); const k1 = await S(page);
     check('the clock counts in every move, and skip in the count-in skips that move', c0 === 1 && k1.i === 2 && k1.phase === 'rest', [c0, k1]);
+    await ctx.close(); }
+  // ---------- Everett, Dec 13: a faint skip mark now and then during a move; the back zone shows after Slower, Faster or a skip ----------
+  { const { ctx, page } = await opening();
+    await page.locator('#sActions [data-a="start"]').click(); await until(page, s => s.sub === 'run', 60, 100);
+    const peek = await page.evaluate(() => { const z = document.getElementById('zSkip'), b = getComputedStyle(z, '::before'), a = getComputedStyle(z.querySelector('.za')); return { strip: b.content !== 'none' && /zpeek/.test(b.animationName), arrow: a.display !== 'none' && /zpeekA/.test(a.animationName), iter: b.animationIterationCount }; });
+    check('during a move the skip strip and arrow come back now and then, faint (an endless slow fade, not always on)', peek.strip && peek.arrow && peek.iter === 'infinite', peek);
+    for (let g = 0; g < 8 && !(await page.locator('#sActions [data-a="faster"]').count()); g++) {   // on to a counted move, which has Slower and Faster
+      await zone(page, 'skip'); await run(page, 900); if ((await S(page)).phase === 'rest') { await page.locator('#session [data-a="skiprest"]').click(); }
+      await until(page, s => s.phase === 'move' && s.sub === 'run', 60, 100); }
+    await run(page, 1200);
+    const z0 = await page.evaluate(() => document.getElementById('sZones').className);
+    await page.locator('#sActions [data-a="faster"]').click(); await run(page, 100);
+    const z1 = await page.evaluate(() => document.getElementById('sZones').className); await run(page, 1100); const z2 = await page.evaluate(() => document.getElementById('sZones').className);
+    check('a tap on Faster shows the back zone, shaded with its mark, for a second', !/h-l/.test(z0) && /h-l/.test(z1) && !/h-l/.test(z2), [z0, z1, z2]);
+    await zone(page, 'skip'); await run(page, 900);
+    const z3 = await page.evaluate(() => ({ cls: document.getElementById('sZones').className, ph: window.SmoloCore.session().phase }));
+    check('a skip shows the back zone on the rest, so it can be undone', z3.ph === 'rest' && /h-l/.test(z3.cls), z3);
     await ctx.close(); }
   // ---------- reduced motion: the numbers change, no hand turns ----------
   { const { ctx, page } = await opening({ reduced: true });
