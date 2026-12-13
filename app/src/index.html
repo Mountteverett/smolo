@@ -466,6 +466,7 @@ div.pbrow{gap:8px;padding-left:6px}
 .fig .c-skin,.fig .c-top,.fig .c-bot,.fig .c-shoe{fill:var(--fig-fill)}
 .fig .gnd{stroke:var(--rail);stroke-width:1.6}
 .fig .prop{fill:none;stroke:var(--rail);stroke-width:2.6;stroke-linecap:round}
+.fig .prop.wallfield{fill:var(--sunk);stroke:none}
 .fig .prop.blk{stroke-width:3;stroke-linecap:butt}
 .fig .gear{fill:currentColor}
 .fig .plate{fill:var(--surface);stroke:currentColor;stroke-width:2.4}
@@ -845,7 +846,8 @@ button.chip:active{scale:.96}
 .peb{display:block;overflow:visible}
 .pb-b{fill:none;stroke:var(--ink);stroke-width:3}
 .pb-today .pb-b{fill:var(--accent)}
-.pb-stone .pb-b{fill:var(--surface)}
+.pb-stone .pb-b,.pb-cb .pb-b{fill:var(--surface)}
+.pb-sun{fill:var(--ink)}.pb-hz{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round}
 .pb-slot .pb-b{stroke:var(--rail);stroke-width:1.5;stroke-dasharray:2.6 2.6}
 .pb-e{fill:var(--ink);stroke:none}
 .wm-l{stroke:var(--ink)}.intro-m.wm{transform:none;transition:opacity var(--t-move) var(--ease)}
@@ -1417,7 +1419,12 @@ Object.assign(MOVES,{
   stag:{name:'Staggered squat',fig:'stag',kind:'time',unit:'seconds',load:'1 dumbbell',g:'db1',cue:'Same side. Back foot stays on its toes, most of your weight on the front leg. Sit down and stand.'},
   bulg1:{name:'Bulgarian lunge',fig:'bulgarian',kind:'time',unit:'seconds',load:'1 dumbbell',g:'db1',cue:'Back foot on a chair behind you. Lower straight down until your front thigh is level, then push through the front heel.'},
   bulgp:{name:'Bulgarian lunge, paused',fig:'bulgp',kind:'time',unit:'seconds',load:'Bodyweight',cue:'Back foot on the chair. Lower, hold the bottom for two counts, then press up.'},
-  bulgpl:{name:'Bulgarian lunge pulses',fig:'bulgpl',kind:'time',unit:'seconds',load:'Bodyweight',cue:'Back foot on the chair, stay low. Small lifts at the bottom, same leg.'}
+  bulgpl:{name:'Bulgarian lunge pulses',fig:'bulgpl',kind:'time',unit:'seconds',load:'Bodyweight',cue:'Back foot on the chair, stay low. Small lifts at the bottom, same leg.'},
+  /* 0.31.0, "as you are": standing, wall and chair moves (claude/smolo-031-plan.md; drawings claude/smolo-031-drawings.md; words from the copy queue) */
+  sitstand:{name:'Sit-to-stand',fig:'sitstand',kind:'reps',tip:'Nose over toes, then stand.',cue:'Sit near the front of a chair, feet hip-width apart. Lean your chest forward over your feet. Press through your feet and stand all the way up. Sit back down slowly. No hands. Easier: use a higher chair.'},
+  wallplank:{name:'Wall plank',kind:'time',unit:'second hold',tip:'Elbows into the wall, body straight.',cue:'Forearms on the wall at shoulder height. Step your feet back until your body is one straight line from heels to head. Press your elbows into the wall and hold. Easier: step closer to the wall.'},
+  xcrunch:{name:'Standing cross crunch',fig:'xcrunch',kind:'reps',alt:true,tip:'Knee up, opposite elbow down.',cue:'Stand tall, hands lightly by your head. Lift one knee up and across, and bring the opposite elbow down to meet it. Curl your ribs down; don’t swing. Switch sides each rep.'},
+  wallangel:{name:'Wall angel',fig:'wallangel',kind:'reps',tip:'Slide your arms up the wall.',cue:'Stand with your feet a few inches from a wall. Back, shoulders and head touch it. Bend your arms into a W against the wall, then slide them up and back down. Back flat first. Easier: smaller slides.'}
 });
 const MIX={
   squat:{grp:'squat',base:12},lunge:{grp:'lunge',base:10},bridge:{grp:'glute',base:12},wallsit:{grp:'legiso',base:20},
@@ -1499,6 +1506,8 @@ Object.assign(MOVES,{
 /* One cue for each move (0.25.4), six words at most. It shows before the move and in the rest that leads to it; the full words are behind How. */
 const TIPS={"march":"Knees up to hip height.","jacks":"Land soft and quiet.","climbers":"Like running in place.","highknees":"Run tall, land light.","burpee":"Hold a pace you can keep.","jumpsquat":"Land soft, sink straight in.","squat":"Sit back to a chair.","lunge":"Step back, drop straight down.","bridge":"Drive your heels into the floor.","wallsit":"Press your back into the wall.","hinge":"Shut a door with your hips.","sgbridge":"Drive one heel into the floor.","bulgarian":"Drop straight down, like an elevator.","bulgslow":"Three seconds down, then drive up.","incline":"Chest to the edge, press away.","kneepush":"Chest between your hands.","pushup":"Push the floor away.","closeinc":"Elbows brush your ribs.","closeknee":"Elbows tight to your sides.","closepush":"Elbows tight to your sides.","decline":"Lower your chest between your hands.","declineslow":"Three seconds down, press up fast.","pike":"Head toward the floor, press up.","pikeslow":"Three seconds down, press back up.","plank":"One straight line, heels to head.","deadbug":"Press your back into the floor.","birddog":"Reach for opposite walls.","superman":"Reach long, lift an inch.","taps":"Balance a cup on your back.","legraise":"Lower slowly, back stays down.","hollow":"Press your back into the floor.","ysup":"Lift your arms in a Y.","goblet":"Sit down between your knees.","dblunge":"Step back, drop straight down.","dbrdl":"Slide the weights down your thighs.","dbrow":"Pull the weights to your ribs.","dbpress":"Press the weights to the ceiling.","dbohp":"Press the weights straight up.","latraise":"Lift out to shoulder height.","dbcurl":"Curl up, lower all the way.","dbbug":"Press your back into the floor.","dbtri":"Push the weights straight back.","bbsquat":"Push the floor away to stand.","deadlift":"Push the floor away.","bbrdl":"Slide the bar down your thighs.","bbrow":"Pull the bar to your ribs.","bbpress":"Press the bar to the ceiling.","bbohp":"Press the bar straight up.","bbcurl":"Curl up without swinging.","bbbridge":"Drive your heels into the floor.","bench":"Bar to mid-chest, then press.","legpress":"Press the plate away, knees soft.","latpull":"Pull the bar to your chest.","cablerow":"Pull the handle to your belly.","pullup":"Chin over the bar.","hangknee":"Knees up, no swinging.","fold":"Let your head hang heavy.","quadst":"Heel to glute, knees together.","calfst":"Press your back heel down.","hipfl":"Tuck your tailbone, hips forward.","kneehug":"Hug both knees in.","seatfold":"Reach toward your feet.","deepsquat":"Sink low, heels down.","chestopen":"Hands back, lift your chest.","sidebend":"Reach up and over.","crossarm":"Hug your arm across.","child":"Sit back, arms long.","catcow":"In: belly drops. Out: back rounds.","cobra":"Press your chest up, hips down.","downdog":"Push the floor away, hips high.","hesq2":"Sit straight down, stand tall.","hesq15":"Down, half up, down, stand.","hesq1":"Sit straight down, stand tall.","hesqh":"Bottom half only.","hesq1h":"Bottom half only.","hesqpl":"Stay low, small pulses.","hesqp":"Hold the bottom two counts.","hesqph":"Bottom half, pause each rep.","slunge2":"Back knee toward the floor.","slunge":"Back knee toward the floor.","flunge":"Step forward, push back to standing.","calfr":"Reach your head to the ceiling.","calfp":"Stay high, heels never touch down.","wscalf":"Lift both heels, keep sitting.","wshold":"Heels up and hold.","stagsq":"One staggered, one regular. Keep trading.","stag":"Weight on the front leg.","bulg1":"Drop straight down, like an elevator.","bulgp":"Hold the bottom two counts.","bulgpl":"Stay low, small lifts."};
 for(const k in TIPS){if(MOVES[k]){MOVES[k].tip=TIPS[k];}}
+/* the wall plank's figure follows the Core level: near the wall at 0, the usual distance at 1, further back at 2 and 3 (harder) */
+Object.defineProperty(MOVES.wallplank,'fig',{enumerable:true,get:function(){return ['wallplankNear','wallplank','wallplankFar','wallplankFar'][lvOf(S,'core')];}});
 
 (function(){const part={lunge:'leg',deadbug:'side',birddog:'side',taps:'arm',sgbridge:'leg',bulgarian:'leg',dblunge:'leg',dbbug:'side',quadst:'leg',calfst:'leg',hipfl:'side',sidebend:'side',crossarm:'arm'};for(const k in part){MOVES[k].side=part[k];}})();
 function sideNoun(mv){return mv.side||'side';}
@@ -1522,18 +1531,20 @@ const PEB_D='M1.5 14.82A6.5 6.5 0 0 1 6.9 8.41L18.99 6.34A3 3 0 0 1 22.5 9.3V20A
 function pebIn(kind,small){
   if(kind==='ink'){return '<g class="pb pb-ink"><path class="pb-s" fill-rule="evenodd" d="'+PEB_OUT+(small?PEB_HOLES_S:PEB_HOLES)+'"/></g>';}
   const eyes=kind==='today'?(small?'<circle class="pb-e" cx="10.7" cy="13.3" r="2.2"/><circle class="pb-e" cx="17.7" cy="13.3" r="2.2"/>':'<circle class="pb-e" cx="11.3" cy="13.3" r="1.9"/><circle class="pb-e" cx="17.3" cy="13.3" r="1.9"/>'):'';
+  if(kind==='cb'){return '<g class="pb pb-cb"><path class="pb-b" d="'+PEB_D+'"/><path class="pb-sun" d="M7.2 18.2A4.8 4.8 0 0 1 16.8 18.2Z"/><path class="pb-hz" d="M4.6 18.2H19.4"/></g>';}   /* the comeback pebble: a sunrise, no eyes (claude/smolo-031-drawings.md) */
   return '<g class="pb pb-'+kind+'"><path class="pb-b" d="'+PEB_D+'"/>'+eyes+(kind==='today'&&!small?'<path class="pb-bl" d="M9.7 13.3h3.2M15.7 13.3h3.2"/>':'')+'</g>';
 }
 /* The pile. A stack is ten slots in rows of 4, 3, 2 and 1, filled from the bottom row, left to right; the tenth crowns it.
    n is how many have dropped. o.today is the slot waiting for today's pebble (Smolo, yellow, hangs over it unless o.smolo is false),
    o.land is the one that just landed. */
 const PILE_AT=(function(){const out=[];[4,3,2,1].forEach(function(n,r){for(let i=0;i<n;i++){out.push([r*13+i*26,51-r*17]);}});return out;})();
+function isCb(n){return !!(S&&S.cb)&&S.cb.indexOf(n)>-1;}
 function pileMarkup(n,o){
   o=o||{};
   const today=o.today==null?-1:o.today,land=o.land==null?-1:o.land;let h='';
   for(let k=0;k<10;k++){
     const p=PILE_AT[k];
-    h+='<g class="pl'+(k===today?' now':'')+(k===land?' land':'')+'" transform="translate('+p[0]+' '+p[1]+')">'+pebIn(k<n?'stone':'slot')+'</g>';
+    h+='<g class="pl'+(k===today?' now':'')+(k===land?' land':'')+'" transform="translate('+p[0]+' '+p[1]+')">'+pebIn(k<n?(isCb(o.from+k)?'cb':'stone'):'slot')+'</g>';
   }
   return '<svg class="pile'+(o.cls?' '+o.cls:'')+'" viewBox="-3 -27 108 105" aria-hidden="true"><line class="pl-gnd" x1="-3" y1="76.5" x2="105" y2="76.5"/>'+h+
     (o.stack?'<g class="pl-stk">'+stackOut(o.stack)+'</g>':'')+(o.num!=null?'<text class="pl-num" x="51" y="76.5" text-anchor="middle">'+o.num+'</text>':'')+
@@ -2304,11 +2315,58 @@ function gearMarkup(g,p,front){
 /* The one figure. Its fill and line are tokens (white with an ink line in light, the reverse in dark), and an outfit colors its kit. */
 /* The box a figure's keyframes fill, props included, measured once. With it a standing figure is drawn as tall as its stage (0.26.0).
    sym makes the box even about the figure's middle, for a move that turns over to its other side. */
+/* Four standing moves for 0.31.0 ("as you are" workouts), drawn by Branding (claude/smolo-031-drawings.md v1) in the figure format.
+   Side figures face screen right; ground at y 74. Lengths as the app's side figures: thigh 13, shin 12.9, trunk 17, neck-to-head 6.5, upper arm 8.5, forearm 8.4. */
+const NEW4=(function(){
+  const D=Math.PI/180,R=function(v){return [Math.round(v[0]*100)/100,Math.round(v[1]*100)/100];};
+  /* a point L away from p, at a degrees from straight up, clockwise (toward screen right) */
+  const up=function(p,a,L){return [p[0]+L*Math.sin(a*D),p[1]-L*Math.cos(a*D)];};
+  const TH=13,SH=12.9,TR=17,NK=6.5,UA=8.5,FA=8.4;
+  const fin=function(o){for(const k in o){if(Array.isArray(o[k])){o[k]=R(o[k]);}}return o;};
+  const both=function(o,d){return Object.assign(o,{e2:[o.e1[0]-(d||.6),o.e1[1]-.3],w2:[o.w1[0]-(d||.6),o.w1[1]-.3],k2:[o.k1[0]-.6,o.k1[1]-.3],f2:[o.f1[0]-.6,o.f1[1]]});};
+  /* SIT-TO-STAND, chair behind: feet a little behind the knees when seated; chest forward over the feet to rise; stand tall; sit back with
+     control, hips back first. No hands: arms crossed on the chest. */
+  const sts=(function(){
+    const A=[54,71.4];   /* ankle, planted the whole time */
+    const arms=function(s,tilt){const e=up(s,172+tilt,7.2),w=up(e,55+tilt,6.2);return {e1:e,w1:w};};
+    const pose=function(kneeA,thighA,trunkA){const k=up(A,kneeA,SH),h=up(k,thighA,TH),s=up(h,trunkA,TR),hd=up(s,trunkA*.85,NK);
+      return fin(both(Object.assign({hd:hd,s:s,h:h,k1:k,f1:A},arms(s,trunkA))));};
+    const seat=pose(8,-90,8),lean=pose(18,-72,50),stand=pose(1,-1,1);
+    return {ms:3600,rpl:1,kf:[seat,lean,stand,lean],steps:[.22,.26,.26,.26],props:'<path class="prop" d="M29 62.3h15.5M31 62.3V74M42.5 62.3V74M29 62.3V43"/>'};
+  })();
+  /* WALL PLANK, forearms on a wall: elbows at shoulder height, forearms flat on the wall, one straight line from heels to head, feet flat.
+     Further from the wall is harder: the body's angle from upright sets the level. */
+  const wpl=(function(){
+    const WALL=76.5;
+    const mk=function(ang,dy){const s0=[WALL-1.6-UA,0],L=SH+TH+TR,A=[s0[0]-L*Math.sin(ang*D),71.4],s=up(A,ang,L);
+      const sh=[s[0],s[1]+dy],k=up(A,ang,SH),h=up(A,ang,SH+TH),hd=up(sh,ang,NK),e=[WALL-1.6,sh[1]],w=[WALL-1.6,sh[1]-FA];
+      return fin(both({hd:hd,s:sh,h:[h[0],h[1]+dy*.55],e1:e,w1:w,k1:k,f1:A},.9));};
+    const fig=function(ang){return {ms:3200,kf:[mk(ang,0),mk(ang,-.3)],props:'<path class="prop" d="M'+WALL+' 13V74"/>'};};
+    return {normal:fig(24),near:fig(16),far:fig(32)};
+  })();
+  /* STANDING CROSS CRUNCH, front: hands by the head, elbows wide; one knee lifts up and across as the opposite elbow comes down to meet it;
+     the ribs curl, no swinging; slow; sides alternate. Joint 1 is on screen left. */
+  const ccr=(function(){
+    const base={hd:[50,23.2],s:[50,29.7],h:[50,46.6],e1:[38.4,27.4],w1:[45.1,21.6],e2:[61.6,27.4],w2:[54.9,21.6],k1:[47.6,59.2],f1:[47.2,71.1],k2:[52.4,59.2],f2:[52.8,71.1]};
+    const R1={hd:[47,28.4],s:[48.4,34.6],h:[50.3,47],e1:[48.4,40.6],w1:[43.6,29.6],e2:[60.6,31.6],w2:[54,26.4],k1:[47.8,59.3],f1:[47.2,71.1],k2:[49.4,44.8],f2:[53.4,56.8]};
+    const mirror=function(p){const m=function(v){return [100-v[0],v[1]];};return {hd:m(p.hd),s:m(p.s),h:m(p.h),e1:m(p.e2),w1:m(p.w2),e2:m(p.e1),w2:m(p.w1),k1:m(p.k2),f1:m(p.f2),k2:m(p.k1),f2:m(p.f1)};};
+    return {ms:3600,front:true,kf:[base,R1,base,mirror(R1)].map(fin)};
+  })();
+  /* WALL ANGEL, front, back to the wall: arms in a W against the wall slide up to a Y and back; knees soft. The wall is the field behind. */
+  const wan=(function(){
+    const legs={h:[50,47.4],k1:[47.4,59.6],f1:[46.6,71.2],k2:[52.6,59.6],f2:[53.4,71.2]};
+    const W=Object.assign({hd:[50,24],s:[50,30.5],e1:[37.9,32.8],w1:[37.9,24.6],e2:[62.1,32.8],w2:[62.1,24.6]},legs);
+    const Y=Object.assign({hd:[50,24],s:[50,30.5],e1:[39.8,23.9],w1:[42.4,15.9],e2:[60.2,23.9],w2:[57.6,15.9]},legs);
+    return {ms:3800,front:true,kf:[W,Y].map(fin),props:'<rect class="prop wallfield" x="22" y="11" width="56" height="63" rx="1.5"/>'};
+  })();
+  return {sitstand:sts,wallplank:wpl.normal,wallplankNear:wpl.near,wallplankFar:wpl.far,xcrunch:ccr,wallangel:wan};
+})();
+Object.assign(FIGS,NEW4);
 /* a mover's figure carries its spec; its keyframes are its poses in step order (the box it fills, and reduced motion, use them) */
 FIGS.jacks.kf=MOVER.STEPS.map(function(x){return MOVER.J[x[0]];});
 ['squat','kneepush','plank','sgbridge'].forEach(function(id){FIGS[id].kf=SIDE.MOVES[id].kf.slice();});
 /* reps a loop of the figure shows, from its own poses before any fix: a four-pose figure shows one rep on each side */
-Object.keys(FIGS).forEach(function(id){FIGS[id].rpl=FIGS[id].kf.length===4?2:1;});
+Object.keys(FIGS).forEach(function(id){FIGS[id].rpl=FIGS[id].rpl||(FIGS[id].kf.length===4?2:1);});   /* sit-to-stand sets its own: four poses, one rep */
 { const fx=stoneFix(FIGS);Object.keys(fx).forEach(function(id){FIGS[id].kf=fx[id].kf;if(fx[id].steps){FIGS[id].steps=fx[id].steps;}}); }
 Object.keys(FIGS).forEach(function(id){
   const fg=FIGS[id],kind=id==='jacks'?'jacks':(['squat','kneepush','plank','sgbridge'].indexOf(id)>-1?'side4':'stone');
@@ -2407,7 +2465,8 @@ function normalize(o){
   b.today=(o.today&&typeof o.today==='object'&&typeof o.today.d==='string'&&(Number(o.today.mins)===0||TIMES.indexOf(Number(o.today.mins))>-1))?{d:o.today.d,mins:Number(o.today.mins)}:null;
   b.program=(o.program&&typeof o.program==='object')?{mins:TIMES.indexOf(Number(o.program.mins))>-1?Number(o.program.mins):0}:null;
   if(o.lost&&typeof o.lost==='object'&&num(o.lost.was,0,0)>0&&isFinite(Number(o.lost.day))){b.lost={was:Math.floor(num(o.lost.was,0,0)),day:Math.floor(Number(o.lost.day))};}
-  b.repairs=Math.floor(num(o.repairs,0,0));b.shares=Math.floor(num(o.shares,0,0));
+  b.repairs=Math.floor(num(o.repairs,0,0));
+  b.cb=(Array.isArray(o.cb)?o.cb:[]).map(Number).filter(function(n){return n>=1&&n<=b.pebbles&&Math.floor(n)===n;});   /* the pebbles that were comebacks (0.31.0); older saves kept only a count, so none of theirs is marked */b.shares=Math.floor(num(o.shares,0,0));
   b.seenDials=!!o.seenDials;
   b.feelLes=Math.floor(num(o.feelLes,0,0,99));   /* feel cards that played Smolo's dial lesson (0.30.0, three at most) */
   b.tooHard=(Array.isArray(o.tooHard)?o.tooHard:[]).map(Number).filter(function(d){return isFinite(d);}).slice(-3);
@@ -2934,7 +2993,7 @@ function seed3(a,b,c){let h=2166136261;[a,b,c].forEach(v=>{h^=v;h=Math.imul(h,16
 function fmtHold(s){return s<60?s+' sec':Math.floor(s/60)+':'+pad2(s%60);}
 /* the slow steps are their base move at a slower pace: one figure, drawn once */
 FIGS.declineslow=Object.assign({},FIGS.decline,{ms:4800});FIGS.pikeslow=Object.assign({},FIGS.pike,{ms:5000});FIGS.bulgslow=Object.assign({},FIGS.bulgarian,{ms:5200});
-window.SmoloCore={runSecs:runSecs,MOVES:MOVES,STEP_UP:STEP_UP,fresh:fresh,normalize:normalize,settle:settle,complete:complete,canRepair:canRepair,dose:dose,estMinutes:estMinutes,ymd:ymd,dayNum:dayNum,FIGS:FIGS,figMarkup:figMarkup,flipPose:flipPose,WRITTEN:WRITTEN,planDays:planDays,pauseStreak:pauseStreak,testWorkout:testWorkout,buildPlan:buildPlan,giftAt:giftAt,MIX:MIX,STRETCH:STRETCH,LEVELS:LEVELS,TIMES:TIMES,
+window.SmoloCore={pebIn:pebIn,runSecs:runSecs,MOVES:MOVES,STEP_UP:STEP_UP,fresh:fresh,normalize:normalize,settle:settle,complete:complete,canRepair:canRepair,dose:dose,estMinutes:estMinutes,ymd:ymd,dayNum:dayNum,FIGS:FIGS,figMarkup:figMarkup,flipPose:flipPose,WRITTEN:WRITTEN,planDays:planDays,pauseStreak:pauseStreak,testWorkout:testWorkout,buildPlan:buildPlan,giftAt:giftAt,MIX:MIX,STRETCH:STRETCH,LEVELS:LEVELS,TIMES:TIMES,
   FOCI:FOCI,GEARS:GEARS,STYLES:STYLES,restMins:restMins,variantOf:variantOf,raiseFromBests:raiseFromBests,gearShapes:gearShapes,fitRounds:fitRounds,stepSeconds:stepSeconds,ENDS:ENDS,END_BLOCKS:END_BLOCKS,CHEER:CHEER,ROUTINES:ROUTINES,routinePlan:routinePlan,workOf:workOf,effortOn:effortOn,effortAmt:effortAmt,backupCode:function(){return backupCode();}};
 
 /* ---------- usage analytics (PostHog) ----------
@@ -3356,6 +3415,7 @@ function playSfx(P,name,x,n,at){
   else if(name==='go'){stone(P,t,2850,.7,{room:.15,ring:.22,ringT:.25});}                  /* a move starts; a new best */
   else if(name==='rep'){stone(P,t,1600,.32,{dec:.04});}                                     /* a counted rep */
   else if(name==='switch'){stone(P,t,1900,.5,{room:.1});stone(P,t+.14,1900,.5,{room:.1});}  /* the other side */
+  else if(name==='comeback'){stone(P,t,1400,.5,{room:.1});stone(P,t+.11,1867,.5,{room:.1});stone(P,t+.22,2490,.55,{room:.22});}   /* comeback (0.31.0): three stones up, the last one rings */
   else if(name==='half'){stone(P,t,1600,.5,{room:.1});stone(P,t+.12,2132,.5,{room:.1});}     /* halfway (0.29.1): two stones stepping up a fourth; switch repeats, this steps up */
   else if(name==='set'){stone(P,t,1400,.55,{room:.25,dec:.09,ring:.12,ringT:.3});}          /* a move or a round is done */
   else if(name==='notch'){stone(P,t,2000+1200*(x||0)/Math.max(1,(n||2)-1),.2,{dec:.025});} /* stop x of n on a dial or an answer list */
@@ -3483,7 +3543,7 @@ function paintToday(c){
   if(open||!c){return;}
   const fl=stackOf(c),n=Math.max(0,Math.min(10,S.pebbles-fl*10)),slot=(c-1)%10,x=PILE_AT[slot][0]+1.5,y=PILE_AT[slot][1]-22;
   $('todayNumHost').innerHTML=bigNum(c,'todayNum');
-  $('pileHost').innerHTML=pileMarkup(n,{today:slot,smolo:!done})+
+  $('pileHost').innerHTML=pileMarkup(n,{today:slot,smolo:!done,from:fl*10+1})+
     (done?'':'<button class="smolo" id="smolo" aria-label="'+todayLabel()+'" style="left:'+((x+3)/108*100).toFixed(2)+'%;top:'+((y+27)/105*100).toFixed(2)+'%"></button>');
 }
 /* Moves and Playlist are tabs: their sheet opens in the tile's own place, and the same tab closes it again. */
@@ -3566,14 +3626,14 @@ function renderToday(){
    under that, every finished stack as a small pile. */
 function renderTrail(){
   const c=cur(),fl=stackOf(c),lo=fl*10+1,hi=fl*10+10,n=Math.max(0,Math.min(10,S.pebbles-fl*10));
-  let h='<div class="tr-top">'+bigNum(fl+1)+'<div class="pilehost">'+pileMarkup(n,{today:doneToday()?-1:(c-1)%10,smolo:false})+'</div></div>'+
+  let h='<div class="tr-top">'+bigNum(fl+1)+'<div class="pilehost">'+pileMarkup(n,{today:doneToday()?-1:(c-1)%10,smolo:false,from:lo})+'</div></div>'+
     '<div class="tr-h"><b>'+stackName(fl)+'</b><span>'+n+' of 10 dropped</span></div>';
   for(let k=lo;k<=hi;k++){
     const st=k<=S.pebbles?'done':(k===c?'now':'locked'),plan=planFor(k);
     const sub=st==='done'?'':plan.label+', '+plan.mins+' min';
     const right=st==='done'?ICON.tick:(st==='now'?'<span class="here">Start</span>':ICON.lock);
-    h+='<button class="trw '+st+'" data-n="'+k+'" aria-label="Pebble '+k+', '+titleAt(k)+', '+(st==='done'?'dropped':st==='now'?'next up':'locked')+'">'+
-      '<svg class="trw-p" viewBox="0 0 24 24" aria-hidden="true">'+pebIn(st==='done'?'stone':(st==='now'?'today':'slot'),true)+'</svg><span class="n">'+k+'</span><span class="tx"><span class="t">'+titleAt(k)+'</span>'+(sub?'<span class="s">'+sub+'</span>':'')+'</span><span class="st">'+right+'</span></button>';
+    h+='<button class="trw '+st+'" data-n="'+k+'" aria-label="Pebble '+k+(isCb(k)?', a comeback':'')+', '+titleAt(k)+', '+(st==='done'?'dropped':st==='now'?'next up':'locked')+'">'+
+      '<svg class="trw-p" viewBox="0 0 24 24" aria-hidden="true">'+pebIn(st==='done'?(isCb(k)?'cb':'stone'):(st==='now'?'today':'slot'),true)+'</svg><span class="n">'+k+'</span><span class="tx"><span class="t">'+titleAt(k)+'</span>'+(sub?'<span class="s">'+sub+'</span>':'')+'</span><span class="st">'+right+'</span></button>';
   }
   if(fl>0){
     h+='<p class="tr-sub">Finished stacks</p>';
@@ -4492,7 +4552,7 @@ function leftText(){
   const m=Math.max(1,Math.round(t/60));
   return m+' min to go.';
 }
-Object.assign(window.SmoloCore,{amtText:amtText,CHEER:CHEER,said:function(){return SAID;},session:function(){return SS;},smolo:function(){return {on:SM.on,at:SM.at};},MOVER:MOVER,SIDE:SIDE,STONE:STONE,figAt:figAt,figParts:figParts,figChest:figChest,moverMarkup:moverMarkup,FIGS:FIGS});
+Object.assign(window.SmoloCore,{amtText:amtText,CHEER:CHEER,said:function(){return SAID;},session:function(){return SS;},smolo:function(){return {on:SM.on,at:SM.at,x:SM.x};},MOVER:MOVER,SIDE:SIDE,STONE:STONE,figAt:figAt,figParts:figParts,figChest:figChest,moverMarkup:moverMarkup,FIGS:FIGS});
 function repsPerLoop(fg){return fg.rpl;}   /* a four-pose figure shows one rep on each side */
 function repMs(mv){const fg=FIGS[mv.fig];return fg.ms/repsPerLoop(fg)*S.pace;}
 function paceText(mv){return (repMs(mv)/1000).toFixed(1)+' s a rep';}
@@ -5203,11 +5263,13 @@ function finishSession(feel){
   }
   res.levels=ups.map(function(a){return [a,lvWas[a]||0,S.lv[a]];});
   res.maxes=maxes;
-  if(!SS.practice&&SS.n===S.pebbles+1){
+  const dropped=!SS.practice&&SS.n===S.pebbles+1;
+  if(dropped){
     S.pebbles=SS.n;res.gift=giftAt(SS.n);if(SS.n%10===0){res.stack='Stack '+(SS.n/10);}
     if(res.gift&&res.gift[0]==='save'){if(S.saves<SAVES_MAX){S.saves++;}else{res.giftFull=true;}}
   }
   const out=complete(S,today,P.mins||0);
+  if(out.back&&dropped){S.cb=(S.cb||[]).concat([SS.n]);res.cb=true;}   /* this pebble is a comeback: it carries the sunrise */
   S.minutes=Math.round((S.minutes+(Date.now()-SS.t0)/60000)*10)/10;
   save();
   res.streakUp=out.streakUp;res.earnedSave=out.earnedSave;res.back=out.back;
@@ -5251,7 +5313,7 @@ function renderReward(body,act){
      with a halo in the page color so no pebble outline touches a digit. The first reward shows only the pile, the number and the questions. */
   const drop=!SS.practice&&!SS.routine&&!SS.challenge,slot=drop?(SS.n-1)%10:-1,fl=stackOf(drop?SS.n:Math.max(1,S.pebbles)),full=drop&&slot===9;
   const owed=S.setup===2&&drop,num=drop?SS.n:Math.max(1,S.pebbles);
-  body.innerHTML='<div class="rw-pile'+(full?' full':'')+'" id="rwPile"><div class="pilehost">'+pileMarkup(drop?slot+1:Math.max(0,Math.min(10,S.pebbles-fl*10)),{land:slot,smolo:false,num:num,stack:full?SS.n/10:0})+'</div></div>'+
+  body.innerHTML='<div class="rw-pile'+(full?' full':'')+'" id="rwPile"><div class="pilehost">'+pileMarkup(drop?slot+1:Math.max(0,Math.min(10,S.pebbles-fl*10)),{land:slot,smolo:false,num:num,stack:full?SS.n/10:0,from:fl*10+1})+'</div></div>'+
     '<p class="rw-line" id="rHero"><b>'+(SS.challenge?SS.r.t:(SS.routine?SS.rt.name+' done':(SS.practice?'Practice logged':plural(SS.n,'pebble')+' dropped'+(r.stack?'. '+r.stack+' done':''))))+'</b>'+
     '</p>'+
     (owed?'<p class="cue" id="rAsk">'+(CHECKIN.length+1)+' questions set your next workouts.</p>':
@@ -5264,21 +5326,23 @@ function renderReward(body,act){
   SS.stop=function(){};
   /* the clack lands with the pebble; a full stack gets a second one as the pile settles. Under reduced motion the pebble is already down. */
   if(drop){clack(REDUCED?0:.36,0);if(full){clack(REDUCED?.2:.62,-2);}}else{sfx('set');}
+  if(drop&&r.cb){const at=REDUCED?0:600;sfx('comeback',0,0,at/1000);[10,10,20].forEach(function(ms,k){setTimeout(function(){haptic(ms);},at+110*k);});}   /* a comeback: its sound at the first hop; light, light, medium */
   const pile=$('rwPile'),skip=function(){pile.classList.add('skip');};
   pile.addEventListener('click',skip);   /* a tap skips the drop */
-  if(drop&&!REDUCED){const SSx=SS;requestAnimationFrame(function(){if(SS===SSx){smReward(slot,owed);}});}
+  if(drop&&!REDUCED){const SSx=SS;requestAnimationFrame(function(){if(SS===SSx){smReward(slot,owed,r.cb);}});}
   addedPlay(drop&&!REDUCED?1300:0);nextPlay(drop&&!REDUCED?2000:0);
 }
 /* The reward (claude/smolo-mover.md v5.1, Everett's decision of Dec 12, 10:10 PM): Smolo is today's pebble. It drops into today's slot, black and
    white; as it lands the stone copy appears whole behind it (the pile's own drawing, it counts, so the clack plays) and Smolo turns yellow over
    80 ms, so there are never two alike; then yellow Smolo hops off: on the first reward to "Answer them", after that onto the pile above the next
    slot. No in-between shapes. */
-function smReward(slot,owed){
+function smReward(slot,owed,cb){
   const g=document.querySelector('#rwPile .pl.land'),b=g&&g.querySelector('.pb-b');if(!b){return;}
   g.classList.remove('land');g.style.visibility='hidden';
   const o=$('app').getBoundingClientRect(),r=b.getBoundingClientRect(),w=r.width*24/21,x=r.left-o.left+r.width/2,y=r.bottom-o.top+r.width*1.5/21;   /* the pebble's outer box from its line's */
   const a=smEl();a.classList.add('bw');a.classList.remove('breathe','shut','arm-l','arm-r','held');SM.on=false;
-  smDrop(x,y,w,{at:'reward',from:110,land:function(){g.style.visibility='';a.classList.remove('bw');},then:function(){
+  const glad=function(then){if(SM.at==='reward'){smHop(SM.x,SM.y,SM.w,{at:'reward',then:then});}};   /* a hop in place: Smolo glad */
+  const on=function(){
     if(SM.at!=='reward'){return;}
     const btn=owed&&document.querySelector('#sActions .btn.primary[data-a="ask"]');
     if(btn){const q=smBox(btn);smHop(q.r-36,q.t,40,{at:'reward',then:function(){for(let k=1;k<=4;k++){SM.T.push(setTimeout(function(){smNudge();if(k===4){smIdle();}},2400*k));}}});return;}
@@ -5289,7 +5353,9 @@ function smReward(slot,owed){
     }
     if(!nb){smIdle();return;}
     const q=nb.getBoundingClientRect();smHop(q.left-o.left+q.width/2,q.top-o.top-q.width*.25,w,{at:'reward',then:smIdle});
-  }});
+  };
+  /* a comeback (claude/smolo-031-drawings.md): two hops in place on the sunrise pebble, 240 to 1400 ms from the landing, then as usual */
+  smDrop(x,y,w,{at:'reward',from:110,land:function(){g.style.visibility='';a.classList.remove('bw');},then:cb?function(){glad(function(){glad(on);});}:on});
 }
 /* The max sets of this workout: the number, the move, and how far past the old best it went. */
 function maxBlock(r){

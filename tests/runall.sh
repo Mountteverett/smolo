@@ -3,7 +3,7 @@
 # Usage: ./runall.sh            every suite
 #        ./runall.sh a b c      only these
 cd "$(dirname "$0")"; mkdir -p out
-ALL="v26 design brand promise story smolo mover lead skip copy paths remote site test6a hud timefix levels levels2 extras follow sounds rounds standard music stage10 kept steps feedback pull goals allout wk6 wk9 test6b track7"
+ALL="v26 design brand promise story smolo mover lead skip comeback standing copy paths remote site test6a hud timefix levels levels2 extras follow sounds rounds standard music stage10 kept steps feedback pull goals allout wk6 wk9 test6b track7"
 LIST="${*:-$ALL}"
 run(){ n=$1; e=""; case $n in test6b|track7|site) e="SMOLO_PROXY=1";; esac
   env $e node $n.mjs > out/$n.txt 2>&1; p=$(grep -c '^PASS' out/$n.txt); f=$(grep -c '^FAIL' out/$n.txt)

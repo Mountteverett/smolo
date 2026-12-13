@@ -5,7 +5,7 @@ import { browser, open, check, finish, run, ls, playThrough, errors, step } from
 const URL = process.argv[2] || APP_URL;
 const base = { v: 2, placed: true, based: true, intensity: 1, pebbles: 0, streak: 0, sessions: 0, seenDials: true };
 const log = page => page.evaluate(() => { const l = window.SmoloCore.sfxLog(), n = l.slice(); l.length = 0; return n; });
-const NAMES = ['clack', 'go', 'set', 'count', 'switch', 'rep', 'notch', 'allout', 'stop'];
+const NAMES = ['clack', 'go', 'set', 'count', 'switch', 'rep', 'notch', 'allout', 'stop', 'half', 'comeback'];
 
 // ---------- what each sound is, measured ----------
 {
@@ -37,6 +37,7 @@ const NAMES = ['clack', 'go', 'set', 'count', 'switch', 'rep', 'notch', 'allout'
   check('every sound begins within 8 ms of being asked for, and a single stone peaks within 8 ms of its strike', NAMES.every(n => R[n].onMs < 8) && ['go', 'set', 'count', 'rep', 'notch'].every(n => R[n].peakMs - R[n].onMs <= 8), NAMES.map(n => n + ' ' + R[n].onMs.toFixed(1) + '/' + (R[n].peakMs - R[n].onMs).toFixed(1)));
   check('short and dry: a rep and a notch are over in 120 ms, a set rings out within 0.5 s', R.rep.lenMs < 120 && R.notch.lenMs < 120 && R.set.lenMs < 500, NAMES.map(n => n + ' ' + Math.round(R[n].lenMs)));
   check('a notch rises with its stop (the last of five is higher than the first)', m.high > m.low * 1.3, [Math.round(m.low), Math.round(m.high)]);
+  check('the comeback sound (0.31.0) is level -4: 4 dB under the clack, within 1 dB (claude/smolo-031-drawings.md), and rings longer than halfway', Math.abs(20 * Math.log10(P('comeback') / P('clack')) + 4) < 1 && R.comeback.lenMs > R.half.lenMs, [(20 * Math.log10(P('comeback') / P('clack'))).toFixed(1) + ' dB', Math.round(R.comeback.lenMs), Math.round(R.half.lenMs)]);
   check('the room is there but stays well under the stone (15 to 45 dB down)', m.room < -15 && m.room > -45, m.room.toFixed(1));
   await ctx.close();
 }
