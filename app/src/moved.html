@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<!-- The old Claude link's one screen (build order 8.13, Everett's call, Dec 13): Smolo, one line, one button to the app's address.
+     No analytics, nothing stored. Published to the old artifact only when Everett says. Built by `node build.mjs --target=moved`. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Smolo</title>
+<style>
+%FONTS%
+:root{--bg:#ECEDEA;--ink:#15171C;--accent:#FFD60A;--on-accent:#15171C;--body:"Barlow","Avenir Next","Segoe UI","Helvetica Neue",sans-serif;
+--ease:cubic-bezier(.2,.8,.2,1);--ease-fall:cubic-bezier(.55,0,1,.45);--t-press:120ms;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0E1013;--ink:#F2F2EE;color-scheme:dark}}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px 24px max(24px,env(safe-area-inset-bottom));background:var(--bg);color:var(--ink);font:500 16px/1.4 var(--body);text-align:center}
+.smolo{width:96px;height:96px;overflow:visible;animation:drop 900ms both}
+.pb-b{fill:var(--accent);stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
+.pb-e{fill:var(--ink)}
+h1{font:700 clamp(28px,8.4vw,36px)/1.1 var(--body)}
+.go{display:inline-flex;align-items:center;justify-content:center;width:100%;max-width:340px;min-height:56px;padding:0 22px;border-radius:18px;background:var(--accent);color:var(--on-accent);
+  font:700 16px/1.25 var(--body);text-decoration:none;box-shadow:inset 0 -3px 0 rgba(21,23,28,.16);transition:scale var(--t-press) var(--ease)}
+.go:active{scale:.97}
+.go:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@keyframes drop{0%{transform:translateY(-110px);opacity:0;animation-timing-function:var(--ease-fall)}6%{opacity:1}60%{transform:translateY(0);animation-timing-function:var(--ease)}73%{transform:scale(1.09,.84);animation-timing-function:var(--ease)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.smolo{animation:none}}
+</style>
+</head>
+<body>
+<svg class="smolo" viewBox="0 0 24 24" aria-hidden="true"><path class="pb-b" d="M1.5 14.82A6.5 6.5 0 0 1 6.9 8.41L18.99 6.34A3 3 0 0 1 22.5 9.3V20A2.5 2.5 0 0 1 20 22.5H5A3.5 3.5 0 0 1 1.5 19Z"/><circle class="pb-e" cx="11.3" cy="13.3" r="1.9"/><circle class="pb-e" cx="17.3" cy="13.3" r="1.9"/></svg>
+<h1>Smolo moved.</h1>
+<a class="go" href="https://mountteverett.github.io/smolo/" target="_blank" rel="noopener">Open Smolo</a>
+</body>
+</html>

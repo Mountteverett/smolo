@@ -133,8 +133,6 @@ export async function tour(url, acc, opts = {}) {
     await page.evaluate(() => { const s = document.querySelector('#tab-you .scroll'); if (s) s.scrollTop = s.scrollHeight / 2; }); await collect(page, 'you (middle)', acc, theme);
     await page.evaluate(() => { const s = document.querySelector('#tab-you .scroll'); if (s) s.scrollTop = s.scrollHeight; }); await collect(page, 'you (lower)', acc, theme);
     await sheetsFrom(page, acc, theme, 'you', '#tab-you', ['reset', 'restore', 'share', 'copy', 'usage']);
-    if (await tap(page, '#you .fav')) { if (await sheetUp(page)) { await collect(page, 'favorite: sheet', acc, theme); await page.evaluate(() => { const s = document.querySelector('#scrim .sheet'); if (s) s.scrollTop = s.scrollHeight; }); await collect(page, 'favorite: sheet (lower)', acc, theme);
-      if (await tap(page, '#scrim [data-a="go"],#scrim [data-a="start"]', 900)) { await run(page, 2500); await collect(page, 'favorite: first move', acc, theme); await run(page, 52000); await collect(page, 'favorite: second of the pair', acc, theme); await tap(page, '#sQuit'); if (await sheetUp(page)) { await collect(page, 'favorite: leave sheet', acc, theme); await tap(page, '#scrim [data-a="leave"]', 600); } } } }
     await ctx.close(); });
   // 3. customizing: dials and their sheets
   await safe('custom', async () => { const { ctx, page } = await open(url, Object.assign({ follow: true, prep: true, state: SEED }, base));

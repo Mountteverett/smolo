@@ -59,7 +59,9 @@ try {
   const texts = [...all.values()], seen = texts.filter(x => x.k !== 'button');
   const show = list => list.slice(0, 12).map(x => '"' + x.t.slice(0, 90) + '" ' + x.d + ' @' + x.at);
 
-  check('the walk and the workouts read the app whole (' + acc.stops.length + ' stops, ' + texts.length + ' different pieces of text, ' + lib.moves.length + ' moves)', acc.errors.length === 0 && acc.stops.length >= 85 && texts.length >= 600 && lib.moves.length >= 90 && going.length >= 100, [acc.errors.slice(0, 4), acc.stops.length, texts.length, going.length]);
+  // 0.30.2: five moves left the app (burpees, back squat, deadlift, bench press, barbell overhead press), so 85 moves, not 90; and the leg workout's
+  // card and sheet are gone from the walk, so 80 stops, not 85
+  check('the walk and the workouts read the app whole (' + acc.stops.length + ' stops, ' + texts.length + ' different pieces of text, ' + lib.moves.length + ' moves)', acc.errors.length === 0 && acc.stops.length >= 80 && texts.length >= 600 && lib.moves.length >= 85 && going.length >= 100, [acc.errors.slice(0, 4), acc.stops.length, texts.length, going.length]);
 
   // ---------- 1. punctuation ----------
   const bang = seen.filter(x => /!/.test(x.t)), emoji = seen.filter(x => /\p{Extended_Pictographic}/u.test(x.t)), dash = seen.filter(x => /—|\s[–-]\s|\s[–-]$|^[–-]\s/.test(x.t));

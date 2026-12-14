@@ -23,7 +23,7 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
   const { page, ctx } = await open(URL, { state: base });
   const r = await page.evaluate(() => {
     const C = window.SmoloCore, T = 1000, lvs = n => ({ push: n, legs: n, core: n, cardio: n });
-    const mk = (rung, lv, prep, more) => C.normalize(Object.assign({ v: 2, mode: 'custom', placed: true, intensity: 1, pebbles: rung - 1, lv: lvs(lv), prep }, more || {}));
+    const mk = (rung, lv, prep, more) => C.normalize(Object.assign({ v: 2, capped: true, mode: 'custom', placed: true, intensity: 1, pebbles: rung - 1, lv: lvs(lv), prep }, more || {}));
     const P = (rung, lv, prep, more) => C.buildPlan(mk(rung, lv, prep, more), rung, T);
     const shape = p => p.steps.map(x => (x.part ? x.part[0].toUpperCase() : (x.round != null ? String(x.round) : '.')) + ':' + x.id + ':' + x.amt + (x.sides ? 's' : '')).join(' ');
     const secs = p => { let s = (p.steps.length - 1) * (p.rest || 10) + (p.rounds - 1) * 20; p.steps.forEach(x => { s += C.stepSeconds(x); }); return s; };
@@ -91,7 +91,7 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
 
 // ---------- one-sided moves say so ----------
 {
-  const { page, ctx } = await open(URL, { follow: true, state: Object.assign({}, base, { pebbles: 11, lv: L(2) }) });   // rung 12: jacks>burpee, lunge>bulgarian, squat>jumpsquat, birddog>taps, wallsit
+  const { page, ctx } = await open(URL, { follow: true, state: Object.assign({}, base, { pebbles: 11, lv: L(2) }) });   // rung 12: jacks>high knees, lunge>bulgarian, squat>jumpsquat, birddog>taps, wallsit
   const m = await list(page);
   check('the list says which moves are one-sided', m.rows.some(x => /Bulgarian split squat\d+ reps each leg/.test(x)) && m.rows.some(x => /Plank shoulder taps\d+ reps, alternating/.test(x)), m.rows);
   await page.mouse.click(8, 8); await run(page, 80); await still(page);
@@ -380,102 +380,13 @@ const list = async page => { await page.locator('#mixBtn').click(); await run(pa
   check('0.30.2: no card at the start (the start screen is tested in lead.mjs); the cool-down and the end keep their drawn words; no card blocks a tap', first === '' && words.join(' > ') === 'COOL DOWN > DONE', [first, words]);
   await a.ctx.close();
 }
-// ---------- 0.20.0: favorites. The leg favorite runs as its video does: pairs with no rest inside them, both legs, a finisher ----------
-{
-  const seed = { v: 2, placed: true, based: true, intensity: 1, pebbles: 3, streak: 2, lastDone: '2026-12-06', sessions: 4, lv: L(1), mode: 'program', program: { mins: 0 } };
-  const a = await open(URL, { follow: true, prep: true, program: true, dials: false, state: seed });
-  await run(a.page, 200);
-  const plan = await a.page.evaluate(() => {
-    const C = window.SmoloCore, rt = C.ROUTINES[0], p = C.routinePlan(rt, C.normalize({ placed: true, prep: { warm: 30, cool: 0 } })), main = p.steps.filter(x => !x.part);
-    const want = { neck: [['s', 'hd'], 6.5], torso: [['h', 's'], 17], ua1: [['s', 'e1'], 8.5], fa1: [['e1', 'w1'], 8.4], ua2: [['s', 'e2'], 8.5], fa2: [['e2', 'w2'], 8.4], th1: [['h', 'k1'], 13], sh1: [['k1', 'f1'], 13], th2: [['h', 'k2'], 13], sh2: [['k2', 'f2'], 13] }, bad = [];
-    // A figure seen from the side has its limbs in the picture, so each keeps its true length. Seen from the front (0.25.1, the staggered squat to
-    // squat) a limb that points at the viewer is drawn short, so there the rule is "never longer than true", measured from the shoulder and hip joints.
-    const joint = (q, k) => k === 'th1' ? [q.h[0] - 2.6, q.h[1]] : k === 'th2' ? [q.h[0] + 2.6, q.h[1]] : k === 'ua1' ? [q.s[0] - 4.6, q.s[1] + .9] : k === 'ua2' ? [q.s[0] + 4.6, q.s[1] + .9] : null;
-    main.forEach(x => { const fg = C.FIGS[x.mv.fig]; if (!fg) { bad.push('no figure ' + x.id); return; } fg.kf.forEach((q, i) => { for (const k in want) { const A = (fg.front && joint(q, k)) || q[want[k][0][0]], B = q[want[k][0][1]], d = Math.hypot(A[0] - B[0], A[1] - B[1]); if (fg.front ? d - want[k][1] > 1.2 : Math.abs(d - want[k][1]) > 1.2) bad.push(x.id + ' kf' + i + ' ' + k + ' ' + d.toFixed(1)); } }); });
-    const pairs = []; for (let i = 0; i + 1 < main.length - 3; i += 2) pairs.push(main[i].id + '>' + main[i + 1].id + ':' + main[i].amt + '/' + main[i + 1].amt + (main[i].chain && !main[i + 1].chain ? '' : ' BADCHAIN') + (main[i].side || '') + (main[i + 1].side || ''));
-    const keep = C.normalize({ favs: { quads: 3, nope: 9, bad: -2 } }).favs;
-    return { id: rt.id, name: rt.name, n: main.length, pairs: pairs.join(' '), fin: main.slice(-3).map(x => x.id + ':' + x.amt + (x.chain ? '+' : '')).join(' '), mins: p.mins, rest: p.rest, warm: p.steps[0].part, bad, inMix: main.filter(x => C.MIX[x.id]).length, keep: JSON.stringify(keep), gear: main.filter(x => x.g).length, one: JSON.stringify(C.gearShapes('db1', C.FIGS.stag.kf[0], false).length) + '/' + C.gearShapes('db', C.FIGS.stag.kf[0], false).length };
-  });
-  const wantPairs = 'hesq2>hesq15:50/50 hesq2>hesq15:50/50 slunge2>flunge:50/50LL slunge2>flunge:50/50RR hesq1>hesqh:50/50 hesq1>hesqh:50/50 calfr>calfp:50/50 calfr>calfp:50/50 wscalf>wshold:50/50 wscalf>wshold:50/50 stagsq>stag:50/50LL stagsq>stag:50/50RR hesqp>hesqph:50/50 hesqp>hesqph:50/50 bulg1>slunge:50/50LL bulg1>slunge:50/50RR bulgp>bulgpl:50/50LL bulgp>bulgpl:50/50RR';
-  check('Front legs and calves is the workout as listed: nine pairs, each twice, 50 seconds a move, one-leg pairs left then right', plan.id === 'quads' && plan.name === 'Front legs and calves' && plan.n === 39 && plan.pairs === wantPairs, plan.pairs);
-  check('it ends on the 30/30/30 finisher, run straight through', plan.fin === 'hesq2:30+ hesq1h:30+ hesqpl:30', plan.fin);
-  check('about 40 minutes, with 20 seconds between pairs once the count-in is added (17 + 3)', plan.mins >= 38 && plan.mins <= 42 && plan.rest === 17 && plan.warm === 'warm', [plan.mins, plan.rest, plan.warm]);
-  check('every one of its moves has a figure with true limb lengths, and none can turn up in a mix', plan.bad.length === 0 && plan.inMix === 0, plan.bad.slice(0, 6));
-  check('one dumbbell draws one, two draw two; the count of finishes is kept, and only for favorites that exist', plan.one === '1/2' && plan.keep === '{"quads":3}', [plan.one, plan.keep]);
-  const heel = await a.page.evaluate(() => { const C = window.SmoloCore, shoe = pose => { const h = document.createElement('div'); h.style.cssText = 'position:absolute;left:0;top:0;width:168px;height:132px'; h.innerHTML = C.figMarkup('calf', pose, '', null, {}); document.body.appendChild(h); const els = [...h.querySelectorAll('.live .c-shoe')], bb = els[els.length - 1].getBBox(); h.remove(); return { top: bb.y, bottom: bb.y + bb.height }; }; return { up: shoe(C.FIGS.calf.kf[1]), flat: shoe(C.FIGS.calf.kf[0]), ankle: C.FIGS.calf.kf[1].f1[1], keeps: !!C.flipPose(C.FIGS.calf.kf[1], false).tp, block: /class="prop blk"/.test(C.FIGS.hesq.props) }; });
-  check('up on the toes the heel rises and the ball of the foot stays on the floor; heel-elevated squats stand on a block', heel.ankle < 70 && heel.up.bottom > 72.5 && heel.up.bottom < 75.3 && heel.flat.bottom > 72.5 && heel.flat.bottom < 75.3 && heel.up.top < heel.flat.top - 1.5 && heel.keeps && heel.block, heel);
-  await a.page.locator('#nav [data-tab="you"]').click(); await run(a.page, 300);
-  const card = await a.page.evaluate(() => { const f = document.querySelector('#you .fav'), r = f.getBoundingClientRect(); return { text: f.innerText.replace(/\n+/g, ' | '), fig: !!f.querySelector('.fav-fig svg'), inView: r.bottom < innerHeight - 60, h2: [...document.querySelectorAll('#you .h2')].map(h => h.textContent).slice(0, 2).join(',') }; });
-  check('the You page has Favorites, in the first screen, with the workout on a card', card.h2 === 'Favorites,Last four weeks' && /^Front legs and calves \| Leg day, \d\d min$/.test(card.text) && card.fig && card.inView, card);
-  await a.page.locator('#you .fav').click(); await run(a.page, 300);
-  const sheet = await a.page.evaluate(() => { const s = document.querySelector('.sheet'), go = s.querySelector('[data-a="go"]'), r = go.getBoundingClientRect(), src = s.querySelector('a.fv-src'); return { kind: document.getElementById('scrim').dataset.kind, h: s.querySelector('.h1').textContent, need: [...s.querySelectorAll('.fv-need span')].map(x => x.textContent).join('|'), go: go.textContent, goSeen: r.bottom < innerHeight, rows: s.querySelectorAll('.fv-list li').length, href: src.getAttribute('href'), by: src.innerText.replace(/\n+/g, ' | '), cap: s.querySelector('#fvCap b').textContent, fig: !!s.querySelector('#fvFig svg'), on: [...s.querySelectorAll('.fv-list li')].findIndex(l => l.classList.contains('on')) }; });
-  check('its sheet shows what to have at hand and Start without scrolling', sheet.kind === 'fav' && sheet.h === 'Front legs and calves' && sheet.need === '2 dumbbells|A chair|A wall|A block or thick book' && sheet.go === 'Start workout' && sheet.goSeen, sheet);
-  check('and under that the nine pairs and the finisher, with the workout credited to its maker and linked to her video', sheet.rows === 10 && sheet.href === 'https://youtu.be/pNqJ3ZAU178' && /^By Caroline Girvan \| EPIC III, Day 11\. Watch her video$/.test(sheet.by), [sheet.rows, sheet.href, sheet.by]);
-  await run(a.page, 2800 * 2 + 200);
-  const cyc = await a.page.evaluate(() => ({ cap: document.querySelector('#fvCap b').textContent, on: [...document.querySelectorAll('.fv-list li')].findIndex(l => l.classList.contains('on')) }));
-  check('the figure on the sheet goes through the workout a move at a time, and the list marks the pair it is on', sheet.cap === 'Heel-elevated squat' && sheet.fig && sheet.on === 0 && cyc.cap === 'Static lunge' && cyc.on === 1, [sheet.cap, cyc]);
-  await a.page.locator('.sheet [data-a="go"]').click(); await run(a.page, 200);
-  const at = () => a.page.evaluate(() => { const q = s => document.querySelector('#session ' + s), t = e => e ? e.textContent.trim() : ''; if (document.getElementById('session').hidden) return { closed: true }; return { count: t(document.getElementById('sCount')), name: t(q('.s-name')), pills: [...document.querySelectorAll('#session .sides b')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')).join('+'), n: t(q('#doseN')), u: (() => { const e = document.getElementById('doseU'), u = e ? e.textContent.trim() : '', g = document.getElementById('doseG'); return g && !g.hidden && g.textContent && u !== 'paused' && u !== 'get set' ? 'of ' + g.textContent.slice(2) + (u ? ', ' + u : '') : u; })(),   /* 0.28.0: "1 / 8" read as "of 8" */  then: (q('.then') ? q('.then').innerText.replace(/\n+/g, ' ') : ''), next: [...document.querySelectorAll('#session .rt-next p')].map(p => p.textContent.trim()).join(' '), rest: !!q('.resttake'), reward: !!q('#rwPile'), btns: [...document.querySelectorAll('#sActions [data-a],#sZones:not([hidden]) [data-a]:not([disabled])')].map(b => b.dataset.a).join(','), trail: t(q('#trail .tc b')), parts: document.querySelectorAll('#trail > *').length, long: !!q('#trail.long'), tw: q('#trail') ? q('#trail').scrollWidth - q('#trail').clientWidth : 0 }; });
-  const s0 = await at();
-  await a.page.locator('#session [data-a="start"]').click(); await run(a.page, 1000 + 3000 + 30000 + 500 + 600);   // 0.29.1: Smolo goes into the body (1 s) and out of it (520 ms)
-  const r1 = await at(); await run(a.page, 17000 + 3000 + 2000);
-  const m1 = await at(); await run(a.page, 48000 + 1500);
-  const m2 = await at(); await run(a.page, 2000 + 5000);
-  const m2b = await at();
-  check('it opens on the warm-up and waits for one tap; from then on it runs itself', s0.count === '1/41' && s0.btns === 'start,music,how,zpause,skip' && r1.rest && /Heel-elevated squat\s*50 sec, 2 dumbbells/.test(r1.next) && m1.name === 'Heel-elevated squat' && m1.u === 'seconds left' && +m1.n === 48, [s0, r1.next, m1]);
-  check('a move says what is in the hands, and the first of a pair says what follows it', m1.pills === '2 dumbbells*' && /^Then, no rest 1½-rep squat Bodyweight$/.test(m1.then) && m1.trail === 'Pair 1', [m1.pills, m1.then, m1.trail]);
-  check('the second move of a pair starts as the first ends: no rest, no tap, three seconds to change over', !m2.rest && m2.name === '1½-rep squat' && m2.u === 'get set' && m2.pills === 'Bodyweight' && m2.then === '' && m2b.u === 'seconds left' && +m2b.n >= 43 && +m2b.n <= 47, [m2, m2b.n]);
-  await run(a.page, 46000 + 500); const r2 = await at();
-  check('after the pair comes the rest, 17 seconds before the count-in', r2.rest && r2.count === 'Rest' && /Heel-elevated squat/.test(r2.next), r2);
-  // on to the first one-leg pair: through set 2 of pair 1, then pair 2 set 1 and into set 2
-  await run(a.page, 17000 + 3000 + 50000 + 3000 + 50000 + 500); const r3 = await at();
-  await run(a.page, 17000 + 3000 + 5000); const l1 = await at();
-  await run(a.page, 45000 + 3000 + 50000 + 17000 + 3000 + 5000); const rr = await at();
-  check('a one-leg pair names the leg: left for the first set, right for the second, and the rest before it says so', /Static lunge\s*50 sec, 2 dumbbells, left leg in front/.test(r3.next) && l1.pills === '2 dumbbells*+Left leg in front' && rr.name === 'Static lunge' && rr.pills === '2 dumbbells*+Right leg in front' && rr.trail === 'Pair 2', [r3.next, l1.pills, rr.pills]);
-  check('the trail shows the pairs and the finisher as parts and stays inside the screen', rr.long && rr.parts >= 11 && rr.parts <= 13 && rr.tw <= 0, [rr.parts, rr.tw]);
-  // leave before halfway: nothing to keep
-  await a.page.locator('#sQuit').click(); await run(a.page, 300);
-  const q1 = await a.page.evaluate(() => document.querySelector('.sheet').innerText.replace(/\n+/g, ' | '));
-  check('leaving before halfway loses it, and the sheet says "workout", not "rung"', /^Leave this workout\? \| \d+ min to go\. \| Leaving loses this workout\. \| Keep going/.test(q1) && !/Finish here/.test(q1), q1);
-  await a.page.locator('.sheet [data-a="x"]').click(); await run(a.page, 200);
-  // run on past halfway (20 of the 39 moves), then finish there
-  for (let g = 0; g < 2000; g++) { const s = await at(); if (s.closed || s.reward) break; if (!s.rest && /^2[4-9]\//.test(s.count) && s.u === 'seconds left') break; await run(a.page, 1000); }
-  await a.page.locator('#sQuit').click(); await run(a.page, 300);
-  const q2 = await a.page.evaluate(() => document.querySelector('.sheet').innerText.replace(/\n+/g, ' | '));
-  await a.page.locator('.sheet [data-a="finish"]').click(); await run(a.page, 400);
-  const e1 = await at(), o1 = await ls(a.page);
-  check('past halfway it can be finished there: what was done counts, and no pebble drops', /You’re past halfway\. Finish here and what you did counts\./.test(q2) && e1.reward && o1.pebbles === 3 && o1.favs.quads === 1 && o1.streak === 3 && o1.sessions === 5, [q2, o1.pebbles, o1.favs, o1.streak]);
-  const rew = await a.page.evaluate(() => document.querySelector('#rHero').textContent);
-  await a.page.locator('#session [data-a="close"]').click(); await run(a.page, 300);
-  await a.page.locator('#nav [data-tab="you"]').click(); await run(a.page, 300);
-  const card2 = await a.page.evaluate(() => document.querySelector('#you .fav').innerText.replace(/\n+/g, ' | '));
-  check('the end names the favorite, and its card counts the finish', rew === 'Front legs and calves done' && /done 1 time$/.test(card2) && o1.hard && o1.hard.f === 'legs', [rew, card2, o1.hard]);
-  await a.page.locator('#nav [data-tab="stats"]').click(); await run(a.page, 300);
-  const stat = await a.page.evaluate(() => [...document.querySelectorAll('#stats .rows li span')].map(x => x.firstChild.textContent));
-  check('all-time stats tell apart moves that share a name by what was held', stat.includes('Heel-elevated squat, 2 dumbbells') && stat.includes('Heel-elevated squat, 1 dumbbell') && stat.includes('Static lunge, 2 dumbbells') && new Set(stat).size === stat.length, stat);
-  await a.ctx.close();
-  // the whole workout, with rep counting off and on a small phone: it still runs itself, pays in full and leaves the ladder alone
-  const b = await open(URL, { prep: true, program: true, dials: false, state: Object.assign({}, seed, { follow: false }), viewport: { width: 320, height: 568 } });
-  await run(b.page, 200);
-  await b.page.locator('#nav [data-tab="you"]').click(); await run(b.page, 300); await b.page.locator('#you .fav').click(); await run(b.page, 300);
-  const seen = await b.page.evaluate(() => { const go = document.querySelector('.sheet [data-a="go"]').getBoundingClientRect(); return go.bottom < innerHeight && go.top > 0; });
-  await b.page.locator('.sheet [data-a="go"]').click(); await run(b.page, 200);
-  await b.page.locator('#session [data-a="start"]').click();
-  let taps = 0, names = [], over = 0, maxParts = 0, lastName = '';
-  const atb = () => b.page.evaluate(() => { const q = s => document.querySelector('#session ' + s); if (document.getElementById('session').hidden) return { closed: true }; const tr = q('#trail'), nm = q('.s-name'); return { name: nm ? nm.textContent.trim() : '', rest: !!q('.resttake'), reward: !!q('#rwPile'), start: !!q('#sActions [data-a="start"]'), tw: tr ? tr.scrollWidth - tr.clientWidth : 0, parts: tr ? tr.children.length : 0, bw: document.getElementById('sBody').scrollWidth - document.getElementById('sBody').clientWidth }; });
-  for (let g = 0; g < 4000; g++) { const s = await atb(); if (s.closed || s.reward) break; if (s.start) { taps++; await b.page.locator('#session [data-a="start"]').click(); } if (!s.rest && s.name && s.name !== lastName) { names.push(s.name); lastName = s.name; } if (s.rest) lastName = ''; over = Math.max(over, s.tw, s.bw); maxParts = Math.max(maxParts, s.parts); await run(b.page, 1000); }
-  const o2 = await ls(b.page);
-  check('with rep counting off and on a small phone it still runs itself from the first tap to the end', seen && taps === 0 && names.length === 41 && names[1] === 'Heel-elevated squat' && names[names.length - 2] === 'Squat pulses' && over <= 0, [seen, taps, names.length, over, maxParts]);
-  check('finished whole it counts for the day and the streak, and the pile stays where it was', o2.pebbles === 3 && o2.streak === 3 && o2.favs.quads === 1 && o2.sessions === 5 && Math.round(o2.minutes) >= 39 && Math.round(o2.minutes) <= 41, [o2.pebbles, o2.streak, o2.favs, o2.minutes]);
-  await b.ctx.close();
-}
 // ---------- 0.21.0: from Intermediate up a level sets effort: working amounts from the person's own results, max sets, Stop here ----------
 {
   const seed = { v: 2, placed: true, based: true, intensity: 1, pebbles: 8, streak: 2, lastDone: '2026-12-06', sessions: 9, goal: 'strong', mode: 'custom' };
   const a = await open(URL, { follow: true, prep: true, state: Object.assign({}, seed, { lv: L(3), pb: { pushup: 30, plank: 120 }, tune: { mins: 10, focus: 'auto', gear: 'none', style: 'strength', seed: 0 } }) });
   await run(a.page, 200);
   const r = await a.page.evaluate(() => {
-    const C = window.SmoloCore, L = n => ({ push: n, legs: n, core: n, cardio: n }), mk = o => C.normalize(Object.assign({ v: 2, mode: 'custom', placed: true, based: true, pebbles: 8, goal: 'strong', allout: true }, o));
+    const C = window.SmoloCore, L = n => ({ push: n, legs: n, core: n, cardio: n }), mk = o => C.normalize(Object.assign({ v: 2, capped: true, mode: 'custom', placed: true, based: true, pebbles: 8, goal: 'strong', allout: true }, o));
     const main = p => p.steps.filter(x => !x.part), sum = p => main(p).filter(x => x.kind === 'reps').reduce((t, x) => t + x.amt * (x.mv.each ? 2 : 1), 0);
     const low = [0, 1].map(l => C.buildPlan(mk({ lv: L(l) }), 9)).every(p => p.steps.every(x => !x.eff && !x.max));
     const p2 = C.buildPlan(mk({ lv: L(2) }), 9), p3 = C.buildPlan(mk({ lv: L(3) }), 9), p1 = C.buildPlan(mk({ lv: L(1) }), 9);

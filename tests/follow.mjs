@@ -183,17 +183,17 @@ const toMove2 = async page => { await page.locator('#session [data-a="skip"]').c
 // ---------- timed moves, sides, and checks ----------
 {
   // since 0.21.0 an Intermediate's amounts are their own working amounts: this climber's are the ones the checks below count out
-  const { page, ctx } = await open(URL, { follow: true, state: Object.assign({}, base, { pebbles: 3, lv: { push: 2, legs: 2, core: 2, cardio: 2 }, work: { jumpsquat: 12, bulgarian: 5, sgbridge: 6, wallsit: 30 } }), setup: audio });
+  const { page, ctx } = await open(URL, { follow: true, state: Object.assign({}, base, { pebbles: 3, capped: true, lv: { push: 2, legs: 2, core: 2, cardio: 2 }, work: { jumpsquat: 12, bulgarian: 5, sgbridge: 6, wallsit: 30 } }), setup: audio });   // capped: past the Beginner cap's check (0.30.2), as after a "Too easy"
   await start(page);
-  let s = await snap(page);
-  check('level 2, rung 4 starts with burpees, on a tap', s.name === 'Burpees' && s.acts === 'start,music,how,zpause,skip' && s.label === 'Start', s);
+  let s = await snap(page); const n0 = +s.n;
+  check('level 2, rung 4 starts with high knees (0.30.2: burpees are gone), on a tap', s.name === 'High knees' && n0 > 5 && s.acts === 'start,music,how,zpause,skip' && s.label === 'Start', s);
   await page.locator('#session [data-a="start"]').click(); await run(page, 1000 + 3100 + 5000);
   s = await snap(page);
-  check('a timed move runs with Back and Skip only', s.u === 'seconds left' && s.acts === 'how,backstep,zpause,skip' && s.n === '20', s);
+  check('a timed move runs with Back and Skip only', s.u === 'seconds left' && s.acts === 'how,backstep,zpause,skip' && s.n === String(n0 - 5), s);
   await tapScreen(page); await run(page, 20000);
   s = await snap(page);
-  check('a tap holds a timed move', s.n === '20' && s.paused && s.acts === 'how,backstep,zpause,skip', s);
-  await tapScreen(page); await run(page, 20100 + 600);   /* and Smolo out of the body */
+  check('a tap holds a timed move', s.n === String(n0 - 5) && s.paused && s.acts === 'how,backstep,zpause,skip', s);
+  await tapScreen(page); await run(page, (n0 - 5) * 1000 + 100 + 600);   /* and Smolo out of the body */
   s = await snap(page);
   check('and it finishes on time after Resume', s.top === 'Rest' && /Jump squat/.test(s.name), s);
   // hold the rest

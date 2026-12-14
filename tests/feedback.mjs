@@ -130,14 +130,6 @@ try {
     await tapA(page, 'start'); await run(page, 3200 + 1500); const going = await ui(page);
     check('once the workout is going the Music link is gone', back.acts === 'start,music,how,zpause,skip' && !/music/.test(going.acts), { back: back.acts, going: going.acts });
     await ctx.close(); }
-  { const { ctx, page } = await open(URL, { kept: true, follow: true, dials: false, viewport: { width: 390, height: 844 }, state: Object.assign({}, base, { lv: L(1) }) });
-    await run(page, 500);
-    await page.locator('#nav [data-tab="you"]').click(); await run(page, 700);
-    const row = page.locator('#you [data-fav], #you [data-a="fav"], #you .favrow').first(); const has = await row.count();
-    let acts = '';
-    if (has) { await row.click(); await run(page, 700); const go = page.locator('.sheet [data-a="go"]'); if (await go.count()) { await go.click(); await run(page, 2600); acts = (await ui(page)).acts; } }
-    check('a favorite, started from You, offers Music on its first screen too', acts === 'start,music,how,zpause,skip', { has, acts });
-    await ctx.close(); }
   // ---------- the staggered squat to squat, from the front (0.25.1) ----------
   { const { ctx, page } = await open(URL, { kept: true, state: base });
     await run(page, 300);

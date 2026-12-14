@@ -4,6 +4,7 @@
 //
 //   node build.mjs                    the web build, with usage analytics if POSTHOG_* are set   -> dist/index.html
 //   node build.mjs --target=artifact  the Claude artifact build, usage analytics always off      -> dist-artifact/index.html
+//   node build.mjs --target=moved     the old Claude link's one screen, pointing to the new address -> dist-moved/index.html
 import {readFileSync, writeFileSync, mkdirSync, existsSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -11,8 +12,8 @@ import {fileURLToPath} from 'node:url';
 const root = dirname(fileURLToPath(import.meta.url));
 const arg = process.argv.slice(2).find(a => a.startsWith('--target='));
 const target = arg ? arg.split('=')[1] : 'web';
-if (target !== 'web' && target !== 'artifact') {
-  console.error('build: unknown target "' + target + '". Use --target=web or --target=artifact.');
+if (target !== 'web' && target !== 'artifact' && target !== 'moved') {
+  console.error('build: unknown target "' + target + '". Use --target=web, --target=artifact or --target=moved.');
   process.exit(1);
 }
 
@@ -33,7 +34,7 @@ function readEnvFile(path) {
 const fileEnv = readEnvFile(join(root, '.env'));
 const setting = key => String(process.env[key] || fileEnv[key] || '').trim();
 
-const off = target === 'artifact';
+const off = target !== 'web';   // the artifact and the moved screen never carry analytics settings
 const values = {
   POSTHOG_PROJECT_TOKEN: off ? '' : setting('POSTHOG_PROJECT_TOKEN'),
   POSTHOG_HOST: off ? '' : setting('POSTHOG_HOST'),
@@ -55,6 +56,14 @@ let filled = 0;
 const FACES = [['Barlow', 500, 'barlow-500.woff2'], ['Barlow', 700, 'barlow-700.woff2'], ['Big Shoulders Display', 900, 'bigshoulders-900.woff2']];
 const fontCss = FACES.map(([family, weight, file]) => '@font-face{font-family:"' + family + '";font-style:normal;font-weight:' + weight + ';font-display:block;src:url(data:font/woff2;base64,' +
   readFileSync(join(root, 'fonts', file)).toString('base64') + ') format("woff2")}').join('\n');
+// The old Claude link's screen (0.30.2): one line and one button, Barlow 700 only, nothing else from the app.
+if (target === 'moved') {
+  const moved = readFileSync(join(root, 'src/moved.html'), 'utf8').replace('%FONTS%', () => fontCss.split('\n').filter(f => /font-weight:700/.test(f) && /Barlow/.test(f)).join('\n'));
+  mkdirSync(join(root, 'dist-moved'), {recursive: true});
+  writeFileSync(join(root, 'dist-moved', 'index.html'), moved);
+  console.log('built dist-moved/index.html  ' + Math.round(moved.length / 1024) + ' KB  usage analytics: none');
+  process.exit(0);
+}
 let fonts = 0;
 const html = readFileSync(join(root, 'src/index.html'), 'utf8')
   .replace(/%(POSTHOG_PROJECT_TOKEN|POSTHOG_HOST|SMOLO_ANALYTICS)%/g, (match, key) => { filled++; return escapeForScript(values[key]); })
