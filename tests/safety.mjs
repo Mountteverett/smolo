@@ -1,4 +1,4 @@
-import { APP_URL } from './where.mjs';
+import { APP_URL, TESTS } from './where.mjs';
 // 0.30.2, the safety changes (build order 8.13): the Beginner cap for pebbles 1 to 10, the limits question, burpees out, four barbell lifts out
 // and two gated, low impact without jumping jacks, weighted sets stopped at 10 reps, removed moves kept in Stats, "Front legs and calves" gone,
 // and the old Claude link's one screen.
@@ -183,7 +183,7 @@ const kind = page => page.locator('#scrim').getAttribute('data-kind');
 
 // ---------- the old Claude link's one screen ----------
 {
-  const file = path.join(path.dirname(new globalThis.URL(import.meta.url).pathname), '../app/dist-moved/index.html');
+  const file = path.join(TESTS, '../app/dist-moved/index.html');
   const html = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }), page = await ctx.newPage();
   const sent = []; page.on('request', q => { if (!/^data:|^file:/.test(q.url())) sent.push(q.url()); });
