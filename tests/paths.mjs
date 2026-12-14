@@ -56,11 +56,13 @@ try {
     // the backup code can be copied
     await page.locator('#you [data-a="backup"]').scrollIntoViewIfNeeded(); await page.locator('#you [data-a="backup"]').click(); await run(page, 400);
     await page.locator('#scrim [data-a="copy"]').click(); await run(page, 400);
+    // the clipboard answers on real time, not the page clock: wait for the toast or the box (up to 3 s)
+    await page.waitForFunction(() => !!document.getElementById('copybox') || /Copied/.test((document.getElementById('toast') || {}).textContent || ''), null, { timeout: 3000 }).catch(() => {});
     const cp = await page.evaluate(() => ({ kind: document.getElementById('scrim').hidden ? '' : document.getElementById('scrim').dataset.kind, box: (document.getElementById('copybox') || {}).value || '', toast: (document.getElementById('toast') || {}).textContent || '' }));
     check('Copy gives the code: to the clipboard, or in a box to copy by hand where the browser will not', /^SMOLO1\./.test(cp.box) || /Copied/.test(cp.toast), [cp.kind, cp.box.slice(0, 12), cp.toast]);
     if (cp.kind === 'copy') { await page.locator('#scrim [data-a="x"]').click(); await run(page, 450); }
     await ctx.close(); }
-  // ---------- levels: by hand, and by answering the five questions again ----------
+  // ---------- levels: by hand, and by answering the questions again ----------
   { const { ctx, page } = await open(URL, { kept: true, follow: true, program: true, dials: false, viewport: { width: 320, height: 568 }, state: base });   // a short phone: the questions and their result have a tighter layout there
     await run(page, 400);
     await page.locator('#lvChip').click(); await run(page, 500);
@@ -72,18 +74,18 @@ try {
     await page.locator('#scrim [data-a="back"]').click(); await still(page, 120);
     const back = await page.evaluate(() => ({ q: (document.querySelector('#scrim .ci-pane .eyebrow') || {}).textContent, slideIn: !!document.querySelector('#scrim .ci-pane.in-l'), slideOut: !!document.querySelector('.ci-ghost.out-r') }));
     await run(page, 500); await still(page, 300);
-    check('Back in the questions goes to the one before, sliding the other way', back.q === 'Question 2 of 5' && back.slideIn && back.slideOut, back);
-    for (const v of [3, 3, 3, 1]) { await page.locator('#scrim .opt[data-v="' + v + '"]').click(); await run(page, 500); }
+    check('Back in the questions goes to the one before, sliding the other way', back.q === 'Question 2 of 6' && back.slideIn && back.slideOut, back);
+    for (const v of [3, 3, 3, 1, 1]) { await page.locator('#scrim .opt[data-v="' + v + '"]').click(); await run(page, 500); }   // 0.30.2: no to the limits question, then low impact
     const where = await page.evaluate(() => (document.querySelector('#scrim .h1') || {}).textContent);
     await page.locator('#scrim [data-a="go"]').click(); await run(page, 500);
     const s2 = await ls(page);
-    check('the five questions, answered again, end on "Here’s where you are right now"; "Use these levels" sets them', /where you are right now/.test(where) && s2.lv.push === 3 && s2.lv.legs === 3 && s2.lv.cardio === 3 && s2.soft === true && await kind(page) === '', [where, s2.lv, s2.soft]);
+    check('the questions, answered again, end on "Here’s where you are right now"; "Use these levels" sets them', /where you are right now/.test(where) && s2.lv.push === 3 && s2.lv.legs === 3 && s2.lv.cardio === 3 && s2.soft === true && await kind(page) === '', [where, s2.lv, s2.soft]);
     await ctx.close(); }
   // ---------- setup, short phone, reduced motion: the questions end on the Trail (0.30.0: no length step, no "I have my own plan") ----------
   { const { ctx, page } = await open(URL, { follow: true, reduced: true, viewport: { width: 320, height: 568 } });
     await run(page, 300); await toQuestions(page);
     await page.locator('#scrim [data-goal="back"]').click(); await run(page, 100); await page.locator('#scrim [data-a="next"]').click(); await run(page, 500);
-    for (const v of [0, 0, 0, 1, 0]) { await page.locator('#scrim .opt[data-v="' + v + '"]').click(); await run(page, 500); }
+    for (const v of [0, 0, 0, 1, 1, 0]) { await page.locator('#scrim .opt[data-v="' + v + '"]').click(); await run(page, 500); }
     await run(page, 600);
     const s = await ls(page), t = await page.evaluate(() => ({ trail: !document.getElementById('tab-trail').hidden, sheet: document.getElementById('scrim').hidden, cust: !!document.querySelector('#tab-today [data-a="custom"], #modeBtn') }));
     check('with reduced motion the last answer ends setup on the Trail at once, on the program; Customize is still on Today', s.setup === 0 && s.mode === 'program' && t.trail && t.sheet && t.cust, [s.setup, s.mode, t]);
@@ -146,10 +148,10 @@ try {
     const bars = await page.evaluate(() => { const C = window.SmoloCore, st = C.normalize(JSON.parse(localStorage.getItem('smolo.progress.v1'))), out = { ids: [], front: 0, side: 0, all: Object.keys(C.MIX).filter(k => /^bb/.test(C.MIX[k].g || '')).length }; const host = document.createElement('div'); document.body.appendChild(host);
       // the plan picks barbell moves at some seed of the mix
       for (let seed = 0; seed < 12; seed++) { st.tune.seed = seed; C.buildPlan(st, 41).steps.forEach(x => { if (x.g && /^bb/.test(x.g) && !out.ids.includes(x.id)) out.ids.push(x.id); }); }
-      // then every barbell move in the library, picked or not: the overhead press is the one seen from the front
+      // then every barbell move in the library, picked or not (0.30.2: the barbell overhead press, the one seen from the front, is gone)
       Object.keys(C.MIX).filter(k => /^bb/.test(C.MIX[k].g || '')).forEach(k => { const fg = C.FIGS[(C.MOVES[k] && C.MOVES[k].fig) || k]; host.innerHTML = C.figMarkup((C.MOVES[k] && C.MOVES[k].fig) || k, fg.kf[0], 'x', C.MIX[k].g, null); const bar = host.querySelector('line.bar'), pl = host.querySelector('.plate'); if (bar && parseFloat(getComputedStyle(bar).strokeWidth) > 2) out.front++; if (pl && parseFloat(getComputedStyle(pl).strokeWidth) > 2) out.side++; });
       host.remove(); return out; });
-    check('with a full gym set, the plan picks barbell moves; every barbell move carries the bar: a plate seen from the side, the whole bar from the front', bars.ids.length >= 1 && bars.front >= 1 && bars.side >= 1 && bars.front + bars.side === bars.all, bars);
+    check('with a full gym set, the plan picks barbell moves; every barbell move carries the bar, a plate seen from the side', bars.ids.length >= 1 && bars.side >= 1 && bars.front + bars.side === bars.all, bars);
     // a save's rest days: numbers are kept, anything else is dropped
     const rest = await page.evaluate(() => window.SmoloCore.normalize({ rest: [20431, 'x', null, 20433] }).rest);
     check('rest days in a save keep their numbers and drop anything else', JSON.stringify(rest) === '[20431,20433]', rest);

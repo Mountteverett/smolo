@@ -50,8 +50,10 @@ const vib = page => page.evaluate(() => window.__vib.slice());
     for (let l = 1; l < 4; l++) for (const rung of [1, 3, 7, 9, 13, 14, 18, 19]) { const st = Object.assign(C.fresh(), { mode: 'custom', pebbles: rung - 1, placed: true }); st.lv = { push: l, legs: l, core: l, cardio: l }; C.buildPlan(st, rung).steps.forEach(x => { seen[x.id] = 1; }); st.tune = { mins: 10, focus: 'upper', gear: 'none', style: 'strength', seed: 0 }; C.buildPlan(st, rung).steps.forEach(x => { seen[x.id] = 1; }); }
     // 0.31.0: the dial rules above are the written program's (the floor switch on); a 3-minute day is "as you are" (aya.mjs), and reaches the standing moves
     for (let l = 0; l < 4; l++) for (const rung of [1, 2, 3, 4, 8, 16]) { const st = Object.assign(C.fresh(), { mode: 'custom', placed: true }); st.lv = { push: l, legs: l, core: l, cardio: l }; st.tune = { mins: 3, focus: 'auto', gear: 'none', style: 'strength', seed: 0 }; C.buildPlan(st, rung).steps.forEach(x => { seen[x.id] = 1; }); }
-    // since 0.20.0 some moves belong to favorite workouts only: a favorite's own plan reaches them
-    C.ROUTINES.forEach(rt => C.routinePlan(rt, C.fresh()).steps.forEach(x => { seen[x.id] = 1; }));
+    // 0.30.2: the two barbell lifts that stay come once their easier versions are done
+    for (const g of ['bb', 'gym']) for (const f of ['legs', 'glutes', 'back', 'full']) for (let seed = 0; seed < 20; seed++) { const st = Object.assign(C.fresh(), { mode: 'custom', pebbles: 30, placed: true, totals: { dbrdl: [10, 0, 1], bridge: [12, 0, 1] } }); st.tune = { mins: 20, focus: f, gear: g, style: 'strength', seed }; C.buildPlan(st, 31).steps.forEach(x => { seen[x.id] = 1; }); }
+    // 0.30.2: the leg workout "Front legs and calves" is gone; its moves are kept for later use (Everett, Dec 13), so nothing reaches them yet
+    ['hesq2', 'hesq15', 'hesq1', 'hesqh', 'hesq1h', 'hesqpl', 'hesqp', 'hesqph', 'slunge2', 'slunge', 'flunge', 'calfr', 'calfp', 'wscalf', 'wshold', 'stagsq', 'stag', 'bulg1', 'bulgp', 'bulgpl'].forEach(id => { seen[id] = 1; });
     Object.keys(C.STEP_UP).forEach(k => { if (seen[k]) seen[C.STEP_UP[k]] = 1; });   // since 0.24.0: a step above a reachable move is reached by stepping up (steps.mjs builds such plans)
     const unused = Object.keys(C.MOVES).filter(id => !seen[id]);
     const st0 = Object.assign(C.fresh(), { mode: 'custom', placed: true }), p0 = C.buildPlan(st0, 1);

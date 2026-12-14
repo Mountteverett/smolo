@@ -53,7 +53,7 @@ for (const pick of ['fresh', 'again']) {
     let r = await playThrough(page); if (r === 'feelsave') { await page.locator('#session [data-a="feelsave"]').click(); await run(page, 60); }
     await run(page, 2200);
     const body = await page.locator('#sBody').innerText(), act = await page.locator('#sActions').innerText();
-    check('The first reward names the pebble and shows no XP', /^1\s+1 pebble dropped/.test(body.trim()) && /6 questions set your next workouts\./.test(body) && !/XP/.test(body + act), body.slice(0, 120));
+    check('The first reward names the pebble and shows no XP', /^1\s+1 pebble dropped/.test(body.trim()) && /7 questions set your next workouts\./.test(body) && !/XP/.test(body + act), body.slice(0, 120));
     check('The rest of the questions are offered with a line and two buttons', /questions/.test(body) && (await page.locator('#sActions button').count()) === 2 && (await page.locator('#sActions [data-a="ask"]').count()) === 1, act);
     await audit(page, 'Reward');
     await page.locator('#rwPile').click(); check('A tap on the pile skips the drop', await page.evaluate(() => document.getElementById('rwPile').classList.contains('skip')));
@@ -78,14 +78,14 @@ for (const pick of ['fresh', 'again']) {
   const chips = () => page.evaluate(() => [...document.querySelectorAll('#pgStrip .pg-chip')].filter(c => c.textContent).map(c => c.textContent));
   check('The strip starts empty', (await chips()).length === 0, await chips());
   await page.locator('[data-goal="steady"]').click(); await run(page, 700);
-  await audit(page, 'Question 1 of 6');
-  check('The step number stands behind the question, of 6 (0.30.0: no length question)', (await page.locator('.ci-stage .ci-num .bignum').innerText()) === '1' && /of 6/.test(await page.locator('.ci-stage .ci-num').innerText()));
+  await audit(page, 'Question 1 of 7');
+  check('The step number stands behind the question, of 7 (0.30.0: no length question; 0.30.2: the limits question)', (await page.locator('.ci-stage .ci-num .bignum').innerText()) === '1' && /of 7/.test(await page.locator('.ci-stage .ci-num').innerText()));
   check('Three answers to what brings you here, no line under any, and only "Pick all that fit" under the title', (await page.locator('.ci-pane [data-goal]').count()) === 3 && (await page.locator('.ci-pane [data-goal] b').allInnerTexts()).join('|') === 'Getting back into it|Getting consistent|Trying something new' && (await page.locator('.ci-pane .ci-top .sub').innerText()) === 'Pick all that fit');
   await page.locator('.ci-pane [data-a="next"]').click(); await run(page, 500);
   let c = [];
-  for (let q = 0; q < 5; q++) { await page.locator('.ci-pane [data-v="' + (q === 4 ? 0 : 2) + '"]').first().click(); if (q === 4) c = await chips(); await run(page, 900); }
+  for (let q = 0; q < 6; q++) { await page.locator('.ci-pane [data-v="' + (q === 5 ? 0 : q === 4 ? 1 : 2) + '"]').first().click(); if (q === 5) c = await chips(); await run(page, 900); }   // 0.30.2: no to the limits question
   const s = await ls(page);
-  check('Every chip matches a value the program reads, and there is no length chip', c.join('|') === ['Getting consistent', '3 days a week', 'Intermediate'].join('|') && s.goals[0] === 'steady' && s.lv.push === 2 && s.soft === false && s.setup === 0, { chips: c, goals: s.goals, lv: s.lv, soft: s.soft, setup: s.setup });
+  check('Every chip matches a value the program reads (0.30.2: the level under the Beginner cap), and there is no length chip', c.join('|') === ['Getting consistent', '3 days a week', 'Beginner'].join('|') && s.goals[0] === 'steady' && s.lv.push === 1 && s.lvLater.push === 2 && s.soft === false && s.setup === 0, { chips: c, goals: s.goals, lv: s.lv, soft: s.soft, setup: s.setup });
   await run(page, 4800);
   const tour = await page.evaluate(() => { const st = document.querySelector('#trailList .trw.now .here'), a = document.getElementById('smA'), o = document.getElementById('app').getBoundingClientRect(), r = st && st.getBoundingClientRect();
     const y = a && parseFloat((a.style.transform.match(/translateY\(([-\d.]+)px/) || [])[1]), x = a && parseFloat((a.firstChild.style.transform.match(/translateX\(([-\d.]+)px/) || [])[1]);   /* where Smolo is laid out (its animations run on real time) */

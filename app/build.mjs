@@ -6,6 +6,7 @@
 //   node build.mjs --target=artifact  the Claude artifact build, usage analytics always off      -> dist-artifact/index.html
 //   --voice=a                         carry one voice's spoken calls (voice/a/*.m4a; kept out of git). Without it the app has no voice.
 //   --out=path                        write somewhere else (the voice test builds its own copy this way)
+//   node build.mjs --target=moved     the old Claude link's one screen, pointing to the new address -> dist-moved/index.html
 import {readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -16,8 +17,8 @@ const target = arg ? arg.split('=')[1] : 'web';
 const opt = name => ((process.argv.slice(2).find(a => a.startsWith('--' + name + '=')) || '').split('=')[1] || '');
 const voice = opt('voice').toLowerCase(), outOpt = opt('out');
 if (voice && !/^[a-z]$/.test(voice)) { console.error('build: --voice takes one letter, a voice is never named after its speaker.'); process.exit(1); }
-if (target !== 'web' && target !== 'artifact') {
-  console.error('build: unknown target "' + target + '". Use --target=web or --target=artifact.');
+if (target !== 'web' && target !== 'artifact' && target !== 'moved') {
+  console.error('build: unknown target "' + target + '". Use --target=web, --target=artifact or --target=moved.');
   process.exit(1);
 }
 
@@ -38,7 +39,7 @@ function readEnvFile(path) {
 const fileEnv = readEnvFile(join(root, '.env'));
 const setting = key => String(process.env[key] || fileEnv[key] || '').trim();
 
-const off = target === 'artifact';
+const off = target !== 'web';   // the artifact and the moved screen never carry analytics settings
 const values = {
   POSTHOG_PROJECT_TOKEN: off ? '' : setting('POSTHOG_PROJECT_TOKEN'),
   POSTHOG_HOST: off ? '' : setting('POSTHOG_HOST'),
@@ -60,6 +61,14 @@ let filled = 0;
 const FACES = [['Barlow', 500, 'barlow-500.woff2'], ['Barlow', 700, 'barlow-700.woff2'], ['Big Shoulders Display', 900, 'bigshoulders-900.woff2']];
 const fontCss = FACES.map(([family, weight, file]) => '@font-face{font-family:"' + family + '";font-style:normal;font-weight:' + weight + ';font-display:block;src:url(data:font/woff2;base64,' +
   readFileSync(join(root, 'fonts', file)).toString('base64') + ') format("woff2")}').join('\n');
+// The old Claude link's screen (0.30.2): one line and one button, Barlow 700 only, nothing else from the app.
+if (target === 'moved') {
+  const moved = readFileSync(join(root, 'src/moved.html'), 'utf8').replace('%FONTS%', () => fontCss.split('\n').filter(f => /font-weight:700/.test(f) && /Barlow/.test(f)).join('\n'));
+  mkdirSync(join(root, 'dist-moved'), {recursive: true});
+  writeFileSync(join(root, 'dist-moved', 'index.html'), moved);
+  console.log('built dist-moved/index.html  ' + Math.round(moved.length / 1024) + ' KB  usage analytics: none');
+  process.exit(0);
+}
 let fonts = 0;
 // The spoken calls (claude/smolo-voice-lines.md): one voice's clips, by line, as base64 AAC. The file name's line number is dropped; the rest is the key.
 const LINES = ['three', 'two', 'one', 'go', 'halfway', 'ten-seconds', 'five-seconds', 'last-one', 'switch-legs', 'switch-arms', 'switch-sides', 'all-out',

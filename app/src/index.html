@@ -709,45 +709,6 @@ button.chip:active{scale:.96}
 @media (max-height:640px){.sw-hero{height:120px}.sw-week{margin-top:12px}.sw-goal{margin-top:12px}.sw-facts{margin-top:10px}.sw .btn{margin-top:12px}}
 
 
-/* ---- favorites (0.20.0) ---- */
-.favs{display:grid;gap:10px}
-.fav{display:flex;align-items:center;gap:10px;width:100%;min-height:104px;padding:8px 16px 8px 4px;border-radius:22px;background:var(--surface);box-shadow:var(--shadow);text-align:left;overflow:hidden}
-.fav-fig{flex:none;position:relative;width:86px;height:88px;overflow:hidden}
-.fav-fig svg{position:absolute;left:50%;bottom:0;width:124px;height:97px;margin-left:-62px}
-.fav-fig .gnd,.fav-fig .prop{display:none}
-.fav-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
-.fav-t b{font:700 var(--fs-title)/1.15 var(--body)}
-.fav-t i{font:500 var(--fs-small)/1.3 var(--body);font-style:normal;color:var(--mute)}
-.fav-go{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--sunk)}
-.fav-go svg{width:14px;height:14px;transform:rotate(-90deg)}
-.fv-stage{display:flex;align-items:center;gap:4px;height:140px;margin:-8px 0 12px;padding-right:16px;border-radius:22px;background:var(--surface);overflow:hidden}
-.fv-fig{flex:0 0 150px;position:relative;align-self:stretch}
-.fv-fig svg{position:absolute;left:50%;bottom:8px;width:164px;height:129px;margin-left:-82px}
-.fv-fig .gnd{display:none}
-.fv-cap{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
-.fv-cap b{font:700 var(--fs-body)/1.25 var(--body);color:var(--ink);text-wrap:balance}
-.fv-cap i{align-self:flex-start;padding:4px 10px;border-radius:999px;background:var(--sunk);font:700 var(--fs-small)/1.3 var(--body);font-style:normal;color:var(--ink)}
-.fv-cap i.w{background:var(--ink);color:var(--bg)}
-.fv-need{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.fv-need span{padding:6px 11px;border-radius:999px;background:var(--sunk);font:500 var(--fs-small)/1.3 var(--body)}
-.fv-need + .btn{margin-top:16px}
-.fv-beat{display:flex;align-items:stretch;gap:3px;margin-top:22px}
-.fv-beat i{display:flex;align-items:baseline;justify-content:center;gap:4px;min-width:0;padding:9px 4px;background:var(--knob);color:var(--on-knob);font:500 var(--fs-small)/1 var(--body);font-style:normal;white-space:nowrap}
-.fv-beat i:first-child{border-radius:12px 0 0 12px}
-.fv-beat i.r{border-radius:0 12px 12px 0;background:var(--sunk);color:var(--mute)}
-.fv-beat i b{font:900 var(--fs-title)/1 var(--display);color:inherit}
-.fv-beat i.r b{color:var(--ink)}
-.fv-beat em{align-self:center;margin-left:7px;font:900 var(--fs-title)/1 var(--display);font-style:normal}
-.fv-list{list-style:none;margin:14px 0 0;padding:0;counter-reset:fv}
-.fv-list li{position:relative;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;padding:8px 0 8px 30px;box-shadow:inset 0 -1px 0 var(--line);font:500 var(--fs-small)/1.3 var(--body);color:var(--mute);counter-increment:fv}
-.fv-list li::before{content:counter(fv);position:absolute;left:0;top:7px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--sunk);color:var(--ink);font:700 var(--fs-small)/1 var(--body);transition:background var(--t-quick) var(--ease),color var(--t-quick) var(--ease)}
-.fv-list li.fin::before{content:"+"}
-.fv-list li.on::before{background:var(--accent);color:var(--on-accent)}
-.fv-list li b{font-weight:700;color:var(--ink)}
-.fv-src{margin-top:16px;text-decoration:none;color:inherit}
-.then{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;margin-top:10px;padding:9px 12px;border-radius:14px;background:var(--sunk);font:500 var(--fs-small)/1.3 var(--body);color:var(--mute);max-width:40ch}
-.then b{font-weight:700;font-size:var(--fs-body);color:var(--ink)}
-.then i{font-style:normal}
 .trail.long{gap:5px}
 .trail.long .tn.done{width:8px;height:8px}
 .trail.long .tn.done::after{display:none}
@@ -1047,7 +1008,7 @@ button.chip:active{scale:.96}
 :root[data-theme="dark"]{--lit:var(--ink)}
 .k-tick.on,.pbpin[aria-pressed="true"] .pbstar,.saves svg.on,.pbrow[aria-pressed="true"] .pbstar{fill:var(--ink)}
 .k-fill,.k-ptr{stroke:var(--ink)}
-.lvchip.unset,.tchip,.fv-list li.on::before,.here{background:var(--ink);color:var(--bg)}
+.lvchip.unset,.tchip,.here{background:var(--ink);color:var(--bg)}
 .hud-i.rest::after,.hud-tip,.rowbtn .sw.on,.cal i.on.today,.segs i.cur,.pips i.next,.aimbar i,.mood.match::after,.sw-bar i,.meter i,.s-body.last .meter i{background:var(--ink);box-shadow:none}
 .tp i.cur u{background:var(--bg)}
 .tp i.next{box-shadow:inset 0 0 0 1.5px var(--bg)}
@@ -1094,8 +1055,8 @@ button.chip:active{scale:.96}
 .h1,.h2{line-height:1.3;letter-spacing:0}
 .lvchip,#tNote,#mixReset,#sCount,#saveLine,.sides b,.effort b,.rmax span,.eyebrow,.chip span,.mrk b,.rowbtn b,.stat span{font-size:var(--fs-small)}
 .tn.just{animation:none}
-.rstats span,.rstats b,.rowbtn .btn,.fav-t i{font-size:var(--fs-small)}
-.glead,.nwo b,.pace .btn,#paceTxt,.fav-t b{font-size:var(--fs-body)}
+.rstats span,.rstats b,.rowbtn .btn{font-size:var(--fs-small)}
+.glead,.nwo b,.pace .btn,#paceTxt{font-size:var(--fs-body)}
 
 /* 0.26.0, from the design suite's first run on this build: the streak number can be read when the chip is at risk, and the line that opens
    the Trail from Today has a full-size tap target */
@@ -1353,34 +1314,29 @@ const MOVES={
   decline:{name:'Decline push-up',fig:'decline',kind:'reps',cue:'Feet on a couch or a sturdy chair, hands on the floor under your shoulders. Keep one straight line and lower your chest between your hands.'},
   pike:{name:'Pike push-up',fig:'pike',kind:'reps',cue:'Hips high, body in an upside-down V. Bend your elbows and lower the top of your head toward the floor between your hands, then press back up.'},
   highknees:{name:'High knees',fig:'highknees',kind:'time',unit:'seconds',cue:'Run on the spot. Drive each knee to hip height and pump your arms. Stay on the balls of your feet.'},
-  burpee:{name:'Burpees',fig:'burpee',kind:'time',unit:'seconds',cue:'Squat, hands to the floor, and jump your feet back to a plank. Jump them in again and leap up. Hold a pace you can keep.'},
   jumpsquat:{name:'Jump squat',fig:'jumpsquat',kind:'reps',cue:'Sit back into a squat, then drive up and leave the floor. Land softly on the balls of your feet and sink straight into the next one.'},
   bulgarian:{name:'Bulgarian split squat',fig:'bulgarian',kind:'reps',each:true,cue:'Back foot on a couch or chair behind you. Lower straight down until your front thigh is level, then push through the front heel. Finish one leg, then switch.'},
   /* dumbbells */
-  goblet:{name:'Goblet squat',fig:'goblet',kind:'reps',cue:'Hold one dumbbell against your chest. Sit down between your knees, chest tall, heels on the floor.'},
-  dblunge:{name:'Dumbbell reverse lunge',fig:'lunge',kind:'reps',alt:true,cue:'A dumbbell in each hand. Step one foot back and lower until both knees bend to about 90 degrees. Push through the front heel to stand.'},
-  dbrdl:{name:'Dumbbell Romanian deadlift',fig:'rdl',kind:'reps',cue:'Soft knees. Push your hips back and slide the weights down your thighs to just below the knee, back flat. Push your hips forward to stand.'},
-  dbrow:{name:'Bent-over row',fig:'row',kind:'reps',cue:'Hinge forward with a flat back. Pull the weights to your lower ribs, elbows close to your sides. Lower slowly.'},
-  dbpress:{name:'Dumbbell floor press',fig:'floorpress',kind:'reps',cue:'On your back, knees bent. Press the weights straight up over your chest, then lower until your upper arms touch the floor.'},
-  dbohp:{name:'Overhead press',fig:'ohp',kind:'reps',cue:'Weights at your shoulders. Brace your middle and press straight up until your arms are by your ears. Don’t lean back.'},
+  goblet:{name:'Goblet squat',fig:'goblet',kind:'reps',cue:'Pick a weight you could lift about 12 times. Hold it against your chest. Sit down between your knees, chest tall, heels on the floor.'},
+  dblunge:{name:'Dumbbell reverse lunge',fig:'lunge',kind:'reps',alt:true,cue:'Pick weights you could lift about 12 times, one in each hand. Step one foot back and lower until both knees bend to about 90 degrees. Push through the front heel to stand.'},
+  dbrdl:{name:'Dumbbell Romanian deadlift',fig:'rdl',kind:'reps',cue:'Pick a weight you could lift about 12 times. Soft knees. Push your hips back and slide the weights down your thighs to just below the knee, back flat. Push your hips forward to stand.'},
+  dbrow:{name:'Bent-over row',fig:'row',kind:'reps',cue:'Pick weights you could lift about 12 times. Hinge forward with a flat back. Pull the weights to your lower ribs, elbows close to your sides. Lower slowly.'},
+  dbpress:{name:'Dumbbell floor press',fig:'floorpress',kind:'reps',cue:'Pick weights you could lift about 12 times. On your back, knees bent. Press the weights straight up over your chest, then lower until your upper arms touch the floor.'},
+  dbohp:{name:'Overhead press',fig:'ohp',kind:'reps',cue:'Pick weights you could lift about 12 times. Hold them at your shoulders. Brace your middle and press straight up until your arms are by your ears. Don’t lean back.'},
   latraise:{name:'Lateral raise',fig:'latraise',kind:'reps',cue:'Use light weights. Lift your arms out to the sides until they reach shoulder height, elbows slightly bent. Lower slowly.'},
-  dbcurl:{name:'Biceps curl',fig:'curl',kind:'reps',cue:'Elbows pinned to your sides. Curl the weights to your shoulders without swinging, then lower all the way down.'},
+  dbcurl:{name:'Biceps curl',fig:'curl',kind:'reps',cue:'Pick weights you could lift about 12 times. Elbows pinned to your sides. Curl the weights to your shoulders without swinging, then lower all the way down.'},
   dbbug:{name:'Weighted dead bug',fig:'deadbug',kind:'reps',alt:true,cue:'On your back with a light dumbbell in each hand, arms up, knees over hips. Lower the opposite arm and leg slowly. Keep your lower back pressed to the floor.'},
-  dbtri:{name:'Triceps kickback',fig:'kickback',kind:'reps',cue:'Hinge forward with a flat back and lift your elbows level with it. Keep them there and straighten your arms to push the weights back. Pause, then lower.'},
+  dbtri:{name:'Triceps kickback',fig:'kickback',kind:'reps',cue:'Pick weights you could lift about 12 times. Hinge forward with a flat back and lift your elbows level with it. Keep them there and straighten your arms to push the weights back. Pause, then lower.'},
   /* barbell */
-  bbsquat:{name:'Back squat',fig:'bbsquat',kind:'reps',cue:'Bar across your upper back, not your neck. Sit back and down, chest up, knees tracking over your toes. Use a rack with safety bars.'},
-  deadlift:{name:'Deadlift',fig:'deadlift',kind:'reps',cue:'Bar over the middle of your feet. Flat back, chest up. Push the floor away and stand tall with the bar close to your legs. Lower it the same way.'},
-  bbrdl:{name:'Romanian deadlift',fig:'rdl',kind:'reps',cue:'Soft knees. Push your hips back and slide the bar down your thighs to just below the knee, back flat. Push your hips forward to stand.'},
-  bbrow:{name:'Barbell row',fig:'row',kind:'reps',cue:'Hinge forward with a flat back. Pull the bar to your lower ribs, elbows close. Lower slowly and keep your torso still.'},
-  bbpress:{name:'Barbell floor press',fig:'floorpress',kind:'reps',cue:'On your back, knees bent. Lower the bar until your upper arms touch the floor, then press it straight up over your chest.'},
-  bbohp:{name:'Barbell overhead press',fig:'ohp',kind:'reps',cue:'Bar at your collarbone. Brace your middle and press straight up, easing your head back to let the bar pass. Don’t lean back.'},
-  bbcurl:{name:'Barbell curl',fig:'curl',kind:'reps',cue:'Elbows pinned to your sides. Curl the bar to your shoulders without swinging, then lower all the way down.'},
-  bbbridge:{name:'Barbell glute bridge',fig:'bridge',kind:'reps',cue:'On your back with the bar across your hips, on a pad. Drive through your heels and lift until knees, hips and shoulders line up.'},
+  bbrdl:{name:'Barbell Romanian deadlift',fig:'rdl',kind:'reps',cue:'Pick a weight you could lift about 12 times. Soft knees. Push your hips back and slide the bar down your thighs to just below the knee, back flat. Push your hips forward to stand.'},
+  bbrow:{name:'Barbell row',fig:'row',kind:'reps',cue:'Pick a weight you could lift about 12 times. Hinge forward with a flat back. Pull the bar to your lower ribs, elbows close. Lower slowly and keep your torso still.'},
+  bbpress:{name:'Barbell floor press',fig:'floorpress',kind:'reps',cue:'Pick a weight you could lift about 12 times. On your back, knees bent. Lower the bar until your upper arms touch the floor, then press it straight up over your chest.'},
+  bbcurl:{name:'Barbell curl',fig:'curl',kind:'reps',cue:'Pick a weight you could lift about 12 times. Elbows pinned to your sides. Curl the bar to your shoulders without swinging, then lower all the way down.'},
+  bbbridge:{name:'Barbell glute bridge',fig:'bridge',kind:'reps',cue:'Pick a weight you could lift about 12 times. On your back with the bar across your hips, on a pad. Drive through your heels and lift until knees, hips and shoulders line up.'},
   /* gym */
-  bench:{name:'Bench press',fig:'bench',kind:'reps',cue:'Feet flat, shoulder blades pinched together. Lower the bar to mid-chest and press it back up. Use a spotter or safety bars.'},
-  legpress:{name:'Leg press',fig:'legpress',kind:'reps',cue:'Feet shoulder-width on the plate. Lower until your knees reach about 90 degrees, then press back without snapping your knees straight.'},
-  latpull:{name:'Lat pulldown',fig:'latpull',kind:'reps',cue:'Grip a little wider than your shoulders. Pull the bar to your upper chest by driving your elbows down. Let it rise slowly.'},
-  cablerow:{name:'Seated cable row',fig:'cablerow',kind:'reps',cue:'Sit tall with soft knees. Pull the handle to your belly and squeeze your shoulder blades together. Reach forward slowly.'},
+  legpress:{name:'Leg press',fig:'legpress',kind:'reps',cue:'Pick a weight you could lift about 12 times. Feet shoulder-width on the plate. Lower until your knees reach about 90 degrees, then press back without snapping your knees straight.'},
+  latpull:{name:'Lat pulldown',fig:'latpull',kind:'reps',cue:'Pick a weight you could lift about 12 times. Grip a little wider than your shoulders. Pull the bar to your upper chest by driving your elbows down. Let it rise slowly.'},
+  cablerow:{name:'Seated cable row',fig:'cablerow',kind:'reps',cue:'Pick a weight you could lift about 12 times. Sit tall with soft knees. Pull the handle to your belly and squeeze your shoulder blades together. Reach forward slowly.'},
   pullup:{name:'Assisted pull-up',fig:'pullup',kind:'reps',cue:'Use the assisted machine or a band. Start from a full hang and pull until your chin clears the bar. Lower all the way down.'},
   hangknee:{name:'Hanging knee raise',fig:'hangknee',kind:'reps',cue:'Hang from a bar with your shoulders pulled down. Lift your knees to hip height without swinging, then lower them slowly.'},
   /* stretches */
@@ -1400,8 +1356,9 @@ const MOVES={
   downdog:{name:'Downward dog',fig:'downdog',kind:'time',unit:'second hold',cue:'Hands and feet on the floor, hips high. Press your chest toward your thighs and your heels toward the floor.'}
 };
 /* What the dials draw from. grp is the job a move does, gear is the equipment it needs, base is its starting amount, and min and max are the pebbles dropped between which it is offered.
+   after names an easier move the person must have done at least once first (0.30.2: the two barbell lifts that stay). bw marks a gym move with no weight.
    g says where a weight is drawn on the figure: at the wrists, or at the shoulder (@s) or hip (@h). */
-/* Moves that only favorite workouts use. load is what is in the hands, shown as a pill; g is the gear the figure carries. */
+/* The moves of the leg workout taken out in 0.30.2, kept for other uses (Everett's call, Dec 13). load is what is in the hands; g is the gear the figure carries. */
 Object.assign(MOVES,{
   hesq2:{name:'Heel-elevated squat',fig:'hesq',kind:'time',unit:'seconds',load:'2 dumbbells',g:'db',cue:'Heels on a block or a thick book, a dumbbell in each hand. Sit straight down, chest tall, then stand.'},
   hesq15:{name:'1½-rep squat',fig:'hesq15',kind:'time',unit:'seconds',load:'Bodyweight',cue:'Heels stay up. All the way down, halfway up, back down, then stand. That’s one rep.'},
@@ -1429,6 +1386,8 @@ Object.assign(MOVES,{
   xcrunch:{name:'Standing cross crunch',fig:'xcrunch',kind:'reps',alt:true,tip:'Knee up, opposite elbow down.',cue:'Stand tall, hands lightly by your head. Lift one knee up and across, and bring the opposite elbow down to meet it. Curl your ribs down; don’t swing. Switch sides each rep.'},
   wallangel:{name:'Wall angel',fig:'wallangel',kind:'reps',tip:'Slide your arms up the wall.',cue:'Stand with your feet a few inches from a wall. Back, shoulders and head touch it. Bend your arms into a W against the wall, then slide them up and back down. Back flat first. Easier: smaller slides.'}
 });
+/* Moves taken out of the app (0.30.2). Only their names stay, so a person's own totals still show in Stats. */
+const GONE={burpee:'Burpees',bbsquat:'Back squat',deadlift:'Deadlift',bench:'Bench press',bbohp:'Barbell overhead press'};
 const MIX={
   squat:{grp:'squat',base:12},lunge:{grp:'lunge',base:10},bridge:{grp:'glute',base:12},wallsit:{grp:'legiso',base:20},
   incline:{grp:'push',base:8,max:8},kneepush:{grp:'push',base:6,min:5,max:13},pushup:{grp:'push',base:5,min:9},
@@ -1438,9 +1397,9 @@ const MIX={
   decline:{grp:'push',base:6,min:20},pike:{grp:'shoulder',base:5,min:24},jumpsquat:{grp:'squat',base:10,min:16,jump:true},bulgarian:{grp:'lunge',base:6,min:16},
   goblet:{grp:'squat',base:10,gear:'db',g:'db'},dblunge:{grp:'lunge',base:8,gear:'db',g:'db'},dbrdl:{grp:'hinge',base:10,gear:'db',g:'db'},dbrow:{grp:'pull',base:10,gear:'db',g:'db'},
   dbpress:{grp:'push',base:10,gear:'db',g:'db'},dbohp:{grp:'shoulder',base:8,gear:'db',g:'db'},latraise:{grp:'shoulder',base:10,gear:'db',g:'db'},dbcurl:{grp:'bi',base:10,gear:'db',g:'db'},dbtri:{grp:'tri',base:10,gear:'db',g:'db'},dbbug:{grp:'corestab',base:10,gear:'db',g:'db'},
-  bbsquat:{grp:'squat',base:8,gear:'bb',g:'bb@s'},deadlift:{grp:'hinge',base:6,gear:'bb',g:'bb'},bbrdl:{grp:'hinge',base:8,gear:'bb',g:'bb'},bbrow:{grp:'pull',base:8,gear:'bb',g:'bb'},
-  bbpress:{grp:'push',base:8,gear:'bb',g:'bb'},bbohp:{grp:'shoulder',base:6,gear:'bb',g:'bb'},bbcurl:{grp:'bi',base:10,gear:'bb',g:'bb'},bbbridge:{grp:'glute',base:10,gear:'bb',g:'bb@h'},
-  bench:{grp:'push',base:8,gear:'gym',g:'bb'},legpress:{grp:'squat',base:12,gear:'gym'},latpull:{grp:'pull',base:10,gear:'gym',g:'bar'},cablerow:{grp:'pull',base:10,gear:'gym',g:'bar'},pullup:{grp:'pull',base:5,gear:'gym'},hangknee:{grp:'coredyn',base:8,gear:'gym'}
+  bbrdl:{grp:'hinge',base:8,gear:'bb',g:'bb',after:'dbrdl'},bbrow:{grp:'pull',base:8,gear:'bb',g:'bb'},
+  bbpress:{grp:'push',base:8,gear:'bb',g:'bb'},bbcurl:{grp:'bi',base:10,gear:'bb',g:'bb'},bbbridge:{grp:'glute',base:10,gear:'bb',g:'bb@h',after:'bridge'},
+  legpress:{grp:'squat',base:12,gear:'gym'},latpull:{grp:'pull',base:10,gear:'gym',g:'bar'},cablerow:{grp:'pull',base:10,gear:'gym',g:'bar'},pullup:{grp:'pull',base:5,gear:'gym',bw:true},hangknee:{grp:'coredyn',base:8,gear:'gym',bw:true}
 };
 /* Stretches, with the parts of the body each one reaches. */
 const STRETCH={fold:['lower','spine'],quadst:['lower'],calfst:['lower'],hipfl:['lower'],kneehug:['lower','spine'],seatfold:['lower'],deepsquat:['lower'],
@@ -1507,7 +1466,7 @@ Object.assign(MOVES,{
   pikeslow:{name:'Slow pike push-up',fig:'pikeslow',kind:'reps',cue:'Hips high, body in an upside-down V. Take three seconds to lower the top of your head between your hands, then press back up.'},
   bulgslow:{name:'Slow Bulgarian split squat',fig:'bulgslow',kind:'reps',each:true,side:'leg',cue:'Back foot on a couch or chair behind you. Take three seconds to lower until your front thigh is level, then drive up. Finish one leg, then switch.'}});
 /* One cue for each move (0.25.4), six words at most. It shows before the move and in the rest that leads to it; the full words are behind How. */
-const TIPS={"march":"Knees up to hip height.","jacks":"Land soft and quiet.","climbers":"Like running in place.","highknees":"Run tall, land light.","burpee":"Hold a pace you can keep.","jumpsquat":"Land soft, sink straight in.","squat":"Sit back to a chair.","lunge":"Step back, drop straight down.","bridge":"Drive your heels into the floor.","wallsit":"Press your back into the wall.","hinge":"Shut a door with your hips.","sgbridge":"Drive one heel into the floor.","bulgarian":"Drop straight down, like an elevator.","bulgslow":"Three seconds down, then drive up.","incline":"Chest to the edge, press away.","kneepush":"Chest between your hands.","pushup":"Push the floor away.","closeinc":"Elbows brush your ribs.","closeknee":"Elbows tight to your sides.","closepush":"Elbows tight to your sides.","decline":"Lower your chest between your hands.","declineslow":"Three seconds down, press up fast.","pike":"Head toward the floor, press up.","pikeslow":"Three seconds down, press back up.","plank":"One straight line, heels to head.","deadbug":"Press your back into the floor.","birddog":"Reach for opposite walls.","superman":"Reach long, lift an inch.","taps":"Balance a cup on your back.","legraise":"Lower slowly, back stays down.","hollow":"Press your back into the floor.","ysup":"Lift your arms in a Y.","goblet":"Sit down between your knees.","dblunge":"Step back, drop straight down.","dbrdl":"Slide the weights down your thighs.","dbrow":"Pull the weights to your ribs.","dbpress":"Press the weights to the ceiling.","dbohp":"Press the weights straight up.","latraise":"Lift out to shoulder height.","dbcurl":"Curl up, lower all the way.","dbbug":"Press your back into the floor.","dbtri":"Push the weights straight back.","bbsquat":"Push the floor away to stand.","deadlift":"Push the floor away.","bbrdl":"Slide the bar down your thighs.","bbrow":"Pull the bar to your ribs.","bbpress":"Press the bar to the ceiling.","bbohp":"Press the bar straight up.","bbcurl":"Curl up without swinging.","bbbridge":"Drive your heels into the floor.","bench":"Bar to mid-chest, then press.","legpress":"Press the plate away, knees soft.","latpull":"Pull the bar to your chest.","cablerow":"Pull the handle to your belly.","pullup":"Chin over the bar.","hangknee":"Knees up, no swinging.","fold":"Let your head hang heavy.","quadst":"Heel to glute, knees together.","calfst":"Press your back heel down.","hipfl":"Tuck your tailbone, hips forward.","kneehug":"Hug both knees in.","seatfold":"Reach toward your feet.","deepsquat":"Sink low, heels down.","chestopen":"Hands back, lift your chest.","sidebend":"Reach up and over.","crossarm":"Hug your arm across.","child":"Sit back, arms long.","catcow":"In: belly drops. Out: back rounds.","cobra":"Press your chest up, hips down.","downdog":"Push the floor away, hips high.","hesq2":"Sit straight down, stand tall.","hesq15":"Down, half up, down, stand.","hesq1":"Sit straight down, stand tall.","hesqh":"Bottom half only.","hesq1h":"Bottom half only.","hesqpl":"Stay low, small pulses.","hesqp":"Hold the bottom two counts.","hesqph":"Bottom half, pause each rep.","slunge2":"Back knee toward the floor.","slunge":"Back knee toward the floor.","flunge":"Step forward, push back to standing.","calfr":"Reach your head to the ceiling.","calfp":"Stay high, heels never touch down.","wscalf":"Lift both heels, keep sitting.","wshold":"Heels up and hold.","stagsq":"One staggered, one regular. Keep trading.","stag":"Weight on the front leg.","bulg1":"Drop straight down, like an elevator.","bulgp":"Hold the bottom two counts.","bulgpl":"Stay low, small lifts."};
+const TIPS={"march":"Knees up to hip height.","jacks":"Land soft and quiet.","climbers":"Like running in place.","highknees":"Run tall, land light.","jumpsquat":"Land soft, sink straight in.","squat":"Sit back to a chair.","lunge":"Step back, drop straight down.","bridge":"Drive your heels into the floor.","wallsit":"Press your back into the wall.","hinge":"Shut a door with your hips.","sgbridge":"Drive one heel into the floor.","bulgarian":"Drop straight down, like an elevator.","bulgslow":"Three seconds down, then drive up.","incline":"Chest to the edge, press away.","kneepush":"Chest between your hands.","pushup":"Push the floor away.","closeinc":"Elbows brush your ribs.","closeknee":"Elbows tight to your sides.","closepush":"Elbows tight to your sides.","decline":"Lower your chest between your hands.","declineslow":"Three seconds down, press up fast.","pike":"Head toward the floor, press up.","pikeslow":"Three seconds down, press back up.","plank":"One straight line, heels to head.","deadbug":"Press your back into the floor.","birddog":"Reach for opposite walls.","superman":"Reach long, lift an inch.","taps":"Balance a cup on your back.","legraise":"Lower slowly, back stays down.","hollow":"Press your back into the floor.","ysup":"Lift your arms in a Y.","goblet":"Sit down between your knees.","dblunge":"Step back, drop straight down.","dbrdl":"Slide the weights down your thighs.","dbrow":"Pull the weights to your ribs.","dbpress":"Press the weights to the ceiling.","dbohp":"Press the weights straight up.","latraise":"Lift out to shoulder height.","dbcurl":"Curl up, lower all the way.","dbbug":"Press your back into the floor.","dbtri":"Push the weights straight back.","bbrdl":"Slide the bar down your thighs.","bbrow":"Pull the bar to your ribs.","bbpress":"Press the bar to the ceiling.","bbcurl":"Curl up without swinging.","bbbridge":"Drive your heels into the floor.","legpress":"Press the plate away, knees soft.","latpull":"Pull the bar to your chest.","cablerow":"Pull the handle to your belly.","pullup":"Chin over the bar.","hangknee":"Knees up, no swinging.","fold":"Let your head hang heavy.","quadst":"Heel to glute, knees together.","calfst":"Press your back heel down.","hipfl":"Tuck your tailbone, hips forward.","kneehug":"Hug both knees in.","seatfold":"Reach toward your feet.","deepsquat":"Sink low, heels down.","chestopen":"Hands back, lift your chest.","sidebend":"Reach up and over.","crossarm":"Hug your arm across.","child":"Sit back, arms long.","catcow":"In: belly drops. Out: back rounds.","cobra":"Press your chest up, hips down.","downdog":"Push the floor away, hips high.","hesq2":"Sit straight down, stand tall.","hesq15":"Down, half up, down, stand.","hesq1":"Sit straight down, stand tall.","hesqh":"Bottom half only.","hesq1h":"Bottom half only.","hesqpl":"Stay low, small pulses.","hesqp":"Hold the bottom two counts.","hesqph":"Bottom half, pause each rep.","slunge2":"Back knee toward the floor.","slunge":"Back knee toward the floor.","flunge":"Step forward, push back to standing.","calfr":"Reach your head to the ceiling.","calfp":"Stay high, heels never touch down.","wscalf":"Lift both heels, keep sitting.","wshold":"Heels up and hold.","stagsq":"One staggered, one regular. Keep trading.","stag":"Weight on the front leg.","bulg1":"Drop straight down, like an elevator.","bulgp":"Hold the bottom two counts.","bulgpl":"Stay low, small lifts."};
 for(const k in TIPS){if(MOVES[k]){MOVES[k].tip=TIPS[k];}}
 /* the wall plank's figure follows the Core level: near the wall at 0, the usual distance at 1, further back at 2 and 3 (harder) */
 Object.defineProperty(MOVES.wallplank,'fig',{enumerable:true,get:function(){return ['wallplankNear','wallplank','wallplankFar','wallplankFar'][lvOf(S,'core')];}});
@@ -1631,11 +1590,11 @@ const VARIANTS={
   birddog:['core',['birddog',1.4],['taps',1],['taps',1.5]],
   superman:['core',['superman',1.4],['ysup',1.3],['ysup',1.8]],
   march:['cardio',['jacks',1],['highknees',1],['highknees',1.3]],
-  jacks:['cardio',['highknees',1],['burpee',.8],['burpee',1.1]],
+  jacks:['cardio',['highknees',1],['highknees',1.3],['highknees',1.5]],
   climbers:['cardio',['climbers',1.25],['climbers',1.5],['climbers',1.8]]
 };
-/* Low impact: what stands in for a move that leaves the floor. */
-const SOFT={highknees:['march',1.3],burpee:['climbers',1],jumpsquat:['squat',1.5]};
+/* Low impact: what stands in for a move that leaves the floor. Every move that jumps is here (0.30.2: jumping jacks too). */
+const SOFT={jacks:['march',1],highknees:['march',1.3],jumpsquat:['squat',1.5]};
 /* The area each job in a mix belongs to. */
 const AREA_OF={squat:'legs',lunge:'legs',hinge:'legs',glute:'legs',legiso:'legs',push:'push',tri:'push',shoulder:'push',pull:'push',bi:'push',plank:'core',corestab:'core',coredyn:'core',backext:'core'};
 /* What the answers to the check-in and the results of the checks mean. Each list is the least it takes to reach levels 1, 2 and 3. */
@@ -1737,18 +1696,12 @@ const FIGS={
   rdl:{ms:3000,kf:[
     up({at:['f1',50,72],t:178,n:174,a1:[2,6]}),
     P({at:['f1',50,72],t:115,n:112,a1:[0,3],l1:[22,-8],l2:[19,-10]})]},
-  deadlift:{ms:3200,kf:[
-    up({at:['f1',50,72],t:178,n:174,a1:[2,4]}),
-    P({at:['f1',50,72],t:112,n:122,a1:[0,2],l1:[55,-18],l2:[52,-20]})]},
   row:{ms:2600,kf:[
     P({at:['f1',50,72],t:118,n:112,a1:[0,3],l1:[22,-8],l2:[19,-10]}),
     P({at:['f1',50,72],t:118,n:112,a1:[-100,10],l1:[22,-8],l2:[19,-10]})]},
   goblet:{ms:2800,kf:[
     up({at:['f1',50,72],a1:[15,150],l1:[2,0],l2:[0,-2]}),
     P({at:['f1',50,72],t:155,n:150,a1:[20,150],l1:[75.6,-38],l2:[73,-40]})]},
-  bbsquat:{ms:3000,kf:[
-    up({at:['f1',50,72],n:174,a1:[-25,170],l1:[2,0],l2:[0,-2]}),
-    P({at:['f1',50,72],t:142,n:138,a1:[-63,132],l1:[75.6,-38],l2:[73,-40]})]},
   ohp:{ms:2600,front:true,kf:[
     F(Object.assign({e1:[41.6,30.2],w1:[41.2,21.8],e2:[58.4,30.2],w2:[58.8,21.8]},FRONT)),
     F(Object.assign({e1:[44.6,22.5],w1:[43.2,14.2],e2:[55.4,22.5],w2:[56.8,14.2]},FRONT))]},
@@ -1763,9 +1716,6 @@ const FIGS={
   floorpress:{ms:2800,kf:[
     F(Object.assign({e:[36.5,71.4],w:[36.5,63],k:[56,60.3],f:[61.6,72]},BRIDGE)),
     F(Object.assign({e:[30.4,61],w:[30.6,52.6],k:[56,60.3],f:[61.6,72]},BRIDGE))]},
-  bench:{ms:2800,props:'<path class="prop" d="M17 65.2h34M21.5 65.2V74M46.5 65.2V74"/>',kf:[
-    F({hd:[23.5,60.6],s:[30,61.5],h:[47,62],e:[36,64.6],w:[36,56.2],k:[59.6,58.8],f:[59.8,71.8]}),
-    F({hd:[23.5,60.6],s:[30,61.5],h:[47,62],e:[30.4,53],w:[30.6,44.6],k:[59.6,58.8],f:[59.8,71.8]})]},
   legpress:{ms:3000,props:'<path class="prop" d="M21 49.5L35.5 71.5H48"/>',kf:[
     F({hd:[25.3,47.7],s:[29.1,53],h:[40,66],e:[34,59.9],w:[41.2,64.1],k:[41.3,53.1],f:[53.9,56.2]}),
     F({hd:[25.3,47.7],s:[29.1,53],h:[40,66],e:[34,59.9],w:[41.2,64.1],k:[50.7,58.5],f:[61.3,51.1]})]},
@@ -1835,16 +1785,10 @@ const FIGS={
     F({hd:[50.5,14.5],s:[50,21],h:[50,38],e:[47.5,29.2],w:[44.5,37],k1:[51,51],f1:[51.5,64],k2:[49.3,51],f2:[49.4,64]})]},
   bulgarian:{ms:3200,props:'<path class="prop" d="M23 60.6h16M26 60.6V74M36 60.6V74"/>',kf:[
     F({hd:[47.8,23.7],s:[47.3,30.2],h:[47.5,47.2],e:[47.5,38.7],w:[48.5,47],k1:[51.3,59.6],f1:[55,72],k2:[43.9,59.7],f2:[31,58]}),
-    F({hd:[46,34.1],s:[45.2,40.5],h:[44.2,57.5],e:[45.6,49],w:[47.2,57.2],k1:[57,59.2],f1:[55,72],k2:[38,69],f2:[31,58]})]},
-  burpee:{ms:4400,kf:[
-    STAND,
-    F({hd:[71,53.4],s:[64.9,55.6],h:[48.1,57.8],e:[66,63.8],w:[67.5,71.5],k:[60,63.1],f:[50.5,72]}),
-    F(Object.assign({k:[38.8,66],f:[26.8,71]},PUSH_TOP)),
-    F({hd:[71,53.4],s:[64.9,55.6],h:[48.1,57.8],e:[66,63.8],w:[67.5,71.5],k:[60,63.1],f:[50.5,72]}),
-    F({hd:[51,17.5],s:[50.5,24],h:[50.5,41],e:[56.5,18],w:[62.4,12.1],k1:[51.5,54],f1:[52,67],k2:[49.8,54],f2:[49.9,67]})]}
+    F({hd:[46,34.1],s:[45.2,40.5],h:[44.2,57.5],e:[45.6,49],w:[47.2,57.2],k1:[57,59.2],f1:[55,72],k2:[38,69],f2:[31,58]})]}
 };
 FIGS.highknees={ms:820,kf:[FIGS.march.kf[0],FIGS.march.kf[2]]};
-/* The leg moves of the favorite workouts. Heel-elevated squats stand on a block: whole, a rep and a half, the bottom half, pulses, with a pause;
+/* The leg moves kept from the retired leg workout. Heel-elevated squats stand on a block: whole, a rep and a half, the bottom half, pulses, with a pause;
    with a dumbbell in each hand, one at the chest, or none. Then calf raises, the staggered squat, lunges that stay put or step out, and the
    Bulgarian lunge paused and pulsed. Poses worked out in tools/figs54.py. */
 Object.assign(FIGS,{
@@ -2235,7 +2179,7 @@ const STONE=(function(){
     J.forEach(function(j){let m=0;kf.forEach(function(p){kf.forEach(function(q){m=Math.max(m,len(sub(p[j],q[j])));});});if(m<bv-.05){bv=m;best=j;}});return best;}
   return {sideParts:sideParts,frontPose:frontPose,blend:blend,anchorOf:anchorOf,chestQ:chestQ,G:G};
 })();
-/* Pose fixes for five stone figures (Branding): each replaces that figure's poses, and may add step shares (burpees) */
+/* Pose fixes for stone figures (Branding): each replaces that figure's poses */
 function stoneFix(FIGS){
   const R=function(v){return v.map(function(x){return Math.round(x*10)/10;});},D=Math.PI/180,pt=function(p,a,L){return [p[0]+L*Math.sin(a*D),p[1]+L*Math.cos(a*D)];};   /* a: degrees from straight down, + toward screen right */
   const F={};
@@ -2245,12 +2189,6 @@ function stoneFix(FIGS){
     const kA=pt(h,15,13),fA=pt(kA,-118,12.9),kB=pt(h,-10,13),fB=pt(kB,-112,12.9);
     const Ma=Object.assign({},P1,{h:R(h),k1:R(kA),f1:R(fA),k2:R(kB),f2:R(fB)}),Mb=Object.assign({},P1,{h:R(h),k2:R(kA),f2:R(fA),k1:R(kB),f1:R(fB)});
     F.climbers={kf:[P1,Ma,P2,Mb]}; }
-  /* Burpees: from the squat the feet jump back to the plank and in again; in the air the hips are up and the legs travel bent, above the floor */
-  { const k=FIGS.burpee.kf,SQ=k[1],PL=k[2];
-    const h1=[48.6,52.6],k1=pt(h1,25,12.6),f1=pt(k1,-62,12.9),h2=[49.6,55.2],k2=pt(h2,-62,13),f2=pt(k2,-78,12.9);
-    const air1=Object.assign({},SQ,{h:R(h1),k1:R(k1),f1:R(f1),k2:R(k1),f2:R(f1)}),air2=Object.assign({},PL,{h:R(h2),k1:R(k2),f1:R(f2),k2:R(k2),f2:R(f2)});
-    const sh=[.16,.05,.05,.05,.12,.05,.05,.05,.18],tot=sh.reduce(function(m,y){return m+y;},0);
-    F.burpee={kf:[k[0],SQ,air1,air2,PL,air2,air1,k[3],k[4]],steps:sh.map(function(x){return x/tot;})}; }
   /* Hanging knee raise: straight legs would put the feet through the floor in this frame; the knees bend a little, feet behind */
   { const k=FIGS.hangknee.kf,P1=Object.assign({},k[0]),K=[51.5,67.4],Fo=pt(K,-112,13);P1.k1=K;P1.k2=K;P1.f1=R(Fo);P1.f2=R(Fo);F.hangknee={kf:[P1,k[1]]}; }
   /* Pike push-up: the head stops just above the floor */
@@ -2444,7 +2382,7 @@ function pad2(n){return String(n).padStart(2,'0');}
 function ymd(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
 function dayNum(s){const a=s.split('-');return Math.round(Date.UTC(+a[0],+a[1]-1,+a[2])/DAY);}
 function fromDayNum(n){const d=new Date(n*DAY);return d.getUTCFullYear()+'-'+pad2(d.getUTCMonth()+1)+'-'+pad2(d.getUTCDate());}
-function fresh(){return {v:2,epoch:0,updatedAt:0,placed:false,intensity:1,pebbles:0,streak:0,best:0,saves:2,goals:[],lastDone:null,joined:null,did:{},minutes:0,sessions:0,pb:{},base:{},setup:0,allout:null,mode:'program',today:null,program:null,sound:true,haptics:true,theme:'light',lost:null,repairs:0,shares:0,seenDials:false,tune:{mins:0,focus:'auto',gear:'none',style:'strength',seed:0},lv:{push:0,legs:0,core:0,cardio:0},soft:false,based:false,follow:true,pace:1,hard:null,music:null,goal:null,cheer:true,prep:{warm:30,cool:0},pins:[],aim:0,dials:null,totals:{},since:null,hue:'yellow',fit:'own',favs:{},work:{},top:{},days:0,rest:[],pause:null,up:{}};}
+function fresh(){return {v:2,epoch:0,updatedAt:0,placed:false,intensity:1,pebbles:0,streak:0,best:0,saves:2,goals:[],lastDone:null,joined:null,did:{},minutes:0,sessions:0,pb:{},base:{},setup:0,allout:null,mode:'program',today:null,program:null,sound:true,haptics:true,theme:'light',lost:null,repairs:0,shares:0,seenDials:false,tune:{mins:0,focus:'auto',gear:'none',style:'strength',seed:0},lv:{push:0,legs:0,core:0,cardio:0},lvLater:null,capped:true,limits:false,soft:false,based:false,follow:true,pace:1,hard:null,music:null,goal:null,cheer:true,prep:{warm:30,cool:0},pins:[],aim:0,dials:null,totals:{},since:null,hue:'yellow',fit:'own',favs:{},work:{},top:{},days:0,rest:[],pause:null,up:{}};}
 function num(v,d,min,max){v=Number(v);if(!isFinite(v)){return d;}if(min!=null&&v<min){v=min;}if(max!=null&&v>max){v=max;}return v;}
 function normalize(o){
   const b=fresh(),re=/^\d{4}-\d{2}-\d{2}$/;
@@ -2485,6 +2423,8 @@ function normalize(o){
     b.tune.seed=Math.floor(num(tn.seed,0,0,9999));
   }
   if(o.lv&&typeof o.lv==='object'){AREAS.forEach(a=>{b.lv[a[0]]=Math.floor(num(o.lv[a[0]],0,0,3));});}
+  if(o.lvLater&&typeof o.lvLater==='object'){const l={};AREAS.forEach(a=>{if(o.lvLater[a[0]]!=null){l[a[0]]=Math.floor(num(o.lvLater[a[0]],0,0,3));}});b.lvLater=Object.keys(l).length?l:null;}
+  b.limits=o.limits===true;   /* the check-in's limits answer: kept on this phone only, never sent (0.30.2) */
   b.soft=!!o.soft;b.based=!!o.based;b.floorShort=!!o.floorShort;   /* 0.31.0: off keeps 3-min workouts "as you are" */
   b.follow=o.follow!==false;b.pace=Math.round(num(o.pace,1,.6,1.6)*10)/10;
   if(o.music==='spotify'||o.music==='apple'){b.music=o.music;}
@@ -2501,13 +2441,16 @@ function normalize(o){
   b.dials=o.dials===true?true:(o.dials===false?false:null);
   if(o.work&&typeof o.work==='object'){for(const k in o.work){if(WORK0[k]){const v=Math.floor(num(o.work[k],0,0,600));if(v>0){b.work[k]=v;}}}}
   if(o.top&&typeof o.top==='object'){for(const k in o.top){if(MOVES[k]){const v=Math.floor(num(o.top[k],0,0,9999));if(v>0){b.top[k]=v;}}}}
-  if(o.favs&&typeof o.favs==='object'){ROUTINES.forEach(function(r){const v=Math.floor(num(o.favs[r.id],0,0,99999));if(v>0){b.favs[r.id]=v;}});}
-  if(o.totals&&typeof o.totals==='object'){for(const k in o.totals){const v=o.totals[k];if(MOVES[k]&&Array.isArray(v)){b.totals[k]=[Math.floor(num(v[0],0,0)),Math.floor(num(v[1],0,0)),Math.floor(num(v[2],0,0))];}}}
+  if(o.favs&&typeof o.favs==='object'){for(const k in o.favs){const v=Math.floor(num(o.favs[k],0,0,99999));if(v>0&&k.length<20){b.favs[k]=v;}}}   /* finishes of the leg workout taken out in 0.30.2: the person's own record, kept */
+  if(o.totals&&typeof o.totals==='object'){for(const k in o.totals){const v=o.totals[k];if((MOVES[k]||GONE[k])&&Array.isArray(v)){b.totals[k]=[Math.floor(num(v[0],0,0)),Math.floor(num(v[1],0,0)),Math.floor(num(v[2],0,0))];}}}
   b.since=(typeof o.since==='string'&&re.test(o.since))?o.since:null;
   b.hue=o.hue==='rung'?'spectrum':(hueOf(o.hue)?o.hue:'yellow');   /* the look at pebble 150 was saved as 'rung' before 0.26.0 */
   b.cheer=o.cheer!==false;
   if(o.prep&&typeof o.prep==='object'){['warm','cool'].forEach(function(k){if(ENDS.indexOf(Number(o.prep[k]))>-1){b.prep[k]=Number(o.prep[k]);}});}
   if(o.hard&&typeof o.hard==='object'&&isFinite(Number(o.hard.d))&&FOCUS_AREA[o.hard.f]){b.hard={d:Math.floor(Number(o.hard.d)),f:o.hard.f};}
+  /* a save from before the Beginner cap gets it once, from its next workout (0.30.2) */
+  if(o.capped!==true){if(b.pebbles<CAP_UPTO){capLevels(b);}b.capped=true;}
+  liftCap(b);
   return b;
 }
 /* A missed day costs one streak save; with none left the streak ends. */
@@ -2582,6 +2525,17 @@ function merge(local,remote){
 function dose(base,kind,I){return kind==='reps'?Math.max(3,Math.round(base*I)):Math.max(10,Math.round(base*I/5)*5);}
 /* The level a person holds in an area, and the move that stands in a written slot at that level. */
 function lvOf(st,area){const l=st&&st.lv?st.lv[area]:0;return l>0&&l<4?Math.floor(l):0;}
+/* The Beginner cap (0.30.2, build order 8.13): for pebbles 1 to 10 no area is above Beginner, whatever the check-in says. The check-in's own
+   levels wait in st.lvLater and apply once the tenth pebble has dropped. "Too easy" and the checks still raise a level meanwhile. */
+const CAP_UPTO=10,CAP_LV=1;
+function capLevels(st){AREAS.forEach(function(a){const k=a[0],l=lvOf(st,k);if(l>CAP_LV){st.lvLater=Object.assign(st.lvLater||{},{[k]:Math.max(l,(st.lvLater||{})[k]||0)});st.lv[k]=CAP_LV;}});}
+function liftCap(st){if(!st.lvLater||st.pebbles<CAP_UPTO){return;}AREAS.forEach(function(a){const l=st.lvLater[a[0]];if(l>lvOf(st,a[0])){st.lv[a[0]]=l;}});st.lvLater=null;}
+/* the levels a check-in gives: held under the cap until pebble 10 has dropped */
+function placeLevels(st,lv){st.lv=Object.assign({},lv);st.lvLater=null;if(st.pebbles<CAP_UPTO){capLevels(st);}st.capped=true;}
+/* the person's own levels, the waiting ones included: what the check-in shows */
+function ownLv(st){const o={};AREAS.forEach(function(a){o[a[0]]=Math.max(lvOf(st,a[0]),(st.lvLater||{})[a[0]]||0);});return o;}
+/* a level the person or a "Too hard" set by hand replaces the one waiting for that area */
+function setLv(st,area,l){st.lv[area]=l;if(st.lvLater){delete st.lvLater[area];if(!Object.keys(st.lvLater).length){st.lvLater=null;}}}
 /* ---- step-ups (0.24.0) ----
    Each move's next step. A person is moved up a step when their working amount on a move reaches the top of its range: by then the move is
    too light to count as hard work however many reps are added. The step holds only while that area is at Intermediate or above, and a
@@ -2647,6 +2601,7 @@ function overallLv(st){return Math.round((lvOf(st,'push')+lvOf(st,'legs')+lvOf(s
 /* Personal bests raise levels and never lower them. Returns the areas that went up. */
 function raiseFromBests(st){
   const ups=[];
+  if(st.limits){return ups;}   /* a yes to the limits question keeps every area at Starter until the person changes it */
   for(const key in BARS){
     const v=st.pb[key]||0,area=BAR_AREA[key];let l=0;BARS[key].forEach((bar,i)=>{if(v>=bar){l=i+1;}});
     if(l>lvOf(st,area)){st.lv[area]=l;if(ups.indexOf(area)<0){ups.push(area);}}
@@ -2662,7 +2617,7 @@ function warmBlock(own,secs,st){
   if(!secs){return [];}
   if(secs===30){return own?[own]:[];}
   const blocks=END_BLOCKS[secs],ids=[own?own.id:variantOf('march',st)[0]];
-  for(let i=0;ids.length<blocks.length&&i<WARM_MORE.length*2;i++){const id=WARM_MORE[i%WARM_MORE.length];if(ids.indexOf(id)<0){ids.push(id);}}
+  for(let i=0;ids.length<blocks.length&&i<WARM_MORE.length*2;i++){const w=WARM_MORE[i%WARM_MORE.length],id=st&&st.soft&&SOFT[w]?SOFT[w][0]:w;if(ids.indexOf(id)<0){ids.push(id);}}
   return ids.map(function(id,i){const x=stepOf(id,blocks[i]);x.part='warm';return x;});
 }
 function coolBlock(secs,focus,n){
@@ -2804,7 +2759,12 @@ function gearRank(need,have){
    with a longer breather (a checkpoint) between rounds. The minutes on the time dial decide how many moves a round holds and how many rounds there are. */
 const ROUND_REST=30;                              /* seconds at a checkpoint */
 const ROUND_K={3:3,5:4,10:5,15:6,20:7,30:8};      /* moves in a round, by the minutes asked for */
-const WARM_IDS=['march','jacks','highknees','burpee','climbers'];
+const WARM_IDS=['march','jacks','highknees','climbers'];
+/* a move done at least once, from the person's own record */
+function didMove(st,id){const t=st&&st.totals&&st.totals[id];return !!(t&&t[2]>0);}
+/* A set with a weight in the hands stops at 10 reps, whatever the intensity dial says, so "a weight you could lift about 12 times" is never an all-out set (0.30.2). */
+const LOAD_REPS=10;
+function loaded(id){const m=MIX[id];return !!(m&&m.gear&&!m.bw);}
 /* Draws up to count moves for a focus: one from each of its groups in turn, then any that fit. used holds ids already taken. */
 function pickMoves(focus,t,lvl,rnd,st,used,count){
   const tpl=TEMPLATES[focus],mains=[];
@@ -2812,7 +2772,7 @@ function pickMoves(focus,t,lvl,rnd,st,used,count){
     let best=0,c=[],hard=-1;
     for(const id in MIX){
       const m=MIX[id],rk=gearRank(m.gear||'none',t.gear),al=lvOf(st,AREA_OF[m.grp]),at=lvl+8*al;
-      if(used[id]||!rk||at<(m.min||0)||at>(m.max==null?99:m.max)||(grp?m.grp!==grp:tpl.indexOf(m.grp)<0)||(m.jump&&st&&st.soft)){continue;}
+      if(used[id]||!rk||at<(m.min||0)||at>(m.max==null?99:m.max)||(grp?m.grp!==grp:tpl.indexOf(m.grp)<0)||(m.jump&&st&&st.soft)||(m.after&&!didMove(st,m.after))){continue;}
       const pick=grp&&al;   /* for a named job at level 1 and up, the hardest move that fits is the one offered */
       if(rk>best){best=rk;c=[id];hard=pick?(m.min||0):-1;}
       else if(rk===best){
@@ -2851,14 +2811,16 @@ function fitRounds(works,warmSecs,target,rest,gap,kt){
 function roundsOf(warm,pool,mins,I,rest,cool){
   warm=warm||[];cool=cool||[];
   const lead=function(list){let t=0;list.forEach(function(x){t+=stepSeconds(x)+rest;});return t;};
-  const kt=ROUND_K[mins]||5,works=pool.map(function(p){return stepSeconds(stepOf(p.id,dose(p.base,MOVES[p.id].kind,I)))-6;});
+  const amt0=function(p){const a=dose(p.base,MOVES[p.id].kind,I);return MOVES[p.id].kind==='reps'&&loaded(p.id)?Math.min(a,LOAD_REPS):a;};
+  const kt=ROUND_K[mins]||5,works=pool.map(function(p){return stepSeconds(stepOf(p.id,amt0(p)))-6;});
   const warmSecs=lead(warm)+lead(cool),target=mins*60,f=fitRounds(works,warmSecs,target,rest,ROUND_REST,kt),steps=[];
   /* Amounts are whole reps and 5-second steps, so the first pass can miss the minute. One move at a time gains or loses a rep (or 5 seconds) until it lands. */
   const amts=[],per=[],step=[],lo=[],hi=[];
   for(let i=0;i<f.k;i++){
-    const mv=MOVES[pool[i].id],reps=mv.kind==='reps',full=dose(pool[i].base,mv.kind,I);
-    amts[i]=dose(pool[i].base*f.s,mv.kind,I);step[i]=reps?1:5;per[i]=f.r*(reps?2.6*(mv.each?2:1):1);
+    const mv=MOVES[pool[i].id],reps=mv.kind==='reps',full=amt0(pool[i]);
+    amts[i]=reps&&loaded(pool[i].id)?Math.max(3,Math.round(full*f.s)):dose(pool[i].base*f.s,mv.kind,I);step[i]=reps?1:5;per[i]=f.r*(reps?2.6*(mv.each?2:1):1);
     lo[i]=reps?3:10;hi[i]=Math.max(amts[i],Math.ceil(full*1.5));
+    if(reps&&loaded(pool[i].id)){hi[i]=LOAD_REPS;amts[i]=Math.min(amts[i],LOAD_REPS);}
     /* a working amount is the person's own: the fit to the minute may only nudge it */
     const e=pool[i].eff||0;
     if(e){lo[i]=reps?Math.max(3,Math.round(e*.9)):Math.max(10,Math.round(e*.9/5)*5);hi[i]=reps?Math.ceil(e*1.1):Math.ceil(e*1.1/5)*5;amts[i]=Math.max(lo[i],Math.min(hi[i],amts[i]));}
@@ -2909,7 +2871,7 @@ function mixRounds(focus,t,I,lvl,rnd,st,n){
   const used={},pr=prepOf(st);let warm=null;
   if(t.mins>=5){
     const cl=lvOf(st,'cardio'),soft=st&&st.soft;
-    const ws=cl>=2?(soft?['march','climbers']:['highknees','burpee','climbers']):cl===1?(soft?['march','jacks']:['jacks','highknees']):(lvl>=10?['march','jacks','climbers']:['march','jacks']),id=ws[Math.floor(rnd()*ws.length)];
+    const ws=cl>=2?(soft?['march','climbers']:['highknees','climbers']):cl===1?(soft?['march']:['jacks','highknees']):soft?(lvl>=10?['march','climbers']:['march']):(lvl>=10?['march','jacks','climbers']:['march','jacks']),id=ws[Math.floor(rnd()*ws.length)];
     used[id]=1;warm=stepOf(id,dose(30,'time',I));
   }
   const pool=pickMoves(focus,t,lvl,rnd,st,used,(ROUND_K[t.mins]||5)+2).map(function(id){const e=effortAmt(id,st,I);return {id:id,base:e?e/I:MIX[id].base,eff:e};});
@@ -3001,40 +2963,13 @@ function buildPlan(st,n,today,r0){
   const c=own?pickRounds(r,m.mins,I,st,rnd,focus,n):mixRounds(focus,m,I,st.pebbles,rnd,st,n);
   return markMax(held({steps:c.steps,mix:!own,kind:own?'rounds':'mix',extra:!!c.extra,rounds:c.rounds,per:c.per,warm:c.warm,cool:c.cool||0,prep:prepOf(st),roundRest:ROUND_REST,style:'strength',focus:focus,label:own?r.f:FOCUS_LABEL[focus],rest:restFor(st),gear:t.gear,tune:t}),st);
 }
-/* ---- favorites ----
-   A favorite is a set workout, run the way it was made, outside the trail: it never drops a pebble, and it counts for the day and the streak.
-   A pair is two moves back to back with no rest between them, done for two sets; a pair that works one leg takes the left in the first set and the
-   right in the second. work is the seconds on each move, rest the seconds after a pair; the last three seconds of a rest are the count in. */
-const ROUTINES=[{id:'quads',name:'Front legs and calves',day:'Leg day',focus:'legs',f:'Legs',work:50,rest:20,
-  need:['2 dumbbells','A chair','A wall','A block or thick book'],by:'Caroline Girvan',from:'EPIC III, Day 11',url:'https://youtu.be/pNqJ3ZAU178',
-  pairs:[['hesq2','hesq15'],['slunge2','flunge',1],['hesq1','hesqh'],['calfr','calfp'],['wscalf','wshold'],['stagsq','stag',1],['hesqp','hesqph'],['bulg1','slunge',1],['bulgp','bulgpl',1]],
-  fin:[['hesq2',30],['hesq1h',30],['hesqpl',30]]}];
-function routineOf(id){for(let i=0;i<ROUTINES.length;i++){if(ROUTINES[i].id===id){return ROUTINES[i];}}return null;}
-function routinePlan(rt,st){
-  const steps=[],pr=prepOf(st),put=function(id,amt,o){steps.push(Object.assign(stepOf(id,amt),o));};
-  const warm=warmBlock(stepOf(variantOf('march',st)[0],30),pr.warm,st);
-  warm.forEach(function(x){x.part='warm';steps.push(x);});
-  rt.pairs.forEach(function(p,i){
-    for(let set=1;set<=2;set++){
-      const o={tk:'b'+(i+1),tn:'Pair '+(i+1),set:set,side:p[2]?(set===1?'L':'R'):''};
-      put(p[0],rt.work,Object.assign({chain:true},o));put(p[1],rt.work,o);
-    }
-  });
-  rt.fin.forEach(function(f,i){put(f[0],f[1],{tk:'fin',tn:'Finisher',chain:i<rt.fin.length-1});});
-  const cool=coolBlock(pr.cool,rt.focus,0);
-  cool.forEach(function(x){steps.push(x);});
-  const rest=Math.max(5,rt.rest-GET_SET);let secs=0;
-  steps.forEach(function(x,i){secs+=GET_SET+x.amt+((x.chain||i===steps.length-1)?0:rest);});
-  return {steps:steps,mix:false,kind:'routine',routine:rt.id,rounds:1,per:steps.length,warm:warm.length,cool:cool.length,prep:pr,roundRest:ROUND_REST,style:'strength',focus:rt.focus,label:rt.f,rest:rest,gear:'db',
-    mins:Math.max(1,Math.round(secs/60)),secs:secs,tune:{mins:0,focus:rt.focus,gear:'db',style:'strength',seed:0}};
-}
 function weekStartNum(now){return dayNum(ymd(now))-((now.getDay()+6)%7);}
 function seed3(a,b,c){let h=2166136261;[a,b,c].forEach(v=>{h^=v;h=Math.imul(h,16777619);h^=h>>>13;});return h>>>0;}
 function fmtHold(s){return s<60?s+' sec':Math.floor(s/60)+':'+pad2(s%60);}
 /* the slow steps are their base move at a slower pace: one figure, drawn once */
 FIGS.declineslow=Object.assign({},FIGS.decline,{ms:4800});FIGS.pikeslow=Object.assign({},FIGS.pike,{ms:5000});FIGS.bulgslow=Object.assign({},FIGS.bulgarian,{ms:5200});
 window.SmoloCore={pebIn:pebIn,runSecs:runSecs,MOVES:MOVES,STEP_UP:STEP_UP,fresh:fresh,normalize:normalize,settle:settle,complete:complete,canRepair:canRepair,dose:dose,estMinutes:estMinutes,ymd:ymd,dayNum:dayNum,FIGS:FIGS,figMarkup:figMarkup,flipPose:flipPose,WRITTEN:WRITTEN,planDays:planDays,pauseStreak:pauseStreak,testWorkout:testWorkout,buildPlan:buildPlan,ayaPlan:ayaPlan,AYA_DAY:AYA_DAY,setForce:function(m){forceMins=m;},giftAt:giftAt,MIX:MIX,STRETCH:STRETCH,LEVELS:LEVELS,TIMES:TIMES,
-  FOCI:FOCI,GEARS:GEARS,STYLES:STYLES,restMins:restMins,variantOf:variantOf,raiseFromBests:raiseFromBests,gearShapes:gearShapes,fitRounds:fitRounds,stepSeconds:stepSeconds,ENDS:ENDS,END_BLOCKS:END_BLOCKS,CHEER:CHEER,ROUTINES:ROUTINES,routinePlan:routinePlan,workOf:workOf,effortOn:effortOn,effortAmt:effortAmt,backupCode:function(){return backupCode();}};
+  FOCI:FOCI,GEARS:GEARS,GONE:GONE,SOFT:SOFT,LOAD_REPS:LOAD_REPS,loaded:loaded,STYLES:STYLES,restMins:restMins,variantOf:variantOf,raiseFromBests:raiseFromBests,gearShapes:gearShapes,fitRounds:fitRounds,stepSeconds:stepSeconds,ENDS:ENDS,END_BLOCKS:END_BLOCKS,CHEER:CHEER,workOf:workOf,effortOn:effortOn,effortAmt:effortAmt,backupCode:function(){return backupCode();}};
 
 /* ---------- usage analytics (PostHog) ----------
    Off unless this build was given a project token (see build.mjs and .env), and off for each tester until they agree on the welcome sheet.
@@ -3136,7 +3071,7 @@ function trackStreak(ev){
 function workoutProps(){
   const p=SS.plan;
   return {pebble:SS.n,workout_title:SS.n?titleAt(SS.n):SS.r.t,is_challenge:!!SS.challenge,stack:SS.n?stackOf(SS.n):null,level:overallLv(S),focus:p.label,is_practice:!!SS.practice,is_check:!!SS.r.check,moves_total:SS.steps.length,planned_minutes:p.mins,
-    goal:S.goal||'none',warmup_seconds:p.prep?p.prep.warm:30,cooldown_seconds:p.prep?p.prep.cool:0,counting:S.follow?'app':'self',mix:p.kind==='routine'?'favorite':(p.kind==='mix'?'custom':(p.kind==='rounds'?'pick_rounds':'pick')),favorite:SS.routine||null,rounds:p.rounds,moves_per_round:p.rounds>1?p.per:null,light_day:!!p.light,style:p.style,equipment:p.gear,intensity_level:levelIndex(SS.I)+1,minutes_setting:p.tune.mins,focus_setting:p.tune.focus};
+    goal:S.goal||'none',warmup_seconds:p.prep?p.prep.warm:30,cooldown_seconds:p.prep?p.prep.cool:0,counting:S.follow?'app':'self',mix:(p.kind==='mix'?'custom':(p.kind==='rounds'?'pick_rounds':'pick')),rounds:p.rounds,moves_per_round:p.rounds>1?p.per:null,light_day:!!p.light,style:p.style,equipment:p.gear,intensity_level:levelIndex(SS.I)+1,minutes_setting:p.tune.mins,focus_setting:p.tune.focus};
 }
 function markWorkout(){
   if(!A.on||!SS||SS.result){return;}
@@ -3908,15 +3843,17 @@ function openMusic(src){if(!$('scrim').hidden||(SS&&!musicFirst())){return;}
     });
   });}
 /* ---- the check-in ----
-   Five tap questions on first open. The answers set a level for each area, where the intensity dial starts, and whether moves may leave the floor.
+   Six tap questions on first open (five when the limits answer is yes). The answers set a level for each area, where the intensity dial starts, and whether moves may leave the floor.
    The bars come from published push-up, squat and plank norms; the tests in Stats then measure the person for real. */
 const CHECKIN=[
   {fig:'pushup',pic:'pile',n:[3,7,16,25],q:'How many push\u2011ups can you do in a row?',s:'Full push-ups, chest close to the floor.',o:[['0 to 4'],['5 to 9'],['10 to 24'],['25 or more']]},
   {fig:'squat',pic:'pile',n:[6,16,36,50],q:'How many squats can you do in a row?',s:'Thighs down to level with the floor.',o:[['Fewer than 10'],['10 to 24'],['25 to 49'],['50 or more']]},
   {fig:'plank',pic:'sun',n:[18,38,70,100],q:'How long can you hold a plank?',s:'On your forearms, body in one straight line.',o:[['Under 30 seconds'],['30 to 59 seconds'],['1 to 2 minutes'],['Over 2 minutes']]},
   {fig:'march',pic:'skip',n:[0,2,3,6],q:'How active are you right now?',s:'',o:[['Hardly at all'],['Now and then'],['A few times a week'],['Most days']]},
+  {key:'limits',q:'Any limits from a doctor, a PT or a pregnancy?',s:'A yes turns on low impact and keeps you at the easiest level. Your answer stays on your phone.',o:[['Yes'],['No']]},
   {fig:'jumpsquat',pic:'figs',n:['jumpsquat','squat'],q:'Is jumping OK for you?',s:'',o:[['Jumping is fine'],['Keep it low impact']]}
 ];
+const CI_LIMITS=4,CI_JUMP=5;   /* a yes to the limits question answers the jumping one too, which is then skipped */
 const ACT=[[0,.8],[0,1],[2,1.1],[3,1.2]];   /* how active: the cardio level and the intensity to start from */
 /* The questions. They fill the screen, one page at a time, and the answers are tiles, centered, each with a picture in the stone theme
    (claude/smolo-guided-look-2.md v3, section 6): a count is a pile of small stones, one a rep, rows of 10, 9, 8 and so on, dropping in a row at a
@@ -3956,15 +3893,17 @@ function openCheckin(src,opt){
   if(SS){return;}
   if(!$('scrim').hidden){closeSheet();}
   if(!resumed){track('checkin_opened',{source:src||'first_open',first_time:first||intro});}
-  const levels=function(){return committed?Object.assign({},S.lv):{push:ans[0],legs:ans[1],core:ans[2],cardio:ACT[ans[3]][0]};};
+  const lim=function(){return committed?S.limits:ans[CI_LIMITS]===0;},softAns=function(){return committed?S.soft:(lim()||ans[CI_JUMP]===1);};
+  const levels=function(){return committed?ownLv(S):(lim()?{push:0,legs:0,core:0,cardio:0}:{push:ans[0],legs:ans[1],core:ans[2],cardio:ACT[ans[3]][0]});};
+  const lvName=function(lv){return LV_NAMES[Math.round((lv.push+lv.legs+lv.core)/3)].toLowerCase();};
   const foot=function(back,right){return '<div class="ci-foot">'+(back?'<button class="link" data-a="back">Back</button>':'<span></span>')+(right||'')+'</div>';};
   const skip='<button class="link" data-a="skip">'+(first?'Skip':'Cancel')+'</button>';
   /* the answers become the person's levels as soon as the questions end, so a test taken from the next page already knows them */
   const commit=function(){
     const lv=levels();
-    S.lv=lv;S.soft=ans[4]===1;S.based=true;S.placed=true;S.setup=1;S.intensity=ACT[ans[3]][1];if(!prepKnown){S.prep.cool=30;prepKnown=true;}
+    placeLevels(S,lv);S.limits=lim();S.soft=softAns();S.based=true;S.placed=true;S.setup=1;S.intensity=ACT[ans[3]][1];if(!prepKnown){S.prep.cool=30;prepKnown=true;}
     committed=true;save();renderAll();
-    const name=LV_NAMES[overallLv(S)].toLowerCase();
+    const name=lvName(lv);
     track('placement_chosen',{level:name,intensity_level:levelIndex(S.intensity)+1,after_reset:S.epoch>0,first_time:true,push_ups:ans[0],squats:ans[1],plank:ans[2],activity:ans[3],low_impact:S.soft,
       level_push:lv.push,level_legs:lv.legs,level_core:lv.core,level_cardio:lv.cardio});
     setPerson({starting_level:name});syncPerson();
@@ -3986,9 +3925,9 @@ function openCheckin(src,opt){
         '<div class="ci-tiles pair">'+[['fresh','New to this'],['again','Starting again']].map(function(o){return '<button class="opt tile" data-begin="'+o[0]+'"><b>'+o[1]+'</b></button>';}).join('')+'</div>'+foot(true,'');
     }
     if(i===W){
-      const lv=levels(),soft=committed?S.soft:ans[4]===1,all=Math.round((lv.push+lv.legs+lv.core)/3),TEST={push:lv.push>0?'pushup':'kneepush',legs:'wallsit',core:'plank'};
+      const lv=levels(),soft=softAns(),all=Math.round((lv.push+lv.legs+lv.core)/3),capNow=!tests&&S.pebbles<CAP_UPTO&&AREAS.some(function(a){return lv[a[0]]>CAP_LV;}),TEST={push:lv.push>0?'pushup':'kneepush',legs:'wallsit',core:'plank'};
       const tmp=normalize(Object.assign({},S,{lv:lv,soft:soft,based:true,placed:true}));
-      return '<div class="ci-top"><h2 class="h1">Here’s where you are right now</h2><p class="sub">'+(tests?'Test any of these now to log your real number.':LV_NAMES[all]+' moves overall.')+'</p></div>'+
+      return '<div class="ci-top"><h2 class="h1">Here’s where you are right now</h2><p class="sub">'+(tests?'Test any of these now to log your real number.':(capNow?'Your first 10 workouts start at Beginner. Then these levels.':LV_NAMES[all]+' moves overall.'))+'</p></div>'+
         '<ul class="rows lvgrid">'+AREAS.map(function(a){
           const l=lv[a[0]],mv=variantOf(EG[a[0]],tmp)[0],k=tests?TEST[a[0]]:null,p=k?PB_KEYS.filter(function(x){return x[0]===k;})[0]:null,v=k?S.pb[k]:null;
           return '<li><span class="qfig" data-fig="'+(MOVES[mv].fig||mv)+'" aria-hidden="true"></span><span>'+a[1]+'</span><b class="lvp" role="img" aria-label="'+LV_NAMES[l]+'">'+[0,1,2,3].map(function(x){return '<i'+(x<=l?' class="on"':'')+'></i>';}).join('')+'</b>'+
@@ -4002,8 +3941,8 @@ function openCheckin(src,opt){
         '<button class="btn wide'+(S.goals.length?' primary':' wait')+'" data-a="next" style="margin-top:10px">'+(S.goals.length?'Next':GOAL_WAIT)+'</button>'+foot(true,skip);
     }
     const c=CHECKIN[q];
-    return '<div class="ci-top"><div class="ci-head"><div><p class="eyebrow vh">Question '+(q+1)+' of '+CHECKIN.length+'</p><h2 class="h1">'+c.q+'</h2></div><div class="ci-fig" id="ciFig" data-fig="'+c.fig+'"></div></div>'+(c.s?'<p class="sub">'+c.s+'</p>':'<p class="sub" style="margin:0"></p>')+'</div>'+
-      '<div class="ci-tiles '+(c.o.length>2?'two':'one')+'">'+c.o.map(function(o,k){return '<button class="opt tile" data-v="'+k+'"'+(ans[q]===k?' aria-pressed="true"':'')+'><span class="tpic" aria-hidden="true">'+qPic(c,k)+'</span><b>'+o[0]+'</b></button>';}).join('')+'</div>'+big(q+2)+
+    return '<div class="ci-top'+(c.key==='limits'?' ph-no-capture':'')+'"><div class="ci-head"><div><p class="eyebrow vh">Question '+(q+1)+' of '+CHECKIN.length+'</p><h2 class="h1">'+c.q+'</h2></div>'+(c.fig?'<div class="ci-fig" id="ciFig" data-fig="'+c.fig+'"></div>':'')+'</div>'+(c.s?'<p class="sub">'+c.s+'</p>':'<p class="sub" style="margin:0"></p>')+'</div>'+
+      '<div class="ci-tiles '+(c.o.length>2?'two':'one')+(c.key==='limits'?' ph-no-capture':'')+'">'+c.o.map(function(o,k){return '<button class="opt tile'+(c.key==='limits'?' ph-no-capture':'')+'" data-v="'+k+'"'+(ans[q]===k?' aria-pressed="true"':'')+'>'+(c.pic?'<span class="tpic" aria-hidden="true">'+qPic(c,k)+'</span>':'')+'<b>'+o[0]+'</b></button>';}).join('')+'</div>'+big(q+2)+
       foot(i>0,skip);
   };
   const strip=first?'<div class="pg-strip" id="pgStrip"><h2 class="pg-t">Your program</h2><div class="pg-chips">'+['goal','days','level','soft'].map(function(k){return '<span class="pg-chip" data-k="'+k+'"></span>';}).join('')+'</div></div>':'';
@@ -4013,8 +3952,8 @@ function openCheckin(src,opt){
     const chipText=function(k){
       if(k==='goal'){const g=goalLead();return g?g[1]:'';}
       if(k==='days'){return S.goals.length?planDays(S)+' days a week':'';}
-      if(k==='level'){if(committed){return LV_NAMES[overallLv(S)];}const a=[ans[0],ans[1],ans[2]].filter(function(v){return v!=null;});return a.length?LV_NAMES[Math.round(a.reduce(function(p,v){return p+v;},0)/a.length)]:'';}
-      return (committed?S.soft:ans[4]===1)?'Low impact':'';
+      if(k==='level'){if(committed){return LV_NAMES[overallLv(S)];}if(lim()){return LV_NAMES[0];}const cap=S.pebbles<CAP_UPTO?CAP_LV:3,a=[ans[0],ans[1],ans[2]].filter(function(v){return v!=null;}).map(function(v){return Math.min(v,cap);});return a.length?LV_NAMES[Math.round(a.reduce(function(p,v){return p+v;},0)/a.length)]:'';}   /* the level the next workout uses: under the Beginner cap until pebble 10 */
+      return softAns()?'Low impact':'';
     };
     const fly=function(from,chip){
       const a=from.getBoundingClientRect(),b=chip.getBoundingClientRect(),ar=$('app').getBoundingClientRect(),g=document.createElement('span');
@@ -4077,7 +4016,7 @@ function openCheckin(src,opt){
       if(gl){toggleGoal(gl.dataset.goal,'checkin');primeAudio();sfx('notch',i,n);haptic(12);goalMarks(el);paintStrip(gl);if(first){smToNext(el);}return;}
       if(o){
         if(SM.busy){return;}   /* the answer counts at the first tap; a second one during Smolo's hop does nothing */
-        ans[i-off]=+o.dataset.v;i++;primeAudio();sfx('notch',i,n);haptic(12);
+        ans[i-off]=+o.dataset.v;i++;if(i-off===CI_JUMP&&ans[CI_LIMITS]===0){delete ans[CI_JUMP];i++;}primeAudio();sfx('notch',i,n);haptic(12);
         if(first&&i===W){
           /* the last answer: the program is set, and Smolo shows where it lives, on the Trail (claude/smolo-setup-and-plan.md section 2) */
           committed=false;commit();end('done',0);paintStrip(o);
@@ -4095,7 +4034,7 @@ function openCheckin(src,opt){
       }
       if(!b){return;}
       const a=b.dataset.a;
-      if(a==='back'){if(SM.busy){return;}i=Math.max(0,i-1);smHide(false);paint(-1);}
+      if(a==='back'){if(SM.busy){return;}i=Math.max(0,i-1);if(i-off===CI_JUMP&&ans[CI_LIMITS]===0){i--;}smHide(false);paint(-1);}
       else if(a==='x'){leave();renderAll();}
       else if(a==='next'){if(b.classList.contains('wait')){return;}const ps=intro&&i===0?el.querySelector('.pr-smolo'):null,from=ps?ps.getBoundingClientRect():null;i++;primeAudio();haptic(12);paint(1);if(from){smQuestion(el,from);}}
       else if(a==='skip'){
@@ -4107,12 +4046,12 @@ function openCheckin(src,opt){
       }
       else if(a==='go'){
         const lv=levels(),was=Object.assign({},S.lv);
-        S.lv=lv;S.soft=ans[4]===1;S.based=true;S.placed=true;
+        placeLevels(S,lv);S.limits=lim();S.soft=softAns();S.based=true;S.placed=true;
         save();leave();renderAll();hintDials();
-        const name=LV_NAMES[overallLv(S)].toLowerCase();
+        const name=lvName(lv);
         track('placement_chosen',{level:name,intensity_level:levelIndex(S.intensity)+1,after_reset:S.epoch>0,first_time:false,push_ups:ans[0],squats:ans[1],plank:ans[2],activity:ans[3],low_impact:S.soft,
           level_push:lv.push,level_legs:lv.legs,level_core:lv.core,level_cardio:lv.cardio});
-        AREAS.forEach(function(x){if(was[x[0]]!==lv[x[0]]){track('level_changed',{area:x[0],from:was[x[0]]||0,to:lv[x[0]],source:'checkin'});}});
+        AREAS.forEach(function(x){if(was[x[0]]!==S.lv[x[0]]){track('level_changed',{area:x[0],from:was[x[0]]||0,to:S.lv[x[0]],source:'checkin'});}});
         syncPerson();
       }
     });
@@ -4141,7 +4080,7 @@ function openLevels(src){
       }).join('')+'</div>'+
       '<div class="rows" style="margin-top:12px"><button class="rowbtn" data-a="soft"><span>Low impact, no jumping</span><b class="sw'+(S.soft?' on':'')+'" role="img" aria-label="'+(S.soft?'On':'Off')+'"><i></i></b></button>'+
       '<button class="rowbtn" data-a="floorshort"><span>Floor and jump moves in 3-min workouts</span><b class="sw'+(S.floorShort?' on':'')+'" role="img" aria-label="'+(S.floorShort?'On':'Off')+'"><i></i></b></button></div>'+
-      '<button class="btn wide" data-a="again" style="margin-top:12px">Answer the five questions again</button><button class="btn primary wide" data-a="x" style="margin-top:8px">Done</button>';
+      '<button class="btn wide" data-a="again" style="margin-top:12px">Answer the questions again</button><button class="btn primary wide" data-a="x" style="margin-top:8px">Done</button>';
   };
   openSheet(body(),'levels',function(el){
     el.addEventListener('click',function(e){
@@ -4149,7 +4088,7 @@ function openLevels(src){
       if(d&&row){
         const a=row.dataset.area,from=lvOf(S,a),to=Math.max(0,Math.min(3,from+(+d.dataset.d)));
         if(to===from){return;}
-        S.lv[a]=to;S.based=true;save();primeAudio();sfx('notch',to,4);haptic(12);
+        setLv(S,a,to);S.based=true;save();primeAudio();sfx('notch',to,4);haptic(12);
         track('level_changed',{area:a,from:from,to:to,source:'manual'});syncPerson();
         el.innerHTML=body();renderAll();
         const again=el.querySelector('.lvrow[data-area="'+a+'"] [data-d="'+d.dataset.d+'"]');
@@ -4195,10 +4134,6 @@ function renderYou(){
   $('you').innerHTML='<h1 class="h1">Your pile</h1><p class="sub" id="saveLine"></p>'+
     '<div class="stats">'+pinTiles+'<div class="stat"><b>'+S.pebbles+'</b><span>'+(S.pebbles===1?'Pebble dropped':'Pebbles dropped')+'</span></div><div class="stat"><b>'+S.best+'</b><span>Best streak, '+(S.best===1?'day':'days')+'</span></div>'+
     '<div class="stat"><b>'+S.sessions+'</b><span>'+(S.sessions===1?'Workout':'Workouts')+'</span></div><div class="stat"><b>'+Math.round(S.minutes)+'</b><span>'+(Math.round(S.minutes)===1?'Minute moved':'Minutes moved')+'</span></div></div>'+
-    '<h2 class="h2">Favorites</h2><div class="favs">'+ROUTINES.map(function(rt){
-      const p=routinePlan(rt,S),n=S.favs[rt.id]||0;
-      return '<button class="fav" data-a="fav" data-id="'+rt.id+'"><span class="fav-fig" data-fig="'+rt.id+'" aria-hidden="true"></span><span class="fav-t"><b>'+rt.name+'</b><i>'+rt.day+', '+p.mins+' min'+(n?', done '+n+(n===1?' time':' times'):'')+'</i></span>'+
-        '<span class="fav-go" aria-hidden="true">'+ICON.chev+'</span></button>';}).join('')+'</div>'+
     '<h2 class="h2">Last four weeks</h2><div class="cal" role="img" aria-label="Days you trained in the last four weeks">'+cells+'</div>'+
     '<h2 class="h2">Streak saves</h2><div class="saves" role="img" aria-label="You hold '+S.saves+' of '+SAVES_MAX+'">'+[0,1,2].map(function(k){return '<svg viewBox="0 0 24 24"'+(k<S.saves?' class="on"':'')+'><path d="M12 3l7.5 2.6v5.6c0 4.4-3 8.1-7.5 9.8-4.5-1.7-7.5-5.4-7.5-9.8V5.6z"/></svg>';}).join('')+'</div><p class="sub" style="margin-top:8px">One covers a missed day. A perfect week earns one.</p>'+
     (canRepair(S,ymd(now))?'<div class="rows" style="margin-top:12px"><button class="rowbtn" data-a="repair"><span>Your '+S.lost.was+'-day streak can come back</span><b>See how</b></button></div>':'')+
@@ -4217,55 +4152,7 @@ function renderYou(){
     '<button class="rowbtn" data-a="backup"><span>Back up or move my progress</span><b>Code</b></button>'+
     '<button class="rowbtn" data-a="reset"><span>Reset my progress</span><b>Reset</b></button></div>'+
     '<p class="fine">'+BRAND+' '+APP_VERSION+' is a prototype. '+BRAND+' gives general fitness guidance, not medical advice. If you have an injury or a health condition, talk to a doctor before you start.</p>';
-  saveLine();favCardStart();
-}
-/* The figure on a favorite's card does the workout's first move. It only runs while the You page is in view. */
-let FVC=null;
-function favCardStop(){if(FVC){FVC.forEach(function(f){f();});FVC=null;}}
-function favCardStart(){
-  favCardStop();
-  if(TAB!=='you'||SS){return;}
-  FVC=[];
-  document.querySelectorAll('#you .fav-fig').forEach(function(h){const rt=routineOf(h.dataset.fig),mv=rt&&MOVES[rt.pairs[0][0]];if(mv){FVC.push(runFig(h,mv.fig,'',mv.g||null,{}));}});
-}
-/* A favorite's own sheet: the workout shown move by move, what to have at hand, Start, and under that how it runs, what is in it and whose it is. */
-function openFav(id,src){
-  const rt=routineOf(id);
-  if(!rt||SS||!$('scrim').hidden){return;}
-  if(!S.placed){openPlacement();return;}
-  const plan=routinePlan(rt,S),n=S.favs[rt.id]||0,ids=[];
-  rt.pairs.forEach(function(p){ids.push(p[0],p[1]);});rt.fin.forEach(function(f){ids.push(f[0]);});
-  let framed=true;try{framed=window.self!==window.top;}catch(e){}
-  track('favorite_opened',{favorite:rt.id,source:src||'you_tab',times_done:n,planned_minutes:plan.mins});
-  openSheet('<div class="fv-stage"><div class="fv-fig" id="fvFig"></div><p class="fv-cap" id="fvCap" aria-hidden="true"></p></div>'+
-    '<h2 class="h1">'+rt.name+'</h2><p class="sub">'+rt.day+', about '+plan.mins+' min'+(n?'. Done '+n+(n===1?' time':' times')+'.':'')+'</p>'+
-    '<div class="fv-need" role="list" aria-label="What you need">'+rt.need.map(function(x){return '<span role="listitem">'+x+'</span>';}).join('')+'</div>'+
-    '<button class="btn primary wide" data-a="go">Start workout</button>'+
-    '<div class="fv-beat" role="img" aria-label="Each pair: '+rt.work+' seconds, straight into '+rt.work+' more, then '+rt.rest+' seconds of rest. Twice."><i style="flex:'+rt.work+'"><b>'+rt.work+'</b> sec</i><i style="flex:'+rt.work+'"><b>'+rt.work+'</b> sec</i><i class="r" style="flex:'+(rt.rest+8)+'"><b>'+rt.rest+'</b> rest</i><em>×2</em></div>'+
-    '<ol class="fv-list">'+rt.pairs.map(function(p,i){return '<li data-k="'+i+'"><b>'+MOVES[p[0]].name+'</b><span>then '+MOVES[p[1]].name.replace(/^./,function(c){return /[A-Z]/.test(c)&&!/^Bulgarian/.test(MOVES[p[1]].name)?c.toLowerCase():c;})+(p[2]?', each leg':'')+'</span></li>';}).join('')+
-      '<li class="fin" data-k="'+rt.pairs.length+'"><b>Finisher</b><span>'+rt.fin.map(function(f){return f[1];}).join(' / ')+' sec of squats, no rest</span></li></ol>'+
-    '<a class="opt go fv-src" href="'+rt.url+'" rel="noopener"'+(framed?'':' target="_blank"')+'><div class="go-t"><b>By '+rt.by+'</b><span>'+rt.from+'. Watch her video</span></div><i aria-hidden="true">'+ICON.out+'</i></a>'+
-    '<button class="link mlink" data-a="x">Not now</button>','fav',function(el){
-    /* the figure goes through the workout a move at a time, and the list marks the pair it is on */
-    const fig=el.querySelector('#fvFig'),cap=el.querySelector('#fvCap'),rows=el.querySelectorAll('.fv-list li');let stop=null,k=0,iv=0;
-    const show=function(){
-      if(stop){stop();}
-      const mv=MOVES[ids[k]],row=Math.min(rt.pairs.length,Math.floor(k/2));
-      stop=runFig(fig,mv.fig,mv.name+' demonstration',mv.g||null,{});cap.innerHTML='<b>'+mv.name+'</b>'+(mv.load?'<i'+(mv.g?' class="w"':'')+'>'+mv.load+'</i>':'');
-      rows.forEach(function(r){r.classList.toggle('on',+r.dataset.k===row);});
-      k=(k+1)%ids.length;
-    };
-    show();if(!REDUCED){iv=setInterval(show,2800);}
-    if(sheetStop){sheetStop();}
-    sheetStop=function(){clearInterval(iv);if(stop){stop();stop=null;}};
-    el.addEventListener('click',function(e){
-      const a=e.target.closest('[data-a]'),lk=e.target.closest('a.fv-src');
-      if(lk){track('favorite_source_opened',{favorite:rt.id});return;}   /* the link does the opening */
-      if(!a){return;}
-      if(a.dataset.a==='x'){closeSheet();return;}
-      if(a.dataset.a==='go'){closeSheet();startBuzz();startSession(0,true,'favorite',null,rt);}
-    });
-  });
+  saveLine();
 }
 function openRepair(src){
   if(!S.lost){return;}
@@ -4376,7 +4263,7 @@ function renderAll(){
 let STQ='';
 function statsList(){
   const q=STQ.trim().toLowerCase(),rows=[];
-  for(const k in S.totals){const t=S.totals[k],mv=MOVES[k];if(!mv||(!t[0]&&!t[1])){continue;}if(q&&mv.name.toLowerCase().indexOf(q)<0){continue;}rows.push([mv.name+(mv.g&&mv.load?', '+mv.load.toLowerCase():''),t]);}
+  for(const k in S.totals){const t=S.totals[k],mv=MOVES[k]||(GONE[k]?{name:GONE[k]}:null);if(!mv||(!t[0]&&!t[1])){continue;}if(q&&mv.name.toLowerCase().indexOf(q)<0){continue;}rows.push([mv.name+(mv.g&&mv.load?', '+mv.load.toLowerCase():''),t]);}
   rows.sort(function(a,b){return (b[1][0]*3+b[1][1])-(a[1][0]*3+a[1][1])||a[0].localeCompare(b[0]);});
   if(!rows.length){return '<p class="sub">'+(q?'No move by that name yet.':'Finish a workout to start the count.')+'</p>';}
   return '<ul class="rows">'+rows.map(function(x){const t=x[1];return '<li><span>'+x[0]+'<small>'+t[2]+(t[2]===1?' set':' sets')+'</small></span><b>'+(t[0]?(t[0]===1?'1 rep':t[0].toLocaleString('en-US')+' reps'):fmtHold(t[1]))+'</b></li>';}).join('')+'</ul>';
@@ -4412,7 +4299,6 @@ function showTab(t){
   $('nav').querySelectorAll('button').forEach(b=>{if(b.dataset.tab===t){b.setAttribute('aria-current','page');}else{b.removeAttribute('aria-current');}});
   renderAll();
   if(t==='trail'){$('trailScroll').scrollTop=0;}
-  if(t!=='you'){favCardStop();}
   if(was==='trail'&&t!=='trail'&&SM.at==='tour'){smHide(true);}
   if(t==='today'){hintDials();}
 }
@@ -4436,7 +4322,6 @@ function enoughDone(){
 function stepEye(i){
   const P=SS.plan,st=SS.steps[i];
   if(st.part){const same=SS.steps.filter(function(x){return x.part===st.part;});return (st.part==='warm'?'Warm-up':'Cool-down')+(same.length>1?', '+(same.indexOf(st)+1)+' of '+same.length:'');}
-  if(st.tk){const same=SS.steps.filter(function(x){return x.tk===st.tk;});return st.tn+', move '+(same.indexOf(st)+1)+' of '+same.length;}
   if(P.rounds>1){return st.round?'Round '+st.round+' of '+P.rounds+', move '+((i-P.warm)%P.per+1)+' of '+P.per:'Warm-up';}
   const main=SS.steps.filter(function(x){return !x.part;});
   return 'Move '+(main.indexOf(st)+1)+' of '+main.length;
@@ -4444,7 +4329,7 @@ function stepEye(i){
 /* The same place, drawn. The parts of the workout sit in a row above a move's name: warm-up, each round (or the moves, when there
    is one pass), cool-down. A part that is done is a tick, one still to come is its round number or a dot, and the part in hand opens
    into its name and a pip a step. The pip in hand fills as the reps or the seconds go by (trailFill). The words stay for screen readers. */
-function trailKey(s){return s.part||s.tk||(SS.plan.rounds>1?(s.round?'r'+s.round:'warm'):'main');}
+function trailKey(s){return s.part||(SS.plan.rounds>1?(s.round?'r'+s.round:'warm'):'main');}
 /* Between moves the screen says one thing: REST, in the line lettering, with the seconds left under it.
    What comes next is still there for a screen reader. */
 const RESTWORD='<svg class="rt-wd box" viewBox="0 0 105 24" fill="none" stroke-width="3" aria-hidden="true">'+
@@ -4517,7 +4402,7 @@ function trailMarkup(i,rest){
     const n=p.to-p.from+1,round=p.key.charAt(0)==='r'?+p.key.slice(1):0;
     if(i>p.to){h+='<i class="tn done'+(just===p.to?' just':'')+'"></i>';return;}
     if(i<p.from){h+=round?'<i class="tn">'+round+'</i>':(p.key==='main'?'<span class="tp far'+(n>10?' many':'')+'">'+new Array(n+1).join('<i></i>')+'</span>':'<i class="tn dot"></i>');return;}
-    const name=p.key==='warm'?'Warm-up':(p.key==='cool'?'Cool-down':(round?'Round '+round:(SS.steps[p.from].tn||(SS.r&&SS.r.check?'Test':'Move '+(i-p.from+1)))));
+    const name=p.key==='warm'?'Warm-up':(p.key==='cool'?'Cool-down':(round?'Round '+round:(SS.r&&SS.r.check?'Test':'Move '+(i-p.from+1))));
     let pips='';
     for(let k=p.from;k<=p.to;k++){pips+=k<i?'<i class="on'+(k===just?' just':'')+'"></i>':(k===i?(rest?'<i class="next"></i>':'<i class="cur"><u></u></i>'):'<i></i>');}
     h+='<span class="tc"><b>'+name+'</b><span class="tp'+(n>10?' many':'')+'">'+pips+'</span></span>';
@@ -4804,15 +4689,14 @@ function setFollow(on,src){
   setPerson({counting:S.follow?'app':'self'});
   if(SS&&SS.phase==='move'&&SS.steps[SS.i].kind==='reps'){clearTick();SS.sub='idle';renderSession();}
 }
-function startSession(n,practice,src,key,rt){
-  const r=rt?{t:rt.name,f:rt.f,m:[]}:(key?testWorkout(key):workoutAt(n)),plan=rt?routinePlan(rt,S):(key?buildPlan(S,1,undefined,r):planFor(n));
-  if(key||rt){n=0;practice=true;}
+function startSession(n,practice,src,key){
+  const r=key?testWorkout(key):workoutAt(n),plan=key?buildPlan(S,1,undefined,r):planFor(n);
+  if(key){n=0;practice=true;}
   hudHide(0);
-  SS={n:n,r:r,practice:practice,challenge:!!key,routine:rt?rt.id:null,rt:rt||null,from:src||'',plan:plan,steps:plan.steps,I:S.intensity,i:0,phase:'move',sub:'idle',t0:Date.now(),stepT0:Date.now(),tick:null,stop:null,count:0,result:null,paused:false,pc:null,early:false,cut:0,carding:false};$('sActions').style.visibility='';   /* the begin card comes up first, and hands Smolo to Start */
+  SS={n:n,r:r,practice:practice,challenge:!!key,from:src||'',plan:plan,steps:plan.steps,I:S.intensity,i:0,phase:'move',sub:'idle',t0:Date.now(),stepT0:Date.now(),tick:null,stop:null,count:0,result:null,paused:false,pc:null,early:false,cut:0,carding:false};$('sActions').style.visibility='';   /* the begin card comes up first, and hands Smolo to Start */
   primeAudio();wakeOn();
   track('workout_started',Object.assign(workoutProps(),{source:src||'trail',streak_before:S.streak,workouts_before:S.sessions,done_today_already:doneToday()}));
   $('sSegs').classList.toggle('many',plan.steps.length>16);$('sSegs').classList.toggle('lots',plan.steps.length>40);
-  favCardStop();
   SS.sub=window.__smoloNoLead?'idle':'lead';$('session').hidden=false;renderSession();   /* 0.30.2: the start screen replaces the begin card (the test suites about moves skip it) */
   if(SS.sub==='idle'){hello();}
 }
@@ -4922,7 +4806,7 @@ function goBack(){
   for(let k=to;k<=Math.min(SS.i,SS.steps.length-1);k++){const st=SS.steps[k];st.done=false;delete st.got;delete st.short;delete st.auto;if(st.kind==='test'){delete st.val;}}
   track('move_back',Object.assign(workoutProps(),{from_index:SS.i+1,to_index:to+1,same_move:again,move:SS.steps[to].id,from_rest:SS.phase==='rest'}));
   SS.paused=false;$('session').classList.remove('paused');
-  SS.i=to;SS.count=0;SS.chained=false;
+  SS.i=to;SS.count=0;
   beginMove();
 }
 function beginMove(){
@@ -4930,7 +4814,7 @@ function beginMove(){
   SS.phase='move';SS.sub='idle';SS.stepT0=Date.now();renderSession();growInto(from);
   { const s0=SS.steps[SS.i];if(s0&&s0.part==='cool'&&SS.i>0&&SS.steps[SS.i-1].part!=='cool'){showCards([['COOL','DOWN']]);}else if(s0&&s0.max){showCards([['ALL','OUT']]);sfx('allout',0,0,.1);speak('all-out',.85);}   /* the line after the three stones */ }
   /* Following along, the next move starts itself: three beeps, then the count or the timer. Checks always wait for a tap. */
-  const auto=S.follow||SS.routine,k=SS.steps[SS.i].kind,go=function(){if(auto&&SS&&(k==='reps'||k==='time')){countIn();}};
+  const auto=S.follow,k=SS.steps[SS.i].kind,go=function(){if(auto&&SS&&(k==='reps'||k==='time')){countIn();}};
   if(SM.on&&(SM.at==='rest'||SM.at==='card')&&moverSpec()&&!REDUCED){   /* off the rest bar (or the last-move card) into the next mover, 120 ms after the rest card starts to go (v5) */
     const SSx=SS,a=smEl();delete a.dataset.rest;a.classList.remove('shut','breathe');SS.sub='into';placeZones();moverWait();
     const acts=$('sActions');
@@ -4952,13 +4836,9 @@ function closeSession(quiet){
   if(finished&&!quiet){showTab('today');}else{renderAll();}
   /* Show the plans once, after the third finished session, when the habit has started. */
 }
-function thenMarkup(i){
-  const st=SS.steps[i],nx=SS.steps[i+1];
-  return st.chain&&nx?'<p class="then"><span>Then, no rest</span><b>'+nx.mv.name+'</b>'+(nx.mv.load?'<i>'+nx.mv.load+'</i>':'')+'</p>':'';
-}
 /* Go: the segments fly up to the bar, the first move's screen comes, and Smolo flies from Go into its body as it did from Start */
 function leadGo(){
-  const st=SS.steps[0],auto=st.kind==='time'||(st.kind==='reps'&&(S.follow||SS.routine));   /* Go starts it; counting reps yourself, the move waits for Done; a check waits for its tap */
+  const st=SS.steps[0],auto=st.kind==='time'||(st.kind==='reps'&&S.follow);   /* Go starts it; counting reps yourself, the move waits for Done; a check waits for its tap */
   const ls=document.querySelector('#sBody .ld-segs'),from=ls&&!REDUCED?[].map.call(ls.children,function(x){return x.getBoundingClientRect();}):null;
   track('workout_go',workoutProps());
   SS.sub='idle';SS.smStarted=auto;SS.going=auto;SS.stepT0=Date.now();renderSession();SS.going=false;hello();
@@ -4975,7 +4855,7 @@ function renderSession(){
   SS.paused=false;SS.pc=null;SS.side2=false;clearTimeout(sayTimer);$('session').classList.remove('paused');$('sBody').classList.remove('counting','running','last');
   const body=$('sBody'),act=$('sActions'),n=SS.steps.length,after=SS.phase==='feel'||SS.phase==='reward';
   const circ=SS.plan.rounds>1,upto=SS.early?SS.cut:(after?n:SS.i);
-  $('sSegs').innerHTML=SS.steps.map((s,i)=>'<i class="'+(i<upto?'on':(i===SS.i&&SS.phase==='move'?'cur':''))+(i>0&&(circ?roundOf(i)!==roundOf(i-1):(s.part!==SS.steps[i-1].part||s.tk!==SS.steps[i-1].tk))?' rs':'')+'"></i>').join('');
+  $('sSegs').innerHTML=SS.steps.map((s,i)=>'<i class="'+(i<upto?'on':(i===SS.i&&SS.phase==='move'?'cur':''))+(i>0&&(circ?roundOf(i)!==roundOf(i-1):s.part!==SS.steps[i-1].part)?' rs':'')+'"></i>').join('');
   $('sCount').textContent=SS.phase==='move'?(SS.i+1)+'/'+n:(SS.phase==='rest'?'Rest':'');
   body.scrollTop=0;
   $('session').classList.toggle('leading',SS.phase==='move'&&SS.sub==='lead');
@@ -4999,7 +4879,7 @@ function renderSession(){
         (st.max?'<button class="btn primary wide" data-a="counted">Enter reps</button>':'<button class="btn primary wide" data-a="done">Done</button>')+'<div class="linkrow"><button class="link" data-a="follow">Count for me</button>')+''+skipRow('Skip')+'</div>';
     }else if(st.kind==='time'){
       body.innerHTML=bub+backPlane(st)+'<div class="stage" id="stage"></div>'+eye+'<h2 class="s-name">'+mv.name+'</h2>'+sidesMarkup(st)+effortMarkup(st)+
-        '<div class="dose'+(st.max?' mx':'')+'"><b id="doseN">'+(st.max?'Max':st.amt)+'</b><span id="doseU">'+(st.max?maxUnit(st):(st.sides?'seconds, '+(st.amt/2)+' a side':mv.unit))+'</span></div>'+barMarkup(st)+'<p class="cue">'+(st.max?'Hold until your form goes. Then stop the clock.':(mv.tip||''))+'</p>'+thenMarkup(SS.i);
+        '<div class="dose'+(st.max?' mx':'')+'"><b id="doseN">'+(st.max?'Max':st.amt)+'</b><span id="doseU">'+(st.max?maxUnit(st):(st.sides?'seconds, '+(st.amt/2)+' a side':mv.unit))+'</span></div>'+barMarkup(st)+'<p class="cue">'+(st.max?'Hold until your form goes. Then stop the clock.':(mv.tip||''))+'</p>';
       act.innerHTML='<button class="btn primary wide" data-a="start">Start</button>'+skipRow('Skip')+'';
     }else if(SS.sub==='enter'){
       body.innerHTML='<p class="eyebrow">Test</p><h2 class="s-name">How many?</h2>'+
@@ -5067,11 +4947,11 @@ function renderSession(){
   markWorkout();
 }
 function startTimed(){
-  const st=SS.steps[SS.i],N=$('doseN'),U=$('doseU'),bar=$('bar'),hold=st.kind==='test'||!!st.max,chained=!!SS.chained;
-  SS.chained=false;primeAudio();SS.sub='ready';
+  const st=SS.steps[SS.i],N=$('doseN'),U=$('doseU'),bar=$('bar'),hold=st.kind==='test'||!!st.max;
+  primeAudio();SS.sub='ready';
   if(hold){$('sActions').innerHTML=skipRow(st.max?'Skip':'Skip the test');placeZones();}else{paintActions();}
   U.textContent='get set';
-  getSet(function(c){if(!(chained&&c===GET_SET)){speak(VNUM[c]);sfx('count');}},function(){   /* running straight on, the first beep is the switch sound already playing */
+  getSet(function(c){speak(VNUM[c]);sfx('count');},function(){
     SS.sub='run';speak('go');sfx('go');
     if(hold){
       const t1=Date.now(),mkFull=st.max?maxMarks(st).full:0;N.textContent='0';U.textContent=st.max?maxUnit(st):'seconds held';
@@ -5108,13 +4988,13 @@ function startTimed(){
         if(st.sides&&c===st.amt/2){speak(switchLine(st.mv));sfx('switch');buzz();U.textContent='seconds, right '+sn;toast('Right '+sn+' now.');SS.side2=true;sidesAt(2);}
         else if(c===10&&st.amt>=25){say(cheer('ten'),2000);}
         else if(!st.sides&&st.amt>=10&&c===Math.floor(st.amt/2)){say(cheer('half'),2000);halfCall();}
-      },function(p){if(bar){bar.firstChild.style.width=(p*100).toFixed(1)+'%';}trailFill(p);},function(){sfx(st.chain?'switch':'set');buzz();finishStep(true);});
+      },function(p){if(bar){bar.firstChild.style.width=(p*100).toFixed(1)+'%';}trailFill(p);},function(){sfx('set');buzz();finishStep(true);});
     }
   });
 }
 function finishStep(done,val,short){
   if(SS.sub==='out'){return;}   /* the mover's move end is already playing */
-  if(moverEnds()&&!SS.moverOut&&!SS.steps[SS.i].chain){const args=arguments;   /* a favorite's pair runs straight on: no flight between its two moves */moverOut(function(){SS.moverOut=true;SS.sub='idle';finishStep.apply(null,args);if(SS){SS.moverOut=false;}});return;}
+  if(moverEnds()&&!SS.moverOut){const args=arguments;moverOut(function(){SS.moverOut=true;SS.sub='idle';finishStep.apply(null,args);if(SS){SS.moverOut=false;}});return;}
   clearTick();
   const st=SS.steps[SS.i];st.done=!!done;
   if(st.kind==='test'&&done){st.val=val||0;}
@@ -5130,8 +5010,6 @@ function finishStep(done,val,short){
     if(SS.r.check||SS.practice||SS.plan.style==='stretch'||!enoughDone()){finishSession(null);return;}
     SS.i=SS.steps.length;SS.phase='feel';SS.feel=2;renderSession();return;
   }
-  /* a favorite's pair runs straight on: the second move starts as the first ends, with only the count in between */
-  if(st.chain){SS.i++;SS.count=0;SS.chained=true;beginMove();return;}
   SS.i++;SS.phase='rest';SS.sub='idle';SS.count=0;renderSession();
 }
 /* ---------- Smolo and the mover (0.29.0; 0.29.1, claude/smolo-mover.md v5, "in and out of the body, one way everywhere") ----------
@@ -5285,7 +5163,7 @@ function smFlyOut(x,y,w,then){
 /* "Too easy" with the dial near its top means the moves have been outgrown: the area just trained steps up a level and the dial comes back to the middle. */
 function stepUpAreas(){
   const f=SS.r.f,a=f==='Push'?['push']:f==='Legs'?['legs']:(f==='Core'||f==='Hips and core')?['core']:['push','legs','core'];
-  return a.filter(function(x){return lvOf(S,x)<3;});
+  return S.limits?[]:a.filter(function(x){return lvOf(S,x)<3;});
 }
 function stepsUp(feel){return FEELS[feel][0]==='too_easy'&&levelIndex(S.intensity)>=9&&!SS.plan.mix&&!SS.practice&&stepUpAreas().length>0;}
 function listAreas(a){const n=a.map(function(x,i){const w=areaName(x);return i?w.toLowerCase():w;});return n.length>1?n.slice(0,-1).join(', ')+' and '+n[n.length-1]:n[0];}
@@ -5315,10 +5193,10 @@ function learnWork(){
 }
 function finishSession(feel){
   const did=SS.steps.filter(s=>s.done).length,P=SS.plan,circ=P.rounds>1;
-  if(!enoughDone()){const fav=!!SS.routine;trackAbandon('too_few_moves');closeSession();toast(fav?'That workout didn’t count. Finish at least half the moves next time.':(circ?'That workout didn’t count. Finish at least half of one round next time.':'That workout didn’t count. Finish at least half the moves next time.'));return;}
+  if(!enoughDone()){trackAbandon('too_few_moves');closeSession();toast((circ?'That workout didn’t count. Finish at least half of one round next time.':'That workout didn’t count. Finish at least half the moves next time.'));return;}
   const banked=circ?(SS.early?roundsBanked():P.rounds):0;
   const lvWas=Object.assign({},S.lv);let ups=[],upBy='check';
-  const nx0=feel!=null&&!SS.practice&&!SS.routine&&!SS.challenge&&S.sessions>=1?nextLook(SS.n+1):null;   /* the next workout as it stood, to show what the answer changes */
+  const nx0=feel!=null&&!SS.practice&&!SS.challenge&&S.sessions>=1?nextLook(SS.n+1):null;   /* the next workout as it stood, to show what the answer changes */
   if(feel!=null){
     S.feels=(S.feels||[]).concat([FEELS[feel][0]]).slice(-5);
     /* "Too hard" twice in 7 days with the dial already at the bottom: the area just trained steps down a level, and the next workout is a
@@ -5328,7 +5206,7 @@ function finishSession(feel){
       const was=(S.tooHard||[]).filter(function(d){return tday-d<7;});
       if(levelIndex(S.intensity)===0&&was.length>=1&&!SS.plan.mix){
         const ar=(SS.r.f==='Push'?['push']:SS.r.f==='Legs'?['legs']:(SS.r.f==='Core'||SS.r.f==='Hips and core')?['core']:['push','legs','core']).filter(function(a){return lvOf(S,a)>0;});
-        ar.forEach(function(a){S.lv[a]=lvOf(S,a)-1;track('level_changed',{area:a,from:lvOf(S,a)+1,to:S.lv[a],source:'too_hard'});});
+        ar.forEach(function(a){setLv(S,a,lvOf(S,a)-1);track('level_changed',{area:a,from:lvOf(S,a)+1,to:S.lv[a],source:'too_hard'});});
         S.hard={d:tday,f:'full'};S.tooHard=[];
       }else{S.tooHard=was.concat([tday]);}
     }
@@ -5345,9 +5223,8 @@ function finishSession(feel){
   });
   if(!S.since){S.since=today;}
   const maxes=learnWork();
-  if(SS.routine){S.favs[SS.routine]=(S.favs[SS.routine]||0)+1;}
   if(!SS.practice&&!SS.challenge){S.lastMoves=SS.steps.filter(function(x){return x.done&&!x.part;}).map(function(x){return x.id;}).filter(function(id,k,a){return a.indexOf(id)===k;}).slice(0,24);}
-  if(P.style==='strength'&&(banked>=2||SS.routine)){S.hard={d:dayNum(today),f:P.focus};}   /* the next day on the same muscles is a light one */
+  if(P.style==='strength'&&banked>=2){S.hard={d:dayNum(today),f:P.focus};}   /* the next day on the same muscles is a light one */
   const res={test:null,best:false,rounds:banked,of:circ?P.rounds:0,nx0:nx0};
   const test=SS.steps.find(s=>s.kind==='test');
   if(test&&test.done){
@@ -5363,6 +5240,7 @@ function finishSession(feel){
   const dropped=!SS.practice&&SS.n===S.pebbles+1;
   if(dropped){
     S.pebbles=SS.n;res.gift=giftAt(SS.n);if(SS.n%10===0){res.stack='Stack '+(SS.n/10);}
+    liftCap(S);
     if(res.gift&&res.gift[0]==='save'){if(S.saves<SAVES_MAX){S.saves++;}else{res.giftFull=true;}}
   }
   const out=complete(S,today,P.mins||0);
@@ -5408,10 +5286,10 @@ function renderReward(body,act){
   /* 0.26.0: the pebble drops into its slot. A full stack settles, then shrinks beside its name.
      0.30.0 (claude/smolo-guided-look-2.md v3, section 5): the number stands on the pile's ground line, on its middle, in front of the stones,
      with a halo in the page color so no pebble outline touches a digit. The first reward shows only the pile, the number and the questions. */
-  const drop=!SS.practice&&!SS.routine&&!SS.challenge,slot=drop?(SS.n-1)%10:-1,fl=stackOf(drop?SS.n:Math.max(1,S.pebbles)),full=drop&&slot===9;
+  const drop=!SS.practice&&!SS.challenge,slot=drop?(SS.n-1)%10:-1,fl=stackOf(drop?SS.n:Math.max(1,S.pebbles)),full=drop&&slot===9;
   const owed=S.setup===2&&drop,num=drop?SS.n:Math.max(1,S.pebbles);
   body.innerHTML='<div class="rw-pile'+(full?' full':'')+'" id="rwPile"><div class="pilehost">'+pileMarkup(drop?slot+1:Math.max(0,Math.min(10,S.pebbles-fl*10)),{land:slot,smolo:false,num:num,stack:full?SS.n/10:0,from:fl*10+1})+'</div></div>'+
-    '<p class="rw-line" id="rHero"><b>'+(SS.challenge?SS.r.t:(SS.routine?SS.rt.name+' done':(SS.practice?'Practice logged':plural(SS.n,'pebble')+' dropped'+(r.stack?'. '+r.stack+' done':''))))+'</b>'+
+    '<p class="rw-line" id="rHero"><b>'+(SS.challenge?SS.r.t:(SS.practice?'Practice logged':plural(SS.n,'pebble')+' dropped'+(r.stack?'. '+r.stack+' done':'')))+'</b>'+
     '</p>'+
     (owed?'<p class="cue" id="rAsk">'+(CHECKIN.length+1)+' questions set your next workouts.</p>':
       (days?'<p class="rw-streak"><b>'+S.streak+'-day streak</b>'+aimOf()+'</p>':'')+
@@ -5646,10 +5524,10 @@ function sendPebble(n,card){
 function quitSession(){
   if(!SS){return;}
   if(SS.phase==='reward'){closeSession();return;}
-  const held=pauseSession('leave_sheet'),bank=roundsBanked(),half=!!SS.routine&&enoughDone();
+  const held=pauseSession('leave_sheet'),bank=roundsBanked();
   const why=leftText();
-  openSheet('<h2 class="h1">'+'Leave this workout?'+'</h2>'+(why?'<p class="sub goalline">'+why+'</p>':'')+'<p class="sub">'+(bank?'You’ve finished '+bank+' round'+(bank>1?'s':'')+'. Finish here and '+(bank>1?'they count':'it counts')+'.':(half?'You’re past halfway. Finish here and what you did counts.':'Leaving loses this workout.'))+'</p>'+
-    '<button class="btn primary wide" data-a="x">Keep going</button>'+((bank||half)?'<button class="btn wide" data-a="finish">Finish here</button><button class="link" data-a="leave">Leave without saving</button>':'<button class="btn wide" data-a="leave">Leave</button>'),'quit',function(el){
+  openSheet('<h2 class="h1">'+'Leave this workout?'+'</h2>'+(why?'<p class="sub goalline">'+why+'</p>':'')+'<p class="sub">'+(bank?'You’ve finished '+bank+' round'+(bank>1?'s':'')+'. Finish here and '+(bank>1?'they count':'it counts')+'.':'Leaving loses this workout.')+'</p>'+
+    '<button class="btn primary wide" data-a="x">Keep going</button>'+(bank?'<button class="btn wide" data-a="finish">Finish here</button><button class="link" data-a="leave">Leave without saving</button>':'<button class="btn wide" data-a="leave">Leave</button>'),'quit',function(el){
     el.addEventListener('click',function(e){
       const b=e.target.closest('[data-a]');if(!b){return;}
       closeSheet();
@@ -6548,7 +6426,6 @@ function start(hot){
     else if(b.dataset.a==='follow'){setFollow(!S.follow,'you');renderYou();}
     else if(b.dataset.a==='sound'){S.sound=!S.sound;save();if(S.sound){primeAudio();}track('sound_set',{sound:S.sound?'on':'off'});setPerson({sound_set:S.sound?'on':'off'});renderYou();haptic(12);}
     else if(b.dataset.a==='goal'){openGoal('you');}
-    else if(b.dataset.a==='fav'){openFav(b.dataset.id,'you_tab');}
     else if(b.dataset.a==='ends'){openEnds('you');}
     else if(b.dataset.a==='allout'){S.allout=!allOutOn(S);save();track('allout_set',{on:S.allout,workouts:S.sessions});renderAll();haptic(12);}
     else if(b.dataset.a==='cheer'){S.cheer=S.cheer===false;save();track('encouragement_set',{on:S.cheer});setPerson({encouragement:S.cheer});renderYou();haptic(12);}

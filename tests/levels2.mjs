@@ -16,7 +16,7 @@ const moves = async page => { await page.locator('#mixBtn').click(); await run(p
   check('skipping the questions starts at level 0 and asks later', s.placed && !s.based && s.lv.push === 0 && (await a.page.locator('#lvChip').textContent()) === 'Set your level' && await a.page.locator('#lvChip.unset').count() === 1 && (await a.page.locator('#tSum').textContent()) === '5 moves, about 3 min');
   await shot(a.page, 'L05-today-set-level');
   await a.page.locator('#lvChip').click(); await run(a.page, 150);
-  check('the chip opens the questions until they are answered', await kind(a.page) === 'placement' && /Question 1 of 5/.test(await a.page.locator('#scrim').textContent()));
+  check('the chip opens the questions until they are answered', await kind(a.page) === 'placement' && /Question 1 of 6/.test(await a.page.locator('#scrim').textContent()));
   await a.ctx.close();
   const b = await open(URL, { state: { v: 1, placed: true, intensity: 1.3, pebbles: 6, streak: 2, sessions: 6, lastDone: '2026-12-06', seenDials: true } });
   s = await b.page.evaluate(() => window.SmoloCore.normalize(JSON.parse(localStorage.getItem('smolo.progress.v1'))));
@@ -64,7 +64,7 @@ const moves = async page => { await page.locator('#mixBtn').click(); await run(p
   const s = await ls(page), body = await page.locator('#sBody').textContent();
   check('15 knee push-ups: push moves go up to Beginner', s.pb.kneepush === 15 && s.lv.push === 1 && /Level up: push moves are now Beginner/.test(body), [name, s.pb, s.lv, body.slice(-120)]);
   await ctx.close();
-  const b = await open(URL, { state: Object.assign({}, base, { pebbles: 4, lv: { push: 2, legs: 0, core: 0, cardio: 0 } }) });
+  const b = await open(URL, { state: Object.assign({}, base, { pebbles: 4, capped: true, lv: { push: 2, legs: 0, core: 0, cardio: 0 } }) });   // capped: past the Beginner cap's one-time check (0.30.2)
   await b.page.locator('#mixBtn').click(); await run(b.page, 150);
   check('from Beginner up, rung 5 checks full push-ups', /Push-up/.test((await b.page.locator('#tList li span').allTextContents()).join('|')), await b.page.locator('#tList li span').allTextContents());
   await b.ctx.close();

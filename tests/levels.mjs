@@ -8,7 +8,7 @@ export { URL, base, shot };
 {
   const { page, ctx } = await open(URL, { state: base });
   const r = await page.evaluate(() => {
-    const C = window.SmoloCore, bad = [], JUMPS = ['highknees', 'burpee', 'jumpsquat'], table = [];
+    const C = window.SmoloCore, bad = [], JUMPS = ['jacks', 'highknees', 'jumpsquat'], table = [];
     const mk = (lv, soft, rung, I, tune) => { const st = Object.assign(C.fresh(), { mode: 'custom', pebbles: rung - 1, intensity: I, placed: true, soft: !!soft }); st.lv = { push: lv[0], legs: lv[1], core: lv[2], cardio: lv[3] }; if (tune) st.tune = tune; return st; };
     let n = 0, maxMin = 0, minMin = 99;
     // every level mix, every rung, three intensities, with and without low impact
@@ -45,9 +45,9 @@ export { URL, base, shot };
     // limb lengths of the new figures
     const want = { neck: [['s', 'hd'], 6.5], torso: [['h', 's'], 17], ua1: [['s', 'e1'], 8.5], fa1: [['e1', 'w1'], 8.4], th1: [['h', 'k1'], 13], sh1: [['k1', 'f1'], 13], th2: [['h', 'k2'], 13], sh2: [['k2', 'f2'], 13], ua2: [['s', 'e2'], 8.5], fa2: [['e2', 'w2'], 8.4] };
     const limb = [];
-    ['decline', 'pike', 'jumpsquat', 'bulgarian', 'burpee', 'highknees'].forEach(id => C.FIGS[id].kf.forEach((p, i) => { for (const k in want) { const a = p[want[k][0][0]], b = p[want[k][0][1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (Math.abs(d - want[k][1]) > 1.6) limb.push(id + '#' + i + ' ' + k + ' ' + d.toFixed(1)); } }));
+    ['decline', 'pike', 'jumpsquat', 'bulgarian', 'highknees'].forEach(id => C.FIGS[id].kf.forEach((p, i) => { for (const k in want) { const a = p[want[k][0][0]], b = p[want[k][0][1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (Math.abs(d - want[k][1]) > 1.6) limb.push(id + '#' + i + ' ' + k + ' ' + d.toFixed(1)); } }));
     const norm = C.normalize({ v: 2, lv: { push: 2, legs: 9, core: -1, cardio: 'x' }, soft: 1, based: 1 }), old = C.normalize({ v: 1, placed: true });
-    return { n, mixes, bad: bad.slice(0, 12), badN: bad.length, table, minMin, maxMin, ups: [ups.sort().join(), st.lv], ups2: [ups2.join(), st2.lv.push], ups3: ups3.length, limb, norm: [norm.lv, norm.soft, norm.based], old: [old.lv, old.soft, old.based] };
+    return { n, mixes, bad: bad.slice(0, 12), badN: bad.length, table, minMin, maxMin, ups: [ups.sort().join(), st.lv], ups2: [ups2.join(), st2.lv.push], ups3: ups3.length, limb, norm: [norm.lv, norm.soft, norm.based], later: norm.lvLater, old: [old.lv, old.soft, old.based] };
   });
   console.log(r.table.join('\n'));
   check('levels: ' + r.n + ' coach plans and ' + r.mixes + ' mixes valid at every level, with and without low impact', r.badN === 0, r.bad);
@@ -55,7 +55,7 @@ export { URL, base, shot };
   check('bests raise levels: 12 push-ups, 50 s wall sit, 125 s plank', r.ups[0] === 'core,push' && r.ups[1].push === 2 && r.ups[1].legs === 2 && r.ups[1].core === 3, r.ups);
   check('15 knee push-ups open level 1; just under every bar changes nothing', r.ups2[0] === 'push' && r.ups2[1] === 1 && r.ups3 === 0, [r.ups2, r.ups3]);
   check('new figures keep their limb lengths', r.limb.length === 0, r.limb);
-  check('saved levels are read safely, old saves start at level 0', JSON.stringify(r.norm) === JSON.stringify([{ push: 2, legs: 3, core: 0, cardio: 0 }, true, true]) && JSON.stringify(r.old) === JSON.stringify([{ push: 0, legs: 0, core: 0, cardio: 0 }, false, false]), [r.norm, r.old]);
+  check('saved levels are read safely, old saves start at level 0, and under 10 pebbles the Beginner cap holds them (0.30.2)', JSON.stringify(r.norm) === JSON.stringify([{ push: 1, legs: 1, core: 0, cardio: 0 }, true, true]) && JSON.stringify(r.later) === JSON.stringify({ push: 2, legs: 3 }) && JSON.stringify(r.old) === JSON.stringify([{ push: 0, legs: 0, core: 0, cardio: 0 }, false, false]), [r.norm, r.old]);
   await ctx.close();
 }
 if (process.argv[2] !== 'more') { check('no page errors', errors.length === 0, errors); finish(); await browser.close(); }

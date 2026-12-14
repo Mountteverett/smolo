@@ -128,6 +128,10 @@ const esc = async page => { await page.keyboard.press('Escape'); await run(page,
   await page.waitForFunction(() => window.posthog && window.posthog.__loaded, null, { timeout: 30000 }).catch(() => {});
   await settle(page);
   await checkin(page, [2, 2, 2, 2, 0]); await settle(page);
+  // 0.30.2: the Beginner cap holds a new person at Beginner until pebble 10; this person sets Intermediate by hand, which the cap allows
+  await page.locator('#lvChip').click(); await run(page, 400);
+  for (const a of ['push', 'legs', 'core', 'cardio']) { await page.locator('#scrim .lvrow[data-area="' + a + '"] [data-d="1"]').click(); await run(page, 60); }
+  await page.locator('#scrim [data-a="x"]').last().click(); await run(page, 400); await settle(page);
   await page.locator('#musicBtn').click(); await run(page, 200); await settle(page);
   const mo = last(log, 'music_opened');
   check('music_opened says the mood and why', mo && mo.properties.mood === 'upbeat' && mo.properties.reason === 'default' && mo.properties.rounds === 2 && mo.properties.saved_service === 'none' && mo.properties.source === 'today' && mo.properties.light_day === false, mo && mo.properties);

@@ -159,6 +159,24 @@ const esc = async page => { await page.keyboard.press('Escape'); await run(page,
   await ctx.close();
 }
 
+// ---------- 0.30.2: the limits answer stays on the phone ----------
+{
+  const { ctx, page, log } = await session();
+  await new Promise(r => setTimeout(r, 400)); await run(page, 1500);
+  await page.locator('#tname').fill('Lee'); await page.locator('[data-a="join"]').click();
+  await page.waitForFunction(() => window.posthog && window.posthog.__loaded, null, { timeout: 30000 }).catch(() => {});
+  await settle(page);
+  await checkin(page, [0, 1, 0, 1, 0, 0]); await settle(page);   // a yes to the limits question (the jumping one is then skipped)
+  const before = log.events.length;
+  await page.locator('#todayBtn').click(); await settle(page);
+  const s = await page.evaluate(() => JSON.parse(localStorage.getItem('smolo.progress.v1')));
+  const all = JSON.stringify(log.events), pc = last(log, 'placement_chosen');
+  const taps = log.events.filter(e => /^\$(autocapture|rageclick|dead_click)$/.test(e.event) && /ph-no-capture|"\$el_text":"(Yes|No)"|el_text="(Yes|No)"/.test(JSON.stringify(e.properties)));   // the limits tiles are the only Yes / No tiles
+  check('a yes is saved on the phone and turns on low impact', s.limits === true && s.soft === true, [s.limits, s.soft]);
+  check('the answer is sent nowhere: no event or property names it, and no tap on its tiles is captured', !/limits|doctor|pregnan/i.test(all) && taps.length === 0 && pc && pc.properties.low_impact === true && !('limits' in pc.properties), { taps: taps.length, pc: pc && Object.keys(pc.properties).filter(k => !/^\$/.test(k)) });
+  check('events still flow after it', log.events.length > before, [before, log.events.length]);
+  await ctx.close();
+}
 // ---------- streak events on a returning tester ----------
 {
   const st = { v: 1, epoch: 0, updatedAt: 1000, placed: true, intensity: 1, pebbles: 6, streak: 6, best: 6, saves: 0, lastDone: '2026-12-04', joined: 20780, sessions: 6, seenDials: true };

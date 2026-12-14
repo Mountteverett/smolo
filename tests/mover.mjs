@@ -55,7 +55,7 @@ const base = { v: 2, placed: true, based: true, pebbles: 1, sessions: 1, seenDia
   check('no joint jumps more than 4.5 units between in-betweens, in any figure', jumps.length === 0, jumps);
   check('the push-up family\'s elbow stays on the hips\' side of the shoulder-to-hand line in every frame (no click)', Object.values(g.elbow).every(b => b === 0), g.elbow);
   check('a hand or foot that is the same in two poses does not move between them', g.drift < .02, { drift: g.drift, at: g.driftAt });
-  check('the first workout\'s four moves use the side mover; jumping jacks the front mover; the rest STONE', ['squat', 'kneepush', 'plank', 'sgbridge'].every(k => g.rows[k].kind === 'side4') && g.rows.jacks.kind === 'jacks' && g.rows.burpee.kind === 'stone', ['squat', 'kneepush', 'plank', 'sgbridge', 'jacks', 'burpee'].map(k => k + ':' + g.rows[k].kind));
+  check('the first workout\'s four moves use the side mover; jumping jacks the front mover; the rest STONE', ['squat', 'kneepush', 'plank', 'sgbridge'].every(k => g.rows[k].kind === 'side4') && g.rows.jacks.kind === 'jacks' && g.rows.climbers.kind === 'stone', ['squat', 'kneepush', 'plank', 'sgbridge', 'jacks', 'climbers'].map(k => k + ':' + g.rows[k].kind));
   await ctx.close(); }
 
 // ---------- Start, a move's end, rest, rest's end ----------

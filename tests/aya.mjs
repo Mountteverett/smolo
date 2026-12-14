@@ -12,7 +12,7 @@ try {
   const { ctx, page } = await open(URL, { kept: true, state: base });
   const m = await page.evaluate(([DAYS]) => {
     const C = window.SmoloCore, all = [];
-    const mk = (f, lv, mins, I, o) => { const st = C.normalize(Object.assign({ v: 2, placed: true, lv: { push: lv, legs: lv, core: lv, cardio: lv }, intensity: I }, o || {}));
+    const mk = (f, lv, mins, I, o) => { const st = C.normalize(Object.assign({ v: 2, placed: true, capped: true, lv: { push: lv, legs: lv, core: lv, cardio: lv }, intensity: I }, o || {}));   // capped: past the Beginner cap's check (0.30.2)
       if (mins === 5) C.setForce(5); try { return C.ayaPlan(st, { mins, focus: 'auto', gear: 'none', style: 'strength', seed: 0 }, { f, m: [] }); } finally { C.setForce(0); } };
     for (const f of DAYS) for (const lv of [0, 1, 2, 3]) for (const mins of [3, 5]) for (const I of [.6, 1, 1.6]) {
       const p = mk(f, lv, mins, I);
