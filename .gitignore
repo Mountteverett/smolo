@@ -5,3 +5,5 @@ app/dist/
 app/dist-artifact/
 tests/out/
 __pycache__/
+# recordings stay out of the public repository until Everett picks the voice and has each speaker's written OK
+app/voice/

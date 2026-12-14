@@ -4,13 +4,18 @@
 //
 //   node build.mjs                    the web build, with usage analytics if POSTHOG_* are set   -> dist/index.html
 //   node build.mjs --target=artifact  the Claude artifact build, usage analytics always off      -> dist-artifact/index.html
-import {readFileSync, writeFileSync, mkdirSync, existsSync} from 'node:fs';
-import {dirname, join} from 'node:path';
+//   --voice=a                         carry one voice's spoken calls (voice/a/*.m4a; kept out of git). Without it the app has no voice.
+//   --out=path                        write somewhere else (the voice test builds its own copy this way)
+import {readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync} from 'node:fs';
+import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const arg = process.argv.slice(2).find(a => a.startsWith('--target='));
 const target = arg ? arg.split('=')[1] : 'web';
+const opt = name => ((process.argv.slice(2).find(a => a.startsWith('--' + name + '=')) || '').split('=')[1] || '');
+const voice = opt('voice').toLowerCase(), outOpt = opt('out');
+if (voice && !/^[a-z]$/.test(voice)) { console.error('build: --voice takes one letter, a voice is never named after its speaker.'); process.exit(1); }
 if (target !== 'web' && target !== 'artifact') {
   console.error('build: unknown target "' + target + '". Use --target=web or --target=artifact.');
   process.exit(1);
@@ -56,9 +61,25 @@ const FACES = [['Barlow', 500, 'barlow-500.woff2'], ['Barlow', 700, 'barlow-700.
 const fontCss = FACES.map(([family, weight, file]) => '@font-face{font-family:"' + family + '";font-style:normal;font-weight:' + weight + ';font-display:block;src:url(data:font/woff2;base64,' +
   readFileSync(join(root, 'fonts', file)).toString('base64') + ') format("woff2")}').join('\n');
 let fonts = 0;
+// The spoken calls (claude/smolo-voice-lines.md): one voice's clips, by line, as base64 AAC. The file name's line number is dropped; the rest is the key.
+const LINES = ['three', 'two', 'one', 'go', 'halfway', 'ten-seconds', 'five-seconds', 'last-one', 'switch-legs', 'switch-arms', 'switch-sides', 'all-out',
+  'all-you-have', 'rest', 'breathe', 'shake-it-out', 'slow-your-breath', 'last-move', 'same-moves-again', 'last-round', 'now-slow-down', 'done', 'new-best', 'past-smolos-mark'];
+let voiceJs = 'null', voiceBytes = 0;
+if (voice) {
+  const dir = join(root, 'voice', voice);
+  if (!existsSync(dir)) { console.error('build: no recordings in voice/' + voice + '/.'); process.exit(1); }
+  const clips = {};
+  for (const f of readdirSync(dir).filter(f => f.endsWith('.m4a'))) { const k = f.replace(/^\d+b?-/, '').replace(/\.m4a$/, ''); const b = readFileSync(join(dir, f)); voiceBytes += b.length; clips[k] = b.toString('base64'); }
+  const missing = LINES.filter(k => !clips[k]), extra = Object.keys(clips).filter(k => LINES.indexOf(k) < 0);
+  if (missing.length || extra.length) { console.error('build: voice ' + voice + ' is missing ' + (missing.join(', ') || 'nothing') + '; unknown clips: ' + (extra.join(', ') || 'none') + '.'); process.exit(1); }
+  voiceJs = JSON.stringify({ v: voice, clips });
+}
+let voices = 0;
 const html = readFileSync(join(root, 'src/index.html'), 'utf8')
   .replace(/%(POSTHOG_PROJECT_TOKEN|POSTHOG_HOST|SMOLO_ANALYTICS)%/g, (match, key) => { filled++; return escapeForScript(values[key]); })
-  .replace('/*%FONTS%*/', () => { fonts++; return fontCss; });
+  .replace('/*%FONTS%*/', () => { fonts++; return fontCss; })
+  .replace('/*%VOICE%*/null', () => { voices++; return voiceJs; });
+if (voices !== 1) { console.error('build: the voice placeholder is missing from src/index.html.'); process.exit(1); }
 if (filled !== 3) { console.warn('build: expected 3 settings placeholders in src/index.html, found ' + filled + '.'); }
 if (fonts !== 1) { console.error('build: the fonts placeholder is missing from src/index.html, so the page would have no fonts.'); process.exit(1); }
 
@@ -76,7 +97,7 @@ let heads = 0, titles = 0;
 const page = html.replace('<!--%SITE_HEAD%-->', () => { heads++; return off ? '' : siteHead; })
   .replace('<title>Smolo</title>', m => { titles++; return off ? m : '<title>Smolo. Workouts start at 3 minutes.</title>'; });
 if (heads !== 1 || titles !== 1) { console.error('build: the site head placeholder or the <title> is missing from src/index.html.'); process.exit(1); }
-const outDir = join(root, off ? 'dist-artifact' : 'dist');
+const outDir = outOpt ? resolve(outOpt) : join(root, off ? 'dist-artifact' : 'dist');
 mkdirSync(outDir, {recursive: true});
 writeFileSync(join(outDir, 'index.html'), page);
 if (!off) {
@@ -86,4 +107,5 @@ if (!off) {
   for (const f of ['icon-180.png', 'icon-1024.png', 'icon-main.svg']) writeFileSync(join(outDir, 'icons', f), readFileSync(join(root, 'icons', f)));
 }
 const analytics = off ? 'off (artifact build)' : (values.POSTHOG_PROJECT_TOKEN && values.POSTHOG_HOST ? 'on, sending to ' + values.POSTHOG_HOST : 'off (not configured)');
-console.log('built ' + join(off ? 'dist-artifact' : 'dist', 'index.html') + '  ' + Math.round(page.length / 1024) + ' KB  usage analytics: ' + analytics);
+console.log('built ' + (outOpt ? join(outDir, 'index.html') : join(off ? 'dist-artifact' : 'dist', 'index.html')) + '  ' + Math.round(page.length / 1024) + ' KB  usage analytics: ' + analytics +
+  '  voice: ' + (voice ? voice + ' (' + Math.round(voiceBytes / 1024) + ' KB of clips)' : 'none'));
