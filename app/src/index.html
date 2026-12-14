@@ -2940,7 +2940,7 @@ window.SmoloCore={runSecs:runSecs,MOVES:MOVES,STEP_UP:STEP_UP,fresh:fresh,normal
 /* ---------- usage analytics (PostHog) ----------
    Off unless this build was given a project token (see build.mjs and .env), and off for each tester until they agree on the welcome sheet.
    Every call is fire-and-forget inside try/catch, so analytics can never stop or slow the app. */
-const APP_VERSION='0.30.2';
+const APP_VERSION='0.30.3';
 const ENV=window.SMOLO_ENV||{};
 function envVal(k){const v=String(ENV[k]==null?'':ENV[k]).trim();return /^%[A-Z_]+%$/.test(v)?'':v;}
 const PH_TOKEN=envVal('POSTHOG_PROJECT_TOKEN'),PH_HOST=envVal('POSTHOG_HOST'),ANALYTICS_OFF=envVal('SMOLO_ANALYTICS')==='off';
@@ -3373,6 +3373,7 @@ function primeAudio(){
       try{if(navigator.audioSession){navigator.audioSession.type='ambient';}}catch(e){}
     }
     if(actx.state!=='running'){actx.resume();}
+    voiceLoad();
   }catch(e){}
 }
 /* The clack (0.26.0): two stones meeting. Two hits 70 ms apart; each is 12 ms of noise through a band-pass (1,900 Hz, then 2,500 Hz) and one
@@ -3390,13 +3391,54 @@ function clackAt(P,t,f,v){
 function clack(at,step){
   SFX_ASKED.push('clack');
   if(!S.sound||!SND){return;}
+  if(speaking(at||0)){hush();}   /* the pebble is never talked over */
   try{const t=SND.ctx.currentTime+.004+(at||0),k=Math.pow(1.122,step||0);clackAt(SND,t,1900*k,.9);clackAt(SND,t+.07,2500*k,.7);SFX_LOG.push('clack');if(SFX_LOG.length>400){SFX_LOG.shift();}}catch(e){}
 }
 function sfx(name,x,n,at){
   SFX_ASKED.push(name);
   if(!S.sound||!SND){return;}
-  try{playSfx(SND,name,x,n,at);SFX_LOG.push(name);if(SFX_LOG.length>400){SFX_LOG.shift();}}catch(e){}
+  /* a spoken call and a stone sound never sound together: the voice takes the place of the small cues of its moment, and a big one (the end
+     of a set, the pebble) cuts the voice short */
+  if(speaking((at||0)+.004)){if(TICKS.indexOf(name)>-1){return;}hush();}
+  try{playSfx(SND,name,x,n,at);SFX_LOG.push(name);if(SFX_LOG.length>400){SFX_LOG.shift();}if(VOICE){VLOG.push(['s:'+name,SND.ctx.currentTime+(at||0)]);}}catch(e){}
 }
+/* ---------- the voice (the spoken calls, claude/smolo-voice-lines.md) ----------
+   A real person's recordings, one voice per build (the build's --voice; none, and every call below is silent). Each line plays where its words
+   show today. It follows the Sound switch; the cheers among them also follow Cheers. Never two lines at once: a cheer that comes while another
+   line plays waits for it; a call tied to its instant (a number, Go, a switch) is dropped. */
+const VOICE=/*%VOICE%*/null;
+const TICKS=['count','go','rep','half','switch','notch'];
+const VSAID={'Halfway.':'halfway','Last one.':'last-one','10 seconds.':'ten-seconds','Breathe.':'breathe','Shake it out.':'shake-it-out','Slow your breath.':'slow-your-breath',
+  'Last move.':'last-move','Same moves again.':'same-moves-again','Last round.':'last-round','Now slow down.':'now-slow-down','All you have.':'all-you-have','New best.':'new-best'};
+const VBUF={},VLOG=[];let vSrc=null,vFrom=0,vUntil=0;   /* VLOG: when each line and stone sound was set to play, for the tests */
+const VNUM=['','one','two','three'];
+function switchLine(mv){const n=sideNoun(mv);return n==='leg'?'switch-legs':(n==='arm'?'switch-arms':'switch-sides');}
+function voiceLoad(){
+  if(!VOICE||!SND){return;}
+  Object.keys(VOICE.clips).forEach(function(k){
+    if(VBUF[k]){return;}VBUF[k]=1;
+    try{const bin=atob(VOICE.clips[k]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++){a[i]=bin.charCodeAt(i);}
+      const ok=function(b){VBUF[k]=b;},no=function(){delete VBUF[k];};
+      const p=SND.ctx.decodeAudioData(a.buffer,ok,no);if(p&&p.catch){p.catch(no);}}catch(e){delete VBUF[k];}
+  });
+}
+function speaking(at){return !!SND&&vUntil>0&&SND.ctx.currentTime+(at||0)>=vFrom-.02&&SND.ctx.currentTime+(at||0)<vUntil;}
+function hush(){if(vSrc){try{vSrc.g.gain.setTargetAtTime(0,SND.ctx.currentTime,.02);vSrc.stop(SND.ctx.currentTime+.1);}catch(e){}vSrc=null;}vUntil=0;}
+/* k: the line. at: seconds from now. wait: play after the line now playing instead of being dropped. Returns whether it will play. */
+function speak(k,at,wait){
+  SFX_ASKED.push('v:'+k);
+  if(!VOICE||!S.sound||!SND){return false;}
+  const b=VBUF[k];if(!b||b===1){return false;}
+  const now=SND.ctx.currentTime;let t=now+.004+(at||0);
+  if(vUntil>t){if(!wait){return false;}t=vUntil+.12;}
+  try{
+    const src=SND.ctx.createBufferSource(),g=SND.ctx.createGain();src.buffer=b;g.gain.value=.8;   /* the clips peak near -4 dB: about the level of go (0.7) */
+    src.connect(g);g.connect(SND.out);src.g=g;src.start(t);vSrc=src;vFrom=t;vUntil=t+b.duration;VLOG.push([k,t,vUntil]);if(VLOG.length>400){VLOG.shift();}
+    SFX_LOG.push('v:'+k);if(SFX_LOG.length>400){SFX_LOG.shift();}
+    return true;
+  }catch(e){return false;}
+}
+Object.assign(window.SmoloCore,{voice:function(){return VOICE?{v:VOICE.v,lines:Object.keys(VOICE.clips),ready:Object.keys(VBUF).filter(function(k){return VBUF[k]!==1;}),log:VLOG}:null;}});
 /* A sound drawn into a buffer instead of played: lets a test measure exactly what a phone would be sent. */
 function renderSfx(name,x,n,secs,mode){
   const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,c=new OC(1,Math.ceil(44100*(secs||2.5)),44100),P=soundPath(c);
@@ -4470,7 +4512,9 @@ function paceRow(mv){
 const SAID=[];let sayTimer=0;
 function say(text,ms){
   const el=$('say');
-  if(!el||S.cheer===false||!text){return;}
+  if(S.cheer===false||!text){return;}
+  if(VSAID[text]){speak(VSAID[text],0,true);}   /* spoken after any line still playing, also where no bubble shows (the rest: its REST card fills the screen) */
+  if(!el){return;}
   el.textContent=text;el.hidden=false;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');
   SAID.push(text);if(SAID.length>80){SAID.shift();}
   clearTimeout(sayTimer);sayTimer=setTimeout(function(){const e=$('say');if(e){e.hidden=true;}},ms||2600);
@@ -4510,7 +4554,7 @@ function pcPaint(){
   if(p.open){
     const top=Math.max(p.goal,best),T=top+Math.max(2,Math.round(top*.2)),who=BRAND;
     if(c>top){unit=c<=T?who+'’s mark: '+T:'past '+who+'’s mark';}
-    if(c===T+1&&!p.saidPast){p.saidPast=true;say('You outlasted me.',2600);}
+    if(c===T+1&&!p.saidPast){p.saidPast=true;say('You outlasted me.',2600);speak('past-smolos-mark',0,true);}
     if(c===T+3&&!p.saidTap){p.saidTap=true;say('Stopped? Stop the count.',3200);}   /* for someone who has stopped and is watching the count run on */
     if(best&&c===best+1&&!p.saidBest){p.saidBest=true;say('New best.',2600);sfx('go');haptic(20);}
   }else if(togo===1&&(p.per||p.n)>=6){unit='Last one';}   /* 0.28.0: the goal is as big as the rep, so only the last one gets a word */
@@ -4531,7 +4575,7 @@ function pcTick(){
   const p=SS.pc,now=Date.now(),dt=now-p.last;
   p.last=now;
   if(SS.paused){return;}
-  if(p.wait){p.wait=Math.max(0,p.wait-dt);if(!p.wait){sfx('go');pcPaint();}return;}
+  if(p.wait){p.wait=Math.max(0,p.wait-dt);if(!p.wait){speak('go');sfx('go');pcPaint();}return;}
   const was=p.pos;
   p.pos+=dt/repMs(SS.steps[SS.i].mv);
   if(p.pos>=p.n){
@@ -4541,7 +4585,7 @@ function pcTick(){
   }
   if(Math.floor(p.pos)>Math.floor(was)){
     haptic(15);
-    if(p.per&&Math.floor(p.pos)===p.per){p.pos=p.per;p.wait=4000;sfx('switch');buzz();toast('Right '+sideNoun(SS.steps[SS.i].mv)+' now.');}   /* the other side gets its own count */
+    if(p.per&&Math.floor(p.pos)===p.per){p.pos=p.per;p.wait=4000;speak(switchLine(SS.steps[SS.i].mv));sfx('switch');buzz();toast('Right '+sideNoun(SS.steps[SS.i].mv)+' now.');}   /* the other side gets its own count */
     else{
       sfx('rep');
       const done=Math.floor(p.pos),left=p.n-done;
@@ -4578,8 +4622,8 @@ function startPaced(){
   paintActions();
   sidesAt(SS.pc.per?1:0);
   U.textContent='get set';
-  getSet(function(){sfx('count');},function(){
-    SS.sub='run';sfx('go');
+  getSet(function(c){speak(VNUM[c]);sfx('count');},function(){
+    SS.sub='run';speak('go');sfx('go');
     SS.pc.on=true;SS.pc.last=Date.now();
     pcPaint();
     SS.tick=setInterval(pcTick,50);
@@ -4773,7 +4817,7 @@ function goBack(){
 function beginMove(){
   const from=SS.phase==='rest'?growFrom():null;
   SS.phase='move';SS.sub='idle';SS.stepT0=Date.now();renderSession();growInto(from);
-  { const s0=SS.steps[SS.i];if(s0&&s0.part==='cool'&&SS.i>0&&SS.steps[SS.i-1].part!=='cool'){showCards([['COOL','DOWN']]);}else if(s0&&s0.max){showCards([['ALL','OUT']]);sfx('allout',0,0,.1);} }
+  { const s0=SS.steps[SS.i];if(s0&&s0.part==='cool'&&SS.i>0&&SS.steps[SS.i-1].part!=='cool'){showCards([['COOL','DOWN']]);}else if(s0&&s0.max){showCards([['ALL','OUT']]);sfx('allout',0,0,.1);speak('all-out',.85);}   /* the line after the three stones */ }
   /* Following along, the next move starts itself: three beeps, then the count or the timer. Checks always wait for a tap. */
   const auto=S.follow||SS.routine,k=SS.steps[SS.i].kind,go=function(){if(auto&&SS&&(k==='reps'||k==='time')){countIn();}};
   if(SM.on&&(SM.at==='rest'||SM.at==='card')&&moverSpec()&&!REDUCED){   /* off the rest bar (or the last-move card) into the next mover, 120 ms after the rest card starts to go (v5) */
@@ -4888,6 +4932,7 @@ function renderSession(){
     const wordMs=restWordMs(rs);let handed=wordMs<=0;if(handed){restNext();}
     SS.stop=runFig($('stage'),nx.mv.fig,nx.mv.name+' demonstration',nx.g,{held:isHeld,flip:function(){return nx.side==='R';}});
     if(FIGS[nx.mv.fig].mover){moverWait();}   /* the next mover waits in gray for Smolo (v5) */
+    if(SS.plan.style!=='stretch'){speak('rest',.15);}   /* "Rest.", then the line on screen */
     say(cp?cheer(roundOf(SS.i)===SS.plan.rounds?'lastround':'round'):restLine(),3800);
     const N=$('doseN'),B=$('bar').firstChild;
     /* the hand-over runs on the rest's own clock, so a held rest holds the word too */
@@ -4915,8 +4960,8 @@ function startTimed(){
   SS.chained=false;primeAudio();SS.sub='ready';
   if(hold){$('sActions').innerHTML=skipRow(st.max?'Skip':'Skip the test');placeZones();}else{paintActions();}
   U.textContent='get set';
-  getSet(function(c){if(!(chained&&c===GET_SET)){sfx('count');}},function(){   /* running straight on, the first beep is the switch sound already playing */
-    SS.sub='run';sfx('go');
+  getSet(function(c){if(!(chained&&c===GET_SET)){speak(VNUM[c]);sfx('count');}},function(){   /* running straight on, the first beep is the switch sound already playing */
+    SS.sub='run';speak('go');sfx('go');
     if(hold){
       const t1=Date.now(),mkFull=st.max?maxMarks(st).full:0;N.textContent='0';U.textContent=st.max?maxUnit(st):'seconds held';
       $('sActions').innerHTML=st.max?maxBtn('stophold'):'<button class="btn primary wide" data-a="stophold">Stop</button>';
@@ -4932,7 +4977,7 @@ function startTimed(){
           const best=S.top[st.id]||0,top=Math.max(st.amt,best),T=top+Math.max(5,Math.round(top*.2/5)*5),who=BRAND,
             u=SS.count<=top?maxUnit(st):(SS.count<T?who+'’s mark: '+T:'past '+who+'’s mark');
           if(SS.count===T+10&&!st.saidTap){st.saidTap=true;say('Stopped? Stop the clock.',3200);}
-          if(SS.count===T&&!st.saidPast){st.saidPast=true;say('You outlasted me.',2600);}
+          if(SS.count===T&&!st.saidPast){st.saidPast=true;say('You outlasted me.',2600);speak('past-smolos-mark',0,true);}
           if(U.textContent!==u){U.textContent=u;}
           if(SS.count===st.amt+1&&!st.saidSet){st.saidSet=true;say(st.amt+' sec done. Extra from here.',2600);}
           if(best&&SS.count===best+1&&!st.saidBest){st.saidBest=true;say('New best.',2600);sfx('go');haptic(20);}
@@ -4948,7 +4993,8 @@ function startTimed(){
       countdown(st.amt,function(c){
         N.textContent=c;if(c<=3){sfx('count');}
         if(c<=5&&st.amt>=15){$('sBody').classList.add('last');}
-        if(st.sides&&c===st.amt/2){sfx('switch');buzz();U.textContent='seconds, right '+sn;toast('Right '+sn+' now.');SS.side2=true;sidesAt(2);}
+        if(c===5&&st.amt>=15){speak('five-seconds');}
+        if(st.sides&&c===st.amt/2){speak(switchLine(st.mv));sfx('switch');buzz();U.textContent='seconds, right '+sn;toast('Right '+sn+' now.');SS.side2=true;sidesAt(2);}
         else if(c===10&&st.amt>=25){say(cheer('ten'),2000);}
         else if(!st.sides&&st.amt>=10&&c===Math.floor(st.amt/2)){say(cheer('half'),2000);halfCall();}
       },function(p){if(bar){bar.firstChild.style.width=(p*100).toFixed(1)+'%';}trailFill(p);},function(){sfx(st.chain?'switch':'set');buzz();finishStep(true);});
@@ -4968,7 +5014,7 @@ function finishStep(done,val,short){
     track('round_completed',Object.assign(workoutProps(),{round:st.round,moves_done_in_round:SS.steps.filter(function(x){return x.round===st.round&&x.done;}).length,seconds:Math.round((Date.now()-SS.t0)/1000)}));
   }
   if(SS.i>=SS.steps.length-1){
-    showCards([['DONE']]);
+    showCards([['DONE']]);speak('done',.35);   /* after the set sound, long before the clack */
     /* Checks, practice and stretch sessions do not move the intensity dial, so they skip the last question. */
     if(SS.r.check||SS.practice||SS.plan.style==='stretch'||!enoughDone()){finishSession(null);return;}
     SS.i=SS.steps.length;SS.phase='feel';SS.feel=2;renderSession();return;
