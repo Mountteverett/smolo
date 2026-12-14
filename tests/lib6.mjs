@@ -12,7 +12,7 @@ const cssBig = [700, 900].map(w => face('Big Shoulders Display', w, path.join(fd
 const cssBarlow = [400, 500, 600, 700].map(w => face('Barlow', w, path.join(fdir('barlow'), `barlow-latin-${w}-normal.woff2`))).join('\n');
 export const errors = [], results = [];
 export const check = (name, ok, extra) => { if (process.env.LIVE) console.log((ok ? 'PASS ' : 'FAIL ') + name); results.push((ok ? 'PASS ' : 'FAIL ') + name + (ok || extra === undefined ? '' : '  -> ' + JSON.stringify(extra))); return ok; };
-export const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox'], proxy: process.env.SMOLO_PROXY ? { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } : undefined });
+export const browser = await chromium.launch({ executablePath: process.env.SMOLO_CHROME || '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox'], proxy: process.env.SMOLO_PROXY && process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } : undefined });
 // Coverage (the clean cut, step 4): with COVER=<folder> every page records which script ran and which style rules matched. Each suite writes one
 // file there: for the app's script, a count for every function and a map of the characters that ran; for its stylesheet, a map of the rules used.
 const COVER = process.env.COVER || '';
