@@ -63,7 +63,7 @@ const esc = async page => { await page.keyboard.press('Escape'); await run(page,
   check('first events arrive: identify, tester_joined, app_opened, pageview', ['$identify', 'tester_joined', 'app_opened', '$pageview'].every(n => ev.indexOf(n) > -1), ev);
   const joined = last(log, 'tester_joined'), pv = last(log, '$pageview'), idf = last(log, '$identify');
   check('events carry the tester id, not an anonymous one', joined && joined.properties.distinct_id === t.id && pv.properties.distinct_id === t.id, joined && joined.properties.distinct_id);
-  check('name is a person property only', idf && idf.$set && idf.$set.name === 'Sam' && !('name' in joined.properties) && joined.properties.has_name === true, idf && idf.$set);
+  check('0.30.2: the first name stays on the phone: no event or person property carries it, only has_name', idf && !(idf.$set && 'name' in idf.$set) && !('name' in joined.properties) && joined.properties.has_name === true, idf && idf.$set);
   check('version rides on every event', joined.properties.app_version === VER && joined.properties.app_build === 'web_test' && pv.properties.app_version === VER, joined.properties.app_version);
   check('first open is counted', last(log, 'app_opened').properties.trigger === 'first_open' && last(log, 'app_opened').properties.workouts_total === 0);
   check('placement follows the welcome sheet', await kind(page) === 'placement');
@@ -135,6 +135,7 @@ const esc = async page => { await page.keyboard.press('Escape'); await run(page,
   check('no unexpected event names', odd.length === 0, odd);
   console.log('event counts:', JSON.stringify(names(log).reduce((a, n) => (a[n] = (a[n] || 0) + 1, a), {})));
   console.log('other PostHog calls:', [...new Set(log.other)].join(', ') || 'none');
+  check('the typed name appears in no request sent to PostHog', !/Sam/.test(JSON.stringify(log.events)) && !log.other.some(x => /Sam/.test(x)), log.events.filter(e => /Sam/.test(JSON.stringify(e))).map(e => e.event));
   await ctx.close();
 }
 

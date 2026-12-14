@@ -3026,8 +3026,8 @@ function analyticsStart(){
             /* A tester who turned sharing off and later back on: PostHog remembers the opt-out, so clear it first. */
             if(p.has_opted_out_capturing()){p.opt_in_capturing({captureEventName:false});}
             const t=A.tester;
-            /* The tester id is a random id this app makes and keeps on the device. The name, if given, is a person property only. */
-            p.identify(t.id,t.name?{name:t.name}:{});
+            /* The tester id is a random id this app makes and keeps on the device. The name, if given, stays on the device (0.30.2): only has_name is sent. */
+            p.identify(t.id);
             p.register(Object.assign({app_version:APP_VERSION,app_build:'web_test'},t.code?{tester_code:t.code}:{}));
             if(t.code){p.setPersonProperties({tester_code:t.code});}
             if(t.internal){p.setInternalOrTestUser();}
