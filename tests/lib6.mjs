@@ -76,7 +76,9 @@ export async function open(url, opts = {}) {
     // the test asks for the default with { kept: true }. A true first open (no state) is untouched.
     // Since 0.26.0 all-out sets wait for 30 workouts or the setting. The older suites were written with them on for Intermediate and Advanced,
     // so a seeded save has the setting on unless the test's own state says otherwise (allout: null is the new default, false is off).
-    const ends = Object.assign(opts.prep ? {} : { prep: { warm: 30, cool: 0 } }, opts.dials === false ? {} : { dials: true }, opts.program ? {} : { mode: 'custom' }, opts.kept ? {} : { days: 7 }, { allout: true });
+    // Since 0.30.2 a save from before the Beginner cap is held at Beginner until pebble 10, once. The suites' seeded saves were written with the levels
+    // they mean, so a seeded save is past that one-time check unless the test asks for it with { cap: true } (safety.mjs tests the cap itself).
+    const ends = Object.assign(opts.prep ? {} : { prep: { warm: 30, cool: 0 } }, opts.dials === false ? {} : { dials: true }, opts.program ? {} : { mode: 'custom' }, opts.kept ? {} : { days: 7 }, { allout: true }, opts.cap ? {} : { capped: true });
     const seed = opts.follow ? (opts.state ? Object.assign({}, ends, opts.state) : opts.state) : Object.assign({ follow: false }, ends, opts.state || {});
     if (seed) await ctx.addInitScript(s => { try { if (!localStorage.getItem('smolo.progress.v1')) localStorage.setItem('smolo.progress.v1', JSON.stringify(s)); } catch (e) {} }, seed);
     // Since 0.28.0 a first workout shows the tap zones once before its count-in. The suites' seeded saves were written without it, so they
@@ -170,7 +172,10 @@ export async function toQuestions(page) {
   await page.locator('#lvChip').click(); await page.clock.runFor(500);
 }
 // Setup, start to finish: the first open, then one answer per question. The default answers give level 0 everywhere and intensity level 5.
+// 0.30.2: the limits question sits before the jumping one. Five answers (the old form) get "No" there; six are taken as given, and a "Yes"
+// (0) skips the jumping question, so a sixth answer is then not tapped.
 export async function checkin(page, answers = [0, 0, 0, 1, 0], accept = true, goal = 'back') {
+  answers = answers.length === 5 ? [...answers.slice(0, 4), 1, answers[4]] : (answers[4] === 0 ? answers.slice(0, 5) : answers);
   await toQuestions(page);
   // then the goal. Since 0.25.2 any number of reasons can be picked, so a pick no longer moves on: Next does. Since 0.30.0 setup offers three.
   if (await page.locator('#scrim [data-goal]').count()) { await page.locator('#scrim [data-goal="' + (['back', 'steady', 'new'].includes(goal) ? goal : 'back') + '"]').click(); await page.clock.runFor(40); await page.locator('#scrim [data-a="next"]').click(); await page.clock.runFor(700); }

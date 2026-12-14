@@ -18,7 +18,7 @@ const movesSheet = async page => { await page.locator('#mixBtn').click(); await 
   const { page, ctx } = await open(URL, { state: base });
   const r = await page.evaluate(() => {
     const C = window.SmoloCore, bad = [], T = 1000, lvs = n => ({ push: n, legs: n, core: n, cardio: n });
-    const mk = (rung, lv, I, more) => C.normalize(Object.assign({ v: 2, mode: 'custom', placed: true, intensity: I, pebbles: rung - 1, lv: typeof lv === 'number' ? lvs(lv) : lv }, more || {}));
+    const mk = (rung, lv, I, more) => C.normalize(Object.assign({ v: 2, capped: true, mode: 'custom', placed: true, intensity: I, pebbles: rung - 1, lv: typeof lv === 'number' ? lvs(lv) : lv }, more || {}));
     const secs = p => { let s = (p.steps.length - 1) * 10 + (p.rounds - 1) * 20; p.steps.forEach(x => { s += C.stepSeconds(x); }); return s; };
     let n = 0, capped = 0, maxMin = 0; const seen = { 1: 0, 2: 0, 3: 0 };
     for (let rung = 1; rung <= 20; rung++) for (const lv of [0, 1, 2, 3]) for (const I of C.LEVELS) for (const soft of [false, true]) {

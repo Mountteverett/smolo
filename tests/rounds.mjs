@@ -19,11 +19,11 @@ const playRound = async page => { for (let g = 0; g < 60; g++) { const s = await
   const { page, ctx } = await open(URL, { state: base });
   const r = await page.evaluate(() => {
     const C = window.SmoloCore, bad = [], rows = [];
-    const plan = (rung, lv, I, tune) => C.buildPlan(C.normalize({ v: 2, mode: 'custom', placed: true, intensity: I, pebbles: rung - 1, lv: { push: lv, legs: lv, core: lv, cardio: lv }, tune }), rung);
+    const plan = (rung, lv, I, tune) => C.buildPlan(C.normalize({ v: 2, capped: true, mode: 'custom', placed: true, intensity: I, pebbles: rung - 1, lv: { push: lv, legs: lv, core: lv, cardio: lv }, tune }), rung);
     let n = 0, multi = 0, maxR = 0, maxSteps = 0;
     for (let rung = 1; rung <= 20; rung++) { if (C.WRITTEN[rung - 1].check) { if (plan(rung, 0, 1, { mins: 20 }).rounds !== 1) bad.push('check rung ' + rung + ' got rounds'); continue; }
       for (const lv of [0, 2]) for (const I of [.6, 1, 1.6]) {
-        const written = C.WRITTEN[rung - 1].m.map(m => C.variantOf(m[0], C.normalize({ lv: { push: lv, legs: lv, core: lv, cardio: lv } }))[0]), rest = C.restMins(C.WRITTEN[rung - 1], I, C.normalize({ lv: { push: lv, legs: lv, core: lv, cardio: lv } }));
+        const written = C.WRITTEN[rung - 1].m.map(m => C.variantOf(m[0], C.normalize({ capped: true, lv: { push: lv, legs: lv, core: lv, cardio: lv } }))[0]), rest = C.restMins(C.WRITTEN[rung - 1], I, C.normalize({ capped: true, lv: { push: lv, legs: lv, core: lv, cardio: lv } }));
         let prev = 0;
         for (const mins of C.TIMES) { if (mins === rest) { prev = plan(rung, lv, I, { mins }).steps.length; continue; }
           const p = plan(rung, lv, I, { mins }); n++; if (p.rounds > 1) multi++; maxR = Math.max(maxR, p.rounds); maxSteps = Math.max(maxSteps, p.steps.length);
