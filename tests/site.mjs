@@ -51,7 +51,9 @@ const quiet = ctx => ctx.addInitScript(() => { try { if (!localStorage.getItem('
   const { ctx, page } = await open(SITE + '?t=s03', { follow: true, setup: posthog(log) });
   await run(page, 400);
   const welcome = await sheetKind(page);
-  await page.locator('#scrim [data-a="join"]').click(); await settle(page);
+  await page.locator('#scrim [data-a="join"]').click();
+  await page.waitForFunction(() => window.posthog && window.posthog.__loaded, null, { timeout: 30000 }).catch(() => {});
+  await settle(page);
   const t = await page.evaluate(() => JSON.parse(localStorage.getItem('smolo.tester.v1')));
   const coded = log.filter(e => e.properties && e.properties.tester_code === 'S03').map(e => e.event), all = log.map(e => e.event);
   check('a tester link (?t=s03) is kept with the tester record, read in capitals', welcome === 'welcome' && t.code === 'S03' && !t.internal, t);
