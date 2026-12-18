@@ -1,12 +1,12 @@
 // Smolo's own address keeps a copy of itself so it opens with no network after one visit.
 // The network comes first, so a new release arrives on the next open with a signal; the copy is the fallback.
 // Only this site's own files are handled. Analytics requests go to another origin and pass straight through.
-const CACHE = 'smolo-0.30.2';
+const CACHE = 'smolo-0.32.0';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', 'manifest.webmanifest', 'icons/icon-180.png'])).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('smolo-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const r = e.request;
