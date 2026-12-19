@@ -3362,7 +3362,7 @@ window.SmoloCore={bedPlan:bedPlan,EASY:EASY,useEasy:useEasy,runSecs:runSecs,MOVE
 /* ---------- usage analytics (PostHog) ----------
    Off unless this build was given a project token (see build.mjs and .env), and off for each tester until they agree on the welcome sheet.
    Every call is fire-and-forget inside try/catch, so analytics can never stop or slow the app. */
-const APP_VERSION='0.32.0';
+const APP_VERSION='0.32.1';
 const ENV=window.SMOLO_ENV||{};
 function envVal(k){const v=String(ENV[k]==null?'':ENV[k]).trim();return /^%[A-Z_]+%$/.test(v)?'':v;}
 const PH_TOKEN=envVal('POSTHOG_PROJECT_TOKEN'),PH_HOST=envVal('POSTHOG_HOST'),ANALYTICS_OFF=envVal('SMOLO_ANALYTICS')==='off';
@@ -3431,6 +3431,7 @@ function analyticsStart(){
 }
 function analyticsStop(){
   A.on=false;
+  clearWorkoutMark();
   try{if(A.started){ph().opt_out_capturing();}}catch(e){}
 }
 function track(name,props,opts){if(!A.on){return;}try{ph().capture(name,props||{},opts);}catch(e){}}
@@ -3472,14 +3473,14 @@ function trackStreak(ev){
 /* A workout in progress is noted on the device, so one that is cut off by closing the app can still be counted the next time it opens. */
 function workoutProps(){
   const p=SS.plan;
-  return {go_pressed:!!SS.goPressed,workout_screen:SS.sub||SS.phase,pebble:SS.n,workout_title:p.bed?'Full body':SS.n?titleAt(SS.n):SS.r.t,is_challenge:!!SS.challenge,stack:SS.n?stackOf(SS.n):null,level:overallLv(S),focus:p.label,is_practice:!!SS.practice,is_check:!!SS.r.check,moves_total:SS.steps.length,planned_minutes:p.mins,
+  return {go_pressed:SS.goTrigger==='tap',go_trigger:SS.goTrigger||null,workout_screen:SS.sub||SS.phase,pebble:SS.n,workout_title:p.bed?'Full body':SS.n?titleAt(SS.n):SS.r.t,is_challenge:!!SS.challenge,stack:SS.n?stackOf(SS.n):null,level:overallLv(S),focus:p.label,is_practice:!!SS.practice,is_check:!!SS.r.check,moves_total:SS.steps.length,planned_minutes:p.mins,
     goal:S.goal||'none',warmup_seconds:p.prep?p.prep.warm:30,cooldown_seconds:p.prep?p.prep.cool:0,counting:S.follow?'app':'self',mix:(p.kind==='mix'?'custom':(p.kind==='rounds'?'pick_rounds':'pick')),rounds:p.rounds,moves_per_round:p.rounds>1?p.per:null,light_day:!!(p.light||p.bed),style:p.style,equipment:p.gear,intensity_level:levelIndex(SS.I)+1,minutes_setting:p.tune.mins,focus_setting:p.tune.focus};
 }
 function markWorkout(){
   if(!A.on||!SS||SS.result){return;}
   try{
     const i=Math.min(SS.i,SS.steps.length-1);
-    localStorage.setItem(WK,JSON.stringify({at:Date.now(),t0:SS.t0,props:workoutProps(),phase:SS.phase,move_index:i+1,move:SS.steps[i].id,moves_done:SS.steps.filter(s=>s.done).length}));
+    localStorage.setItem(WK,JSON.stringify({at:Date.now(),t0:SS.t0,version:APP_VERSION,code:A.tester.code||'',props:workoutProps(),phase:SS.phase,move_index:i+1,move:SS.steps[i].id,moves_done:SS.steps.filter(s=>s.done).length}));
   }catch(e){}
 }
 function clearWorkoutMark(){try{localStorage.removeItem(WK);}catch(e){}}
@@ -3488,8 +3489,11 @@ function reportCutOffWorkout(){
   try{m=JSON.parse(localStorage.getItem(WK)||'null');}catch(e){}
   clearWorkoutMark();
   if(!m||typeof m!=='object'||!m.props||typeof m.props!=='object'||!isFinite(Number(m.at))){return;}
+  // A different link may change the code before the checkpoint is read.
+  // Legacy checkpoints have no reliable code or version. Never guess.
+  if(!A.on||!A.tester||m.code!==(A.tester.code||'')||typeof m.version!=='string'){return;}
   const at=Number(m.at),t0=isFinite(Number(m.t0))?Number(m.t0):at;
-  track('workout_abandoned',Object.assign({},m.props,{reason:'app_closed',phase:m.phase,move_index:m.move_index,move:m.move,moves_done:m.moves_done,
+  track('workout_abandoned',Object.assign({},m.props,{reason:'app_closed',workout_start_version:m.version,phase:m.phase,move_index:m.move_index,move:m.move,moves_done:m.moves_done,
     seconds:Math.max(0,Math.round((at-t0)/1000)),minutes_until_reopen:Math.max(0,Math.round((Date.now()-at)/60000))}),{timestamp:new Date(at)});
 }
 function trackAbandon(reason){
@@ -4867,6 +4871,8 @@ function openStarter(){
 }
 function meetSmolo(){
   track('checkin_opened',{source:'first_open',first_time:true});
+  // Only fixed UI milestones. No answers or free text.
+  const milestone=step=>track('onboarding_step',{step});
   let phase='',clean=()=>{},choice='',ticket=0,skipMotion=false;
   const key='smolo.arrival.'+S.epoch;
   try{choice=sessionStorage.getItem(key)||'';}catch(_){}
@@ -4889,6 +4895,7 @@ function meetSmolo(){
       root.classList.remove('landTwo');stage.hidden=false;play('question',()=>{},true);skip.hidden=true;focus();
       words('How should we start?','Pick a pace for your first workout.');
       foot.innerHTML='<button class="opt tile" data-begin="fresh"><b>I’m new to this</b><span>Start gently</span></button><button class="opt tile" data-begin="again"><b>I’m getting back into it</b><span>Start a little higher</span></button><button class="link" data-review>Replay intro</button>'+restore;
+      milestone('pace_shown');
     }
     function second(still){
       root.classList.add('landTwo');stage.hidden=false;skip.hidden=true;focus();
@@ -4896,6 +4903,7 @@ function meetSmolo(){
       play('second',()=>{
         words('You’ve got 2 of 10.','One short workout adds the next pebble.');
         foot.innerHTML=action('Start my 3-minute workout','data-launch')+'<small>Start with a 30-second march. Stop if anything hurts.</small><button class="link" data-change>Change my pace</button>'+restore;
+        milestone('launch_shown');
       },still);
     }
     function fall(still){
@@ -4903,9 +4911,10 @@ function meetSmolo(){
       play('fall',()=>{
         remember('met');words('Hi, I’m Smolo.','The first pebble’s on me.');
         foot.innerHTML=action('Tap Smolo','data-a="next"')+restore;
+        milestone('intro_landed');
       },still);
     }
-    skip.onclick=()=>{skipMotion=true;remember('met');question();};
+    skip.onclick=()=>{milestone('intro_skipped');skipMotion=true;remember('met');question();};
     root.onclick=e=>{
       const b=e.target.closest('button');
       if(b&&b.matches('[data-a=recover]')){clean();++ticket;closeSheet();openBackup('first_open');return;}
@@ -4914,11 +4923,12 @@ function meetSmolo(){
         play('stack',()=>{
           words('10 pebbles. One keepsake.','Choose your pace for pebble two. Each workout adds one more.');
           foot.innerHTML=action('Pick my pace','data-kick');
+          milestone('stack_shown');
         });
       }else if(b&&b.hasAttribute('data-kick')){
         focus();skip.hidden=true;words('','');foot.innerHTML='';play('kick',question);
       }else if(b&&b.dataset.begin){
-        remember(b.dataset.begin);second(false);
+        milestone('pace_picked');remember(b.dataset.begin);second(false);
       }else if(b&&b.hasAttribute('data-review')){skipMotion=false;fall(false);}
       else if(b&&b.hasAttribute('data-change')){remember('met');question();}
       else if(b&&b.hasAttribute('data-launch')&&phase==='second'&&!SS&&!S.placed){
@@ -5847,7 +5857,7 @@ function startSession(n,practice,src,key){
   track('workout_started',Object.assign(workoutProps(),{source:src||'trail',streak_before:S.streak,workouts_before:S.sessions,done_today_already:doneToday()}));
   $('sSegs').classList.toggle('many',plan.steps.length>16);$('sSegs').classList.toggle('lots',plan.steps.length>40);
   SS.sub=window.__smoloNoLead?'idle':'lead';workoutTrigger=document.activeElement;$('session').hidden=false;renderSession();$('session').focus({preventScroll:true});   /* 0.30.2: the start screen replaces the begin card (the test suites about moves skip it) */
-  if(src==='first_workout'&&dailyPreview()&&SS.sub==='lead'){leadGo();return;}
+  if(src==='first_workout'&&dailyPreview()&&SS.sub==='lead'){leadGo('automatic');return;}
   if(SS.sub==='idle'){hello();}
 }
 /* "Here to ..." (or the start line) on the first move's screen: after Go, or at once without the start screen */
@@ -5995,14 +6005,14 @@ function offerPace(){
   return dailyPreview() && S.follow && S.pace<1.6 && !SS.practice &&
     SS.steps.some(x=>x.kind==='reps');
 }
-function leadGo(){
+function leadGo(trigger='tap'){
   if(SS.plan.bed){
     if(!offerBed()){setBed(false);return;}
     track('low_day_chosen',{pebble:SS.n});
   }
   const st=SS.steps[0],auto=st.kind==='time'||(st.kind==='reps'&&S.follow);   /* Go starts it; counting reps yourself, the move waits for Done; a check waits for its tap */
   const ls=document.querySelector('#sBody .ld-segs'),from=ls&&!REDUCED?[].map.call(ls.children,function(x){return x.getBoundingClientRect();}):null;
-  SS.goPressed=true;track('workout_go',workoutProps());
+  SS.goTrigger=trigger;track('workout_go',workoutProps());
   SS.sub='idle';SS.smStarted=auto;SS.going=auto;SS.stepT0=Date.now();renderSession();SS.going=false;hello();
   if(from){const bar=$('sSegs').children,dur=smMs('--t-move');[].forEach.call(bar,function(t,k){const a=from[k];if(!a){return;}const z=t.getBoundingClientRect();
     t.animate([{transform:'translate('+(a.left-z.left)+'px,'+((a.top+a.height/2)-(z.top+z.height/2))+'px) scale('+(a.width/z.width)+','+(a.height/z.height)+')'},{transform:'none'}],{duration:dur,easing:smVar('--ease')});});}
